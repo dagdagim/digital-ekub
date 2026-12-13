@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
@@ -8,7 +8,14 @@ import { IssuedTokens, SessionService } from '../application/session.service';
 import { StaffAuthService } from '../application/staff-auth.service';
 import type { Principal } from '../domain/principal';
 import { AdminApi, Authenticated, CurrentPrincipal, Public } from './decorators';
-import { RefreshDto, StaffLoginDto, StaffStepUpDto, StepUpResponse, TokensResponse } from './dto';
+import {
+  RefreshDto,
+  StaffLoginDto,
+  StaffMeResponse,
+  StaffStepUpDto,
+  StepUpResponse,
+  TokensResponse,
+} from './dto';
 
 function body(t: IssuedTokens): TokensResponse {
   return {
@@ -49,6 +56,15 @@ export class StaffAuthController {
   @ApiOkResponse({ type: TokensResponse })
   async refresh(@Body() dto: RefreshDto, @Req() req: Request): Promise<TokensResponse> {
     return body(await this.sessions.refresh(dto.refreshToken, clientInfo(req), ['ADMIN']));
+  }
+
+  /** The signed-in staff member, their roles and effective permissions (the portal hides the rest). */
+  @Get('me')
+  @Authenticated()
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: StaffMeResponse })
+  me(@CurrentPrincipal() principal: Principal): Promise<StaffMeResponse> {
+    return this.staffAuth.me(principal);
   }
 
   @Post('step-up')

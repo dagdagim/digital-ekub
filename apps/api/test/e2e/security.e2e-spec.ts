@@ -136,6 +136,7 @@ const EXPECTED: Record<string, RouteSpec> = {
   'POST /admin/rounds/:id/resume': { access: 'perm:rounds:suspend', admin: true },
   'POST /admin/auth/login': { access: 'public', admin: true },
   'POST /admin/auth/refresh': { access: 'public', admin: true },
+  'GET /admin/auth/me': { access: 'authenticated', admin: true },
   'POST /admin/auth/step-up': { access: 'authenticated', admin: true },
   'POST /admin/auth/logout': { access: 'authenticated', admin: true },
   'GET /admin/audit/chain-status': { access: 'perm:audit:read', admin: true },

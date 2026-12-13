@@ -13,3 +13,6 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 .test-tmp/
+.next/
+next-env.d.ts
+*.tsbuildinfo

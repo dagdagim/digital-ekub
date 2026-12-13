@@ -78,6 +78,9 @@
         ],
         "tags": [
           "admin-approvals"
+        ],
+        "x-permissions": [
+          "approvals:decide"
         ]
       }
     },
@@ -113,6 +116,9 @@
         ],
         "tags": [
           "admin-approvals"
+        ],
+        "x-permissions": [
+          "approvals:decide"
         ]
       }
     },
@@ -124,6 +130,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -158,6 +173,10 @@
         ],
         "tags": [
           "admin-approvals"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "approvals:decide"
         ]
       }
     },
@@ -268,6 +287,9 @@
         ],
         "tags": [
           "admin-audit"
+        ],
+        "x-permissions": [
+          "audit:read"
         ]
       }
     },
@@ -294,6 +316,9 @@
         ],
         "tags": [
           "admin-audit"
+        ],
+        "x-permissions": [
+          "audit:read"
         ]
       }
     },
@@ -335,6 +360,32 @@
         "responses": {
           "204": {
             "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/me": {
+      "get": {
+        "operationId": "StaffAuth_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMeResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -430,6 +481,9 @@
         ],
         "tags": [
           "admin-config"
+        ],
+        "x-permissions": [
+          "config:read"
         ]
       }
     },
@@ -468,7 +522,11 @@
         ],
         "tags": [
           "admin-config"
-        ]
+        ],
+        "x-permissions": [
+          "config:request_change"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/disputes": {
@@ -584,6 +642,9 @@
         ],
         "tags": [
           "admin-disputes"
+        ],
+        "x-permissions": [
+          "disputes:read"
         ]
       }
     },
@@ -612,6 +673,9 @@
         ],
         "tags": [
           "admin-disputes"
+        ],
+        "x-permissions": [
+          "disputes:read"
         ]
       }
     },
@@ -650,6 +714,9 @@
         ],
         "tags": [
           "admin-disputes"
+        ],
+        "x-permissions": [
+          "disputes:manage"
         ]
       }
     },
@@ -688,7 +755,11 @@
         ],
         "tags": [
           "admin-disputes"
-        ]
+        ],
+        "x-permissions": [
+          "disputes:block_payout"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/disputes/{id}/escalate": {
@@ -726,6 +797,9 @@
         ],
         "tags": [
           "admin-disputes"
+        ],
+        "x-permissions": [
+          "disputes:manage"
         ]
       }
     },
@@ -762,6 +836,9 @@
         ],
         "tags": [
           "admin-disputes"
+        ],
+        "x-permissions": [
+          "disputes:read"
         ]
       }
     },
@@ -783,7 +860,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteDto"
+                "$ref": "#/components/schemas/DisputeNoteDto"
               }
             }
           }
@@ -800,6 +877,9 @@
         ],
         "tags": [
           "admin-disputes"
+        ],
+        "x-permissions": [
+          "disputes:manage"
         ]
       }
     },
@@ -811,6 +891,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -838,7 +927,12 @@
         ],
         "tags": [
           "admin-disputes"
-        ]
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "disputes:resolve"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/fee-schedules": {
@@ -864,6 +958,9 @@
         ],
         "tags": [
           "admin-fees"
+        ],
+        "x-permissions": [
+          "fees:manage"
         ]
       },
       "post": {
@@ -898,6 +995,9 @@
         ],
         "tags": [
           "admin-fees"
+        ],
+        "x-permissions": [
+          "fees:manage"
         ]
       }
     },
@@ -943,6 +1043,9 @@
         ],
         "tags": [
           "admin-fees"
+        ],
+        "x-permissions": [
+          "fees:manage"
         ]
       }
     },
@@ -1045,6 +1148,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:read"
         ]
       }
     },
@@ -1080,6 +1186,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:read"
         ]
       }
     },
@@ -1118,6 +1227,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:suspend"
         ]
       }
     },
@@ -1156,6 +1268,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:verify"
         ]
       }
     },
@@ -1194,6 +1309,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:suspend"
         ]
       }
     },
@@ -1232,6 +1350,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:verify"
         ]
       }
     },
@@ -1267,6 +1388,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:review"
         ]
       }
     },
@@ -1305,6 +1429,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:decide"
         ]
       }
     },
@@ -1333,6 +1460,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:review"
         ]
       }
     },
@@ -1376,6 +1506,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:view_documents"
         ]
       }
     },
@@ -1414,6 +1547,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:decide"
         ]
       }
     },
@@ -1452,6 +1588,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:decide"
         ]
       }
     },
@@ -1511,6 +1650,9 @@
         ],
         "tags": [
           "admin-kyc"
+        ],
+        "x-permissions": [
+          "kyc:review"
         ]
       }
     },
@@ -1579,13 +1721,26 @@
         ],
         "tags": [
           "admin-ledger"
+        ],
+        "x-permissions": [
+          "ledger:read"
         ]
       }
     },
     "/api/v1/admin/ledger/adjustments": {
       "post": {
         "operationId": "AdminFinanceActions_adjust",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1615,6 +1770,10 @@
         ],
         "tags": [
           "admin-ledger"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "ledger:request_adjustment"
         ]
       }
     },
@@ -1641,6 +1800,9 @@
         ],
         "tags": [
           "admin-ledger"
+        ],
+        "x-permissions": [
+          "recon:run"
         ]
       }
     },
@@ -1676,6 +1838,9 @@
         ],
         "tags": [
           "admin-ledger"
+        ],
+        "x-permissions": [
+          "ledger:read"
         ]
       }
     },
@@ -1715,6 +1880,9 @@
         ],
         "tags": [
           "admin-ledger"
+        ],
+        "x-permissions": [
+          "ledger:read"
         ]
       }
     },
@@ -1790,6 +1958,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:read"
         ]
       }
     },
@@ -1811,7 +1982,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteDto"
+                "$ref": "#/components/schemas/OpsNoteDto"
               }
             }
           }
@@ -1828,6 +1999,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:manage"
         ]
       }
     },
@@ -1849,7 +2023,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteDto"
+                "$ref": "#/components/schemas/OpsNoteDto"
               }
             }
           }
@@ -1866,6 +2040,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:manage"
         ]
       }
     },
@@ -1951,6 +2128,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:read"
         ]
       }
     },
@@ -1979,6 +2159,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:read"
         ]
       }
     },
@@ -2000,7 +2183,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequiredNoteDto"
+                "$ref": "#/components/schemas/OpsDiagnosisDto"
               }
             }
           }
@@ -2017,7 +2200,11 @@
         ],
         "tags": [
           "admin-operations"
-        ]
+        ],
+        "x-permissions": [
+          "ops:manage"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/operations/dead-letters/{id}/replay": {
@@ -2031,6 +2218,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -2038,7 +2234,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequiredNoteDto"
+                "$ref": "#/components/schemas/OpsDiagnosisDto"
               }
             }
           }
@@ -2055,7 +2251,12 @@
         ],
         "tags": [
           "admin-operations"
-        ]
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "ops:manage"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/operations/fire-drill": {
@@ -2067,7 +2268,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteDto"
+                "$ref": "#/components/schemas/OpsNoteDto"
               }
             }
           }
@@ -2091,7 +2292,11 @@
         ],
         "tags": [
           "admin-operations"
-        ]
+        ],
+        "x-permissions": [
+          "ops:manage"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/operations/monitor/run": {
@@ -2120,6 +2325,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:manage"
         ]
       }
     },
@@ -2149,6 +2357,9 @@
         ],
         "tags": [
           "admin-operations"
+        ],
+        "x-permissions": [
+          "ops:read"
         ]
       }
     },
@@ -2160,6 +2371,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2194,6 +2414,10 @@
         ],
         "tags": [
           "admin-ledger"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "payments:resolve"
         ]
       }
     },
@@ -2258,6 +2482,9 @@
         ],
         "tags": [
           "admin-payouts"
+        ],
+        "x-permissions": [
+          "payouts:read"
         ]
       }
     },
@@ -2293,6 +2520,9 @@
         ],
         "tags": [
           "admin-payouts"
+        ],
+        "x-permissions": [
+          "payouts:read"
         ]
       }
     },
@@ -2304,6 +2534,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2338,6 +2577,10 @@
         ],
         "tags": [
           "admin-payouts"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "payouts:approve"
         ]
       }
     },
@@ -2383,6 +2626,9 @@
         ],
         "tags": [
           "admin-payouts"
+        ],
+        "x-permissions": [
+          "payouts:approve"
         ]
       }
     },
@@ -2394,6 +2640,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2418,6 +2673,10 @@
         ],
         "tags": [
           "admin-payouts"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "payouts:execute"
         ]
       }
     },
@@ -2447,6 +2706,9 @@
         ],
         "tags": [
           "admin-subscriptions"
+        ],
+        "x-permissions": [
+          "subscriptions:manage"
         ]
       },
       "post": {
@@ -2481,6 +2743,9 @@
         ],
         "tags": [
           "admin-subscriptions"
+        ],
+        "x-permissions": [
+          "subscriptions:manage"
         ]
       }
     },
@@ -2567,6 +2832,9 @@
         ],
         "tags": [
           "admin-reconciliation"
+        ],
+        "x-permissions": [
+          "recon:run"
         ]
       }
     },
@@ -2578,6 +2846,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2612,6 +2889,10 @@
         ],
         "tags": [
           "admin-reconciliation"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "recon:resolve"
         ]
       }
     },
@@ -2659,6 +2940,9 @@
         ],
         "tags": [
           "admin-reconciliation"
+        ],
+        "x-permissions": [
+          "recon:run"
         ]
       },
       "post": {
@@ -2693,6 +2977,9 @@
         ],
         "tags": [
           "admin-reconciliation"
+        ],
+        "x-permissions": [
+          "recon:run"
         ]
       }
     },
@@ -2757,11 +3044,24 @@
         ],
         "tags": [
           "admin-refunds"
+        ],
+        "x-permissions": [
+          "transactions:read"
         ]
       },
       "post": {
         "operationId": "AdminRefunds_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2791,6 +3091,10 @@
         ],
         "tags": [
           "admin-refunds"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "refunds:request"
         ]
       }
     },
@@ -2826,6 +3130,9 @@
         ],
         "tags": [
           "admin-refunds"
+        ],
+        "x-permissions": [
+          "transactions:read"
         ]
       }
     },
@@ -2837,6 +3144,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2871,6 +3187,10 @@
         ],
         "tags": [
           "admin-refunds"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "refunds:approve"
         ]
       }
     },
@@ -2916,6 +3236,9 @@
         ],
         "tags": [
           "admin-refunds"
+        ],
+        "x-permissions": [
+          "refunds:approve"
         ]
       }
     },
@@ -2945,6 +3268,9 @@
         ],
         "tags": [
           "admin-reports"
+        ],
+        "x-permissions": [
+          "reports:generate"
         ]
       }
     },
@@ -2973,6 +3299,9 @@
         ],
         "tags": [
           "admin-reports"
+        ],
+        "x-permissions": [
+          "reports:generate"
         ]
       }
     },
@@ -3073,6 +3402,9 @@
         ],
         "tags": [
           "admin-risk"
+        ],
+        "x-permissions": [
+          "risk:read"
         ]
       },
       "post": {
@@ -3100,7 +3432,11 @@
         ],
         "tags": [
           "admin-risk"
-        ]
+        ],
+        "x-permissions": [
+          "risk:action"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/risk-events/{id}": {
@@ -3128,6 +3464,9 @@
         ],
         "tags": [
           "admin-risk"
+        ],
+        "x-permissions": [
+          "risk:read"
         ]
       },
       "patch": {
@@ -3164,7 +3503,11 @@
         ],
         "tags": [
           "admin-risk"
-        ]
+        ],
+        "x-permissions": [
+          "risk:action"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/rounds/{id}/resume": {
@@ -3202,6 +3545,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "rounds:suspend"
         ]
       }
     },
@@ -3240,6 +3586,9 @@
         ],
         "tags": [
           "admin-groups"
+        ],
+        "x-permissions": [
+          "rounds:suspend"
         ]
       }
     },
@@ -3287,6 +3636,9 @@
         ],
         "tags": [
           "admin-subscriptions"
+        ],
+        "x-permissions": [
+          "subscriptions:manage"
         ]
       }
     },
@@ -3358,6 +3710,9 @@
         ],
         "tags": [
           "admin-payments"
+        ],
+        "x-permissions": [
+          "transactions:read"
         ]
       }
     },
@@ -3393,6 +3748,9 @@
         ],
         "tags": [
           "admin-payments"
+        ],
+        "x-permissions": [
+          "transactions:read"
         ]
       }
     },
@@ -3436,6 +3794,9 @@
         ],
         "tags": [
           "admin-payments"
+        ],
+        "x-permissions": [
+          "transactions:read_raw"
         ]
       }
     },
@@ -3513,6 +3874,9 @@
         ],
         "tags": [
           "admin-users"
+        ],
+        "x-permissions": [
+          "users:read"
         ]
       }
     },
@@ -3550,6 +3914,9 @@
         ],
         "tags": [
           "admin-users"
+        ],
+        "x-permissions": [
+          "users:read"
         ]
       }
     },
@@ -3588,7 +3955,11 @@
         ],
         "tags": [
           "admin-users"
-        ]
+        ],
+        "x-permissions": [
+          "users:suspend"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/users/{id}/roles": {
@@ -3599,6 +3970,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -3626,7 +4006,12 @@
         ],
         "tags": [
           "admin-users"
-        ]
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "roles:request_grant"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/users/{id}/suspend": {
@@ -3664,7 +4049,11 @@
         ],
         "tags": [
           "admin-users"
-        ]
+        ],
+        "x-permissions": [
+          "users:suspend"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/applications/{id}/approve": {
@@ -3675,6 +4064,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -3699,7 +4097,8 @@
         ],
         "tags": [
           "applications"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/applications/{id}/reject": {
@@ -3836,7 +4235,8 @@
         ],
         "tags": [
           "auth"
-        ]
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/auth/login": {
@@ -3946,7 +4346,8 @@
         ],
         "tags": [
           "auth"
-        ]
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/auth/pin/reset": {
@@ -4151,7 +4552,8 @@
         ],
         "tags": [
           "auth"
-        ]
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/auth/step-up": {
@@ -4232,6 +4634,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -4263,7 +4674,8 @@
         ],
         "tags": [
           "contributions"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/contribution-records/pending-attestation": {
@@ -4424,6 +4836,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -4455,7 +4876,8 @@
         ],
         "tags": [
           "contributions"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/contributions/{id}/pay": {
@@ -4466,6 +4888,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -4500,7 +4931,8 @@
         ],
         "tags": [
           "contributions"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/contributions/{id}/receipt": {
@@ -4775,7 +5207,17 @@
     "/api/v1/disputes": {
       "post": {
         "operationId": "Disputes_open",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4798,6 +5240,10 @@
         ],
         "tags": [
           "disputes"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "dispute:open"
         ]
       },
       "get": {
@@ -4854,6 +5300,9 @@
         ],
         "tags": [
           "disputes"
+        ],
+        "x-permissions": [
+          "dispute:open"
         ]
       }
     },
@@ -4882,6 +5331,9 @@
         ],
         "tags": [
           "disputes"
+        ],
+        "x-permissions": [
+          "dispute:open"
         ]
       }
     },
@@ -4920,6 +5372,9 @@
         ],
         "tags": [
           "disputes"
+        ],
+        "x-permissions": [
+          "dispute:open"
         ]
       }
     },
@@ -4958,6 +5413,9 @@
         ],
         "tags": [
           "disputes"
+        ],
+        "x-permissions": [
+          "dispute:open"
         ]
       }
     },
@@ -4986,13 +5444,26 @@
         ],
         "tags": [
           "disputes"
+        ],
+        "x-permissions": [
+          "dispute:open"
         ]
       }
     },
     "/api/v1/ekubs": {
       "post": {
         "operationId": "Ekubs_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -5022,6 +5493,10 @@
         ],
         "tags": [
           "ekubs"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "ekub:create"
         ]
       },
       "get": {
@@ -5201,6 +5676,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5222,7 +5706,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/ekubs/{id}/announcements": {
@@ -5334,6 +5819,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -5365,6 +5859,10 @@
         ],
         "tags": [
           "ekubs"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "application:submit"
         ]
       },
       "get": {
@@ -5449,6 +5947,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -5480,7 +5987,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/ekubs/{id}/contributions": {
@@ -5576,6 +6084,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5590,7 +6107,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/ekubs/{id}/invitations": {
@@ -5601,6 +6119,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -5635,7 +6162,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       },
       "get": {
         "operationId": "EkubMembers_invitationsList",
@@ -5782,6 +6310,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -5806,7 +6343,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/ekubs/{id}/members/me/confirm": {
@@ -5986,6 +6524,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -6017,7 +6564,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       },
       "get": {
         "operationId": "EkubMembers_ruleChangesList",
@@ -6228,7 +6776,17 @@
     "/api/v1/invitations/accept": {
       "post": {
         "operationId": "Invitations_accept",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -6258,6 +6816,10 @@
         ],
         "tags": [
           "invitations"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "invitation:accept"
         ]
       }
     },
@@ -6323,6 +6885,9 @@
         ],
         "tags": [
           "subscriptions"
+        ],
+        "x-permissions": [
+          "subscription:manage_own"
         ]
       }
     },
@@ -6358,6 +6923,9 @@
         ],
         "tags": [
           "subscriptions"
+        ],
+        "x-permissions": [
+          "subscription:manage_own"
         ]
       }
     },
@@ -6727,7 +7295,17 @@
     "/api/v1/payouts": {
       "post": {
         "operationId": "Payouts_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -6757,7 +7335,8 @@
         ],
         "tags": [
           "payouts"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/payouts/{id}": {
@@ -6841,6 +7420,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -6872,6 +7460,10 @@
         ],
         "tags": [
           "payouts"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "payout:confirm_receipt"
         ]
       }
     },
@@ -7021,6 +7613,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -7052,7 +7653,8 @@
         ],
         "tags": [
           "ekubs"
-        ]
+        ],
+        "x-idempotent": true
       }
     },
     "/api/v1/subscription-plans": {
@@ -7081,13 +7683,26 @@
         ],
         "tags": [
           "subscriptions"
+        ],
+        "x-permissions": [
+          "subscription:manage_own"
         ]
       }
     },
     "/api/v1/subscriptions": {
       "post": {
         "operationId": "Subscriptions_subscribe",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -7117,6 +7732,10 @@
         ],
         "tags": [
           "subscriptions"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "subscription:manage_own"
         ]
       }
     },
@@ -7143,6 +7762,9 @@
         ],
         "tags": [
           "subscriptions"
+        ],
+        "x-permissions": [
+          "subscription:manage_own"
         ]
       }
     },
@@ -7179,7 +7801,11 @@
         ],
         "tags": [
           "subscriptions"
-        ]
+        ],
+        "x-permissions": [
+          "subscription:manage_own"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/users/me": {
@@ -7322,7 +7948,8 @@
         ],
         "tags": [
           "users"
-        ]
+        ],
+        "x-step-up": true
       },
       "delete": {
         "operationId": "Users_cancelDeletion",
@@ -7432,7 +8059,17 @@
       },
       "post": {
         "operationId": "PayoutAccounts_add",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -7462,6 +8099,10 @@
         ],
         "tags": [
           "users"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "payout_account:manage_own"
         ]
       }
     },
@@ -7490,6 +8131,9 @@
         ],
         "tags": [
           "users"
+        ],
+        "x-permissions": [
+          "payout_account:manage_own"
         ]
       }
     },
@@ -7526,7 +8170,8 @@
         ],
         "tags": [
           "users"
-        ]
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/users/me/phone-change/confirm": {
@@ -7585,7 +8230,17 @@
       },
       "post": {
         "operationId": "Verification_submit",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -7615,6 +8270,10 @@
         ],
         "tags": [
           "users"
+        ],
+        "x-idempotent": true,
+        "x-permissions": [
+          "kyc:submit_own"
         ]
       }
     }
@@ -9995,6 +10654,31 @@
           "page"
         ]
       },
+      "DisputeNoteDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "PARTICIPANTS"
+            ]
+          },
+          "requestInfo": {
+            "type": "boolean",
+            "description": "Ask the parties for information (status AWAITING_INFO)"
+          }
+        },
+        "required": [
+          "body",
+          "visibility"
+        ]
+      },
       "DocumentTypeResponse": {
         "type": "object",
         "properties": {
@@ -11800,27 +12484,11 @@
       "NoteDto": {
         "type": "object",
         "properties": {
-          "body": {
+          "note": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 5000
-          },
-          "visibility": {
-            "type": "string",
-            "enum": [
-              "INTERNAL",
-              "PARTICIPANTS"
-            ]
-          },
-          "requestInfo": {
-            "type": "boolean",
-            "description": "Ask the parties for information (status AWAITING_INFO)"
+            "maxLength": 1000
           }
-        },
-        "required": [
-          "body",
-          "visibility"
-        ]
+        }
       },
       "NotificationView": {
         "type": "object",
@@ -12077,6 +12745,29 @@
           "category",
           "description"
         ]
+      },
+      "OpsDiagnosisDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000,
+            "description": "Diagnosis: why this is safe"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "OpsNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
       },
       "OrganizerReportDto": {
         "type": "object",
@@ -12503,6 +13194,25 @@
           "recipientConfirmedAt"
         ]
       },
+      "PayoutEligibilityCheckResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "passed",
+          "detail"
+        ]
+      },
       "PayoutEligibilityResponse": {
         "type": "object",
         "properties": {
@@ -12527,7 +13237,7 @@
           "checks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EligibilityCheckResponse"
+              "$ref": "#/components/schemas/PayoutEligibilityCheckResponse"
             }
           },
           "evaluatedAt": {
@@ -13676,8 +14386,7 @@
           "note": {
             "type": "string",
             "minLength": 5,
-            "maxLength": 1000,
-            "description": "Diagnosis: why this is safe"
+            "maxLength": 1000
           }
         },
         "required": [
@@ -14493,6 +15202,47 @@
           "email",
           "password",
           "totp"
+        ]
+      },
+      "StaffMeResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stepUpExpiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Until when sensitive actions need no new TOTP"
+          },
+          "sessionExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "email",
+          "roles",
+          "permissions",
+          "stepUpExpiresAt",
+          "sessionExpiresAt"
         ]
       },
       "StaffStepUpDto": {

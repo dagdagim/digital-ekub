@@ -7,3 +7,5 @@ apps/api/prisma/migrations
 docs
 .test-tmp
 apps/api/.secrets
+.next
+apps/admin/src/generated

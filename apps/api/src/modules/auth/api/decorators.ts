@@ -1,4 +1,5 @@
-import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+import { applyDecorators, createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+import { ApiExtension } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AppError } from '../../../common/errors/app-error';
 import type { Principal } from '../domain/principal';
@@ -16,13 +17,16 @@ export const Public = () => SetMetadata(IS_PUBLIC, true);
 export const Authenticated = () => SetMetadata(IS_AUTHENTICATED_ONLY, true);
 
 /** Platform permission(s) required (all of them). */
-export const RequirePermission = (...permissions: string[]) => SetMetadata(REQUIRED_PERMISSIONS, permissions);
+export const RequirePermission = (...permissions: string[]) =>
+  // Published as `x-permissions` so clients (admin portal) can hide what the caller may not do.
+  applyDecorators(SetMetadata(REQUIRED_PERMISSIONS, permissions), ApiExtension('x-permissions', permissions));
 
 /** Staff-only controller: requires an ADMIN-audience token. */
 export const AdminApi = () => SetMetadata(IS_ADMIN_API, true);
 
 /** Requires a recent PIN/TOTP confirmation on the current session. */
-export const RequireStepUp = () => SetMetadata(REQUIRES_STEP_UP, true);
+export const RequireStepUp = () =>
+  applyDecorators(SetMetadata(REQUIRES_STEP_UP, true), ApiExtension('x-step-up', true));
 
 export const CurrentPrincipal = createParamDecorator((_: unknown, ctx: ExecutionContext): Principal => {
   const req = ctx.switchToHttp().getRequest<Request & { principal?: Principal }>();

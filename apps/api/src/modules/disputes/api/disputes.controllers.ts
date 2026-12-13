@@ -181,7 +181,7 @@ class AssignDto {
   assigneeId?: string;
 }
 
-class NoteDto {
+class DisputeNoteDto {
   @ApiProperty({ minLength: 1, maxLength: 5000 })
   @IsString()
   @MinLength(1)
@@ -297,7 +297,7 @@ export class AdminDisputesController {
   addNote(
     @CurrentPrincipal() staff: Principal,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: NoteDto,
+    @Body() dto: DisputeNoteDto,
     @Req() req: Request,
   ) {
     return this.disputes.addNote(staff, id, dto, clientInfo(req));

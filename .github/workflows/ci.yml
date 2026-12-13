@@ -69,3 +69,12 @@ jobs:
           tags: digital-ekub-api:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Build admin portal image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          push: false
+          tags: digital-ekub-admin:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

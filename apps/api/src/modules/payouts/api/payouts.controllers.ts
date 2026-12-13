@@ -129,7 +129,7 @@ export class AdminPayoutsQuery extends PageQuery {
 
 // ---------------------------------------------------------------- responses
 
-export class EligibilityCheckResponse {
+export class PayoutEligibilityCheckResponse {
   @ApiProperty() code!: string;
   @ApiProperty() passed!: boolean;
   @ApiProperty() detail!: string;
@@ -145,7 +145,7 @@ export class PayoutEligibilityResponse {
   @ApiProperty() eligible!: boolean;
   @ApiProperty({ nullable: true, type: RecipientRef }) recipient!: RecipientRef | null;
   @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
-  @ApiProperty({ type: [EligibilityCheckResponse] }) checks!: EligibilityCheckResponse[];
+  @ApiProperty({ type: [PayoutEligibilityCheckResponse] }) checks!: PayoutEligibilityCheckResponse[];
   @ApiProperty() evaluatedAt!: Date;
 }
 

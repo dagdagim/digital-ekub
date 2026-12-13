@@ -1,4 +1,5 @@
 import {
+  applyDecorators,
   CallHandler,
   ExecutionContext,
   HttpException,
@@ -7,6 +8,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { ApiExtension, ApiHeader } from '@nestjs/swagger';
 import { IdempotencyKey, Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { from, lastValueFrom, Observable } from 'rxjs';
@@ -18,7 +20,16 @@ import type { Principal } from '../../modules/auth/domain/principal';
 
 const IDEMPOTENT = 'idempotent';
 /** Marks a money-moving or otherwise non-repeatable POST. Requires an Idempotency-Key header. */
-export const Idempotent = () => SetMetadata(IDEMPOTENT, true);
+export const Idempotent = () =>
+  applyDecorators(
+    SetMetadata(IDEMPOTENT, true),
+    ApiExtension('x-idempotent', true),
+    ApiHeader({
+      name: 'Idempotency-Key',
+      required: true,
+      description: '16–100 characters [A-Za-z0-9-]; reuse it when retrying',
+    }),
+  );
 
 const KEY_RE = /^[A-Za-z0-9-]{16,100}$/;
 const LOCK_SECONDS = 60;

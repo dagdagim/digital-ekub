@@ -13,6 +13,7 @@ import type { Principal } from '../domain/principal';
 import { clientAudit } from '../../../common/http/client-info';
 import { SecretHasher } from './pin.service';
 import { IssuedTokens, SessionService } from './session.service';
+import { PermissionService } from '../../access-control/application/permission.service';
 
 authenticator.options = { step: 30, window: 1, digits: 6 };
 
@@ -34,6 +35,7 @@ export class StaffAuthService {
     private readonly clock: Clock,
     private readonly config: AppConfigService,
     @Inject(REDIS_CACHE) private readonly redis: Redis,
+    private readonly permissions: PermissionService,
   ) {}
 
   async login(
@@ -85,6 +87,28 @@ export class StaffAuthService {
       });
       return tokens;
     });
+  }
+
+  async me(principal: Principal) {
+    const session = await this.prisma.session.findUniqueOrThrow({
+      where: { id: principal.sessionId },
+      select: { stepUpAt: true, absoluteExpiresAt: true, user: { select: { email: true } } },
+    });
+    const [roles, permissions] = await Promise.all([
+      this.permissions.roleKeysOf(principal.userId),
+      this.permissions.permissionsOf(principal.userId),
+    ]);
+    const stepUpExpiresAt = session.stepUpAt
+      ? addSeconds(session.stepUpAt, this.config.get('STEP_UP_TTL_SECONDS'))
+      : null;
+    return {
+      userId: principal.userId,
+      email: session.user.email ?? '',
+      roles,
+      permissions: [...permissions].sort(),
+      stepUpExpiresAt: stepUpExpiresAt && stepUpExpiresAt > this.clock.now() ? stepUpExpiresAt : null,
+      sessionExpiresAt: session.absoluteExpiresAt,
+    };
   }
 
   async stepUp(principal: Principal, totp: string, client: ClientInfo): Promise<{ stepUpExpiresAt: Date }> {

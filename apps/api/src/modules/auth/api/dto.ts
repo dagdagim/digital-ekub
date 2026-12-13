@@ -135,6 +135,16 @@ export class AuthResponse {
   @ApiProperty({ type: UserSummaryResponse }) user!: UserSummaryResponse;
 }
 
+export class StaffMeResponse {
+  @ApiProperty() userId!: string;
+  @ApiProperty() email!: string;
+  @ApiProperty({ type: [String] }) roles!: string[];
+  @ApiProperty({ type: [String] }) permissions!: string[];
+  @ApiProperty({ nullable: true, type: Date, description: 'Until when sensitive actions need no new TOTP' })
+  stepUpExpiresAt!: Date | null;
+  @ApiProperty() sessionExpiresAt!: Date;
+}
+
 export class StepUpResponse {
   @ApiProperty() stepUpExpiresAt!: Date;
 }

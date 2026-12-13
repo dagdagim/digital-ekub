@@ -60,7 +60,7 @@ class DeadLetterQuery extends PageQuery {
   financial?: boolean;
 }
 
-class NoteDto {
+class OpsNoteDto {
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
   @IsString()
@@ -68,7 +68,7 @@ class NoteDto {
   note?: string;
 }
 
-class RequiredNoteDto {
+class OpsDiagnosisDto {
   @ApiProperty({ minLength: 5, maxLength: 1000, description: 'Diagnosis: why this is safe' })
   @IsString()
   @MinLength(5)
@@ -124,7 +124,7 @@ export class AdminOperationsController {
   acknowledge(
     @CurrentPrincipal() staff: Principal,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: NoteDto,
+    @Body() dto: OpsNoteDto,
   ) {
     return this.alerts.acknowledge(staff, id, dto.note);
   }
@@ -135,7 +135,7 @@ export class AdminOperationsController {
   resolve(
     @CurrentPrincipal() staff: Principal,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: NoteDto,
+    @Body() dto: OpsNoteDto,
   ) {
     return this.alerts.resolve(staff, id, dto.note);
   }
@@ -161,7 +161,7 @@ export class AdminOperationsController {
   replay(
     @CurrentPrincipal() staff: Principal,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: RequiredNoteDto,
+    @Body() dto: OpsDiagnosisDto,
   ) {
     return this.deadLetters.replay(staff, id, dto.note);
   }
@@ -173,7 +173,7 @@ export class AdminOperationsController {
   discard(
     @CurrentPrincipal() staff: Principal,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: RequiredNoteDto,
+    @Body() dto: OpsDiagnosisDto,
   ) {
     return this.deadLetters.discard(staff, id, dto.note);
   }
@@ -211,7 +211,7 @@ export class AdminOperationsController {
   @RequireStepUp()
   @HttpCode(202)
   @ApiAcceptedResponse({ type: FireDrillResponse })
-  fireDrill(@CurrentPrincipal() staff: Principal, @Body() dto: NoteDto): Promise<FireDrillResponse> {
+  fireDrill(@CurrentPrincipal() staff: Principal, @Body() dto: OpsNoteDto): Promise<FireDrillResponse> {
     return this.drills.start(staff, dto.note);
   }
 }

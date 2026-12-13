@@ -1,0 +1,2843 @@
+{
+  "GET /api/v1/admin/approval-requests": {
+    "method": "GET",
+    "path": "/api/v1/admin/approval-requests",
+    "summary": null,
+    "description": null,
+    "tag": "admin-approvals",
+    "permissions": [
+      "approvals:decide"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED",
+            "EXPIRED",
+            "CANCELLED",
+            "EXECUTED"
+          ]
+        }
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "FEE_SCHEDULE_ACTIVATION",
+            "ROLE_GRANT",
+            "LEDGER_ADJUSTMENT",
+            "OBLIGATION_WAIVER",
+            "REFUND",
+            "SYSTEM_CONFIG_CHANGE",
+            "GROUP_TERMINATION"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/approval-requests/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/approval-requests/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-approvals",
+    "permissions": [
+      "approvals:decide"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/audit-logs": {
+    "method": "GET",
+    "path": "/api/v1/admin/audit-logs",
+    "summary": null,
+    "description": null,
+    "tag": "admin-audit",
+    "permissions": [
+      "audit:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "actorId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "actorType",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "CUSTOMER",
+            "STAFF",
+            "SYSTEM",
+            "PROVIDER"
+          ]
+        }
+      },
+      {
+        "name": "action",
+        "required": false,
+        "description": "Exact action, or a family ending in \".\" (e.g. \"payout.\")",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "resourceType",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "resourceId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "groupId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "from",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "to",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/audit/chain-status": {
+    "method": "GET",
+    "path": "/api/v1/admin/audit/chain-status",
+    "summary": null,
+    "description": null,
+    "tag": "admin-audit",
+    "permissions": [
+      "audit:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/auth/me": {
+    "method": "GET",
+    "path": "/api/v1/admin/auth/me",
+    "summary": null,
+    "description": null,
+    "tag": "admin-auth",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/config": {
+    "method": "GET",
+    "path": "/api/v1/admin/config",
+    "summary": null,
+    "description": null,
+    "tag": "admin-config",
+    "permissions": [
+      "config:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/disputes": {
+    "method": "GET",
+    "path": "/api/v1/admin/disputes",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "ASSIGNED",
+            "AWAITING_INFO",
+            "UNDER_REVIEW",
+            "ESCALATED",
+            "RESOLVED",
+            "REJECTED",
+            "CLOSED"
+          ]
+        }
+      },
+      {
+        "name": "priority",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "NORMAL",
+            "HIGH",
+            "URGENT"
+          ]
+        }
+      },
+      {
+        "name": "category",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "PAYMENT_NOT_RECORDED",
+            "INCORRECT_AMOUNT",
+            "PAYOUT_NOT_RECEIVED",
+            "UNAUTHORISED_TRANSACTION",
+            "ORGANIZER_MISCONDUCT",
+            "MEMBER_DEFAULT",
+            "REFUND_REQUEST",
+            "ACCOUNT_ACCESS",
+            "OTHER"
+          ]
+        }
+      },
+      {
+        "name": "assigneeId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "groupId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "overdue",
+        "required": false,
+        "description": "Only open disputes past their SLA",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/disputes/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/disputes/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/disputes/{id}/evidence/{evidenceId}/view-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/disputes/{id}/evidence/{evidenceId}/view-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id",
+      "evidenceId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/fee-schedules": {
+    "method": "GET",
+    "path": "/api/v1/admin/fee-schedules",
+    "summary": null,
+    "description": null,
+    "tag": "admin-fees",
+    "permissions": [
+      "fees:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/groups": {
+    "method": "GET",
+    "path": "/api/v1/admin/groups",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PENDING_REVIEW",
+            "RECRUITING",
+            "READY",
+            "ACTIVE",
+            "SUSPENDED",
+            "COMPLETED",
+            "CLOSED",
+            "CANCELLED",
+            "TERMINATED"
+          ]
+        }
+      },
+      {
+        "name": "visibility",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "PRIVATE",
+            "PUBLIC"
+          ]
+        }
+      },
+      {
+        "name": "verificationStatus",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "UNVERIFIED",
+            "PENDING",
+            "VERIFIED",
+            "REVOKED"
+          ]
+        }
+      },
+      {
+        "name": "q",
+        "required": false,
+        "description": null,
+        "schema": {
+          "maxLength": 120,
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/groups/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/groups/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/kyc/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/kyc/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:review"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/kyc/{id}/documents/{docId}/view-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/kyc/{id}/documents/{docId}/view-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:view_documents"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id",
+      "docId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/kyc/queue": {
+    "method": "GET",
+    "path": "/api/v1/admin/kyc/queue",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:review"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SUBMITTED",
+            "IN_REVIEW"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/ledger/accounts": {
+    "method": "GET",
+    "path": "/api/v1/admin/ledger/accounts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-ledger",
+    "permissions": [
+      "ledger:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "book",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "CUSTODY",
+            "TRACKING"
+          ]
+        }
+      },
+      {
+        "name": "codePrefix",
+        "required": false,
+        "description": "Account code prefix, e.g. CUSTODY:LIABILITY:GROUP_POOL",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/ledger/transactions/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/ledger/transactions/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-ledger",
+    "permissions": [
+      "ledger:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/ledger/trial-balance": {
+    "method": "GET",
+    "path": "/api/v1/admin/ledger/trial-balance",
+    "summary": null,
+    "description": null,
+    "tag": "admin-ledger",
+    "permissions": [
+      "ledger:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "book",
+        "required": true,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "CUSTODY",
+            "TRACKING"
+          ]
+        }
+      }
+    ],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/operations/alerts": {
+    "method": "GET",
+    "path": "/api/v1/admin/operations/alerts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "ACKNOWLEDGED",
+            "RESOLVED"
+          ]
+        }
+      },
+      {
+        "name": "severity",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        }
+      },
+      {
+        "name": "kind",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/operations/dead-letters": {
+    "method": "GET",
+    "path": "/api/v1/admin/operations/dead-letters",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "REPLAYED",
+            "DISCARDED"
+          ]
+        }
+      },
+      {
+        "name": "queue",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "notifications-critical",
+            "notifications",
+            "outbox",
+            "maintenance",
+            "files",
+            "rounds",
+            "payments",
+            "contributions",
+            "payouts",
+            "reconciliation",
+            "ledger-integrity",
+            "notification-delivery",
+            "ops",
+            "reports"
+          ]
+        }
+      },
+      {
+        "name": "financial",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/operations/dead-letters/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/operations/dead-letters/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/operations/queues": {
+    "method": "GET",
+    "path": "/api/v1/admin/operations/queues",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/payouts": {
+    "method": "GET",
+    "path": "/api/v1/admin/payouts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payouts",
+    "permissions": [
+      "payouts:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "CANCELLED",
+            "EXECUTING",
+            "COMPLETED",
+            "FAILED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/payouts/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/payouts/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payouts",
+    "permissions": [
+      "payouts:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/plans": {
+    "method": "GET",
+    "path": "/api/v1/admin/plans",
+    "summary": null,
+    "description": null,
+    "tag": "admin-subscriptions",
+    "permissions": [
+      "subscriptions:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/reconciliation/records": {
+    "method": "GET",
+    "path": "/api/v1/admin/reconciliation/records",
+    "summary": null,
+    "description": null,
+    "tag": "admin-reconciliation",
+    "permissions": [
+      "recon:run"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "runId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "name": "result",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "MATCHED",
+            "AMOUNT_MISMATCH",
+            "STATUS_MISMATCH",
+            "MISSING_INTERNAL",
+            "MISSING_AT_PROVIDER",
+            "DUPLICATE"
+          ]
+        }
+      },
+      {
+        "name": "resolution",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "UNRESOLVED",
+            "RESOLVED_NO_ACTION",
+            "RESOLVED_ADJUSTED",
+            "ESCALATED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/reconciliation/runs": {
+    "method": "GET",
+    "path": "/api/v1/admin/reconciliation/runs",
+    "summary": null,
+    "description": null,
+    "tag": "admin-reconciliation",
+    "permissions": [
+      "recon:run"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/refunds": {
+    "method": "GET",
+    "path": "/api/v1/admin/refunds",
+    "summary": null,
+    "description": null,
+    "tag": "admin-refunds",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "REQUESTED",
+            "UNDER_REVIEW",
+            "APPROVED",
+            "REJECTED",
+            "PROCESSING",
+            "COMPLETED",
+            "FAILED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/refunds/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/refunds/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-refunds",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/reports/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/reports/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-reports",
+    "permissions": [
+      "reports:generate"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/risk-events": {
+    "method": "GET",
+    "path": "/api/v1/admin/risk-events",
+    "summary": null,
+    "description": null,
+    "tag": "admin-risk",
+    "permissions": [
+      "risk:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "ACKNOWLEDGED",
+            "ACTIONED",
+            "DISMISSED"
+          ]
+        }
+      },
+      {
+        "name": "severity",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        }
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "groupId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "subjectUserId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "blocking",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/risk-events/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/risk-events/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-risk",
+    "permissions": [
+      "risk:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/subscriptions": {
+    "method": "GET",
+    "path": "/api/v1/admin/subscriptions",
+    "summary": null,
+    "description": null,
+    "tag": "admin-subscriptions",
+    "permissions": [
+      "subscriptions:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/transactions": {
+    "method": "GET",
+    "path": "/api/v1/admin/transactions",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payments",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "purpose",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "reference",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/transactions/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/transactions/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payments",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/transactions/{id}/webhooks/{webhookId}/raw": {
+    "method": "GET",
+    "path": "/api/v1/admin/transactions/{id}/webhooks/{webhookId}/raw",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payments",
+    "permissions": [
+      "transactions:read_raw"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id",
+      "webhookId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/users": {
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "summary": null,
+    "description": null,
+    "tag": "admin-users",
+    "permissions": [
+      "users:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "phone",
+        "required": false,
+        "description": "Exact phone number (any accepted format)",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "PENDING_VERIFICATION",
+            "ACTIVE",
+            "SUSPENDED",
+            "LOCKED",
+            "DELETION_REQUESTED",
+            "DELETED"
+          ]
+        }
+      },
+      {
+        "name": "kind",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "CUSTOMER",
+            "STAFF"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/users/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/users/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-users",
+    "permissions": [
+      "users:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [
+      {
+        "name": "unmask",
+        "required": false,
+        "description": "Return unmasked personal data (users:read_pii, audited)",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "paginated": false,
+    "body": null
+  },
+  "PATCH /api/v1/admin/risk-events/{id}": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/risk-events/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-risk",
+    "permissions": [
+      "risk:action"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACKNOWLEDGED",
+            "ACTIONED",
+            "DISMISSED"
+          ],
+          "description": "ACTIONED/DISMISSED release a hold"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "status",
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/approval-requests/{id}/decide": {
+    "method": "POST",
+    "path": "/api/v1/admin/approval-requests/{id}/decide",
+    "summary": null,
+    "description": null,
+    "tag": "admin-approvals",
+    "permissions": [
+      "approvals:decide"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    }
+  },
+  "POST /api/v1/admin/auth/logout": {
+    "method": "POST",
+    "path": "/api/v1/admin/auth/logout",
+    "summary": null,
+    "description": null,
+    "tag": "admin-auth",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/auth/step-up": {
+    "method": "POST",
+    "path": "/api/v1/admin/auth/step-up",
+    "summary": null,
+    "description": null,
+    "tag": "admin-auth",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "totp": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "totp"
+      ]
+    }
+  },
+  "POST /api/v1/admin/disputes/{id}/assign": {
+    "method": "POST",
+    "path": "/api/v1/admin/disputes/{id}/assign",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "assigneeId": {
+          "type": "string",
+          "description": "Defaults to the caller"
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/disputes/{id}/block-payout": {
+    "method": "POST",
+    "path": "/api/v1/admin/disputes/{id}/block-payout",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:block_payout"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "true blocks payouts of the group/round, false lifts the block"
+        }
+      },
+      "required": [
+        "reason",
+        "blocked"
+      ]
+    }
+  },
+  "POST /api/v1/admin/disputes/{id}/escalate": {
+    "method": "POST",
+    "path": "/api/v1/admin/disputes/{id}/escalate",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/disputes/{id}/notes": {
+    "method": "POST",
+    "path": "/api/v1/admin/disputes/{id}/notes",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "INTERNAL",
+            "PARTICIPANTS"
+          ]
+        },
+        "requestInfo": {
+          "type": "boolean",
+          "description": "Ask the parties for information (status AWAITING_INFO)"
+        }
+      },
+      "required": [
+        "body",
+        "visibility"
+      ]
+    }
+  },
+  "POST /api/v1/admin/disputes/{id}/resolve": {
+    "method": "POST",
+    "path": "/api/v1/admin/disputes/{id}/resolve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-disputes",
+    "permissions": [
+      "disputes:resolve"
+    ],
+    "stepUp": true,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "RESOLVED",
+            "REJECTED"
+          ]
+        },
+        "resolutionCode": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Shown to the parties",
+          "minLength": 10,
+          "maxLength": 5000
+        },
+        "refund": {
+          "type": "object",
+          "properties": {
+            "paymentId": {
+              "type": "string",
+              "description": "Defaults to the payment the dispute is about"
+            },
+            "amount": {
+              "type": "string"
+            },
+            "reasonCode": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "amount",
+            "reasonCode"
+          ],
+          "description": "Creates a refund request for a second approver"
+        },
+        "payoutAction": {
+          "type": "string",
+          "enum": [
+            "CONFIRM_PAID",
+            "VOID"
+          ],
+          "description": "For a disputed off-platform payout"
+        }
+      },
+      "required": [
+        "outcome",
+        "resolutionCode",
+        "summary"
+      ]
+    }
+  },
+  "POST /api/v1/admin/fee-schedules": {
+    "method": "POST",
+    "path": "/api/v1/admin/fee-schedules",
+    "summary": null,
+    "description": null,
+    "tag": "admin-fees",
+    "permissions": [
+      "fees:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SUBSCRIPTION",
+            "CONTRIBUTION_SERVICE_FEE",
+            "PAYOUT_SERVICE_FEE"
+          ]
+        },
+        "calculation": {
+          "type": "string",
+          "enum": [
+            "FIXED",
+            "BASIS_POINTS",
+            "FIXED_PLUS_BASIS_POINTS"
+          ]
+        },
+        "fixedAmount": {
+          "type": "string"
+        },
+        "basisPoints": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "minAmount": {
+          "type": "string"
+        },
+        "maxAmount": {
+          "type": "string"
+        },
+        "bearer": {
+          "type": "string",
+          "enum": [
+            "PAYER",
+            "RECIPIENT",
+            "PLATFORM"
+          ]
+        },
+        "disclosureText": {
+          "type": "object",
+          "properties": {
+            "am": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "am",
+            "en"
+          ]
+        },
+        "effectiveFrom": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "kind",
+        "calculation",
+        "bearer",
+        "disclosureText",
+        "effectiveFrom"
+      ]
+    }
+  },
+  "POST /api/v1/admin/fee-schedules/{id}/submit": {
+    "method": "POST",
+    "path": "/api/v1/admin/fee-schedules/{id}/submit",
+    "summary": null,
+    "description": null,
+    "tag": "admin-fees",
+    "permissions": [
+      "fees:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "legalApprovalRef": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Reference of the legal/regulatory sign-off"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "legalApprovalRef",
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/groups/{id}/resume": {
+    "method": "POST",
+    "path": "/api/v1/admin/groups/{id}/resume",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:suspend"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/groups/{id}/revoke-verification": {
+    "method": "POST",
+    "path": "/api/v1/admin/groups/{id}/revoke-verification",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:verify"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/groups/{id}/suspend": {
+    "method": "POST",
+    "path": "/api/v1/admin/groups/{id}/suspend",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:suspend"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/groups/{id}/verify": {
+    "method": "POST",
+    "path": "/api/v1/admin/groups/{id}/verify",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:verify"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/kyc/{id}/approve": {
+    "method": "POST",
+    "path": "/api/v1/admin/kyc/{id}/approve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:decide"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/kyc/{id}/claim": {
+    "method": "POST",
+    "path": "/api/v1/admin/kyc/{id}/claim",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:review"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/kyc/{id}/reject": {
+    "method": "POST",
+    "path": "/api/v1/admin/kyc/{id}/reject",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:decide"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string",
+          "enum": [
+            "DOCUMENT_UNREADABLE",
+            "DOCUMENT_EXPIRED",
+            "DOCUMENT_INVALID",
+            "NAME_MISMATCH",
+            "DOB_MISMATCH",
+            "SELFIE_MISMATCH",
+            "UNDERAGE",
+            "ADDITIONAL_DOCUMENT_NEEDED",
+            "OTHER"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "POST /api/v1/admin/kyc/{id}/request-info": {
+    "method": "POST",
+    "path": "/api/v1/admin/kyc/{id}/request-info",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:decide"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string",
+          "enum": [
+            "DOCUMENT_UNREADABLE",
+            "DOCUMENT_EXPIRED",
+            "DOCUMENT_INVALID",
+            "NAME_MISMATCH",
+            "DOB_MISMATCH",
+            "SELFIE_MISMATCH",
+            "UNDERAGE",
+            "ADDITIONAL_DOCUMENT_NEEDED",
+            "OTHER"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "POST /api/v1/admin/ledger/adjustments": {
+    "method": "POST",
+    "path": "/api/v1/admin/ledger/adjustments",
+    "summary": null,
+    "description": null,
+    "tag": "admin-ledger",
+    "permissions": [
+      "ledger:request_adjustment"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "book": {
+          "type": "string",
+          "enum": [
+            "CUSTODY",
+            "TRACKING"
+          ]
+        },
+        "groupId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountCode": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "DEBIT",
+                  "CREDIT"
+                ]
+              },
+              "amount": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "accountCode",
+              "direction",
+              "amount"
+            ]
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "book",
+        "description",
+        "lines",
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/ledger/integrity-check": {
+    "method": "POST",
+    "path": "/api/v1/admin/ledger/integrity-check",
+    "summary": null,
+    "description": null,
+    "tag": "admin-ledger",
+    "permissions": [
+      "recon:run"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/operations/alerts/{id}/acknowledge": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/alerts/{id}/acknowledge",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/operations/alerts/{id}/resolve": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/alerts/{id}/resolve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/operations/dead-letters/{id}/discard": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/dead-letters/{id}/discard",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:manage"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Diagnosis: why this is safe"
+        }
+      },
+      "required": [
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/operations/dead-letters/{id}/replay": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/dead-letters/{id}/replay",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:manage"
+    ],
+    "stepUp": true,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Diagnosis: why this is safe"
+        }
+      },
+      "required": [
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/operations/fire-drill": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/fire-drill",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:manage"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/operations/monitor/run": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/monitor/run",
+    "summary": null,
+    "description": null,
+    "tag": "admin-operations",
+    "permissions": [
+      "ops:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/payments/{id}/resolve": {
+    "method": "POST",
+    "path": "/api/v1/admin/payments/{id}/resolve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-ledger",
+    "permissions": [
+      "payments:resolve"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "FAIL",
+            "APPLY_SUSPENSE",
+            "REFUND_SUSPENSE"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "action",
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/payouts/{id}/approve": {
+    "method": "POST",
+    "path": "/api/v1/admin/payouts/{id}/approve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payouts",
+    "permissions": [
+      "payouts:approve"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/payouts/{id}/reject": {
+    "method": "POST",
+    "path": "/api/v1/admin/payouts/{id}/reject",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payouts",
+    "permissions": [
+      "payouts:approve"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/payouts/{id}/retry": {
+    "method": "POST",
+    "path": "/api/v1/admin/payouts/{id}/retry",
+    "summary": null,
+    "description": null,
+    "tag": "admin-payouts",
+    "permissions": [
+      "payouts:execute"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/plans": {
+    "method": "POST",
+    "path": "/api/v1/admin/plans",
+    "summary": null,
+    "description": null,
+    "tag": "admin-subscriptions",
+    "permissions": [
+      "subscriptions:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "FREE",
+            "PREMIUM",
+            "PROFESSIONAL",
+            "ENTERPRISE"
+          ]
+        },
+        "billingInterval": {
+          "type": "string",
+          "enum": [
+            "MONTHLY",
+            "QUARTERLY",
+            "YEARLY"
+          ]
+        },
+        "price": {
+          "type": "string"
+        },
+        "limits": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "tier",
+        "billingInterval",
+        "price",
+        "limits"
+      ]
+    }
+  },
+  "POST /api/v1/admin/reconciliation/records/{id}/resolve": {
+    "method": "POST",
+    "path": "/api/v1/admin/reconciliation/records/{id}/resolve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-reconciliation",
+    "permissions": [
+      "recon:resolve"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "NO_ACTION",
+            "ESCALATE",
+            "ADJUST"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "adjustment": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "string",
+              "enum": [
+                "CUSTODY",
+                "TRACKING"
+              ]
+            },
+            "groupId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "accountCode": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "DEBIT",
+                      "CREDIT"
+                    ]
+                  },
+                  "amount": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "accountCode",
+                  "direction",
+                  "amount"
+                ]
+              }
+            }
+          },
+          "required": [
+            "book",
+            "description",
+            "lines"
+          ]
+        }
+      },
+      "required": [
+        "resolution",
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/reconciliation/runs": {
+    "method": "POST",
+    "path": "/api/v1/admin/reconciliation/runs",
+    "summary": null,
+    "description": null,
+    "tag": "admin-reconciliation",
+    "permissions": [
+      "recon:run"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "providerCode": {
+          "type": "string"
+        },
+        "periodStart": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "periodEnd": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "providerCode",
+        "periodStart",
+        "periodEnd"
+      ]
+    }
+  },
+  "POST /api/v1/admin/refunds": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds",
+    "summary": null,
+    "description": null,
+    "tag": "admin-refunds",
+    "permissions": [
+      "refunds:request"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "paymentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "reasonCode": {
+          "type": "string"
+        },
+        "contributionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "disputeId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "paymentId",
+        "amount",
+        "reasonCode"
+      ]
+    }
+  },
+  "POST /api/v1/admin/refunds/{id}/approve": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds/{id}/approve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-refunds",
+    "permissions": [
+      "refunds:approve"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/refunds/{id}/reject": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds/{id}/reject",
+    "summary": null,
+    "description": null,
+    "tag": "admin-refunds",
+    "permissions": [
+      "refunds:approve"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "note"
+      ]
+    }
+  },
+  "POST /api/v1/admin/reports": {
+    "method": "POST",
+    "path": "/api/v1/admin/reports",
+    "summary": null,
+    "description": null,
+    "tag": "admin-reports",
+    "permissions": [
+      "reports:generate"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "TRANSACTIONS",
+            "PAYOUTS",
+            "DISPUTES",
+            "AUDIT_LOG",
+            "TRIAL_BALANCE"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "description": "Inclusive start (required except TRIAL_BALANCE)"
+        },
+        "to": {
+          "type": "string",
+          "description": "Exclusive end; for TRIAL_BALANCE the as-of instant"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "book": {
+          "type": "string",
+          "enum": [
+            "CUSTODY",
+            "TRACKING"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ]
+    }
+  },
+  "POST /api/v1/admin/risk-events": {
+    "method": "POST",
+    "path": "/api/v1/admin/risk-events",
+    "summary": null,
+    "description": null,
+    "tag": "admin-risk",
+    "permissions": [
+      "risk:action"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "subjectUserId": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "severity",
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/rounds/{id}/resume": {
+    "method": "POST",
+    "path": "/api/v1/admin/rounds/{id}/resume",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "rounds:suspend"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/rounds/{id}/suspend": {
+    "method": "POST",
+    "path": "/api/v1/admin/rounds/{id}/suspend",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "rounds:suspend"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/users/{id}/reinstate": {
+    "method": "POST",
+    "path": "/api/v1/admin/users/{id}/reinstate",
+    "summary": null,
+    "description": null,
+    "tag": "admin-users",
+    "permissions": [
+      "users:suspend"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "POST /api/v1/admin/users/{id}/roles": {
+    "method": "POST",
+    "path": "/api/v1/admin/users/{id}/roles",
+    "summary": null,
+    "description": null,
+    "tag": "admin-users",
+    "permissions": [
+      "roles:request_grant"
+    ],
+    "stepUp": true,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "roleKey": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "GRANT",
+            "REVOKE"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "roleKey",
+        "action",
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/users/{id}/suspend": {
+    "method": "POST",
+    "path": "/api/v1/admin/users/{id}/suspend",
+    "summary": null,
+    "description": null,
+    "tag": "admin-users",
+    "permissions": [
+      "users:suspend"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "PUT /api/v1/admin/config/{key}": {
+    "method": "PUT",
+    "path": "/api/v1/admin/config/{key}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-config",
+    "permissions": [
+      "config:request_change"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "key"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "object",
+          "description": "New value; validated against the key schema"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "expectedVersion": {
+          "type": "number",
+          "description": "Version read before the change (optimistic concurrency)"
+        }
+      },
+      "required": [
+        "value",
+        "reason"
+      ]
+    }
+  }
+}
