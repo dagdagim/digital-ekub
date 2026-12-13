@@ -418,5 +418,89 @@
   "INVOICE_NOT_PAYABLE": {
     "status": 409,
     "title": "Invoice is not payable"
+  },
+  "NOTIFICATION_PREFERENCE_LOCKED": {
+    "status": 422,
+    "title": "This notification channel cannot be turned off"
+  },
+  "DEVICE_REQUIRED": {
+    "status": 403,
+    "title": "This action needs a registered device session"
+  },
+  "DISPUTE_NOT_PARTY": {
+    "status": 403,
+    "title": "You are not a party to this item"
+  },
+  "DUPLICATE_OPEN_DISPUTE": {
+    "status": 409,
+    "title": "A dispute about this item is already open"
+  },
+  "DISPUTE_LIMIT_REACHED": {
+    "status": 429,
+    "title": "Too many open disputes"
+  },
+  "DISPUTE_STATE_INVALID": {
+    "status": 409,
+    "title": "Dispute is not in a state that allows this"
+  },
+  "DISPUTE_EVIDENCE_LIMIT": {
+    "status": 422,
+    "title": "A dispute holds at most 10 evidence files"
+  },
+  "DISPUTE_ACTION_INVALID": {
+    "status": 422,
+    "title": "This resolution action does not apply to the dispute"
+  },
+  "RISK_EVENT_STATE_INVALID": {
+    "status": 409,
+    "title": "Risk event is not in a state that allows this"
+  },
+  "USER_STATE_INVALID": {
+    "status": 409,
+    "title": "User is not in a state that allows this"
+  },
+  "ROLE_GRANT_INVALID": {
+    "status": 422,
+    "title": "Role grant is not valid"
+  },
+  "CONFIG_KEY_UNKNOWN": {
+    "status": 404,
+    "title": "Unknown configuration key"
+  },
+  "CONFIG_VALUE_INVALID": {
+    "status": 422,
+    "title": "Configuration value is invalid"
+  },
+  "CONFIG_VERSION_CONFLICT": {
+    "status": 412,
+    "title": "Configuration changed since it was read"
+  },
+  "CONFIG_CHANGE_PENDING": {
+    "status": 409,
+    "title": "A change to this key is already awaiting approval"
+  },
+  "ALERT_STATE_INVALID": {
+    "status": 409,
+    "title": "Alert is not in a state that allows this"
+  },
+  "DEAD_LETTER_STATE_INVALID": {
+    "status": 409,
+    "title": "Dead-letter job was already handled"
+  },
+  "DEAD_LETTER_NOT_REPLAYABLE": {
+    "status": 422,
+    "title": "This dead-letter job has no stored payload to replay"
+  },
+  "REPORT_TYPE_INVALID": {
+    "status": 422,
+    "title": "Report type not available here"
+  },
+  "REPORT_NOT_READY": {
+    "status": 409,
+    "title": "Report is not ready"
+  },
+  "PLAN_ENTITLEMENT_REQUIRED": {
+    "status": 403,
+    "title": "Your plan does not include this feature"
   }
 }

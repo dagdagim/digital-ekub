@@ -534,6 +534,69 @@ export class PayoutsService {
 
   // ---------------------------------------------------------------- internals
 
+  /**
+   * Staff decision on a disputed tracking payout (docs/07 §5, disputes): CONFIRM_PAID when the
+   * evidence shows the organizer paid the recipient off-platform, VOID when it did not happen.
+   * Runs inside the dispute-resolution transaction.
+   */
+  async resolveTrackingDispute(
+    tx: Tx,
+    payoutId: string,
+    action: 'CONFIRM_PAID' | 'VOID',
+    staffId: string,
+  ): Promise<void> {
+    const found = await tx.payout.findUnique({ where: { id: payoutId }, select: { payoutRequestId: true } });
+    if (!found) throw new AppError('NOT_FOUND');
+    const head = await tx.payoutRequest.findUniqueOrThrow({ where: { id: found.payoutRequestId } });
+    await lockGroupRow(tx, head.groupId);
+    const req = await this.records.lockRequest(tx, head.id);
+    const payout = await this.records.lockPayout(tx, payoutId);
+    if (
+      payout.status !== 'NEEDS_REVIEW' ||
+      payout.failureCode !== 'RECIPIENT_DISPUTED' ||
+      req.status !== 'EXECUTING'
+    ) {
+      throw new AppError('DISPUTE_ACTION_INVALID', 'The payout is not a disputed off-platform payout');
+    }
+    const now = this.clock.now();
+    if (action === 'CONFIRM_PAID') {
+      const posted = await this.ledger.post(
+        tx,
+        offplatformPayout({
+          payoutId: payout.id,
+          groupId: req.groupId,
+          amount: Money.ofSantim(payout.amount),
+        }),
+        { type: 'STAFF', id: staffId },
+      );
+      await this.records.movePayout(tx, payout, 'CONFIRMED', {
+        confirmedAt: now,
+        settleLedgerTxnId: posted.id,
+      });
+      await this.records.moveRequest(tx, req, 'COMPLETED');
+      await this.rounds.completeById(tx, req.roundId);
+    } else {
+      await this.records.movePayout(tx, payout, 'FAILED', { failedAt: now, failureCode: 'DISPUTE_VOIDED' });
+      await this.records.moveRequest(tx, req, 'FAILED');
+      await this.rounds.backToPending(tx, req.roundId);
+    }
+    await this.outbox.add(tx, {
+      aggregateType: 'payout',
+      aggregateId: payout.id,
+      eventType: action === 'CONFIRM_PAID' ? 'payout.confirmed' : 'payout.failed',
+      payload: { payoutRequestId: req.id, groupId: req.groupId, roundId: req.roundId, via: 'DISPUTE' },
+    });
+    await this.audit.record(tx, {
+      actorType: 'STAFF',
+      actorId: staffId,
+      action: action === 'CONFIRM_PAID' ? 'payout.dispute_confirmed_paid' : 'payout.dispute_voided',
+      resourceType: 'payout',
+      resourceId: payout.id,
+      groupId: req.groupId,
+      outcome: 'SUCCESS',
+    });
+  }
+
   private async lockForDecision(tx: Tx, requestId: string): Promise<PayoutRequest> {
     const found = await tx.payoutRequest.findUnique({ where: { id: requestId } });
     if (!found) throw new AppError('NOT_FOUND');
@@ -595,10 +658,15 @@ export class PayoutsService {
   ) {
     let code = 'DSP-';
     for (let i = 0; i < 8; i++) code += DISPUTE_ALPHABET[randomInt(DISPUTE_ALPHABET.length)];
-    return tx.dispute.create({
+    const group = await tx.ekubGroup.findUniqueOrThrow({
+      where: { id: d.groupId },
+      select: { organizerId: true },
+    });
+    const dispute = await tx.dispute.create({
       data: {
         referenceCode: code,
         raisedById: d.raisedById,
+        respondentId: group.organizerId !== d.raisedById ? group.organizerId : null,
         groupId: d.groupId,
         roundId: d.roundId,
         payoutId: d.payoutId,
@@ -608,6 +676,13 @@ export class PayoutsService {
         slaDueAt: addHours(this.clock.now(), DISPUTE_SLA_HOURS),
       },
     });
+    await this.outbox.add(tx, {
+      aggregateType: 'dispute',
+      aggregateId: dispute.id,
+      eventType: 'dispute.opened',
+      payload: { groupId: d.groupId, category: d.category, source: 'PAYOUT_RECEIPT' },
+    });
+    return dispute;
   }
 
   private load(requestId: string): Promise<RequestRow> {

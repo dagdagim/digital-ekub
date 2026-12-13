@@ -1,9 +1,5 @@
-import { Processor } from '@nestjs/bullmq';
-import { GracefulWorkerHost } from '../../../common/queue/graceful-worker-host';
-import { Logger } from '@nestjs/common';
-import { Job } from 'bullmq';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../common/persistence/prisma.service';
-import { Queues } from '../../../common/queue/queues';
 import { CriticalTemplateKey } from '../domain/sms-templates';
 import { CriticalSmsService } from '../application/critical-sms.service';
 
@@ -23,21 +19,21 @@ const ALLOWED: ReadonlySet<CriticalTemplateKey> = new Set([
   'SECURITY_PAYOUT_ACCOUNT_ADDED',
 ]);
 
-/** Consumes `security.alert` outbox events and sends an SMS to the account's phone. */
-@Processor(Queues.NOTIFICATIONS, { concurrency: 20 })
-export class SecurityAlertHandler extends GracefulWorkerHost {
+/**
+ * Sends the SMS for a `security.alert` outbox event on the critical queue. Called by
+ * NotificationEventsProcessor, which also creates the push and in-app notifications.
+ */
+@Injectable()
+export class SecurityAlertHandler {
   private readonly logger = new Logger('SecurityAlert');
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly sms: CriticalSmsService,
-  ) {
-    super();
-  }
+  ) {}
 
-  async process(job: Job<{ eventId: string; payload: SecurityAlertPayload }>): Promise<void> {
-    if (job.name !== 'security.alert') return;
-    const { userId, template, toPhone } = job.data.payload;
+  async handle(eventId: string, payload: SecurityAlertPayload): Promise<void> {
+    const { userId, template, toPhone } = payload;
     if (!ALLOWED.has(template)) {
       this.logger.warn({ template }, 'unknown security template ignored');
       return;
@@ -48,9 +44,6 @@ export class SecurityAlertHandler extends GracefulWorkerHost {
     });
     const to = toPhone ?? user?.phoneE164;
     if (!user || !to) return;
-    await this.sms.enqueue(
-      { to, template, locale: user.preferredLocale, vars: {} },
-      `security-${job.data.eventId}`,
-    );
+    await this.sms.enqueue({ to, template, locale: user.preferredLocale, vars: {} }, `security-${eventId}`);
   }
 }

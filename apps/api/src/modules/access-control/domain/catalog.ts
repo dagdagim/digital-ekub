@@ -101,6 +101,12 @@ export const PERMISSIONS = [
   },
   { key: 'audit:read', description: 'Read audit logs' },
   { key: 'reports:generate', description: 'Generate operational reports' },
+  { key: 'ops:read', description: 'Read operational alerts, dead letters and queue health' },
+  {
+    key: 'ops:manage',
+    description: 'Acknowledge alerts, replay or discard dead letters, run fire drills',
+    requiresStepUp: true,
+  },
 ] as const satisfies readonly PermissionDef[];
 
 export type PermissionKey = (typeof PERMISSIONS)[number]['key'];
@@ -207,6 +213,8 @@ export const ROLES: RoleDef[] = [
       'subscriptions:manage',
       'audit:read',
       'reports:generate',
+      'ops:read',
+      'ops:manage',
     ],
   },
   {
@@ -246,6 +254,7 @@ export const ROLES: RoleDef[] = [
       'config:read',
       'audit:read',
       'reports:generate',
+      'ops:read',
     ],
   },
   {
@@ -258,6 +267,7 @@ export const ROLES: RoleDef[] = [
       'users:suspend',
       'roles:request_grant',
       'roles:approve',
+      'approvals:decide',
       'groups:read',
       'groups:suspend',
       'fees:manage',
@@ -267,6 +277,9 @@ export const ROLES: RoleDef[] = [
       'config:approve_change',
       'audit:read',
       'reports:generate',
+      'risk:read',
+      'ops:read',
+      'ops:manage',
     ],
   },
 ];

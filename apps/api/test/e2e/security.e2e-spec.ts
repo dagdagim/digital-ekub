@@ -1,5 +1,5 @@
 /**
- * SEC-01 (every route through Phase 4), SEC-02, SEC-03, SEC-06 — docs/13 §8.
+ * SEC-01 (every route through Phase 5), SEC-02, SEC-03, SEC-06 — docs/13 §8.
  */
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
@@ -205,6 +205,65 @@ const EXPECTED: Record<string, RouteSpec> = {
   'POST /subscriptions/me/cancel': { access: 'perm:subscription:manage_own', stepUp: true },
   'GET /invoices': { access: 'perm:subscription:manage_own' },
   'GET /invoices/:id': { access: 'perm:subscription:manage_own' },
+  // Phase 5 — notifications
+  'GET /notifications': { access: 'authenticated' },
+  'POST /notifications/read-all': { access: 'authenticated' },
+  'POST /notifications/:id/read': { access: 'authenticated' },
+  'GET /users/me/notification-preferences': { access: 'authenticated' },
+  'PUT /users/me/notification-preferences': { access: 'authenticated' },
+  'PUT /devices/current/push-token': { access: 'authenticated' },
+  // Phase 5 — disputes
+  'POST /disputes': { access: 'perm:dispute:open' },
+  'GET /disputes': { access: 'perm:dispute:open' },
+  'GET /disputes/:id': { access: 'perm:dispute:open' },
+  'POST /disputes/:id/evidence': { access: 'perm:dispute:open' },
+  'POST /disputes/:id/messages': { access: 'perm:dispute:open' },
+  'POST /disputes/:id/withdraw': { access: 'perm:dispute:open' },
+  'GET /admin/disputes': { access: 'perm:disputes:read', admin: true },
+  'GET /admin/disputes/:id': { access: 'perm:disputes:read', admin: true },
+  'GET /admin/disputes/:id/evidence/:evidenceId/view-url': { access: 'perm:disputes:read', admin: true },
+  'POST /admin/disputes/:id/assign': { access: 'perm:disputes:manage', admin: true },
+  'POST /admin/disputes/:id/notes': { access: 'perm:disputes:manage', admin: true },
+  'POST /admin/disputes/:id/escalate': { access: 'perm:disputes:manage', admin: true },
+  'POST /admin/disputes/:id/resolve': { access: 'perm:disputes:resolve', admin: true, stepUp: true },
+  'POST /admin/disputes/:id/block-payout': {
+    access: 'perm:disputes:block_payout',
+    admin: true,
+    stepUp: true,
+  },
+  // Phase 5 — risk
+  'GET /admin/risk-events': { access: 'perm:risk:read', admin: true },
+  'GET /admin/risk-events/:id': { access: 'perm:risk:read', admin: true },
+  'POST /admin/risk-events': { access: 'perm:risk:action', admin: true, stepUp: true },
+  'PATCH /admin/risk-events/:id': { access: 'perm:risk:action', admin: true, stepUp: true },
+  // Phase 5 — operations
+  'GET /admin/operations/alerts': { access: 'perm:ops:read', admin: true },
+  'POST /admin/operations/alerts/:id/acknowledge': { access: 'perm:ops:manage', admin: true },
+  'POST /admin/operations/alerts/:id/resolve': { access: 'perm:ops:manage', admin: true },
+  'GET /admin/operations/dead-letters': { access: 'perm:ops:read', admin: true },
+  'GET /admin/operations/dead-letters/:id': { access: 'perm:ops:read', admin: true },
+  'POST /admin/operations/dead-letters/:id/replay': { access: 'perm:ops:manage', admin: true, stepUp: true },
+  'POST /admin/operations/dead-letters/:id/discard': { access: 'perm:ops:manage', admin: true, stepUp: true },
+  'GET /admin/operations/queues': { access: 'perm:ops:read', admin: true },
+  'POST /admin/operations/monitor/run': { access: 'perm:ops:manage', admin: true },
+  'POST /admin/operations/fire-drill': { access: 'perm:ops:manage', admin: true, stepUp: true },
+  // Phase 5 — administration
+  'GET /admin/users': { access: 'perm:users:read', admin: true },
+  'GET /admin/users/:id': { access: 'perm:users:read', admin: true },
+  'POST /admin/users/:id/suspend': { access: 'perm:users:suspend', admin: true, stepUp: true },
+  'POST /admin/users/:id/reinstate': { access: 'perm:users:suspend', admin: true, stepUp: true },
+  'POST /admin/users/:id/roles': { access: 'perm:roles:request_grant', admin: true, stepUp: true },
+  'GET /admin/config': { access: 'perm:config:read', admin: true },
+  'PUT /admin/config/:key': { access: 'perm:config:request_change', admin: true, stepUp: true },
+  'GET /admin/audit-logs': { access: 'perm:audit:read', admin: true },
+  'POST /admin/reports': { access: 'perm:reports:generate', admin: true },
+  'GET /admin/reports/:id': { access: 'perm:reports:generate', admin: true },
+  // Phase 5 — organizer
+  'GET /organizer/dashboard': { access: 'authenticated' },
+  'GET /organizer/ekubs/:id/outstanding': { access: 'authenticated' },
+  'GET /organizer/ekubs/:id/activity': { access: 'authenticated' },
+  'POST /organizer/ekubs/:id/reports': { access: 'authenticated' },
+  'GET /organizer/reports/:id': { access: 'authenticated' },
   'GET /dev/sms-sink': { access: 'public' }, // non-production, sink only
 };
 

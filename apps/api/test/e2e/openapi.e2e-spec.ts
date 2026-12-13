@@ -43,7 +43,7 @@ function check(file: string, generated: string): void {
 
 it('openapi.v1.json matches the code', () => {
   const doc = buildOpenApiDocument(t.app);
-  expect(Object.keys(doc.paths).some((p) => p.startsWith('/api/v1/dev'))).toBe(false);
+  expect(Object.keys(doc.paths).some((p) => p.startsWith('/api/v1/dev/'))).toBe(false);
   check(OPENAPI_FILE, JSON.stringify(doc, null, 2) + '\n');
 });
 

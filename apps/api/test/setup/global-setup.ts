@@ -69,6 +69,9 @@ export default async function globalSetup(): Promise<void> {
     FIELD_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
     ADMIN_ROUTES_ENABLED: 'true',
     SMS_PROVIDER: 'sink',
+    PUSH_PROVIDER: 'sink',
+    // Deterministic delivery in tests; quiet hours are covered by unit tests.
+    NOTIFICATION_QUIET_HOURS: '',
     // No MinIO/ClamAV in tests: in-memory storage and the EICAR signature scanner (test-only).
     STORAGE_DRIVER: 'memory',
     MALWARE_SCANNER: 'signature',

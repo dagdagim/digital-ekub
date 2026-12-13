@@ -482,6 +482,12 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
           ? { status: 'CANCELLED', cancelledAt: s.cancelledAt ?? now }
           : { status: 'EXPIRED' },
       });
+      await this.outbox.add(tx, {
+        aggregateType: 'subscription',
+        aggregateId: s.id,
+        eventType: 'subscription.expired',
+        payload: { subscriptionId: s.id, userId, cancelled: s.cancelAtPeriodEnd },
+      });
     }
   }
 

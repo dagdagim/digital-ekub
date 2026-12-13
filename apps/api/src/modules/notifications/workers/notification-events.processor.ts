@@ -1,0 +1,518 @@
+import { InjectQueue, Processor } from '@nestjs/bullmq';
+import { Logger, OnModuleInit } from '@nestjs/common';
+import { Job, Queue } from 'bullmq';
+import { PrismaService } from '../../../common/persistence/prisma.service';
+import { GracefulWorkerHost } from '../../../common/queue/graceful-worker-host';
+import { Queues } from '../../../common/queue/queues';
+import { NotificationsService } from '../application/notifications.service';
+import { ReminderPlanner } from '../application/reminder-planner';
+import type { TemplateKey } from '../domain/catalog';
+import { formatAmount, formatDate } from '../domain/schedule';
+import { SecurityAlertHandler, SecurityAlertPayload } from './security-alert.handler';
+
+export interface OutboxJob {
+  eventId: string;
+  aggregateType: string;
+  aggregateId: string;
+  payload: Record<string, unknown>;
+  occurredAt: string;
+}
+
+const LIVE_MEMBER = ['CONFIRMED', 'ACTIVE'] as const;
+
+const SECURITY_TEMPLATES: Record<string, TemplateKey> = {
+  SECURITY_NEW_DEVICE: 'SECURITY_NEW_DEVICE',
+  SECURITY_ACCOUNT_LOCKED: 'SECURITY_ACCOUNT_LOCKED',
+  SECURITY_PIN_CHANGED: 'SECURITY_PIN_CHANGED',
+  SECURITY_SESSION_REUSE: 'SECURITY_SESSION_REUSE',
+  SECURITY_PHONE_CHANGED: 'SECURITY_PHONE_CHANGED',
+  SECURITY_PAYOUT_ACCOUNT_ADDED: 'SECURITY_PAYOUT_ACCOUNT_ADDED',
+};
+
+const GROUP_STATUS_TEMPLATES: Record<string, TemplateKey> = {
+  'group.active': 'GROUP_ACTIVATED',
+  'group.suspended': 'GROUP_SUSPENDED',
+  'group.completed': 'GROUP_COMPLETED',
+  'group.cancelled': 'GROUP_CANCELLED',
+};
+
+const PAYOUT_TEMPLATES: Record<string, { template: TemplateKey; recipient: boolean; organizer: boolean }> = {
+  'payout.requested': { template: 'PAYOUT_REQUESTED', recipient: true, organizer: false },
+  'payout.awaiting_recipient_confirmation': {
+    template: 'PAYOUT_CONFIRM_RECEIPT',
+    recipient: true,
+    organizer: false,
+  },
+  'payout.submitted': { template: 'PAYOUT_SENT', recipient: true, organizer: false },
+  'payout.confirmed': { template: 'PAYOUT_CONFIRMED', recipient: true, organizer: true },
+  'payout.failed': { template: 'PAYOUT_FAILED', recipient: true, organizer: true },
+  'payout.rejected': { template: 'PAYOUT_REJECTED', recipient: true, organizer: true },
+  'payout.needs_review': { template: 'PAYOUT_UNDER_REVIEW', recipient: true, organizer: true },
+};
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+
+/**
+ * The `notifications` queue (docs/12 §3): maps outbox events to recipients and templates
+ * (docs/12 §5.2) and runs the reminder planner and dispatch sweep. Events without a mapping are
+ * ignored. Dedupe keys derive from the event id, so a replayed event never notifies twice.
+ */
+@Processor(Queues.NOTIFICATIONS, { concurrency: 20 })
+export class NotificationEventsProcessor extends GracefulWorkerHost implements OnModuleInit {
+  private readonly logger = new Logger('NotificationEvents');
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+    private readonly reminders: ReminderPlanner,
+    private readonly security: SecurityAlertHandler,
+    @InjectQueue(Queues.NOTIFICATIONS) private readonly queue: Queue,
+  ) {
+    super();
+  }
+
+  async onModuleInit(): Promise<void> {
+    await this.queue.upsertJobScheduler(
+      'reminder-planner',
+      { every: 15 * 60_000 },
+      { name: 'reminder-planner' },
+    );
+    await this.queue.upsertJobScheduler('dispatch-sweep', { every: 60_000 }, { name: 'dispatch-sweep' });
+    await this.queue.upsertJobScheduler(
+      'subscription-expiring',
+      { every: 60 * 60_000 },
+      { name: 'subscription-expiring' },
+    );
+  }
+
+  async process(job: Job<OutboxJob>): Promise<unknown> {
+    switch (job.name) {
+      case 'reminder-planner':
+        return { reminders: await this.reminders.planContributionReminders() };
+      case 'dispatch-sweep':
+        return { requeued: await this.notifications.sweepDue() };
+      case 'subscription-expiring':
+        return { reminders: await this.reminders.planSubscriptionReminders() };
+      default:
+        return { notified: await this.handleEvent(job.name, job.data) };
+    }
+  }
+
+  /** Public for tests: maps one outbox event to notifications. */
+  async handleEvent(type: string, e: OutboxJob): Promise<number> {
+    const p = e.payload ?? {};
+    if (type === 'security.alert') {
+      await this.security.handle(e.eventId, p as unknown as SecurityAlertPayload);
+      const template = SECURITY_TEMPLATES[str(p.template) ?? ''];
+      // An alert to the old number during a phone change is SMS-only.
+      if (!template || p.toPhone) return 0;
+      return this.notifications.notify({
+        userId: str(p.userId)!,
+        template,
+        dedupeKey: `security:${e.eventId}`,
+      });
+    }
+    if (type.startsWith('kyc.')) {
+      const template = (
+        {
+          'kyc.approved': 'KYC_APPROVED',
+          'kyc.rejected': 'KYC_REJECTED',
+          'kyc.info_requested': 'KYC_INFO_REQUESTED',
+        } as Record<string, TemplateKey>
+      )[type];
+      if (!template || !str(p.userId)) return 0;
+      return this.notifications.notify({ userId: str(p.userId)!, template, dedupeKey: `kyc:${e.eventId}` });
+    }
+    if (type.startsWith('membership.')) return this.membership(type, e);
+    if (type.startsWith('group.')) return this.group(type, e);
+    if (type === 'round.opened') return this.roundOpened(e);
+    if (type.startsWith('contribution.')) return this.contribution(type, e);
+    if (type === 'obligation.overdue' || type === 'obligation.defaulted') return this.obligation(type, e);
+    if (type.startsWith('payout.')) return this.payout(type, e);
+    if (type === 'refund.completed') return this.refund(e);
+    if (type.startsWith('subscription.')) return this.subscription(type, e);
+    if (type.startsWith('dispute.')) return this.dispute(type, e);
+    return 0;
+  }
+
+  // ---------------------------------------------------------------- handlers
+
+  private async membership(type: string, e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    const groupId = str(p.groupId);
+    if (!groupId) return 0;
+    const groupName = await this.groupName(groupId);
+    const vars = () => ({ groupName });
+    const userId = str(p.applicantId) ?? str(p.userId);
+    switch (type) {
+      case 'membership.applied': {
+        let n = await this.notifications.notifyMany(await this.organizers(groupId), (uid) => ({
+          userId: uid,
+          template: 'APPLICATION_RECEIVED',
+          vars,
+          dedupeKey: `app-received:${e.eventId}:${uid}`,
+        }));
+        if (p.waitlisted === true && userId) {
+          n += await this.notifications.notify({
+            userId,
+            template: 'APPLICATION_WAITLISTED',
+            vars,
+            dedupeKey: `app-waitlisted:${e.eventId}`,
+          });
+        }
+        return n;
+      }
+      case 'membership.approved':
+        return userId
+          ? this.notifications.notify({
+              userId,
+              template: 'APPLICATION_APPROVED',
+              vars,
+              dedupeKey: `app:${e.eventId}`,
+            })
+          : 0;
+      case 'membership.rejected':
+        return userId
+          ? this.notifications.notify({
+              userId,
+              template: 'APPLICATION_REJECTED',
+              vars,
+              dedupeKey: `app:${e.eventId}`,
+            })
+          : 0;
+      case 'membership.waitlist_offered':
+        return userId
+          ? this.notifications.notify({
+              userId,
+              template: 'WAITLIST_OFFER',
+              vars,
+              dedupeKey: `waitlist:${e.eventId}`,
+            })
+          : 0;
+      default:
+        return 0;
+    }
+  }
+
+  private async group(type: string, e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    if (type === 'group.rule_change_proposed' || type === 'group.rule_change_applied') {
+      const proposal = await this.prisma.ruleChangeProposal.findUnique({
+        where: { id: str(p.proposalId) ?? '' },
+        select: { groupId: true, proposedById: true },
+      });
+      if (!proposal) return 0;
+      const groupName = await this.groupName(proposal.groupId);
+      const members = await this.members(proposal.groupId);
+      const template: TemplateKey =
+        type === 'group.rule_change_proposed' ? 'RULE_CHANGE_PROPOSED' : 'RULE_CHANGE_APPLIED';
+      return this.notifications.notifyMany(
+        members.filter((m) => type !== 'group.rule_change_proposed' || m !== proposal.proposedById),
+        (uid) => ({
+          userId: uid,
+          template,
+          vars: () => ({ groupName }),
+          dedupeKey: `${type}:${e.eventId}:${uid}`,
+        }),
+      );
+    }
+    const groupId = str(p.groupId) ?? e.aggregateId;
+    if (type === 'group.announcement_posted') {
+      const a = await this.prisma.announcement.findUnique({
+        where: { id: str(p.announcementId) ?? '' },
+        select: { authorId: true },
+      });
+      const groupName = await this.groupName(groupId);
+      return this.notifications.notifyMany(
+        (await this.members(groupId)).filter((m) => m !== a?.authorId),
+        (uid) => ({
+          userId: uid,
+          template: 'ANNOUNCEMENT_POSTED',
+          vars: () => ({ groupName }),
+          dedupeKey: `announcement:${e.eventId}:${uid}`,
+        }),
+      );
+    }
+    const template = GROUP_STATUS_TEMPLATES[type];
+    if (!template) return 0;
+    const groupName = await this.groupName(groupId);
+    const audience =
+      type === 'group.cancelled'
+        ? await this.memberships(groupId, [
+            'PENDING_CONFIRMATION',
+            'CONFIRMED',
+            'ACTIVE',
+            'EXITED',
+            'REMOVED',
+          ])
+        : await this.memberships(groupId, ['CONFIRMED', 'ACTIVE', 'SUSPENDED', 'COMPLETED']);
+    return this.notifications.notifyMany(audience, (uid) => ({
+      userId: uid,
+      template,
+      vars: () => ({ groupName }),
+      dedupeKey: `${type}:${e.eventId}:${uid}`,
+    }));
+  }
+
+  private async roundOpened(e: OutboxJob): Promise<number> {
+    const round = await this.prisma.round.findUnique({
+      where: { id: e.aggregateId },
+      include: {
+        group: { select: { name: true } },
+        obligations: { select: { amountDue: true, membership: { select: { userId: true } } } },
+      },
+    });
+    if (!round) return 0;
+    let n = 0;
+    for (const o of round.obligations) {
+      n += await this.notifications.notify({
+        userId: o.membership.userId,
+        template: 'ROUND_OPENED',
+        vars: (locale) => ({
+          groupName: round.group.name,
+          roundNumber: String(round.roundNumber),
+          amount: formatAmount(o.amountDue),
+          dueDate: formatDate(round.contributionDeadline, locale),
+        }),
+        dedupeKey: `round-opened:${round.id}:${o.membership.userId}`,
+      });
+    }
+    return n;
+  }
+
+  private async contribution(type: string, e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    if (type === 'contribution.payment_failed') {
+      const payment = await this.prisma.paymentTransaction.findUnique({
+        where: { id: str(p.paymentId) ?? '' },
+        select: { amount: true, payerUserId: true },
+      });
+      if (!payment?.payerUserId) return 0;
+      const groupName = await this.groupName(str(p.groupId)!);
+      return this.notifications.notify({
+        userId: payment.payerUserId,
+        template: 'PAYMENT_FAILED',
+        vars: () => ({ groupName, amount: formatAmount(payment.amount) }),
+        dedupeKey: `payment-failed:${str(p.paymentId)}`,
+      });
+    }
+    const c = await this.prisma.contribution.findUnique({
+      where: { id: e.aggregateId },
+      select: { payerUserId: true, amount: true, obligation: { select: { groupId: true } } },
+    });
+    if (!c) return 0;
+    const groupName = await this.groupName(c.obligation.groupId);
+    const vars = () => ({ groupName, amount: formatAmount(c.amount) });
+    switch (type) {
+      case 'contribution.confirmed':
+        return this.notifications.notify({
+          userId: c.payerUserId,
+          template: 'PAYMENT_CONFIRMED',
+          vars,
+          dedupeKey: `contribution-confirmed:${e.aggregateId}`,
+        });
+      case 'contribution.denied':
+        return this.notifications.notify({
+          userId: c.payerUserId,
+          template: 'CONTRIBUTION_DENIED',
+          vars,
+          dedupeKey: `contribution-denied:${e.aggregateId}`,
+        });
+      case 'contribution.attestation_requested': {
+        const attester = str(p.attesterUserId);
+        return attester
+          ? this.notifications.notify({
+              userId: attester,
+              template: 'ATTESTATION_REQUESTED',
+              vars,
+              dedupeKey: `attest:${e.aggregateId}:${attester}`,
+            })
+          : 0;
+      }
+      case 'contribution.attestation_escalated': {
+        const organizer = str(p.organizerUserId);
+        return organizer && organizer !== c.payerUserId
+          ? this.notifications.notify({
+              userId: organizer,
+              template: 'ATTESTATION_REQUESTED',
+              vars,
+              dedupeKey: `attest:${e.aggregateId}:${organizer}`,
+            })
+          : 0;
+      }
+      default:
+        return 0;
+    }
+  }
+
+  private async obligation(type: string, e: OutboxJob): Promise<number> {
+    const ob = await this.prisma.contributionObligation.findUnique({
+      where: { id: e.aggregateId },
+      include: {
+        membership: { select: { userId: true } },
+        group: { select: { name: true, organizerId: true } },
+        round: { select: { id: true, roundNumber: true } },
+      },
+    });
+    if (!ob) return 0;
+    const groupName = ob.group.name;
+    if (type === 'obligation.defaulted') {
+      return this.notifications.notify({
+        userId: ob.membership.userId,
+        template: 'OBLIGATION_DEFAULTED',
+        vars: () => ({ groupName }),
+        dedupeKey: `obligation-defaulted:${ob.id}`,
+      });
+    }
+    let n = await this.notifications.notify({
+      userId: ob.membership.userId,
+      template: 'OBLIGATION_OVERDUE',
+      vars: () => ({ groupName, amount: formatAmount(ob.amountDue + ob.lateFeeDue) }),
+      dedupeKey: `obligation-overdue:${ob.id}`,
+    });
+    // Organizer digest: one notice per round, however many members are late.
+    if (ob.group.organizerId !== ob.membership.userId) {
+      n += await this.notifications.notify({
+        userId: ob.group.organizerId,
+        template: 'ORGANIZER_MEMBER_OVERDUE',
+        vars: () => ({ groupName, roundNumber: String(ob.round.roundNumber) }),
+        dedupeKey: `organizer-overdue:${ob.round.id}`,
+      });
+    }
+    return n;
+  }
+
+  private async payout(type: string, e: OutboxJob): Promise<number> {
+    const map = PAYOUT_TEMPLATES[type];
+    if (!map) return 0;
+    const p = e.payload;
+    let requestId = str(p.payoutRequestId);
+    if (!requestId) {
+      const payout = await this.prisma.payout.findUnique({
+        where: { id: str(p.payoutId) ?? e.aggregateId },
+        select: { payoutRequestId: true },
+      });
+      requestId = payout?.payoutRequestId;
+    }
+    if (!requestId) return 0;
+    const req = await this.prisma.payoutRequest.findUnique({
+      where: { id: requestId },
+      include: {
+        recipient: { select: { userId: true } },
+        group: { select: { name: true, organizerId: true } },
+      },
+    });
+    if (!req) return 0;
+    const audience = [
+      ...(map.recipient ? [req.recipient.userId] : []),
+      ...(map.organizer ? [req.group.organizerId] : []),
+    ];
+    return this.notifications.notifyMany(audience, (uid) => ({
+      userId: uid,
+      template: map.template,
+      vars: () => ({ groupName: req.group.name, amount: formatAmount(req.amount) }),
+      dedupeKey: `${type}:${e.eventId}:${uid}`,
+    }));
+  }
+
+  private async refund(e: OutboxJob): Promise<number> {
+    const refund = await this.prisma.refundRequest.findUnique({
+      where: { id: e.aggregateId },
+      select: { amount: true, originalPayment: { select: { payerUserId: true } } },
+    });
+    const userId = refund?.originalPayment.payerUserId;
+    if (!refund || !userId) return 0;
+    return this.notifications.notify({
+      userId,
+      template: 'REFUND_COMPLETED',
+      vars: () => ({ amount: formatAmount(refund.amount) }),
+      dedupeKey: `refund-completed:${e.aggregateId}`,
+    });
+  }
+
+  private async subscription(type: string, e: OutboxJob): Promise<number> {
+    const template = (
+      {
+        'subscription.activated': 'SUBSCRIPTION_ACTIVATED',
+        'subscription.expired': 'SUBSCRIPTION_EXPIRED',
+        'subscription.payment_failed': 'SUBSCRIPTION_PAYMENT_FAILED',
+      } as Record<string, TemplateKey>
+    )[type];
+    if (!template) return 0;
+    const sub = await this.prisma.subscription.findUnique({
+      where: { id: e.aggregateId },
+      select: { userId: true, plan: { select: { name: true } } },
+    });
+    if (!sub) return 0;
+    return this.notifications.notify({
+      userId: sub.userId,
+      template,
+      vars: () => ({ planName: sub.plan.name }),
+      dedupeKey: `${type}:${e.aggregateId}`,
+    });
+  }
+
+  private async dispute(type: string, e: OutboxJob): Promise<number> {
+    const d = await this.prisma.dispute.findUnique({
+      where: { id: e.aggregateId },
+      select: { referenceCode: true, raisedById: true, respondentId: true },
+    });
+    if (!d) return 0;
+    const vars = () => ({ reference: d.referenceCode });
+    const notify = (userId: string, template: TemplateKey) =>
+      this.notifications.notify({ userId, template, vars, dedupeKey: `${type}:${e.eventId}:${userId}` });
+    // Updates the actor caused are not echoed back to them.
+    const actor = str(e.payload.actorUserId);
+    const parties = [d.raisedById, ...(d.respondentId ? [d.respondentId] : [])].filter((u) => u !== actor);
+    switch (type) {
+      case 'dispute.opened': {
+        let n = await notify(d.raisedById, 'DISPUTE_OPENED');
+        if (d.respondentId) n += await notify(d.respondentId, 'DISPUTE_RAISED_AGAINST');
+        return n;
+      }
+      case 'dispute.resolved':
+        return (await Promise.all(parties.map((u) => notify(u, 'DISPUTE_RESOLVED')))).reduce(
+          (a, b) => a + b,
+          0,
+        );
+      case 'dispute.updated':
+        return (await Promise.all(parties.map((u) => notify(u, 'DISPUTE_UPDATED')))).reduce(
+          (a, b) => a + b,
+          0,
+        );
+      default:
+        return 0;
+    }
+  }
+
+  // ---------------------------------------------------------------- lookups
+
+  private async groupName(groupId: string): Promise<string> {
+    const g = await this.prisma.ekubGroup.findUnique({ where: { id: groupId }, select: { name: true } });
+    return g?.name ?? 'Ekub';
+  }
+
+  private async members(groupId: string): Promise<string[]> {
+    return this.memberships(groupId, [...LIVE_MEMBER]);
+  }
+
+  private async memberships(groupId: string, statuses: string[]): Promise<string[]> {
+    const rows = await this.prisma.membership.findMany({
+      where: { groupId, status: { in: statuses as never } },
+      select: { userId: true },
+    });
+    return rows.map((r) => r.userId);
+  }
+
+  private async organizers(groupId: string): Promise<string[]> {
+    const rows = await this.prisma.membership.findMany({
+      where: { groupId, status: { in: [...LIVE_MEMBER] }, role: { in: ['ORGANIZER', 'GROUP_ADMIN'] } },
+      select: { userId: true },
+    });
+    const group = await this.prisma.ekubGroup.findUnique({
+      where: { id: groupId },
+      select: { organizerId: true },
+    });
+    return [...rows.map((r) => r.userId), ...(group ? [group.organizerId] : [])];
+  }
+}

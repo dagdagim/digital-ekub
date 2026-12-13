@@ -7,7 +7,20 @@ import { Queues } from '../queue/queues';
 
 /** eventType prefix → destination queues. Events without consumers are simply marked published. */
 const ROUTES: Array<{ prefix: string; queues: string[] }> = [
-  { prefix: 'security.', queues: [Queues.NOTIFICATIONS] },
+  // Notification fan-out (docs/12 §5.2): the notifications queue maps events to recipients.
+  ...[
+    'security.',
+    'kyc.',
+    'membership.',
+    'group.',
+    'round.',
+    'contribution.',
+    'obligation.',
+    'payout.',
+    'refund.',
+    'subscription.',
+    'dispute.',
+  ].map((prefix) => ({ prefix, queues: [Queues.NOTIFICATIONS] as string[] })),
   // Discovery read model refresh (debounced by the maintenance worker).
   { prefix: 'group.', queues: [Queues.MAINTENANCE] },
   { prefix: 'membership.', queues: [Queues.MAINTENANCE] },

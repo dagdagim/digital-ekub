@@ -5,11 +5,13 @@
  *  - permissions, roles, role_permissions  (from access-control/domain/catalog.ts)
  *  - platform ledger accounts               (docs/08 §3; per-group/provider accounts are created on demand)
  *  - SANDBOX payment provider               (non-production only, disabled)
+ *  - notification templates, version 1      (notifications/domain/catalog.ts; newer versions are DB-only)
  *
  * No users are seeded. Staff accounts are created with scripts/create-staff.ts.
  */
 import { EntryDirection, LedgerAccountType, PrismaClient } from '@prisma/client';
 import { PERMISSIONS, ROLES } from '../../src/modules/access-control/domain/catalog';
+import { TEMPLATES } from '../../src/modules/notifications/domain/catalog';
 
 interface PlatformAccount {
   code: string;
@@ -127,6 +129,22 @@ export async function seed(prisma: PrismaClient, env: { production: boolean }): 
         });
       }
 
+      // Version 1 mirrors the code catalog; wording changes in production are new DB versions.
+      for (const [key, def] of Object.entries(TEMPLATES)) {
+        for (const locale of ['am', 'en'] as const) {
+          for (const channel of def.channels) {
+            const sms = 'sms' in def ? def.sms : undefined;
+            const title = channel === 'SMS' ? null : def.title[locale];
+            const body = channel === 'SMS' ? sms![locale] : def.body[locale];
+            await tx.notificationTemplate.upsert({
+              where: { key_locale_channel_version: { key, locale, channel, version: 1 } },
+              create: { key, locale, channel, version: 1, title, body, isActive: true },
+              update: { title, body },
+            });
+          }
+        }
+      }
+
       if (!env.production) {
         await tx.paymentProvider.upsert({
           where: { code: 'SANDBOX' },
@@ -153,7 +171,7 @@ async function main(): Promise<void> {
   try {
     await seed(prisma, { production: process.env.NODE_ENV === 'production' });
     console.log(
-      `seeded ${PERMISSIONS.length} permissions, ${ROLES.length} roles, ${PLATFORM_ACCOUNTS.length} platform accounts`,
+      `seeded ${PERMISSIONS.length} permissions, ${ROLES.length} roles, ${PLATFORM_ACCOUNTS.length} platform accounts, ${Object.keys(TEMPLATES).length} notification templates`,
     );
   } finally {
     await prisma.$disconnect();

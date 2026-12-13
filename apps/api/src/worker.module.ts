@@ -16,6 +16,13 @@ import { PaymentsModule, PaymentsWorkerModule } from './modules/payments/payment
 import { ContributionsModule, ContributionsWorkerModule } from './modules/contributions/contributions.module';
 import { PayoutsModule, PayoutsWorkerModule } from './modules/payouts/payouts.module';
 import { FinanceModule, FinanceWorkerModule } from './modules/finance/finance.module';
+import { OperationsModule, OperationsWorkerModule } from './modules/operations/operations.module';
+import {
+  AdministrationModule,
+  AdministrationWorkerModule,
+} from './modules/administration/administration.module';
+import { DisputesModule } from './modules/disputes/disputes.module';
+import { RiskModule } from './modules/risk/risk.module';
 import { FilesModule, FilesWorkerModule } from './modules/files/files.module';
 import { NotificationsWorkerModule } from './modules/notifications/notifications.module';
 import { UsersCoreModule } from './modules/users/users.module';
@@ -35,6 +42,8 @@ export class WorkerConsumersModule {
         ContributionsWorkerModule,
         PayoutsWorkerModule,
         FinanceWorkerModule,
+        OperationsWorkerModule,
+        AdministrationWorkerModule,
       ],
       providers: [OutboxRelayProcessor],
       exports: [OutboxRelayProcessor],
@@ -63,6 +72,10 @@ export class WorkerModule {
         ContributionsModule.register({ http: false }),
         PayoutsModule.register({ admin: false, http: false }),
         FinanceModule.register({ admin: false, http: false }),
+        OperationsModule.register({ admin: false, http: false }),
+        AdministrationModule.register({ admin: false, http: false }),
+        DisputesModule.register({ admin: false, http: false }),
+        RiskModule.register({ admin: false, http: false }),
         WorkerConsumersModule.register(),
       ],
     };

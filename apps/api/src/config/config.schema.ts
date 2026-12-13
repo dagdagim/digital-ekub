@@ -65,7 +65,38 @@ export const configSchema = z
     /** Allowed Ethiopian mobile prefixes after +251 (first digits of the national number). */
     PHONE_ALLOWED_PREFIXES: csv.default('9,7'),
 
-    SMS_PROVIDER: z.enum(['sink']).default('sink'),
+    SMS_PROVIDER: z.enum(['sink', 'http']).default('sink'),
+    /** Generic HTTP SMS aggregator (docs/12 §5.1). The API key is read from SECRETS_DIR. */
+    SMS_GATEWAY_URL: z
+      .string()
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    SMS_GATEWAY_API_KEY_FILE: z.string().default('sms-gateway-key'),
+    SMS_SENDER_ID: z.string().min(1).max(11).default('DigitalEkub'),
+    /** Push: FCM HTTP v1 with a service account JSON read from SECRETS_DIR, or the dev sink. */
+    PUSH_PROVIDER: z.enum(['sink', 'fcm']).default('sink'),
+    FCM_PROJECT_ID: z.string().optional(),
+    FCM_SERVICE_ACCOUNT_FILE: z.string().default('fcm-service-account.json'),
+    /** Quiet hours for non-critical push/SMS in Addis Ababa time, "21-7"; empty disables them. */
+    NOTIFICATION_QUIET_HOURS: z
+      .string()
+      .regex(/^(\d{1,2}-\d{1,2})?$/)
+      .default('21-7'),
+    /** Alerting (docs/14 §2). Without a webhook, alerts are logged at error level only. */
+    ALERT_WEBHOOK_URL: z
+      .string()
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    SMS_HOURLY_ALERT_THRESHOLD: z.coerce.number().int().min(1).default(500),
+    OPS_STUCK_PAYMENT_MINUTES: z.coerce.number().int().min(5).default(30),
+    OPS_NEEDS_REVIEW_ALERT_COUNT: z.coerce.number().int().min(1).default(10),
+    OPS_WEBHOOK_FORGERY_ALERT_COUNT: z.coerce.number().int().min(1).default(5),
+    OPS_RECON_UNRESOLVED_HOURS: z.coerce.number().int().min(1).default(48),
+    DISPUTE_SLA_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+    DISPUTE_MAX_OPEN_PER_USER: z.coerce.number().int().min(1).max(50).default(5),
+    REPORT_RETENTION_HOURS: z.coerce.number().int().min(1).max(720).default(72),
 
     /** Versions of the legal documents users must accept at registration. */
     CURRENT_TERMS_VERSION: z.string().min(1).default('2026-12-01'),
@@ -178,6 +209,19 @@ export const configSchema = z
         path: ['SMS_PROVIDER'],
         message: 'the SMS sink cannot run in production',
       });
+    }
+    if (c.SMS_PROVIDER === 'http' && !c.SMS_GATEWAY_URL) {
+      ctx.addIssue({ code: 'custom', path: ['SMS_GATEWAY_URL'], message: 'required when SMS_PROVIDER=http' });
+    }
+    if (prod && c.PUSH_PROVIDER === 'sink') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PUSH_PROVIDER'],
+        message: 'the push sink cannot run in production',
+      });
+    }
+    if (c.PUSH_PROVIDER === 'fcm' && !c.FCM_PROJECT_ID) {
+      ctx.addIssue({ code: 'custom', path: ['FCM_PROJECT_ID'], message: 'required when PUSH_PROVIDER=fcm' });
     }
     if (prod && (c.SANDBOX_PROVIDER_ENABLED || c.PAYMENT_PROVIDERS_ENABLED.includes('SANDBOX'))) {
       ctx.addIssue({

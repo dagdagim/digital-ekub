@@ -15,6 +15,9 @@ export const Queues = {
   PAYOUTS: 'payouts',
   RECONCILIATION: 'reconciliation',
   LEDGER_INTEGRITY: 'ledger-integrity',
+  NOTIFICATION_DELIVERY: 'notification-delivery',
+  OPS: 'ops',
+  REPORTS: 'reports',
 } as const;
 
 export const ALL_QUEUES = Object.values(Queues);

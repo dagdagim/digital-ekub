@@ -11,6 +11,8 @@ export interface Entitlements {
   maxActiveGroups: number;
   maxMembersPerGroup: number;
   publicGroups: boolean;
+  /** Organizer report types the plan includes (docs/05 §14); FREE has none. */
+  reports: string[];
 }
 
 export interface Capabilities {
@@ -56,6 +58,7 @@ export class EntitlementsService {
       maxActiveGroups: this.config.get('FREE_PLAN_MAX_ACTIVE_GROUPS'),
       maxMembersPerGroup: this.config.get('FREE_PLAN_MAX_MEMBERS'),
       publicGroups: false,
+      reports: [],
     };
     if (!sub) return free;
     const limits = (sub.plan.limits ?? {}) as Record<string, unknown>;
@@ -66,6 +69,9 @@ export class EntitlementsService {
       maxActiveGroups: int(limits.maxActiveGroups, free.maxActiveGroups),
       maxMembersPerGroup: Math.min(500, int(limits.maxMembersPerGroup, free.maxMembersPerGroup)),
       publicGroups: limits.publicGroups === true,
+      reports: Array.isArray(limits.reports)
+        ? limits.reports.filter((r): r is string => typeof r === 'string')
+        : [],
     };
   }
 
