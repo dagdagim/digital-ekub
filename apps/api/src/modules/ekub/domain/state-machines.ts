@@ -39,7 +39,7 @@ export const ROUND_TRANSITIONS: Table<RoundStatus> = {
   PAYOUT_PENDING: ['PAYOUT_IN_PROGRESS', 'SUSPENDED'],
   PAYOUT_IN_PROGRESS: ['PAYOUT_PENDING', 'COMPLETED'],
   SUSPENDED: ['COLLECTING', 'PAYOUT_PENDING', 'CANCELLED'],
-  COMPLETED: [],
+  COMPLETED: ['PAYOUT_PENDING'], // only a provider-evidenced payout reversal (docs/07 §4.4)
   CANCELLED: [],
 };
 
@@ -49,7 +49,7 @@ export const OBLIGATION_TRANSITIONS: Table<ObligationStatus> = {
   PROCESSING: ['DUE', 'SETTLED', 'OVERDUE'],
   OVERDUE: ['PROCESSING', 'DEFAULTED', 'WAIVED'],
   DEFAULTED: ['PROCESSING'],
-  SETTLED: [],
+  SETTLED: ['OVERDUE'], // only a provider-evidenced chargeback (docs/07 §4.4)
   WAIVED: [],
   CANCELLED: [],
 };

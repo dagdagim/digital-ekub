@@ -1,5 +1,5 @@
 /**
- * SEC-01 (routes that exist in Phase 2), SEC-02, SEC-03, SEC-06 — docs/13 §8.
+ * SEC-01 (every route through Phase 4), SEC-02, SEC-03, SEC-06 — docs/13 §8.
  */
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
@@ -141,6 +141,70 @@ const EXPECTED: Record<string, RouteSpec> = {
   'GET /admin/audit/chain-status': { access: 'perm:audit:read', admin: true },
   'GET /health/live': { access: 'public' },
   'GET /health/ready': { access: 'public' },
+  // Phase 4 — payments
+  'GET /payments/:id': { access: 'authenticated' },
+  'POST /payments/:id/refresh-status': { access: 'authenticated' },
+  'POST /payments/webhooks/:provider': { access: 'public' }, // signature-verified, never trusted
+  'GET /admin/transactions': { access: 'perm:transactions:read', admin: true },
+  'GET /admin/transactions/:id': { access: 'perm:transactions:read', admin: true },
+  'GET /admin/transactions/:id/webhooks/:webhookId/raw': {
+    access: 'perm:transactions:read_raw',
+    admin: true,
+  },
+  // Phase 4 — contributions
+  'GET /contributions': { access: 'authenticated' },
+  'GET /contributions/:id': { access: 'authenticated' },
+  'POST /contributions/:id/pay': { access: 'authenticated' },
+  'POST /contributions/:id/off-platform': { access: 'authenticated' },
+  'GET /contributions/:id/receipt': { access: 'authenticated' },
+  'GET /contribution-records/pending-attestation': { access: 'authenticated' },
+  'POST /contribution-records/:id/attest': { access: 'authenticated' },
+  'GET /ekubs/:id/contributions': { access: 'authenticated' },
+  'GET /receipts/verify/:token': { access: 'public' },
+  // Phase 4 — payouts
+  'GET /rounds/:id/payout-eligibility': { access: 'authenticated' },
+  'POST /payouts': { access: 'authenticated' },
+  'GET /payouts/:id': { access: 'authenticated' },
+  'POST /payouts/:id/cancel': { access: 'authenticated' },
+  'POST /payouts/:id/confirm-receipt': { access: 'perm:payout:confirm_receipt' },
+  'GET /ekubs/:id/payouts': { access: 'authenticated' },
+  'GET /admin/payouts': { access: 'perm:payouts:read', admin: true },
+  'GET /admin/payouts/:id': { access: 'perm:payouts:read', admin: true },
+  'POST /admin/payouts/:id/approve': { access: 'perm:payouts:approve', admin: true },
+  'POST /admin/payouts/:id/reject': { access: 'perm:payouts:approve', admin: true },
+  'POST /admin/payouts/:id/retry': { access: 'perm:payouts:execute', admin: true },
+  // Phase 4 — ledger and finance back office
+  'GET /admin/ledger/accounts': { access: 'perm:ledger:read', admin: true },
+  'GET /admin/ledger/trial-balance': { access: 'perm:ledger:read', admin: true },
+  'GET /admin/ledger/transactions/:id': { access: 'perm:ledger:read', admin: true },
+  'POST /admin/ledger/integrity-check': { access: 'perm:recon:run', admin: true },
+  'POST /admin/ledger/adjustments': { access: 'perm:ledger:request_adjustment', admin: true },
+  'POST /admin/payments/:id/resolve': { access: 'perm:payments:resolve', admin: true },
+  'GET /admin/approval-requests': { access: 'perm:approvals:decide', admin: true },
+  'GET /admin/approval-requests/:id': { access: 'perm:approvals:decide', admin: true },
+  'POST /admin/approval-requests/:id/decide': { access: 'perm:approvals:decide', admin: true },
+  'GET /admin/refunds': { access: 'perm:transactions:read', admin: true },
+  'GET /admin/refunds/:id': { access: 'perm:transactions:read', admin: true },
+  'POST /admin/refunds': { access: 'perm:refunds:request', admin: true },
+  'POST /admin/refunds/:id/approve': { access: 'perm:refunds:approve', admin: true },
+  'POST /admin/refunds/:id/reject': { access: 'perm:refunds:approve', admin: true },
+  'GET /admin/reconciliation/runs': { access: 'perm:recon:run', admin: true },
+  'POST /admin/reconciliation/runs': { access: 'perm:recon:run', admin: true },
+  'GET /admin/reconciliation/records': { access: 'perm:recon:run', admin: true },
+  'POST /admin/reconciliation/records/:id/resolve': { access: 'perm:recon:resolve', admin: true },
+  'GET /admin/fee-schedules': { access: 'perm:fees:manage', admin: true },
+  'POST /admin/fee-schedules': { access: 'perm:fees:manage', admin: true },
+  'POST /admin/fee-schedules/:id/submit': { access: 'perm:fees:manage', admin: true },
+  'GET /admin/subscriptions': { access: 'perm:subscriptions:manage', admin: true },
+  'GET /admin/plans': { access: 'perm:subscriptions:manage', admin: true },
+  'POST /admin/plans': { access: 'perm:subscriptions:manage', admin: true },
+  // Phase 4 — subscriptions and invoices
+  'GET /subscription-plans': { access: 'perm:subscription:manage_own' },
+  'GET /subscriptions/me': { access: 'perm:subscription:manage_own' },
+  'POST /subscriptions': { access: 'perm:subscription:manage_own' },
+  'POST /subscriptions/me/cancel': { access: 'perm:subscription:manage_own', stepUp: true },
+  'GET /invoices': { access: 'perm:subscription:manage_own' },
+  'GET /invoices/:id': { access: 'perm:subscription:manage_own' },
   'GET /dev/sms-sink': { access: 'public' }, // non-production, sink only
 };
 

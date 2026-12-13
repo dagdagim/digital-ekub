@@ -114,7 +114,12 @@ export interface Group {
 export async function createGroup(
   t: TestApp,
   organizer: RegisteredUser,
-  opts: { rules?: Record<string, unknown>; visibility?: 'PRIVATE' | 'PUBLIC'; name?: string } = {},
+  opts: {
+    rules?: Record<string, unknown>;
+    visibility?: 'PRIVATE' | 'PUBLIC';
+    name?: string;
+    operatingMode?: 'TRACKING' | 'PROVIDER_COLLECTED';
+  } = {},
 ): Promise<Group> {
   const res = await t.http
     .post('/api/v1/ekubs')
@@ -123,7 +128,7 @@ export async function createGroup(
     .send({
       name: opts.name ?? `Merkato Ekub ${randomUUID().slice(0, 6)}`,
       visibility: opts.visibility ?? 'PRIVATE',
-      operatingMode: 'TRACKING',
+      operatingMode: opts.operatingMode ?? 'TRACKING',
       rules: rulesInput(opts.rules),
     });
   if (res.status !== 201) throw new Error(`create group failed: ${res.status} ${JSON.stringify(res.body)}`);
@@ -172,7 +177,10 @@ export async function confirm(t: TestApp, u: RegisteredUser, groupId: string, ha
  * A private group with `rules.maxMembers` confirmed members (READY), positions in join order.
  * Returns the group and its members, organizer first.
  */
-export async function readyGroup(t: TestApp, opts: { rules?: Record<string, unknown> } = {}) {
+export async function readyGroup(
+  t: TestApp,
+  opts: { rules?: Record<string, unknown>; operatingMode?: 'TRACKING' | 'PROVIDER_COLLECTED' } = {},
+) {
   const organizer = await verifiedUser(t);
   const g = await createGroup(t, organizer, opts);
   await submit(t, g);

@@ -134,13 +134,13 @@ export async function seed(prisma: PrismaClient, env: { production: boolean }): 
             code: 'SANDBOX',
             displayName: 'Sandbox (test only)',
             environment: 'SANDBOX',
-            isEnabled: false,
+            isEnabled: true, // still gated by SANDBOX_PROVIDER_ENABLED; forbidden in production
             supportsCollection: true,
             supportsDisbursement: true,
             supportsRefund: true,
             secretRef: 'sandbox/none',
           },
-          update: {},
+          update: { isEnabled: true },
         });
       }
     },

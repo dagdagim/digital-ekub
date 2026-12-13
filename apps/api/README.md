@@ -46,11 +46,17 @@ Set `TEST_USE_COMPOSE=1` to run the integration tests against the compose servic
 - **State changes write audit and outbox records in the same transaction.** Use `AuditService.record(tx, …)` and `OutboxService.add(tx, …)`.
 - **Logs never contain bodies, PINs, OTPs, tokens or full phone numbers.** Redaction is defined in `common/logging/logger.config.ts` and covered by the SEC-06 test.
 
-## Modules (Phase 3)
+## Modules (Phases 3–4)
 
 - **users**: profile (If-Match), phone change (step-up + OTP to the new number), deletion request, payout accounts (envelope-encrypted, 72-hour cooldown, duplicate detection).
 - **files**: upload intent → pre-signed PUT to a quarantine bucket → finalize → worker checks magic bytes, polyglots, active PDF content and ClamAV, strips image metadata, then promotes to the private bucket or purges.
 - **kyc**: L1/L2 submissions, staff queue with claim/approve/reject/request-info, audited document views.
-- **ekub**: groups, versioned rules with an agreement hash, invitations (link/code/direct), discovery (materialized view) and applications with waitlist, activation (SERIALIZABLE, all-or-nothing), rounds and obligations, round ticks (DUE → OVERDUE with late fee → DEFAULTED), rule-change proposals with consent, staff verification/suspension. No money moves yet: contributions and payouts are Phase 4.
+- **ekub**: groups, versioned rules with an agreement hash, invitations (link/code/direct), discovery (materialized view) and applications with waitlist, activation (SERIALIZABLE, all-or-nothing), rounds and obligations, round ticks (DUE → OVERDUE with late fee → DEFAULTED), rule-change proposals with consent, staff verification/suspension.
 
-Deviations from the design docs are recorded in [docs/adr/0002](../../docs/adr/0002-phase3-ekub-deviations.md).
+- **ledger**: the double-entry CUSTODY and TRACKING books. Journal templates are the only way to post; idempotency keys, balance projections, reversals and a nightly integrity job (drift pauses payouts). Admin accounts, trial balance and journal reads are included.
+- **payments**: a provider port with a sandbox adapter (behaviour chosen by the amount's santim suffix), a state machine with a decision table, signed webhooks (raw body encrypted, forgeries recorded), status polling, expiry and suspense. Success always comes from our own provider query.
+- **contributions**: custodial pay (provider collection) and tracking off-platform records with two-party attestation, late fees, and receipts with Ethiopian dates and a verification token.
+- **payouts**: eligibility (13 checks), organizer request, maker-checker with dual approval above the threshold, execution (reserve, then submit; unknown outcomes are never resent), confirmation only from provider evidence, failure/release, reversal, and tracking recipient confirmation with disputes.
+- **finance**: generic approvals (hashed payload, executed verbatim), refunds, reconciliation (daily 02:00, mismatches block the group's payouts), ledger adjustments, NEEDS_REVIEW payment resolution, fee schedules (records only) and subscriptions/invoices.
+
+Deviations from the design docs are recorded in [docs/adr/0002](../../docs/adr/0002-phase3-ekub-deviations.md) (Phase 3) and [docs/adr/0003](../../docs/adr/0003-phase4-financial-engine.md) (Phase 4).

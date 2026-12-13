@@ -21,6 +21,11 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { FilesModule } from './modules/files/files.module';
 import { EkubModule } from './modules/ekub/ekub.module';
 import { KycModule } from './modules/kyc/kyc.module';
+import { LedgerModule } from './modules/ledger/ledger.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { ContributionsModule } from './modules/contributions/contributions.module';
+import { PayoutsModule } from './modules/payouts/payouts.module';
+import { FinanceModule } from './modules/finance/finance.module';
 import { UsersModule } from './modules/users/users.module';
 
 export interface AppModuleOptions {
@@ -54,6 +59,11 @@ export class AppModule {
         UsersModule,
         KycModule.register({ admin }),
         EkubModule.register({ admin }),
+        LedgerModule.register({ admin }),
+        PaymentsModule.register({ admin }),
+        ContributionsModule.register(),
+        PayoutsModule.register({ admin }),
+        FinanceModule.register({ admin }),
         ...(opts.extraImports ?? []),
       ],
       controllers: [HealthController, ...(devSink ? [DevSmsSinkController] : [])],

@@ -337,11 +337,38 @@ export class RoundsService {
     return stale.length;
   }
 
+  /**
+   * Called right after an obligation settles (inside the same transaction, group row locked):
+   * the round's collection completes as soon as nothing is outstanding.
+   */
+  async completeCollectionIfSettled(tx: Tx, roundId: string): Promise<boolean> {
+    const round = await tx.round.findUniqueOrThrow({ where: { id: roundId } });
+    if (round.status !== 'COLLECTING' && round.status !== 'OVERDUE') return false;
+    const unsettled = await tx.contributionObligation.count({
+      where: { roundId, status: { notIn: [...SETTLED_LIKE, 'CANCELLED'] } },
+    });
+    if (unsettled > 0) return false;
+    await this.roundTo(tx, round, 'COLLECTION_COMPLETE', { collectionCompletedAt: this.clock.now() });
+    await this.outbox.add(tx, {
+      aggregateType: 'round',
+      aggregateId: round.id,
+      eventType: 'round.collection_complete',
+      payload: { groupId: round.groupId, roundNumber: round.roundNumber },
+    });
+    return true;
+  }
+
   async roundTo(
     tx: Tx,
     round: Round,
     to: RoundStatus,
-    data: { openedAt?: Date; collectionCompletedAt?: Date; statusReason?: string } = {},
+    data: {
+      openedAt?: Date;
+      collectionCompletedAt?: Date;
+      completedAt?: Date | null;
+      statusReason?: string | null;
+      payoutAmount?: bigint;
+    } = {},
   ) {
     assertTransition(ROUND_TRANSITIONS, round.status, to, 'round');
     const updated = await tx.round.updateMany({

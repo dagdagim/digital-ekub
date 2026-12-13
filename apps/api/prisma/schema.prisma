@@ -508,6 +508,7 @@ enum BillingInterval {
 }
 
 enum SubscriptionStatus {
+  PENDING // awaiting the first verified payment of its invoice
   TRIALING
   ACTIVE
   PAST_DUE

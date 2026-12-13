@@ -1,0 +1,422 @@
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import {
+  ApiAcceptedResponse,
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiProperty,
+  ApiPropertyOptional,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsDate,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUrl,
+  IsUUID,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import type { ObligationStatus } from '@prisma/client';
+import type { Request } from 'express';
+import { clientInfo } from '../../../common/http/client-info';
+import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
+import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
+import { RateLimit } from '../../../common/rate-limit/rate-limit';
+import { Authenticated, CurrentPrincipal, Public } from '../../auth/api/decorators';
+import type { Principal } from '../../auth/domain/principal';
+import { MoneyResponse } from '../../ekub/api/dto';
+import { ContributionsService } from '../application/contributions.service';
+
+const OBLIGATION_STATUSES = [
+  'SCHEDULED',
+  'DUE',
+  'PROCESSING',
+  'SETTLED',
+  'OVERDUE',
+  'DEFAULTED',
+  'WAIVED',
+  'CANCELLED',
+];
+const METHODS = ['CASH', 'MOBILE_MONEY_P2P', 'BANK_TRANSFER', 'OTHER'] as const;
+const as = <T>(p: Promise<unknown>): Promise<T> => p as Promise<T>;
+
+// ---------------------------------------------------------------- requests
+
+export class ListContributionsQuery extends PageQuery {
+  @ApiPropertyOptional({ enum: OBLIGATION_STATUSES })
+  @IsOptional()
+  @IsIn(OBLIGATION_STATUSES)
+  status?: ObligationStatus;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  groupId?: string;
+
+  @ApiPropertyOptional({ type: Date })
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  dueBefore?: Date;
+}
+
+export class GroupContributionsQuery extends PageQuery {
+  @ApiPropertyOptional({ minimum: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  roundNumber?: number;
+
+  @ApiPropertyOptional({ enum: OBLIGATION_STATUSES })
+  @IsOptional()
+  @IsIn(OBLIGATION_STATUSES)
+  status?: ObligationStatus;
+}
+
+export class PayContributionDto {
+  @ApiProperty({ example: 'SANDBOX' })
+  @IsString()
+  @Matches(/^[A-Z0-9_]{2,50}$/)
+  providerCode!: string;
+
+  @ApiPropertyOptional({ description: 'Wallet MSISDN for a push prompt', example: '+251911234567' })
+  @IsOptional()
+  @Matches(/^\+2519\d{8}$|^\+2517\d{8}$/)
+  payerAccount?: string;
+
+  @ApiPropertyOptional({ description: 'Web return URL (https)' })
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(500)
+  returnUrl?: string;
+}
+
+export class OffPlatformDto {
+  @ApiProperty({ enum: METHODS })
+  @IsIn(METHODS)
+  method!: (typeof METHODS)[number];
+
+  @ApiProperty({ type: Date })
+  @Type(() => Date)
+  @IsDate()
+  paidAt!: Date;
+
+  @ApiPropertyOptional({ maxLength: 200 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  externalReference?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  evidenceFileId?: string;
+}
+
+export class AttestDto {
+  @ApiProperty({ enum: ['CONFIRM', 'DENY'] })
+  @IsIn(['CONFIRM', 'DENY'])
+  decision!: 'CONFIRM' | 'DENY';
+
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  note?: string;
+}
+
+// ---------------------------------------------------------------- responses
+
+export class IdName {
+  @ApiProperty() id!: string;
+  @ApiProperty() name!: string;
+}
+
+export class SettlementSummary {
+  @ApiProperty() contributionId!: string;
+  @ApiProperty({ enum: ['PENDING_ATTESTATION', 'CONFIRMED', 'REJECTED', 'REVERSED'] }) status!: string;
+  @ApiProperty({ enum: ['PROVIDER_VERIFIED', 'PARTNER_VERIFIED', 'MUTUAL_ATTESTATION'] })
+  evidenceClass!: string;
+  @ApiProperty() paidAt!: Date;
+  @ApiProperty({ nullable: true, type: Date }) confirmedAt!: Date | null;
+}
+
+export class PaymentSummary {
+  @ApiProperty() id!: string;
+  @ApiProperty() status!: string;
+  @ApiProperty({ nullable: true, type: Date }) expiresAt!: Date | null;
+}
+
+export class PaymentOption {
+  @ApiProperty() providerCode!: string;
+  @ApiProperty() displayName!: string;
+  @ApiProperty({ type: MoneyResponse }) customerFee!: MoneyResponse;
+}
+
+export class ObligationResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty({ type: IdName }) group!: IdName;
+  @ApiProperty() roundNumber!: number;
+  @ApiProperty({ enum: OBLIGATION_STATUSES }) status!: string;
+  @ApiProperty({ type: MoneyResponse }) amountDue!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse }) lateFeeDue!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse }) totalDue!: MoneyResponse;
+  @ApiProperty() dueAt!: Date;
+  @ApiProperty() graceEndsAt!: Date;
+  @ApiProperty() isLate!: boolean;
+  @ApiProperty({ nullable: true, type: Date }) settledAt!: Date | null;
+  @ApiProperty({ enum: ['TRACKING', 'PROVIDER_COLLECTED', 'PARTNER_HELD'] }) operatingMode!: string;
+  @ApiProperty({ nullable: true, type: SettlementSummary }) settlement!: SettlementSummary | null;
+  @ApiProperty({ nullable: true, type: PaymentSummary }) payment!: PaymentSummary | null;
+  @ApiProperty({ type: [PaymentOption] }) paymentOptions!: PaymentOption[];
+  @ApiProperty({ type: [String], enum: ['PAY', 'RECORD_OFF_PLATFORM_PAYMENT', 'VIEW_RECEIPT'] })
+  allowedActions!: string[];
+}
+
+export class ObligationPage {
+  @ApiProperty({ type: [ObligationResponse] }) data!: ObligationResponse[];
+  @ApiProperty({ type: PageInfo }) page!: PageInfo;
+}
+
+export class MemberObligationLine {
+  @ApiProperty() id!: string;
+  @ApiProperty() roundNumber!: number;
+  @ApiProperty() membershipId!: string;
+  @ApiProperty() member!: string;
+  @ApiProperty({ enum: OBLIGATION_STATUSES }) status!: string;
+  @ApiProperty({ type: MoneyResponse }) totalDue!: MoneyResponse;
+  @ApiProperty() dueAt!: Date;
+  @ApiProperty() isLate!: boolean;
+  @ApiProperty({ nullable: true, type: Date }) settledAt!: Date | null;
+  @ApiProperty({ nullable: true, type: String }) evidenceClass!: string | null;
+}
+
+export class MemberObligationPage {
+  @ApiProperty({ type: [MemberObligationLine] }) data!: MemberObligationLine[];
+  @ApiProperty({ type: PageInfo }) page!: PageInfo;
+}
+
+export class NextActionResponse {
+  @ApiProperty({ enum: ['REDIRECT', 'USSD_PUSH', 'APP_SWITCH'] }) type!: string;
+  @ApiPropertyOptional() url?: string;
+  @ApiProperty() instructions!: string;
+}
+
+export class PaymentStartedResponse {
+  @ApiProperty() paymentId!: string;
+  @ApiProperty() status!: string;
+  @ApiProperty({ nullable: true, type: NextActionResponse }) nextAction!: NextActionResponse | null;
+  @ApiProperty({ nullable: true, type: Date }) expiresAt!: Date | null;
+}
+
+export class AttestationLine {
+  @ApiProperty({ enum: ['PAYER', 'RECIPIENT', 'ORGANIZER'] }) role!: string;
+  @ApiProperty({ enum: ['CONFIRM', 'DENY'] }) decision!: string;
+  @ApiProperty() createdAt!: Date;
+}
+
+export class ContributionRecordResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty() obligationId!: string;
+  @ApiProperty({ enum: ['PENDING_ATTESTATION', 'CONFIRMED', 'REJECTED', 'REVERSED'] }) status!: string;
+  @ApiProperty() evidenceClass!: string;
+  @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
+  @ApiProperty({ nullable: true, type: String }) method!: string | null;
+  @ApiProperty({ nullable: true, type: String }) externalReference!: string | null;
+  @ApiProperty() paidAt!: Date;
+  @ApiProperty({ nullable: true, type: Date }) confirmedAt!: Date | null;
+  @ApiProperty({ type: [String], enum: ['PAYER', 'RECIPIENT', 'ORGANIZER'] }) awaiting!: string[];
+  @ApiProperty({ type: [AttestationLine] }) attestations!: AttestationLine[];
+}
+
+export class PendingAttestationResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty() obligationId!: string;
+  @ApiProperty({ type: IdName }) group!: IdName;
+  @ApiProperty() roundNumber!: number;
+  @ApiProperty() payer!: string;
+  @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
+  @ApiProperty({ nullable: true, type: String }) method!: string | null;
+  @ApiProperty({ nullable: true, type: String }) externalReference!: string | null;
+  @ApiProperty() paidAt!: Date;
+  @ApiProperty() recordedAt!: Date;
+  @ApiProperty({ enum: ['RECIPIENT', 'ORGANIZER'] }) attestAs!: string;
+}
+
+export class ReceiptResponse {
+  @ApiProperty() receiptNumber!: string;
+  @ApiProperty({ enum: ['CONTRIBUTION'] }) type!: string;
+  @ApiProperty() issuedAt!: Date;
+  @ApiProperty({ example: 'Tahsas 4, 2019 · 14:05' }) issuedAtEthiopian!: string;
+  @ApiProperty() paidAt!: Date;
+  @ApiProperty() paidAtEthiopian!: string;
+  @ApiProperty() payer!: string;
+  @ApiProperty({ type: IdName }) group!: IdName;
+  @ApiProperty() roundNumber!: number;
+  @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
+  @ApiProperty() evidenceClass!: string;
+  @ApiProperty({ nullable: true, type: String }) method!: string | null;
+  @ApiProperty({ nullable: true, type: String }) paymentReference!: string | null;
+  @ApiProperty({ nullable: true, type: String }) providerReferenceMasked!: string | null;
+  @ApiProperty({ nullable: true, type: String }) ledgerTransactionId!: string | null;
+  @ApiProperty() verificationPath!: string;
+}
+
+export class ReceiptVerificationResponse {
+  @ApiProperty() valid!: boolean;
+  @ApiProperty({ nullable: true, type: String }) receiptNumber!: string | null;
+  @ApiProperty({ nullable: true, type: String }) type!: string | null;
+  @ApiProperty({ nullable: true, type: String }) status!: string | null;
+  @ApiProperty({ nullable: true, type: MoneyResponse }) amount!: MoneyResponse | null;
+  @ApiProperty({ nullable: true, type: Date }) issuedAt!: Date | null;
+}
+
+// ---------------------------------------------------------------- controllers
+
+@ApiTags('contributions')
+@ApiBearerAuth()
+@Controller('contributions')
+export class ContributionsController {
+  constructor(private readonly contributions: ContributionsService) {}
+
+  @Get()
+  @Authenticated()
+  @ApiOkResponse({ type: ObligationPage })
+  list(@CurrentPrincipal() p: Principal, @Query() q: ListContributionsQuery): Promise<ObligationPage> {
+    return as(
+      this.contributions.listMine(p, {
+        status: q.status,
+        groupId: q.groupId,
+        dueBefore: q.dueBefore,
+        limit: pageLimit(q),
+        cursor: q.cursor,
+      }),
+    );
+  }
+
+  @Get(':id')
+  @Authenticated()
+  @ApiOkResponse({ type: ObligationResponse })
+  get(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<ObligationResponse> {
+    return as(this.contributions.get(p, id));
+  }
+
+  /** Custodial modes: starts a provider collection; amount and fee are computed server-side. */
+  @Post(':id/pay')
+  @Authenticated()
+  @Idempotent()
+  @HttpCode(202)
+  @RateLimit({ name: 'contribution-pay', limit: 10, windowSeconds: 60, by: 'user' })
+  @ApiAcceptedResponse({ type: PaymentStartedResponse })
+  pay(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PayContributionDto,
+    @Req() req: Request,
+  ): Promise<PaymentStartedResponse> {
+    const key = req.headers['idempotency-key'] as string;
+    return as(this.contributions.pay(p, id, dto, key, clientInfo(req)));
+  }
+
+  /** TRACKING mode: the payer records a payment made outside the platform. */
+  @Post(':id/off-platform')
+  @Authenticated()
+  @Idempotent()
+  @RateLimit({ name: 'contribution-offplatform', limit: 10, windowSeconds: 60, by: 'user' })
+  @ApiCreatedResponse({ type: ContributionRecordResponse })
+  offPlatform(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: OffPlatformDto,
+    @Req() req: Request,
+  ): Promise<ContributionRecordResponse> {
+    return as(this.contributions.recordOffPlatform(p, id, dto, clientInfo(req)));
+  }
+
+  @Get(':id/receipt')
+  @Authenticated()
+  @ApiOkResponse({ type: ReceiptResponse })
+  receipt(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ReceiptResponse> {
+    return as(this.contributions.receipt(p, id));
+  }
+}
+
+@ApiTags('contributions')
+@ApiBearerAuth()
+@Controller('contribution-records')
+export class ContributionRecordsController {
+  constructor(private readonly contributions: ContributionsService) {}
+
+  @Get('pending-attestation')
+  @Authenticated()
+  @ApiOkResponse({ type: [PendingAttestationResponse] })
+  pending(@CurrentPrincipal() p: Principal): Promise<PendingAttestationResponse[]> {
+    return as(this.contributions.pendingAttestations(p));
+  }
+
+  @Post(':id/attest')
+  @Authenticated()
+  @Idempotent()
+  @HttpCode(200)
+  @RateLimit({ name: 'contribution-attest', limit: 30, windowSeconds: 60, by: 'user' })
+  @ApiOkResponse({ type: ContributionRecordResponse })
+  attest(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AttestDto,
+    @Req() req: Request,
+  ): Promise<ContributionRecordResponse> {
+    return as(this.contributions.attest(p, id, dto, clientInfo(req)));
+  }
+}
+
+@ApiTags('contributions')
+@ApiBearerAuth()
+@Controller('ekubs')
+export class GroupContributionsController {
+  constructor(private readonly contributions: ContributionsService) {}
+
+  @Get(':id/contributions')
+  @Authenticated()
+  @ApiOkResponse({ type: MemberObligationPage })
+  list(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() q: GroupContributionsQuery,
+  ): Promise<MemberObligationPage> {
+    return as(
+      this.contributions.listForGroup(p, id, {
+        roundNumber: q.roundNumber,
+        status: q.status,
+        limit: pageLimit(q),
+        cursor: q.cursor,
+      }),
+    );
+  }
+}
+
+/** Public receipt check behind the QR code: validity only. */
+@ApiTags('contributions')
+@Controller('receipts')
+export class ReceiptVerificationController {
+  constructor(private readonly contributions: ContributionsService) {}
+
+  @Get('verify/:token')
+  @Public()
+  @RateLimit({ name: 'receipt-verify', limit: 30, windowSeconds: 60, by: 'ip' })
+  @ApiOkResponse({ type: ReceiptVerificationResponse })
+  verify(@Param('token') token: string): Promise<ReceiptVerificationResponse> {
+    return as(this.contributions.verifyReceipt(token.slice(0, 100)));
+  }
+}

@@ -294,5 +294,129 @@
   "ANNOUNCEMENT_LIMIT_REACHED": {
     "status": 429,
     "title": "Daily announcement limit reached"
+  },
+  "LEDGER_INVALID_JOURNAL": {
+    "status": 422,
+    "title": "Ledger journal is invalid"
+  },
+  "LEDGER_IDEMPOTENCY_CONFLICT": {
+    "status": 409,
+    "title": "Ledger event already posted with different lines"
+  },
+  "LEDGER_INSUFFICIENT_BALANCE": {
+    "status": 422,
+    "title": "Ledger account balance is insufficient"
+  },
+  "LEDGER_ALREADY_REVERSED": {
+    "status": 409,
+    "title": "Ledger transaction already reversed"
+  },
+  "OPERATING_MODE_TRACKING": {
+    "status": 422,
+    "title": "This group records payments off-platform"
+  },
+  "OPERATING_MODE_CUSTODIAL": {
+    "status": 422,
+    "title": "This group collects payments through a provider"
+  },
+  "OBLIGATION_ALREADY_SETTLED": {
+    "status": 409,
+    "title": "Contribution already settled"
+  },
+  "OBLIGATION_NOT_PAYABLE": {
+    "status": 422,
+    "title": "Contribution cannot be paid now"
+  },
+  "PAYMENT_ALREADY_IN_PROGRESS": {
+    "status": 409,
+    "title": "A payment is already in progress"
+  },
+  "SETTLEMENT_ALREADY_PENDING": {
+    "status": 409,
+    "title": "A payment record is already awaiting confirmation"
+  },
+  "PROVIDER_UNAVAILABLE": {
+    "status": 503,
+    "title": "Payment provider unavailable"
+  },
+  "ATTESTATION_NOT_ALLOWED": {
+    "status": 403,
+    "title": "You cannot confirm this payment"
+  },
+  "ATTESTATION_CLOSED": {
+    "status": 409,
+    "title": "This payment record is no longer awaiting confirmation"
+  },
+  "PAYMENT_NOT_RESOLVABLE": {
+    "status": 409,
+    "title": "Payment is not awaiting review"
+  },
+  "WEBHOOK_SIGNATURE_INVALID": {
+    "status": 401,
+    "title": "Webhook signature invalid"
+  },
+  "WEBHOOK_TOO_LARGE": {
+    "status": 400,
+    "title": "Webhook body too large"
+  },
+  "PAYOUT_NOT_ELIGIBLE": {
+    "status": 422,
+    "title": "Payout is not eligible"
+  },
+  "PAYOUT_NO_LONGER_ELIGIBLE": {
+    "status": 422,
+    "title": "Payout is no longer eligible"
+  },
+  "PAYOUT_ALREADY_REQUESTED": {
+    "status": 409,
+    "title": "A payout is already requested for this round"
+  },
+  "PAYOUT_NOT_APPLICABLE": {
+    "status": 422,
+    "title": "Members pay the recipient directly in this group"
+  },
+  "MAKER_CHECKER_VIOLATION": {
+    "status": 403,
+    "title": "Requester or recipient cannot approve"
+  },
+  "PAYOUT_STATE_INVALID": {
+    "status": 409,
+    "title": "Payout is not in a state that allows this"
+  },
+  "PAYOUTS_PAUSED": {
+    "status": 503,
+    "title": "Payouts are paused"
+  },
+  "REFUND_EXCEEDS_AVAILABLE": {
+    "status": 422,
+    "title": "Refund exceeds the refundable amount"
+  },
+  "REFUND_STATE_INVALID": {
+    "status": 409,
+    "title": "Refund is not in a state that allows this"
+  },
+  "APPROVAL_STATE_INVALID": {
+    "status": 409,
+    "title": "Approval request is not pending"
+  },
+  "APPROVAL_PAYLOAD_INVALID": {
+    "status": 422,
+    "title": "Approval request payload is invalid"
+  },
+  "RECON_RECORD_RESOLVED": {
+    "status": 409,
+    "title": "Reconciliation record already resolved"
+  },
+  "FEE_SCHEDULE_STATE_INVALID": {
+    "status": 409,
+    "title": "Fee schedule is not in a state that allows this"
+  },
+  "SUBSCRIPTION_ALREADY_ACTIVE": {
+    "status": 409,
+    "title": "Subscription already active"
+  },
+  "INVOICE_NOT_PAYABLE": {
+    "status": 409,
+    "title": "Invoice is not payable"
   }
 }

@@ -154,9 +154,12 @@ describe('state machines (docs/06)', () => {
   it('terminal states have no exits', () => {
     for (const s of ['CLOSED', 'CANCELLED', 'TERMINATED'] as const) expect(GROUP_TRANSITIONS[s]).toEqual([]);
     for (const s of ['EXITED', 'REMOVED', 'REPLACED'] as const) expect(MEMBERSHIP_TRANSITIONS[s]).toEqual([]);
-    for (const s of ['SETTLED', 'WAIVED', 'CANCELLED'] as const)
-      expect(OBLIGATION_TRANSITIONS[s]).toEqual([]);
-    for (const s of ['COMPLETED', 'CANCELLED'] as const) expect(ROUND_TRANSITIONS[s]).toEqual([]);
+    for (const s of ['WAIVED', 'CANCELLED'] as const) expect(OBLIGATION_TRANSITIONS[s]).toEqual([]);
+    // A settled obligation reopens only through a provider-evidenced chargeback.
+    expect(OBLIGATION_TRANSITIONS.SETTLED).toEqual(['OVERDUE']);
+    expect(ROUND_TRANSITIONS.CANCELLED).toEqual([]);
+    // A completed round reopens only through a provider-evidenced payout reversal.
+    expect(ROUND_TRANSITIONS.COMPLETED).toEqual(['PAYOUT_PENDING']);
   });
 
   it('every target state is itself a known state', () => {

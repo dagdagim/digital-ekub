@@ -1,6 +1,166 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/approval-requests": {
+      "get": {
+        "operationId": "AdminApprovals_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "EXPIRED",
+                "CANCELLED",
+                "EXECUTED"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FEE_SCHEDULE_ACTIVATION",
+                "ROLE_GRANT",
+                "LEDGER_ADJUSTMENT",
+                "OBLIGATION_WAIVER",
+                "REFUND",
+                "SYSTEM_CONFIG_CHANGE",
+                "GROUP_TERMINATION"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-approvals"
+        ]
+      }
+    },
+    "/api/v1/admin/approval-requests/{id}": {
+      "get": {
+        "operationId": "AdminApprovals_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-approvals"
+        ]
+      }
+    },
+    "/api/v1/admin/approval-requests/{id}/decide": {
+      "post": {
+        "operationId": "AdminApprovals_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-approvals"
+        ]
+      }
+    },
     "/api/v1/admin/audit/chain-status": {
       "get": {
         "operationId": "AdminAudit_chainStatus",
@@ -141,6 +301,111 @@
         ],
         "tags": [
           "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/fee-schedules": {
+      "get": {
+        "operationId": "AdminFeeSchedules_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeScheduleList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-fees"
+        ]
+      },
+      "post": {
+        "operationId": "AdminFeeSchedules_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeeScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-fees"
+        ]
+      }
+    },
+    "/api/v1/admin/fee-schedules/{id}/submit": {
+      "post": {
+        "operationId": "AdminFeeSchedules_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitFeeScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeScheduleSubmitted"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-fees"
         ]
       }
     },
@@ -712,6 +977,977 @@
         ]
       }
     },
+    "/api/v1/admin/ledger/accounts": {
+      "get": {
+        "operationId": "AdminLedger_accounts",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "book",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CUSTODY",
+                "TRACKING"
+              ]
+            }
+          },
+          {
+            "name": "codePrefix",
+            "required": false,
+            "in": "query",
+            "description": "Account code prefix, e.g. CUSTODY:LIABILITY:GROUP_POOL",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerAccountPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-ledger"
+        ]
+      }
+    },
+    "/api/v1/admin/ledger/adjustments": {
+      "post": {
+        "operationId": "AdminFinanceActions_adjust",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-ledger"
+        ]
+      }
+    },
+    "/api/v1/admin/ledger/integrity-check": {
+      "post": {
+        "operationId": "AdminLedger_runIntegrity",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReportResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-ledger"
+        ]
+      }
+    },
+    "/api/v1/admin/ledger/transactions/{id}": {
+      "get": {
+        "operationId": "AdminLedger_transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-ledger"
+        ]
+      }
+    },
+    "/api/v1/admin/ledger/trial-balance": {
+      "get": {
+        "operationId": "AdminLedger_trialBalance",
+        "parameters": [
+          {
+            "name": "book",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CUSTODY",
+                "TRACKING"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialBalanceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-ledger"
+        ]
+      }
+    },
+    "/api/v1/admin/payments/{id}/resolve": {
+      "post": {
+        "operationId": "AdminFinanceActions_resolvePayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolvePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResolutionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-ledger"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts": {
+      "get": {
+        "operationId": "AdminPayouts_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "REJECTED",
+                "CANCELLED",
+                "EXECUTING",
+                "COMPLETED",
+                "FAILED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayoutPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}": {
+      "get": {
+        "operationId": "AdminPayouts_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayoutResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/approve": {
+      "post": {
+        "operationId": "AdminPayouts_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayoutResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/reject": {
+      "post": {
+        "operationId": "AdminPayouts_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayoutResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/retry": {
+      "post": {
+        "operationId": "AdminPayouts_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayoutResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payouts"
+        ]
+      }
+    },
+    "/api/v1/admin/plans": {
+      "get": {
+        "operationId": "AdminSubscriptions_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-subscriptions"
+        ]
+      },
+      "post": {
+        "operationId": "AdminSubscriptions_createPlan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/reconciliation/records": {
+      "get": {
+        "operationId": "AdminReconciliation_records",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "result",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MATCHED",
+                "AMOUNT_MISMATCH",
+                "STATUS_MISMATCH",
+                "MISSING_INTERNAL",
+                "MISSING_AT_PROVIDER",
+                "DUPLICATE"
+              ]
+            }
+          },
+          {
+            "name": "resolution",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNRESOLVED",
+                "RESOLVED_NO_ACTION",
+                "RESOLVED_ADJUSTED",
+                "ESCALATED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconRecordPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-reconciliation"
+        ]
+      }
+    },
+    "/api/v1/admin/reconciliation/records/{id}/resolve": {
+      "post": {
+        "operationId": "AdminReconciliation_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveReconDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconResolveResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-reconciliation"
+        ]
+      }
+    },
+    "/api/v1/admin/reconciliation/runs": {
+      "get": {
+        "operationId": "AdminReconciliation_runs",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconRunPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-reconciliation"
+        ]
+      },
+      "post": {
+        "operationId": "AdminReconciliation_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartReconDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconRunResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-reconciliation"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds": {
+      "get": {
+        "operationId": "AdminRefunds_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "UNDER_REVIEW",
+                "APPROVED",
+                "REJECTED",
+                "PROCESSING",
+                "COMPLETED",
+                "FAILED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-refunds"
+        ]
+      },
+      "post": {
+        "operationId": "AdminRefunds_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-refunds"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}": {
+      "get": {
+        "operationId": "AdminRefunds_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-refunds"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/approve": {
+      "post": {
+        "operationId": "AdminRefunds_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-refunds"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/reject": {
+      "post": {
+        "operationId": "AdminRefunds_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequiredNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-refunds"
+        ]
+      }
+    },
     "/api/v1/admin/rounds/{id}/resume": {
       "post": {
         "operationId": "AdminRounds_resume",
@@ -785,6 +2021,202 @@
         ],
         "tags": [
           "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions": {
+      "get": {
+        "operationId": "AdminSubscriptions_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/transactions": {
+      "get": {
+        "operationId": "AdminTransactions_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "purpose",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reference",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTransactionPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payments"
+        ]
+      }
+    },
+    "/api/v1/admin/transactions/{id}": {
+      "get": {
+        "operationId": "AdminTransactions_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTransactionDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payments"
+        ]
+      }
+    },
+    "/api/v1/admin/transactions/{id}/webhooks/{webhookId}/raw": {
+      "get": {
+        "operationId": "AdminTransactions_raw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRawResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-payments"
         ]
       }
     },
@@ -1339,6 +2771,323 @@
         },
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/contribution-records/{id}/attest": {
+      "post": {
+        "operationId": "ContributionRecords_attest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionRecordResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
+    "/api/v1/contribution-records/pending-attestation": {
+      "get": {
+        "operationId": "ContributionRecords_pending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingAttestationResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
+    "/api/v1/contributions": {
+      "get": {
+        "operationId": "Contributions_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "DUE",
+                "PROCESSING",
+                "SETTLED",
+                "OVERDUE",
+                "DEFAULTED",
+                "WAIVED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "groupId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "dueBefore",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObligationPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
+    "/api/v1/contributions/{id}": {
+      "get": {
+        "operationId": "Contributions_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObligationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
+    "/api/v1/contributions/{id}/off-platform": {
+      "post": {
+        "operationId": "Contributions_offPlatform",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OffPlatformDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionRecordResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
+    "/api/v1/contributions/{id}/pay": {
+      "post": {
+        "operationId": "Contributions_pay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayContributionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStartedResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
+    "/api/v1/contributions/{id}/receipt": {
+      "get": {
+        "operationId": "Contributions_receipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
         ]
       }
     },
@@ -2041,6 +3790,88 @@
         ]
       }
     },
+    "/api/v1/ekubs/{id}/contributions": {
+      "get": {
+        "operationId": "GroupContributions_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roundNumber",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "DUE",
+                "PROCESSING",
+                "SETTLED",
+                "OVERDUE",
+                "DEFAULTED",
+                "WAIVED",
+                "CANCELLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberObligationPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
     "/api/v1/ekubs/{id}/exit": {
       "post": {
         "operationId": "EkubMembers_exit",
@@ -2327,6 +4158,44 @@
         ],
         "tags": [
           "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/payouts": {
+      "get": {
+        "operationId": "Payouts_listForGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayoutRequestResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payouts"
         ]
       }
     },
@@ -2735,6 +4604,351 @@
         ]
       }
     },
+    "/api/v1/invoices": {
+      "get": {
+        "operationId": "Subscriptions_invoices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}": {
+      "get": {
+        "operationId": "Subscriptions_invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}": {
+      "get": {
+        "operationId": "Payments_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/refresh-status": {
+      "post": {
+        "operationId": "Payments_refresh",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/webhooks/{provider}": {
+      "post": {
+        "operationId": "PaymentWebhooks_receive",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAckResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payouts": {
+      "post": {
+        "operationId": "Payouts_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payouts"
+        ]
+      }
+    },
+    "/api/v1/payouts/{id}": {
+      "get": {
+        "operationId": "Payouts_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payouts"
+        ]
+      }
+    },
+    "/api/v1/payouts/{id}/cancel": {
+      "post": {
+        "operationId": "Payouts_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payouts"
+        ]
+      }
+    },
+    "/api/v1/payouts/{id}/confirm-receipt": {
+      "post": {
+        "operationId": "Payouts_confirmReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payouts"
+        ]
+      }
+    },
+    "/api/v1/receipts/verify/{token}": {
+      "get": {
+        "operationId": "ReceiptVerification_verify",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptVerificationResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
     "/api/v1/rounds/{id}": {
       "get": {
         "operationId": "Rounds_get",
@@ -2767,6 +4981,41 @@
         ],
         "tags": [
           "rounds"
+        ]
+      }
+    },
+    "/api/v1/rounds/{id}/payout-eligibility": {
+      "get": {
+        "operationId": "Payouts_eligibility",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutEligibilityResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payouts"
         ]
       }
     },
@@ -2847,6 +5096,133 @@
         ],
         "tags": [
           "ekubs"
+        ]
+      }
+    },
+    "/api/v1/subscription-plans": {
+      "get": {
+        "operationId": "Subscriptions_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions": {
+      "post": {
+        "operationId": "Subscriptions_subscribe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionStartedResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/me": {
+      "get": {
+        "operationId": "Subscriptions_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySubscriptionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/me/cancel": {
+      "post": {
+        "operationId": "Subscriptions_cancel",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSubscriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
         ]
       }
     },
@@ -3477,6 +5853,37 @@
           "kebele"
         ]
       },
+      "AdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "string",
+            "enum": [
+              "CUSTODY",
+              "TRACKING"
+            ]
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLineDto"
+            }
+          }
+        },
+        "required": [
+          "book",
+          "description",
+          "lines"
+        ]
+      },
       "AdminGroupDetail": {
         "type": "object",
         "properties": {
@@ -3688,6 +6095,110 @@
           }
         }
       },
+      "AdminPayoutPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPayoutResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "AdminPayoutResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "roundId": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/RecipientRef"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "REJECTED",
+              "CANCELLED",
+              "EXECUTING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "requiredApprovals": {
+            "type": "number"
+          },
+          "eligibilitySnapshot": {
+            "type": "object"
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutAttemptResponse"
+            }
+          },
+          "requestedById": {
+            "type": "string"
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffApprovalResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "roundId",
+          "roundNumber",
+          "recipient",
+          "amount",
+          "status",
+          "requiredApprovals",
+          "eligibilitySnapshot",
+          "decisionNote",
+          "decidedAt",
+          "createdAt",
+          "attempts",
+          "requestedById",
+          "approvals"
+        ]
+      },
       "AdminReasonDto": {
         "type": "object",
         "properties": {
@@ -3699,6 +6210,316 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "AdminSubscriptionPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSubscriptionResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "AdminSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TRIALING",
+              "ACTIVE",
+              "PAST_DUE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanResponse"
+          },
+          "currentPeriodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentPeriodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cancelAtPeriodEnd": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "plan",
+          "currentPeriodStart",
+          "currentPeriodEnd",
+          "cancelAtPeriodEnd",
+          "cancelledAt",
+          "createdAt",
+          "userId"
+        ]
+      },
+      "AdminTransactionDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "CONTRIBUTION",
+              "LATE_FEE",
+              "SUBSCRIPTION",
+              "PAYOUT",
+              "REFUND"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PENDING_PROVIDER",
+              "SUCCEEDED",
+              "FAILED",
+              "EXPIRED",
+              "CANCELLED",
+              "REVERSED",
+              "NEEDS_REVIEW"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "customerFee": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "failure": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentFailureResponse"
+              }
+            ]
+          },
+          "direction": {
+            "type": "string"
+          },
+          "providerReferenceMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "payerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "obligationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentEventResponse"
+            }
+          },
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookMetaResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "purpose",
+          "status",
+          "amount",
+          "customerFee",
+          "total",
+          "provider",
+          "createdAt",
+          "verifiedAt",
+          "expiresAt",
+          "failure",
+          "direction",
+          "providerReferenceMasked",
+          "payerUserId",
+          "obligationId",
+          "events",
+          "webhooks"
+        ]
+      },
+      "AdminTransactionPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTransactionResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "AdminTransactionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "CONTRIBUTION",
+              "LATE_FEE",
+              "SUBSCRIPTION",
+              "PAYOUT",
+              "REFUND"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PENDING_PROVIDER",
+              "SUCCEEDED",
+              "FAILED",
+              "EXPIRED",
+              "CANCELLED",
+              "REVERSED",
+              "NEEDS_REVIEW"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "customerFee": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "failure": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentFailureResponse"
+              }
+            ]
+          },
+          "direction": {
+            "type": "string"
+          },
+          "providerReferenceMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "payerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "obligationId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "purpose",
+          "status",
+          "amount",
+          "customerFee",
+          "total",
+          "provider",
+          "createdAt",
+          "verifiedAt",
+          "expiresAt",
+          "failure",
+          "direction",
+          "providerReferenceMasked",
+          "payerUserId",
+          "obligationId"
         ]
       },
       "AgreementDto": {
@@ -3897,6 +6718,194 @@
           "agreementHash"
         ]
       },
+      "ApprovalDecisionResponse": {
+        "type": "object",
+        "properties": {
+          "approverId": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approverId",
+          "decision",
+          "note",
+          "createdAt"
+        ]
+      },
+      "ApprovalPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "ApprovalResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FEE_SCHEDULE_ACTIVATION",
+              "ROLE_GRANT",
+              "LEDGER_ADJUSTMENT",
+              "OBLIGATION_WAIVER",
+              "REFUND",
+              "SYSTEM_CONFIG_CHANGE",
+              "GROUP_TERMINATION"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "EXPIRED",
+              "CANCELLED",
+              "EXECUTED"
+            ]
+          },
+          "targetType": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string",
+            "nullable": true
+          },
+          "payload": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestedById": {
+            "type": "string"
+          },
+          "requiredApprovals": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "executedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalDecisionResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "targetType",
+          "targetId",
+          "payload",
+          "reason",
+          "requestedById",
+          "requiredApprovals",
+          "expiresAt",
+          "executedAt",
+          "createdAt",
+          "decisions"
+        ]
+      },
+      "ApproveDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "AttestationLine": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "PAYER",
+              "RECIPIENT",
+              "ORGANIZER"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "CONFIRM",
+              "DENY"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "decision",
+          "createdAt"
+        ]
+      },
+      "AttestDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "CONFIRM",
+              "DENY"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
       "AuthResponse": {
         "type": "object",
         "properties": {
@@ -3920,6 +6929,18 @@
             "maxLength": 500
           }
         }
+      },
+      "CancelSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "atPeriodEnd": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "atPeriodEnd"
+        ]
       },
       "CapabilitiesResponse": {
         "type": "object",
@@ -4031,6 +7052,42 @@
           "agreementHash"
         ]
       },
+      "ConfirmReceiptDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "CONFIRM",
+              "DENY"
+            ]
+          },
+          "receivedAmount": {
+            "type": "string",
+            "example": "3000.00"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "MOBILE_MONEY_P2P",
+              "BANK_TRANSFER",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
       "ConsentDto": {
         "type": "object",
         "properties": {
@@ -4108,6 +7165,79 @@
           "expiresAt"
         ]
       },
+      "ContributionRecordResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "obligationId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_ATTESTATION",
+              "CONFIRMED",
+              "REJECTED",
+              "REVERSED"
+            ]
+          },
+          "evidenceClass": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "awaiting": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PAYER",
+                "RECIPIENT",
+                "ORGANIZER"
+              ]
+            }
+          },
+          "attestations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttestationLine"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "obligationId",
+          "status",
+          "evidenceClass",
+          "amount",
+          "method",
+          "externalReference",
+          "paidAt",
+          "confirmedAt",
+          "awaiting",
+          "attestations"
+        ]
+      },
       "CreatedInvitationResponse": {
         "type": "object",
         "properties": {
@@ -4165,6 +7295,71 @@
           "useCount",
           "expiresAt",
           "createdAt"
+        ]
+      },
+      "CreateFeeScheduleDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CONTRIBUTION_FEE"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SUBSCRIPTION",
+              "CONTRIBUTION_SERVICE_FEE",
+              "PAYOUT_SERVICE_FEE"
+            ]
+          },
+          "calculation": {
+            "type": "string",
+            "enum": [
+              "FIXED",
+              "BASIS_POINTS",
+              "FIXED_PLUS_BASIS_POINTS"
+            ]
+          },
+          "fixedAmount": {
+            "type": "string",
+            "example": "5.00"
+          },
+          "basisPoints": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2000
+          },
+          "minAmount": {
+            "type": "string",
+            "example": "1.00"
+          },
+          "maxAmount": {
+            "type": "string",
+            "example": "100.00"
+          },
+          "bearer": {
+            "type": "string",
+            "enum": [
+              "PAYER",
+              "RECIPIENT",
+              "PLATFORM"
+            ]
+          },
+          "disclosureText": {
+            "$ref": "#/components/schemas/DisclosureDto"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "calculation",
+          "bearer",
+          "disclosureText",
+          "effectiveFrom"
         ]
       },
       "CreateGroupDto": {
@@ -4237,6 +7432,133 @@
           "channel"
         ]
       },
+      "CreatePayoutDto": {
+        "type": "object",
+        "properties": {
+          "roundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "declaration": {
+            "description": "TRACKING (organizer collects): how the pool was handed over",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeclarationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "roundId"
+        ]
+      },
+      "CreatePlanDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "PREMIUM"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "PREMIUM",
+              "PROFESSIONAL",
+              "ENTERPRISE"
+            ]
+          },
+          "billingInterval": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY"
+            ]
+          },
+          "price": {
+            "type": "string",
+            "example": "299.00"
+          },
+          "limits": {
+            "type": "object",
+            "example": {
+              "maxActiveGroups": 5,
+              "maxMembersPerGroup": 50,
+              "publicGroups": true
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "tier",
+          "billingInterval",
+          "price",
+          "limits"
+        ]
+      },
+      "CreateRefundDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "example": "1000.00"
+          },
+          "reasonCode": {
+            "type": "string",
+            "example": "DISPUTE_UPHELD"
+          },
+          "contributionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "disputeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "paymentId",
+          "amount",
+          "reasonCode"
+        ]
+      },
+      "CustomerApprovalResponse": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "FINANCE_APPROVER"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "decision",
+          "createdAt"
+        ]
+      },
       "DeadlineDto": {
         "type": "object",
         "properties": {
@@ -4250,6 +7572,51 @@
             "example": "18:00"
           }
         }
+      },
+      "DecideDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "DeclarationDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "MOBILE_MONEY_P2P",
+              "BANK_TRANSFER",
+              "OTHER"
+            ]
+          },
+          "handedOverAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "method",
+          "handedOverAt"
+        ]
       },
       "DeletionRequestResponse": {
         "type": "object",
@@ -4347,6 +7714,23 @@
           "trustedAt",
           "lastSeenAt",
           "current"
+        ]
+      },
+      "DisclosureDto": {
+        "type": "object",
+        "properties": {
+          "am": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "en": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "am",
+          "en"
         ]
       },
       "DiscoveryDetail": {
@@ -4567,6 +7951,35 @@
           "checks"
         ]
       },
+      "EntitlementsResponse": {
+        "type": "object",
+        "properties": {
+          "tier": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "PREMIUM",
+              "PROFESSIONAL",
+              "ENTERPRISE"
+            ]
+          },
+          "maxActiveGroups": {
+            "type": "number"
+          },
+          "maxMembersPerGroup": {
+            "type": "number"
+          },
+          "publicGroups": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tier",
+          "maxActiveGroups",
+          "maxMembersPerGroup",
+          "publicGroups"
+        ]
+      },
       "ExitPolicyDto": {
         "type": "object",
         "properties": {
@@ -4584,6 +7997,145 @@
         },
         "required": [
           "exitAfterActivation"
+        ]
+      },
+      "FeeScheduleList": {
+        "type": "object",
+        "properties": {
+          "feeAssessmentEnabled": {
+            "type": "boolean",
+            "description": "Fee assessment is off in this release; schedules are records only"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeScheduleResponse"
+            }
+          }
+        },
+        "required": [
+          "feeAssessmentEnabled",
+          "data"
+        ]
+      },
+      "FeeScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "calculation": {
+            "type": "string"
+          },
+          "fixedAmount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "basisPoints": {
+            "type": "number",
+            "nullable": true
+          },
+          "minAmount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "maxAmount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "bearer": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_APPROVAL",
+              "ACTIVE",
+              "RETIRED"
+            ]
+          },
+          "legalApprovalRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "disclosureText": {
+            "type": "object"
+          },
+          "effectiveFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "effectiveTo": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "version",
+          "kind",
+          "calculation",
+          "fixedAmount",
+          "basisPoints",
+          "minAmount",
+          "maxAmount",
+          "bearer",
+          "status",
+          "legalApprovalRef",
+          "disclosureText",
+          "effectiveFrom",
+          "effectiveTo",
+          "createdById",
+          "createdAt"
+        ]
+      },
+      "FeeScheduleSubmitted": {
+        "type": "object",
+        "properties": {
+          "feeSchedule": {
+            "$ref": "#/components/schemas/FeeScheduleResponse"
+          },
+          "approvalId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "feeSchedule",
+          "approvalId"
         ]
       },
       "FileResponse": {
@@ -4884,6 +8436,66 @@
           "etag"
         ]
       },
+      "IdName": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "IntegrityFindingResponse": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "check",
+          "subject",
+          "detail"
+        ]
+      },
+      "IntegrityReportResponse": {
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "accountsChecked": {
+            "type": "number"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrityFindingResponse"
+            }
+          }
+        },
+        "required": [
+          "checkedAt",
+          "ok",
+          "accountsChecked",
+          "findings"
+        ]
+      },
       "InvitationPreviewResponse": {
         "type": "object",
         "properties": {
@@ -4995,6 +8607,195 @@
             "example": "K7Q2-M9XB"
           }
         }
+      },
+      "InvoiceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "INV-2026-000001"
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subtotal": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "taxAmount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "OPEN",
+              "PAID",
+              "VOID",
+              "UNCOLLECTIBLE"
+            ]
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "subscriptionId",
+          "periodStart",
+          "periodEnd",
+          "subtotal",
+          "taxAmount",
+          "total",
+          "status",
+          "dueAt",
+          "paidAt",
+          "lines",
+          "createdAt"
+        ]
+      },
+      "JournalEntryResponse": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "number"
+          },
+          "account": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          }
+        },
+        "required": [
+          "line",
+          "account",
+          "direction",
+          "amount"
+        ]
+      },
+      "JournalLineDto": {
+        "type": "object",
+        "properties": {
+          "accountCode": {
+            "type": "string",
+            "example": "CUSTODY:LIABILITY:SUSPENSE"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "10.00"
+          }
+        },
+        "required": [
+          "accountCode",
+          "direction",
+          "amount"
+        ]
+      },
+      "JournalResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "effectiveDate": {
+            "type": "string"
+          },
+          "postedAt": {
+            "type": "string"
+          },
+          "postedByType": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "reversesTransactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "book",
+          "type",
+          "idempotencyKey",
+          "description",
+          "effectiveDate",
+          "postedAt",
+          "postedByType",
+          "sourceType",
+          "sourceId",
+          "groupId",
+          "reversesTransactionId",
+          "entries"
+        ]
       },
       "KycApplicantDetail": {
         "type": "object",
@@ -5292,6 +9093,112 @@
           "type"
         ]
       },
+      "LedgerAccountPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerAccountResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "LedgerAccountResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string",
+            "enum": [
+              "CUSTODY",
+              "TRACKING"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "normalBalance": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "allowNegative": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "entryCount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "book",
+          "type",
+          "normalBalance",
+          "name",
+          "allowNegative",
+          "isActive",
+          "balance",
+          "entryCount"
+        ]
+      },
+      "LedgerAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "string",
+            "enum": [
+              "CUSTODY",
+              "TRACKING"
+            ]
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLineDto"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "book",
+          "description",
+          "lines",
+          "reason"
+        ]
+      },
       "LoginChallengeResponse": {
         "type": "object",
         "properties": {
@@ -5338,6 +9245,85 @@
           "phone",
           "pin",
           "device"
+        ]
+      },
+      "MemberObligationLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "membershipId": {
+            "type": "string"
+          },
+          "member": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "DUE",
+              "PROCESSING",
+              "SETTLED",
+              "OVERDUE",
+              "DEFAULTED",
+              "WAIVED",
+              "CANCELLED"
+            ]
+          },
+          "totalDue": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "isLate": {
+            "type": "boolean"
+          },
+          "settledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "evidenceClass": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "membershipId",
+          "member",
+          "status",
+          "totalDue",
+          "dueAt",
+          "isLate",
+          "settledAt",
+          "evidenceClass"
+        ]
+      },
+      "MemberObligationPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberObligationLine"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
         ]
       },
       "MemberResponse": {
@@ -5568,6 +9554,220 @@
           "position"
         ]
       },
+      "MySubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "subscription": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionResponse"
+              }
+            ]
+          },
+          "entitlements": {
+            "$ref": "#/components/schemas/EntitlementsResponse"
+          }
+        },
+        "required": [
+          "subscription",
+          "entitlements"
+        ]
+      },
+      "NextActionResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "REDIRECT",
+              "USSD_PUSH",
+              "APP_SWITCH"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "instructions"
+        ]
+      },
+      "NoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "ObligationPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObligationResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "ObligationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "DUE",
+              "PROCESSING",
+              "SETTLED",
+              "OVERDUE",
+              "DEFAULTED",
+              "WAIVED",
+              "CANCELLED"
+            ]
+          },
+          "amountDue": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "lateFeeDue": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "totalDue": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "isLate": {
+            "type": "boolean"
+          },
+          "settledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "operatingMode": {
+            "type": "string",
+            "enum": [
+              "TRACKING",
+              "PROVIDER_COLLECTED",
+              "PARTNER_HELD"
+            ]
+          },
+          "settlement": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SettlementSummary"
+              }
+            ]
+          },
+          "payment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentSummary"
+              }
+            ]
+          },
+          "paymentOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentOption"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PAY",
+                "RECORD_OFF_PLATFORM_PAYMENT",
+                "VIEW_RECEIPT"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "roundNumber",
+          "status",
+          "amountDue",
+          "lateFeeDue",
+          "totalDue",
+          "dueAt",
+          "graceEndsAt",
+          "isLate",
+          "settledAt",
+          "operatingMode",
+          "settlement",
+          "payment",
+          "paymentOptions",
+          "allowedActions"
+        ]
+      },
+      "OffPlatformDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "MOBILE_MONEY_P2P",
+              "BANK_TRANSFER",
+              "OTHER"
+            ]
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "externalReference": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "evidenceFileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "method",
+          "paidAt"
+        ]
+      },
       "OrganizerSummary": {
         "type": "object",
         "properties": {
@@ -5597,6 +9797,256 @@
         "required": [
           "nextCursor",
           "limit"
+        ]
+      },
+      "PayContributionDto": {
+        "type": "object",
+        "properties": {
+          "providerCode": {
+            "type": "string",
+            "example": "SANDBOX"
+          },
+          "payerAccount": {
+            "type": "string",
+            "description": "Wallet MSISDN for a push prompt",
+            "example": "+251911234567"
+          },
+          "returnUrl": {
+            "type": "string",
+            "description": "Web return URL (https)"
+          }
+        },
+        "required": [
+          "providerCode"
+        ]
+      },
+      "PaymentEventResponse": {
+        "type": "object",
+        "properties": {
+          "fromStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "toStatus": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "fromStatus",
+          "toStatus",
+          "source",
+          "createdAt",
+          "detail"
+        ]
+      },
+      "PaymentFailureResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "PaymentOption": {
+        "type": "object",
+        "properties": {
+          "providerCode": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "customerFee": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          }
+        },
+        "required": [
+          "providerCode",
+          "displayName",
+          "customerFee"
+        ]
+      },
+      "PaymentResolutionResponse": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "FAIL",
+              "APPLY_SUSPENSE",
+              "REFUND_SUSPENSE"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "approvalId": {
+            "type": "string"
+          },
+          "refundId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentId",
+          "action"
+        ]
+      },
+      "PaymentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "CONTRIBUTION",
+              "LATE_FEE",
+              "SUBSCRIPTION",
+              "PAYOUT",
+              "REFUND"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PENDING_PROVIDER",
+              "SUCCEEDED",
+              "FAILED",
+              "EXPIRED",
+              "CANCELLED",
+              "REVERSED",
+              "NEEDS_REVIEW"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "customerFee": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "failure": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentFailureResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "purpose",
+          "status",
+          "amount",
+          "customerFee",
+          "total",
+          "provider",
+          "createdAt",
+          "verifiedAt",
+          "expiresAt",
+          "failure"
+        ]
+      },
+      "PaymentStartedResponse": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "nextAction": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextActionResponse"
+              }
+            ]
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "paymentId",
+          "status",
+          "nextAction",
+          "expiresAt"
+        ]
+      },
+      "PaymentSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "expiresAt"
         ]
       },
       "PayoutAccountResponse": {
@@ -5654,6 +10104,270 @@
           "cooldownUntil",
           "isDefault",
           "createdAt"
+        ]
+      },
+      "PayoutAttemptResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "attemptNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "SUBMITTED",
+              "AWAITING_RECIPIENT_CONFIRMATION",
+              "CONFIRMED",
+              "FAILED",
+              "REVERSED",
+              "NEEDS_REVIEW"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "paymentReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerReferenceMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "failedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "recipientConfirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "attemptNumber",
+          "status",
+          "amount",
+          "paymentReference",
+          "providerReferenceMasked",
+          "submittedAt",
+          "confirmedAt",
+          "failedAt",
+          "failureCode",
+          "recipientConfirmedAt"
+        ]
+      },
+      "PayoutEligibilityResponse": {
+        "type": "object",
+        "properties": {
+          "roundId": {
+            "type": "string"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "recipient": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipientRef"
+              }
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCheckResponse"
+            }
+          },
+          "evaluatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "roundId",
+          "eligible",
+          "recipient",
+          "amount",
+          "checks",
+          "evaluatedAt"
+        ]
+      },
+      "PayoutRequestResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "roundId": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/RecipientRef"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "REJECTED",
+              "CANCELLED",
+              "EXECUTING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "requiredApprovals": {
+            "type": "number"
+          },
+          "eligibilitySnapshot": {
+            "type": "object"
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutAttemptResponse"
+            }
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerApprovalResponse"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CONFIRM_RECEIPT",
+                "CANCEL"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "roundId",
+          "roundNumber",
+          "recipient",
+          "amount",
+          "status",
+          "requiredApprovals",
+          "eligibilitySnapshot",
+          "decisionNote",
+          "decidedAt",
+          "createdAt",
+          "attempts",
+          "approvals",
+          "allowedActions"
+        ]
+      },
+      "PendingAttestationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "obligationId": {
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "payer": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "attestAs": {
+            "type": "string",
+            "enum": [
+              "RECIPIENT",
+              "ORGANIZER"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "obligationId",
+          "group",
+          "roundNumber",
+          "payer",
+          "amount",
+          "method",
+          "externalReference",
+          "paidAt",
+          "recordedAt",
+          "attestAs"
         ]
       },
       "PhoneChangeChallengeResponse": {
@@ -5730,6 +10444,60 @@
         },
         "required": [
           "phone"
+        ]
+      },
+      "PlanResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "PREMIUM",
+              "PROFESSIONAL",
+              "ENTERPRISE"
+            ]
+          },
+          "billingInterval": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY"
+            ]
+          },
+          "price": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "version",
+          "name",
+          "tier",
+          "billingInterval",
+          "price",
+          "limits",
+          "isActive"
         ]
       },
       "PolicyNotesDto": {
@@ -5869,6 +10637,144 @@
           "message"
         ]
       },
+      "ReceiptResponse": {
+        "type": "object",
+        "properties": {
+          "receiptNumber": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CONTRIBUTION"
+            ]
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "issuedAtEthiopian": {
+            "type": "string",
+            "example": "Tahsas 4, 2019 · 14:05"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paidAtEthiopian": {
+            "type": "string"
+          },
+          "payer": {
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "evidenceClass": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerReferenceMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "ledgerTransactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "verificationPath": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptNumber",
+          "type",
+          "issuedAt",
+          "issuedAtEthiopian",
+          "paidAt",
+          "paidAtEthiopian",
+          "payer",
+          "group",
+          "roundNumber",
+          "amount",
+          "evidenceClass",
+          "method",
+          "paymentReference",
+          "providerReferenceMasked",
+          "ledgerTransactionId",
+          "verificationPath"
+        ]
+      },
+      "ReceiptVerificationResponse": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "receiptNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "valid",
+          "receiptNumber",
+          "type",
+          "status",
+          "amount",
+          "issuedAt"
+        ]
+      },
+      "RecipientRef": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName"
+        ]
+      },
       "RecipientSummary": {
         "type": "object",
         "properties": {
@@ -5884,6 +10790,211 @@
           "displayName"
         ]
       },
+      "ReconRecordPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReconRecordResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "ReconRecordResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "providerReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentTransactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerAmount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "internalAmount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "providerStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "internalStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "MATCHED",
+              "AMOUNT_MISMATCH",
+              "STATUS_MISMATCH",
+              "MISSING_INTERNAL",
+              "MISSING_AT_PROVIDER",
+              "DUPLICATE"
+            ]
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "UNRESOLVED",
+              "RESOLVED_NO_ACTION",
+              "RESOLVED_ADJUSTED",
+              "ESCALATED"
+            ]
+          },
+          "resolvedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "resolutionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjustmentLedgerTxnId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "runId",
+          "providerReference",
+          "paymentTransactionId",
+          "providerAmount",
+          "internalAmount",
+          "providerStatus",
+          "internalStatus",
+          "result",
+          "resolution",
+          "resolvedById",
+          "resolvedAt",
+          "resolutionNote",
+          "adjustmentLedgerTxnId",
+          "createdAt"
+        ]
+      },
+      "ReconResolveResponse": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/ReconRecordResponse"
+          },
+          "approvalId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "record",
+          "approvalId"
+        ]
+      },
+      "ReconRunPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReconRunResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "ReconRunResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RUNNING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "totals": {
+            "type": "object",
+            "nullable": true
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "providerId",
+          "periodStart",
+          "periodEnd",
+          "status",
+          "totals",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
       "RefreshDto": {
         "type": "object",
         "properties": {
@@ -5893,6 +11004,119 @@
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "RefundPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefundResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "RefundPaymentRef": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "status"
+        ]
+      },
+      "RefundResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "originalPaymentId": {
+            "type": "string"
+          },
+          "contributionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "disputeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "UNDER_REVIEW",
+              "APPROVED",
+              "REJECTED",
+              "PROCESSING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "requestedById": {
+            "type": "string"
+          },
+          "reviewedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "refundPayment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundPaymentRef"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "originalPaymentId",
+          "contributionId",
+          "disputeId",
+          "amount",
+          "reasonCode",
+          "status",
+          "requestedById",
+          "reviewedById",
+          "decisionNote",
+          "refundPayment",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "RegisterDto": {
@@ -5935,6 +11159,19 @@
           "reasonCode"
         ]
       },
+      "RejectDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
       "RemoveMemberDto": {
         "type": "object",
         "properties": {
@@ -5949,6 +11186,66 @@
         },
         "required": [
           "reasonCode"
+        ]
+      },
+      "RequiredNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "ResolvePaymentDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "FAIL",
+              "APPLY_SUSPENSE",
+              "REFUND_SUSPENSE"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "action",
+          "note"
+        ]
+      },
+      "ResolveReconDto": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "NO_ACTION",
+              "ESCALATE",
+              "ADJUST"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "adjustment": {
+            "$ref": "#/components/schemas/AdjustmentDto"
+          }
+        },
+        "required": [
+          "resolution",
+          "note"
         ]
       },
       "RoundDetailResponse": {
@@ -6496,6 +11793,80 @@
           "current"
         ]
       },
+      "SettlementSummary": {
+        "type": "object",
+        "properties": {
+          "contributionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_ATTESTATION",
+              "CONFIRMED",
+              "REJECTED",
+              "REVERSED"
+            ]
+          },
+          "evidenceClass": {
+            "type": "string",
+            "enum": [
+              "PROVIDER_VERIFIED",
+              "PARTNER_VERIFIED",
+              "MUTUAL_ATTESTATION"
+            ]
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "contributionId",
+          "status",
+          "evidenceClass",
+          "paidAt",
+          "confirmedAt"
+        ]
+      },
+      "StaffApprovalResponse": {
+        "type": "object",
+        "properties": {
+          "approverId": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "stepUpVerified": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approverId",
+          "decision",
+          "note",
+          "stepUpVerified",
+          "createdAt"
+        ]
+      },
       "StaffLoginDto": {
         "type": "object",
         "properties": {
@@ -6527,6 +11898,28 @@
           "totp"
         ]
       },
+      "StartReconDto": {
+        "type": "object",
+        "properties": {
+          "providerCode": {
+            "type": "string",
+            "example": "SANDBOX"
+          },
+          "periodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "periodEnd": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerCode",
+          "periodStart",
+          "periodEnd"
+        ]
+      },
       "StepUpDto": {
         "type": "object",
         "properties": {
@@ -6550,6 +11943,25 @@
           "stepUpExpiresAt"
         ]
       },
+      "SubmitFeeScheduleDto": {
+        "type": "object",
+        "properties": {
+          "legalApprovalRef": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Reference of the legal/regulatory sign-off"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "legalApprovalRef",
+          "reason"
+        ]
+      },
       "SubmitVerificationDto": {
         "type": "object",
         "properties": {
@@ -6570,6 +11982,127 @@
         "required": [
           "targetLevel",
           "documents"
+        ]
+      },
+      "SubscribeDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "providerCode": {
+            "type": "string",
+            "example": "SANDBOX"
+          },
+          "payerAccount": {
+            "type": "string",
+            "example": "+251911234567"
+          },
+          "returnUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId",
+          "providerCode"
+        ]
+      },
+      "SubscriptionPaymentRef": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "nextAction": {
+            "type": "object",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "paymentId",
+          "status",
+          "nextAction",
+          "expiresAt"
+        ]
+      },
+      "SubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TRIALING",
+              "ACTIVE",
+              "PAST_DUE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanResponse"
+          },
+          "currentPeriodStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentPeriodEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cancelAtPeriodEnd": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "plan",
+          "currentPeriodStart",
+          "currentPeriodEnd",
+          "cancelAtPeriodEnd",
+          "cancelledAt",
+          "createdAt"
+        ]
+      },
+      "SubscriptionStartedResponse": {
+        "type": "object",
+        "properties": {
+          "subscription": {
+            "$ref": "#/components/schemas/SubscriptionResponse"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/InvoiceResponse"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/SubscriptionPaymentRef"
+          }
+        },
+        "required": [
+          "subscription",
+          "invoice",
+          "payment"
         ]
       },
       "TokensResponse": {
@@ -6595,6 +12128,63 @@
           "accessTokenExpiresAt",
           "refreshToken",
           "refreshTokenExpiresAt"
+        ]
+      },
+      "TrialBalanceResponse": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "string"
+          },
+          "totalDebits": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "totalCredits": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "balanced": {
+            "type": "boolean"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialBalanceRowResponse"
+            }
+          }
+        },
+        "required": [
+          "book",
+          "totalDebits",
+          "totalCredits",
+          "balanced",
+          "accounts"
+        ]
+      },
+      "TrialBalanceRowResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "debitTotal": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "creditTotal": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          }
+        },
+        "required": [
+          "code",
+          "type",
+          "debitTotal",
+          "creditTotal",
+          "balance"
         ]
       },
       "UpdateGroupDto": {
@@ -6903,6 +12493,70 @@
         "required": [
           "url",
           "expiresAt"
+        ]
+      },
+      "WebhookAckResponse": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
+      "WebhookMetaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "signatureValid": {
+            "type": "boolean"
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "processedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "signatureValid",
+          "attempts",
+          "receivedAt",
+          "processedAt"
+        ]
+      },
+      "WebhookRawResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "headers"
         ]
       }
     }

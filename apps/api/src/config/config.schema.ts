@@ -127,6 +127,16 @@ export const configSchema = z
     SANDBOX_PROVIDER_ENABLED: bool,
     PAYMENT_PROVIDERS_ENABLED: csv,
 
+    /** Payments and payouts (docs/07, docs/09). Amounts are ETB decimal strings. */
+    PAYMENT_EXPIRY_HOURS: z.coerce.number().int().min(1).max(72).default(24),
+    WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(900).default(300),
+    PAYOUT_DUAL_APPROVAL_THRESHOLD: decimal.default('50000.00'),
+    PAYOUT_L2_KYC_THRESHOLD: decimal.default('20000.00'),
+    PAYOUT_CONFIRMATION_SLA_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+    ATTESTATION_ESCALATION_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+    /** VAT on subscription invoices in basis points (open decision D-11: 0 until confirmed). */
+    SUBSCRIPTION_VAT_BPS: z.coerce.number().int().min(0).max(5000).default(0),
+
     SENTRY_DSN: z
       .string()
       .url()

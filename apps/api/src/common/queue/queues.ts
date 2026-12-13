@@ -10,6 +10,11 @@ export const Queues = {
   MAINTENANCE: 'maintenance',
   FILES: 'files',
   ROUNDS: 'rounds',
+  PAYMENTS: 'payments',
+  CONTRIBUTIONS: 'contributions',
+  PAYOUTS: 'payouts',
+  RECONCILIATION: 'reconciliation',
+  LEDGER_INTEGRITY: 'ledger-integrity',
 } as const;
 
 export const ALL_QUEUES = Object.values(Queues);

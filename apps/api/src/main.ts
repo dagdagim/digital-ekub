@@ -9,7 +9,7 @@ import { loadConfig } from './config/config.service';
 
 async function bootstrap(): Promise<void> {
   const config = loadConfig();
-  const app = await NestFactory.create(AppModule.forRoot({ config }), { bufferLogs: true });
+  const app = await NestFactory.create(AppModule.forRoot({ config }), { bufferLogs: true, rawBody: true });
   configureApp(app);
   if (config.NODE_ENV === 'development') {
     SwaggerModule.setup('docs', app, buildOpenApiDocument(app));

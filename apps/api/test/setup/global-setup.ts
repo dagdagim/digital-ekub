@@ -73,6 +73,7 @@ export default async function globalSetup(): Promise<void> {
     STORAGE_DRIVER: 'memory',
     MALWARE_SCANNER: 'signature',
     PUBLIC_EKUB_ENABLED: 'true',
+    SANDBOX_PROVIDER_ENABLED: 'true',
   };
   mkdirSync(join(TEST_ENV_FILE, '..'), { recursive: true });
   writeFileSync(TEST_ENV_FILE, JSON.stringify(env));

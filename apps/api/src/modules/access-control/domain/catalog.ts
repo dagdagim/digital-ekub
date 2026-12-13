@@ -21,6 +21,11 @@ export const PERMISSIONS = [
   { key: 'application:submit', description: 'Apply to public groups' },
   { key: 'invitation:accept', description: 'Accept invitations' },
   { key: 'contribution:pay_own', description: 'Pay own contributions' },
+  {
+    key: 'payout:confirm_receipt',
+    description: 'Confirm receipt of an off-platform payout',
+    requiresStepUp: true,
+  },
   { key: 'dispute:open', description: 'Open disputes' },
   { key: 'subscription:manage_own', description: 'Manage own subscription' },
   { key: 'organizer:reports', description: 'Generate organizer reports' },
@@ -89,6 +94,11 @@ export const PERMISSIONS = [
     requiresStepUp: true,
     requiresDualControl: true,
   },
+  {
+    key: 'approvals:decide',
+    description: 'Decide generic approval requests (plus the permission for the request type)',
+    requiresStepUp: true,
+  },
   { key: 'audit:read', description: 'Read audit logs' },
   { key: 'reports:generate', description: 'Generate operational reports' },
 ] as const satisfies readonly PermissionDef[];
@@ -111,6 +121,7 @@ const CUSTOMER_BASE: PermissionKey[] = [
   'application:submit',
   'invitation:accept',
   'contribution:pay_own',
+  'payout:confirm_receipt',
   'dispute:open',
   'subscription:manage_own',
 ];
@@ -212,6 +223,7 @@ export const ROLES: RoleDef[] = [
       'refunds:approve',
       'ledger:read',
       'ledger:approve_adjustment',
+      'approvals:decide',
       'ekub:terminate_approve',
       'fees:activate',
       'config:approve_change',

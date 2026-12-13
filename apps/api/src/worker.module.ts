@@ -11,6 +11,11 @@ import { loadConfig } from './config/config.service';
 import { AccessControlModule } from './modules/access-control/access-control.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { EkubModule, EkubWorkerModule } from './modules/ekub/ekub.module';
+import { LedgerModule, LedgerWorkerModule } from './modules/ledger/ledger.module';
+import { PaymentsModule, PaymentsWorkerModule } from './modules/payments/payments.module';
+import { ContributionsModule, ContributionsWorkerModule } from './modules/contributions/contributions.module';
+import { PayoutsModule, PayoutsWorkerModule } from './modules/payouts/payouts.module';
+import { FinanceModule, FinanceWorkerModule } from './modules/finance/finance.module';
 import { FilesModule, FilesWorkerModule } from './modules/files/files.module';
 import { NotificationsWorkerModule } from './modules/notifications/notifications.module';
 import { UsersCoreModule } from './modules/users/users.module';
@@ -21,7 +26,16 @@ export class WorkerConsumersModule {
   static register(): DynamicModule {
     return {
       module: WorkerConsumersModule,
-      imports: [NotificationsWorkerModule, FilesWorkerModule, EkubWorkerModule],
+      imports: [
+        NotificationsWorkerModule,
+        FilesWorkerModule,
+        EkubWorkerModule,
+        LedgerWorkerModule,
+        PaymentsWorkerModule,
+        ContributionsWorkerModule,
+        PayoutsWorkerModule,
+        FinanceWorkerModule,
+      ],
       providers: [OutboxRelayProcessor],
       exports: [OutboxRelayProcessor],
     };
@@ -44,6 +58,11 @@ export class WorkerModule {
         FilesModule,
         UsersCoreModule,
         EkubModule.register({ admin: false, http: false }),
+        LedgerModule.register({ admin: false, http: false }),
+        PaymentsModule.register({ admin: false, http: false }),
+        ContributionsModule.register({ http: false }),
+        PayoutsModule.register({ admin: false, http: false }),
+        FinanceModule.register({ admin: false, http: false }),
         WorkerConsumersModule.register(),
       ],
     };
