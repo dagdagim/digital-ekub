@@ -1,0 +1,76 @@
+import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
+import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { clientInfo } from '../../../common/http/client-info';
+import { RateLimit } from '../../../common/rate-limit/rate-limit';
+import { AuthService } from '../application/auth.service';
+import { IssuedTokens, SessionService } from '../application/session.service';
+import { StaffAuthService } from '../application/staff-auth.service';
+import type { Principal } from '../domain/principal';
+import { AdminApi, Authenticated, CurrentPrincipal, Public } from './decorators';
+import { RefreshDto, StaffLoginDto, StaffStepUpDto, StepUpResponse, TokensResponse } from './dto';
+
+function body(t: IssuedTokens): TokensResponse {
+  return {
+    accessToken: t.accessToken,
+    accessTokenExpiresAt: t.accessTokenExpiresAt,
+    refreshToken: t.refreshToken,
+    refreshTokenExpiresAt: t.refreshTokenExpiresAt,
+  };
+}
+
+/** Staff authentication. Registered only when ADMIN_ROUTES_ENABLED (internal ingress pods). */
+@ApiTags('admin-auth')
+@AdminApi()
+@Controller('admin/auth')
+export class StaffAuthController {
+  constructor(
+    private readonly staffAuth: StaffAuthService,
+    private readonly sessions: SessionService,
+    private readonly auth: AuthService,
+  ) {}
+
+  @Post('login')
+  @Public()
+  @HttpCode(200)
+  @RateLimit(
+    { name: 'staff-login-email', limit: 5, windowSeconds: 900, by: 'body:email' },
+    { name: 'staff-login-ip', limit: 20, windowSeconds: 900, by: 'ip' },
+  )
+  @ApiOkResponse({ type: TokensResponse })
+  async login(@Body() dto: StaffLoginDto, @Req() req: Request): Promise<TokensResponse> {
+    return body(await this.staffAuth.login(dto, clientInfo(req)));
+  }
+
+  @Post('refresh')
+  @Public()
+  @HttpCode(200)
+  @RateLimit({ name: 'staff-refresh-ip', limit: 30, windowSeconds: 60, by: 'ip' })
+  @ApiOkResponse({ type: TokensResponse })
+  async refresh(@Body() dto: RefreshDto, @Req() req: Request): Promise<TokensResponse> {
+    return body(await this.sessions.refresh(dto.refreshToken, clientInfo(req), ['ADMIN']));
+  }
+
+  @Post('step-up')
+  @Authenticated()
+  @HttpCode(200)
+  @RateLimit({ name: 'staff-step-up', limit: 5, windowSeconds: 900, by: 'user' })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: StepUpResponse })
+  stepUp(
+    @CurrentPrincipal() principal: Principal,
+    @Body() dto: StaffStepUpDto,
+    @Req() req: Request,
+  ): Promise<StepUpResponse> {
+    return this.staffAuth.stepUp(principal, dto.totp, clientInfo(req));
+  }
+
+  @Post('logout')
+  @Authenticated()
+  @HttpCode(204)
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
+  async logout(@CurrentPrincipal() principal: Principal, @Req() req: Request): Promise<void> {
+    await this.auth.logout(principal, clientInfo(req), false);
+  }
+}

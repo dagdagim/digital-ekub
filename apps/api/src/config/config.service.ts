@@ -1,0 +1,58 @@
+import { readFileSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
+import { Injectable } from '@nestjs/common';
+import { AppConfig, configSchema } from './config.schema';
+
+export class ConfigValidationError extends Error {}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const parsed = configSchema.safeParse(env);
+  if (!parsed.success) {
+    const details = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+    throw new ConfigValidationError(`Invalid configuration:\n${details}`);
+  }
+  return parsed.data;
+}
+
+/** Immutable, validated configuration plus secret resolution. */
+@Injectable()
+export class AppConfigService {
+  constructor(readonly values: AppConfig) {}
+
+  get<K extends keyof AppConfig>(key: K): AppConfig[K] {
+    return this.values[key];
+  }
+
+  get isProduction(): boolean {
+    return this.values.NODE_ENV === 'production';
+  }
+
+  get jwtPrivateKeyPem(): string {
+    return this.values.JWT_PRIVATE_KEY_PEM ?? this.readSecret(this.values.JWT_PRIVATE_KEY_FILE);
+  }
+
+  get hmacPepper(): string {
+    const pepper = this.values.HMAC_PEPPER ?? this.readSecret(this.values.HMAC_PEPPER_FILE).trim();
+    if (pepper.length < 32) throw new ConfigValidationError('HMAC pepper must be at least 32 characters');
+    return pepper;
+  }
+
+  get fieldEncryptionKey(): Buffer {
+    const raw =
+      this.values.FIELD_ENCRYPTION_KEY ?? this.readSecret(this.values.FIELD_ENCRYPTION_KEY_FILE).trim();
+    const key = Buffer.from(raw, 'base64');
+    if (key.length !== 32) throw new ConfigValidationError('Field encryption key must be 32 bytes (base64)');
+    return key;
+  }
+
+  private readSecret(file: string): string {
+    const path = isAbsolute(file) ? file : join(this.values.SECRETS_DIR, file);
+    try {
+      return readFileSync(path, 'utf8');
+    } catch {
+      throw new ConfigValidationError(
+        `Secret file not readable: ${path} (run "pnpm --filter @digital-ekub/api keys:generate" locally)`,
+      );
+    }
+  }
+}

@@ -1,0 +1,6910 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/admin/audit/chain-status": {
+      "get": {
+        "operationId": "AdminAudit_chainStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-audit"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/login": {
+      "post": {
+        "operationId": "StaffAuth_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/logout": {
+      "post": {
+        "operationId": "StaffAuth_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/refresh": {
+      "post": {
+        "operationId": "StaffAuth_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/step-up": {
+      "post": {
+        "operationId": "StaffAuth_stepUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffStepUpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepUpResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/groups": {
+      "get": {
+        "operationId": "AdminGroups_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING_REVIEW",
+                "RECRUITING",
+                "READY",
+                "ACTIVE",
+                "SUSPENDED",
+                "COMPLETED",
+                "CLOSED",
+                "CANCELLED",
+                "TERMINATED"
+              ]
+            }
+          },
+          {
+            "name": "visibility",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PRIVATE",
+                "PUBLIC"
+              ]
+            }
+          },
+          {
+            "name": "verificationStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNVERIFIED",
+                "PENDING",
+                "VERIFIED",
+                "REVOKED"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminGroupPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{id}": {
+      "get": {
+        "operationId": "AdminGroups_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminGroupDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{id}/resume": {
+      "post": {
+        "operationId": "AdminGroups_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{id}/revoke-verification": {
+      "post": {
+        "operationId": "AdminGroups_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{id}/suspend": {
+      "post": {
+        "operationId": "AdminGroups_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{id}/verify": {
+      "post": {
+        "operationId": "AdminGroups_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/{id}": {
+      "get": {
+        "operationId": "AdminKyc_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KycCaseResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/{id}/approve": {
+      "post": {
+        "operationId": "AdminKyc_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KycApproveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/{id}/claim": {
+      "post": {
+        "operationId": "AdminKyc_claim",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/{id}/documents/{docId}/view-url": {
+      "get": {
+        "operationId": "AdminKyc_viewUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "docId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewUrlResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/{id}/reject": {
+      "post": {
+        "operationId": "AdminKyc_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KycDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/{id}/request-info": {
+      "post": {
+        "operationId": "AdminKyc_requestInfo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KycDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/kyc/queue": {
+      "get": {
+        "operationId": "AdminKyc_queue",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUBMITTED",
+                "IN_REVIEW"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KycQueuePage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-kyc"
+        ]
+      }
+    },
+    "/api/v1/admin/rounds/{id}/resume": {
+      "post": {
+        "operationId": "AdminRounds_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/admin/rounds/{id}/suspend": {
+      "post": {
+        "operationId": "AdminRounds_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ]
+      }
+    },
+    "/api/v1/applications/{id}/approve": {
+      "post": {
+        "operationId": "Applications_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/api/v1/applications/{id}/reject": {
+      "post": {
+        "operationId": "Applications_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectApplicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/api/v1/applications/{id}/withdraw": {
+      "post": {
+        "operationId": "Applications_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/api/v1/auth/devices": {
+      "get": {
+        "operationId": "Auth_devicesList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/devices/{id}": {
+      "delete": {
+        "operationId": "Auth_deviceRevoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "Auth_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trusted device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "New device: verify OTP, then POST /auth/login/device-verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginChallengeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login/device-verified": {
+      "post": {
+        "operationId": "Auth_deviceVerified",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "Auth_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "Auth_logoutAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Revokes every session except the current one"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/pin/reset": {
+      "post": {
+        "operationId": "Auth_pinResetStart",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinResetStartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/pin/reset/complete": {
+      "post": {
+        "operationId": "Auth_pinResetComplete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinResetCompleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "PIN changed; all sessions revoked"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "Auth_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "Auth_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/register/complete": {
+      "post": {
+        "operationId": "Auth_completeRegistration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRegistrationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "Auth_sessionsList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "Auth_sessionRevoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/step-up": {
+      "post": {
+        "operationId": "Auth_stepUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepUpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepUpResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-otp": {
+      "post": {
+        "operationId": "Auth_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuationResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/discovery/ekubs": {
+      "get": {
+        "operationId": "Discovery_search",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "minAmount",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "500.00",
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxAmount",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "5000.00",
+              "type": "string"
+            }
+          },
+          {
+            "name": "frequency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAILY",
+                "WEEKLY",
+                "BIWEEKLY",
+                "MONTHLY"
+              ]
+            }
+          },
+          {
+            "name": "startsAfter",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startsBefore",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasCapacity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "verifiedOnly",
+            "required": false,
+            "in": "query",
+            "description": "Always true: only verified groups are listed",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "startDate",
+                "amount",
+                "-createdAt",
+                "capacity"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/discovery/ekubs/{id}": {
+      "get": {
+        "operationId": "Discovery_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/discovery/ekubs/{id}/eligibility": {
+      "get": {
+        "operationId": "Discovery_eligibility",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibilityResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "discovery"
+        ]
+      }
+    },
+    "/api/v1/ekubs": {
+      "post": {
+        "operationId": "Ekubs_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "get": {
+        "operationId": "Ekubs_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ORGANIZER",
+                "GROUP_ADMIN",
+                "MEMBER"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING_REVIEW",
+                "RECRUITING",
+                "READY",
+                "ACTIVE",
+                "SUSPENDED",
+                "COMPLETED",
+                "CLOSED",
+                "CANCELLED",
+                "TERMINATED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}": {
+      "get": {
+        "operationId": "Ekubs_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "patch": {
+        "operationId": "Ekubs_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "ETag from GET /ekubs/:id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/activate": {
+      "post": {
+        "operationId": "Ekubs_activate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/announcements": {
+      "get": {
+        "operationId": "EkubMembers_announcements",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "post": {
+        "operationId": "EkubMembers_postAnnouncement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/applications": {
+      "post": {
+        "operationId": "EkubMembers_apply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "get": {
+        "operationId": "EkubMembers_applicationsList",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUBMITTED",
+                "UNDER_REVIEW",
+                "WAITLISTED",
+                "APPROVED",
+                "REJECTED",
+                "WITHDRAWN",
+                "EXPIRED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupApplicationPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/cancel": {
+      "post": {
+        "operationId": "Ekubs_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/exit": {
+      "post": {
+        "operationId": "EkubMembers_exit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/invitations": {
+      "post": {
+        "operationId": "EkubMembers_invite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvitationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedInvitationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "get": {
+        "operationId": "EkubMembers_invitationsList",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/members": {
+      "get": {
+        "operationId": "EkubMembers_members",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/members/{membershipId}": {
+      "patch": {
+        "operationId": "EkubMembers_changeRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "delete": {
+        "operationId": "EkubMembers_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/members/me/confirm": {
+      "post": {
+        "operationId": "EkubMembers_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmMembershipDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/positions": {
+      "post": {
+        "operationId": "Ekubs_positions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/rounds": {
+      "get": {
+        "operationId": "EkubMembers_roundsList",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoundResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/rule-changes": {
+      "post": {
+        "operationId": "EkubMembers_propose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeRuleChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleChangeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "get": {
+        "operationId": "EkubMembers_ruleChangesList",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RuleChangeResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/submit": {
+      "post": {
+        "operationId": "Ekubs_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/files/{id}": {
+      "get": {
+        "operationId": "Files_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/files/{id}/finalize": {
+      "post": {
+        "operationId": "Files_finalize",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/files/upload-intents": {
+      "post": {
+        "operationId": "Files_intent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadIntentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadIntentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/invitations/{id}": {
+      "delete": {
+        "operationId": "Invitations_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/api/v1/invitations/accept": {
+      "post": {
+        "operationId": "Invitations_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/api/v1/invitations/preview": {
+      "post": {
+        "operationId": "Invitations_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationSecretDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationPreviewResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/api/v1/rounds/{id}": {
+      "get": {
+        "operationId": "Rounds_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "rounds"
+        ]
+      }
+    },
+    "/api/v1/rule-changes/{id}": {
+      "get": {
+        "operationId": "RuleChanges_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleChangeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/rule-changes/{id}/consent": {
+      "post": {
+        "operationId": "RuleChanges_consent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleChangeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "operationId": "Users_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "operationId": "Users_update",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "ETag from GET /users/me",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/applications": {
+      "get": {
+        "operationId": "MyApplications_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/api/v1/users/me/deletion-request": {
+      "post": {
+        "operationId": "Users_requestDeletion",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRequestResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      },
+      "delete": {
+        "operationId": "Users_cancelDeletion",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/payout-accounts": {
+      "get": {
+        "operationId": "PayoutAccounts_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayoutAccountResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      },
+      "post": {
+        "operationId": "PayoutAccounts_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPayoutAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutAccountResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/payout-accounts/{id}": {
+      "delete": {
+        "operationId": "PayoutAccounts_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/phone-change": {
+      "post": {
+        "operationId": "Users_startPhoneChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneChangeChallengeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/phone-change/confirm": {
+      "post": {
+        "operationId": "Users_confirmPhoneChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneChangeConfirmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/verification": {
+      "get": {
+        "operationId": "Verification_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      },
+      "post": {
+        "operationId": "Verification_submit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitVerificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Digital Ekub API",
+    "description": "REST API v1. Errors use application/problem+json (RFC 9457); money is a decimal string in ETB.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "AcceptInvitationDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "K7Q2-M9XB"
+          },
+          "agreementHash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agreementHash"
+        ]
+      },
+      "ActivationResponse": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "PREVIEW"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string",
+            "example": "EKB-7KQ2M9"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_REVIEW",
+              "RECRUITING",
+              "READY",
+              "ACTIVE",
+              "SUSPENDED",
+              "COMPLETED",
+              "CLOSED",
+              "CANCELLED",
+              "TERMINATED"
+            ]
+          },
+          "operatingMode": {
+            "type": "string"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/OrganizerSummary"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesResponse"
+          },
+          "payoutPerRound": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "myMembership": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyMembershipSummary"
+              }
+            ]
+          },
+          "progress": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GroupProgress"
+              }
+            ]
+          },
+          "activatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "etag": {
+            "type": "string",
+            "example": "W/\"4\""
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundSummary"
+            }
+          }
+        },
+        "required": [
+          "access",
+          "id",
+          "referenceCode",
+          "name",
+          "description",
+          "visibility",
+          "status",
+          "operatingMode",
+          "verificationStatus",
+          "organizer",
+          "rules",
+          "payoutPerRound",
+          "memberCount",
+          "myMembership",
+          "progress",
+          "activatedAt",
+          "allowedActions",
+          "etag",
+          "rounds"
+        ]
+      },
+      "AddPayoutAccountDto": {
+        "type": "object",
+        "properties": {
+          "providerCode": {
+            "type": "string",
+            "example": "TELEBIRR",
+            "description": "TELEBIRR | MPESA_ET | CBE_BIRR | BANK:<code>"
+          },
+          "accountIdentifier": {
+            "type": "string",
+            "example": "0911223344"
+          },
+          "accountHolderName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "makeDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "providerCode",
+          "accountIdentifier",
+          "accountHolderName",
+          "makeDefault"
+        ]
+      },
+      "AddressDto": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "city": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "subCity": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "woreda": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "kebele": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 50
+          }
+        }
+      },
+      "AddressResponse": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "subCity": {
+            "type": "string",
+            "nullable": true
+          },
+          "woreda": {
+            "type": "string",
+            "nullable": true
+          },
+          "kebele": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "region",
+          "city",
+          "subCity",
+          "woreda",
+          "kebele"
+        ]
+      },
+      "AdminGroupDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "operatingMode": {
+            "type": "string"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "organizerId": {
+            "type": "string"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesResponse"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminGroupMember"
+            }
+          },
+          "activatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "referenceCode",
+          "name",
+          "description",
+          "visibility",
+          "status",
+          "statusReason",
+          "operatingMode",
+          "verificationStatus",
+          "organizerId",
+          "memberCount",
+          "rules",
+          "members",
+          "activatedAt",
+          "createdAt"
+        ]
+      },
+      "AdminGroupListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "operatingMode": {
+            "type": "string"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "maxMembers": {
+            "type": "number",
+            "nullable": true
+          },
+          "contribution": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "referenceCode",
+          "name",
+          "visibility",
+          "status",
+          "operatingMode",
+          "verificationStatus",
+          "memberCount",
+          "maxMembers",
+          "contribution",
+          "createdAt"
+        ]
+      },
+      "AdminGroupMember": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "kycLevel": {
+            "type": "string"
+          },
+          "userStatus": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "nullable": true
+          },
+          "joinedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "userId",
+          "displayName",
+          "phoneMasked",
+          "kycLevel",
+          "userStatus",
+          "role",
+          "status",
+          "position",
+          "joinedAt"
+        ]
+      },
+      "AdminGroupPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminGroupListItem"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "AdminNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "AdminReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "AgreementDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "am",
+              "en"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        }
+      },
+      "AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "AnnouncementPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "AnnouncementResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "author": {
+            "type": "object",
+            "description": "{ displayName }"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "author",
+          "publishedAt"
+        ]
+      },
+      "ApplicantSummary": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "kycLevel": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "groupsCompleted": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "displayName",
+          "kycLevel",
+          "verified",
+          "groupsCompleted"
+        ]
+      },
+      "ApplicationPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationResponse"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "ApplicationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "UNDER_REVIEW",
+              "WAITLISTED",
+              "APPROVED",
+              "REJECTED",
+              "WITHDRAWN",
+              "EXPIRED"
+            ]
+          },
+          "waitlistPosition": {
+            "type": "number",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionReasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "groupName",
+          "status",
+          "waitlistPosition",
+          "message",
+          "decisionReasonCode",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "ApplyDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "agreementHash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agreementHash"
+        ]
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "$ref": "#/components/schemas/TokensResponse"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummaryResponse"
+          }
+        },
+        "required": [
+          "tokens",
+          "user"
+        ]
+      },
+      "CancelGroupDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "CapabilitiesResponse": {
+        "type": "object",
+        "properties": {
+          "canOrganize": {
+            "type": "boolean"
+          },
+          "canCreatePublicEkub": {
+            "type": "boolean"
+          },
+          "maxActiveGroups": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "canOrganize",
+          "canCreatePublicEkub",
+          "maxActiveGroups"
+        ]
+      },
+      "ChainStatusResponse": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "brokenAtId": {
+            "type": "object",
+            "nullable": true,
+            "description": "First audit record whose hash does not verify"
+          }
+        },
+        "required": [
+          "valid",
+          "brokenAtId"
+        ]
+      },
+      "ChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resendAvailableAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId",
+          "expiresAt",
+          "resendAvailableAt"
+        ]
+      },
+      "ChangeRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "GROUP_ADMIN",
+              "MEMBER"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "CompleteRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "continuationToken": {
+            "type": "string"
+          },
+          "pin": {
+            "type": "string",
+            "example": "482915"
+          },
+          "acceptedTermsVersion": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "acceptedPrivacyVersion": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "required": [
+          "continuationToken",
+          "pin",
+          "acceptedTermsVersion",
+          "acceptedPrivacyVersion"
+        ]
+      },
+      "ConfirmMembershipDto": {
+        "type": "object",
+        "properties": {
+          "agreementHash": {
+            "type": "string",
+            "description": "Hash of the agreement the member read"
+          }
+        },
+        "required": [
+          "agreementHash"
+        ]
+      },
+      "ConsentDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ]
+          },
+          "agreementHash": {
+            "type": "string",
+            "description": "Hash of the proposed version the member saw"
+          }
+        },
+        "required": [
+          "decision",
+          "agreementHash"
+        ]
+      },
+      "ConsentTally": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "number"
+          },
+          "accepted": {
+            "type": "number"
+          },
+          "rejected": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "eligible",
+          "accepted",
+          "rejected"
+        ]
+      },
+      "ContinuationDto": {
+        "type": "object",
+        "properties": {
+          "continuationToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "continuationToken"
+        ]
+      },
+      "ContinuationResponse": {
+        "type": "object",
+        "properties": {
+          "continuationToken": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "REGISTRATION",
+              "LOGIN_NEW_DEVICE",
+              "PIN_RESET",
+              "PHONE_CHANGE",
+              "STEP_UP"
+            ]
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "continuationToken",
+          "purpose",
+          "expiresAt"
+        ]
+      },
+      "CreatedInvitationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "LINK",
+              "CODE",
+              "DIRECT"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "inviteePhoneMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxUses": {
+            "type": "number"
+          },
+          "useCount": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "description": "LINK only; shown once"
+          },
+          "code": {
+            "type": "string",
+            "description": "CODE only; shown once"
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "channel",
+          "status",
+          "inviteePhoneMasked",
+          "maxUses",
+          "useCount",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "CreateGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ]
+          },
+          "operatingMode": {
+            "type": "string",
+            "enum": [
+              "TRACKING",
+              "PROVIDER_COLLECTED",
+              "PARTNER_HELD"
+            ]
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesInputDto"
+          }
+        },
+        "required": [
+          "name",
+          "visibility",
+          "operatingMode",
+          "rules"
+        ]
+      },
+      "CreateInvitationDto": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "LINK",
+              "CODE",
+              "DIRECT"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "DIRECT only",
+            "example": "0911223344"
+          },
+          "maxUses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "expiresInHours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 336,
+            "default": 72
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      },
+      "DeadlineDto": {
+        "type": "object",
+        "properties": {
+          "offsetDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 27
+          },
+          "localTime": {
+            "type": "string",
+            "example": "18:00"
+          }
+        }
+      },
+      "DeletionRequestResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING"
+            ]
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "scheduledFor": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "requestedAt",
+          "scheduledFor"
+        ]
+      },
+      "DeviceDto": {
+        "type": "object",
+        "properties": {
+          "installationId": {
+            "type": "string",
+            "description": "Client-generated id, stable per app install",
+            "example": "b3c1f6a4-7d2e-4f0b-9a51-2f8e6c0d1a77"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WEB"
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "osVersion": {
+            "type": "string"
+          },
+          "appVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "installationId",
+          "platform"
+        ]
+      },
+      "DeviceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "model": {
+            "type": "object",
+            "nullable": true
+          },
+          "appVersion": {
+            "type": "object",
+            "nullable": true
+          },
+          "trusted": {
+            "type": "boolean"
+          },
+          "trustedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "model",
+          "appVersion",
+          "trusted",
+          "trustedAt",
+          "lastSeenAt",
+          "current"
+        ]
+      },
+      "DiscoveryDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "contribution": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "maxMembers": {
+            "type": "number"
+          },
+          "availableSlots": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "payoutPerRound": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/DiscoveryOrganizer"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "minKycLevel": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesResponse"
+          }
+        },
+        "required": [
+          "id",
+          "referenceCode",
+          "name",
+          "description",
+          "contribution",
+          "frequency",
+          "maxMembers",
+          "availableSlots",
+          "startDate",
+          "payoutPerRound",
+          "organizer",
+          "verificationStatus",
+          "minKycLevel",
+          "rules"
+        ]
+      },
+      "DiscoveryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "contribution": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "maxMembers": {
+            "type": "number"
+          },
+          "availableSlots": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "payoutPerRound": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/DiscoveryOrganizer"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "minKycLevel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "referenceCode",
+          "name",
+          "description",
+          "contribution",
+          "frequency",
+          "maxMembers",
+          "availableSlots",
+          "startDate",
+          "payoutPerRound",
+          "organizer",
+          "verificationStatus",
+          "minKycLevel"
+        ]
+      },
+      "DiscoveryOrganizer": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "groupsCompleted": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "displayName",
+          "verified",
+          "groupsCompleted"
+        ]
+      },
+      "DiscoveryPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryItem"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "DocumentTypeResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "FAYDA_NATIONAL_ID",
+              "KEBELE_ID",
+              "PASSPORT",
+              "DRIVING_LICENSE",
+              "SELFIE",
+              "PROOF_OF_ADDRESS",
+              "TRADE_LICENSE"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "EligibilityCheckResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "passed",
+          "message"
+        ]
+      },
+      "EligibilityResponse": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCheckResponse"
+            }
+          }
+        },
+        "required": [
+          "eligible",
+          "checks"
+        ]
+      },
+      "ExitPolicyDto": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "exitAfterActivation": {
+            "type": "string",
+            "enum": [
+              "NOT_ALLOWED"
+            ],
+            "description": "v1: no exit after activation (D-17)"
+          }
+        },
+        "required": [
+          "exitAfterActivation"
+        ]
+      },
+      "FileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CLEAN",
+              "REJECTED",
+              "FAILED"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "contentType",
+          "sizeBytes",
+          "scanStatus",
+          "createdAt"
+        ]
+      },
+      "GroupApplicationItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "waitlistPosition": {
+            "type": "number",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "applicant": {
+            "$ref": "#/components/schemas/ApplicantSummary"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "waitlistPosition",
+          "message",
+          "submittedAt",
+          "applicant"
+        ]
+      },
+      "GroupApplicationPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupApplicationItem"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "GroupListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "operatingMode": {
+            "type": "string"
+          },
+          "contribution": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "maxMembers": {
+            "type": "number"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "myMembership": {
+            "$ref": "#/components/schemas/MyMembershipSummary"
+          }
+        },
+        "required": [
+          "id",
+          "referenceCode",
+          "name",
+          "visibility",
+          "status",
+          "operatingMode",
+          "contribution",
+          "frequency",
+          "maxMembers",
+          "memberCount",
+          "startDate",
+          "myMembership"
+        ]
+      },
+      "GroupPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupListItem"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "GroupProgress": {
+        "type": "object",
+        "properties": {
+          "currentRound": {
+            "type": "number",
+            "nullable": true
+          },
+          "roundsCompleted": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "currentRound",
+          "roundsCompleted"
+        ]
+      },
+      "GroupResponse": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "PREVIEW"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string",
+            "example": "EKB-7KQ2M9"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_REVIEW",
+              "RECRUITING",
+              "READY",
+              "ACTIVE",
+              "SUSPENDED",
+              "COMPLETED",
+              "CLOSED",
+              "CANCELLED",
+              "TERMINATED"
+            ]
+          },
+          "operatingMode": {
+            "type": "string"
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/OrganizerSummary"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesResponse"
+          },
+          "payoutPerRound": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "myMembership": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyMembershipSummary"
+              }
+            ]
+          },
+          "progress": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GroupProgress"
+              }
+            ]
+          },
+          "activatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "etag": {
+            "type": "string",
+            "example": "W/\"4\""
+          }
+        },
+        "required": [
+          "access",
+          "id",
+          "referenceCode",
+          "name",
+          "description",
+          "visibility",
+          "status",
+          "operatingMode",
+          "verificationStatus",
+          "organizer",
+          "rules",
+          "payoutPerRound",
+          "memberCount",
+          "myMembership",
+          "progress",
+          "activatedAt",
+          "allowedActions",
+          "etag"
+        ]
+      },
+      "InvitationPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "referenceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/OrganizerSummary"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesResponse"
+          },
+          "payoutPerRound": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "capacityLeft": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "referenceCode",
+          "name",
+          "description",
+          "status",
+          "organizer",
+          "rules",
+          "payoutPerRound",
+          "capacityLeft",
+          "expiresAt"
+        ]
+      },
+      "InvitationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "LINK",
+              "CODE",
+              "DIRECT"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "inviteePhoneMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxUses": {
+            "type": "number"
+          },
+          "useCount": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "channel",
+          "status",
+          "inviteePhoneMasked",
+          "maxUses",
+          "useCount",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "InvitationSecretDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "K7Q2-M9XB"
+          }
+        }
+      },
+      "KycApplicantDetail": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "kycLevel": {
+            "type": "string"
+          },
+          "givenName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fatherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "grandfatherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "userId",
+          "phoneMasked",
+          "kycLevel",
+          "givenName",
+          "fatherName",
+          "grandfatherName",
+          "dateOfBirth"
+        ]
+      },
+      "KycApplicantSummary": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "kycLevel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "phoneMasked",
+          "kycLevel"
+        ]
+      },
+      "KycApproveDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "KycCaseResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetLevel": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "applicant": {
+            "$ref": "#/components/schemas/KycApplicantDetail"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KycDocumentDetail"
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KycReviewEntry"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "targetLevel",
+          "submittedAt",
+          "decidedAt",
+          "applicant",
+          "documents",
+          "reviews"
+        ]
+      },
+      "KycDecisionDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "DOCUMENT_UNREADABLE",
+              "DOCUMENT_EXPIRED",
+              "DOCUMENT_INVALID",
+              "NAME_MISMATCH",
+              "DOB_MISMATCH",
+              "SELFIE_MISMATCH",
+              "UNDERAGE",
+              "ADDITIONAL_DOCUMENT_NEEDED",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reasonCode"
+        ]
+      },
+      "KycDocumentDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "issuedOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentNumberMasked": {
+            "type": "string",
+            "nullable": true
+          },
+          "duplicateElsewhere": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "issuedOn",
+          "expiresOn",
+          "documentNumberMasked",
+          "duplicateElsewhere"
+        ]
+      },
+      "KycQueueItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetLevel": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "applicant": {
+            "$ref": "#/components/schemas/KycApplicantSummary"
+          },
+          "documentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "claimedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "openRiskEvents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "targetLevel",
+          "submittedAt",
+          "applicant",
+          "documentTypes",
+          "claimedById",
+          "openRiskEvents"
+        ]
+      },
+      "KycQueuePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KycQueueItem"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "KycReviewEntry": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reviewerId": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reviewerId",
+          "reasonCode",
+          "note",
+          "createdAt"
+        ]
+      },
+      "LateFeeDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "FIXED",
+              "BASIS_POINTS"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "50.00"
+          },
+          "basisPoints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "LoginChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resendAvailableAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "NEW_DEVICE"
+            ]
+          }
+        },
+        "required": [
+          "challengeId",
+          "expiresAt",
+          "resendAvailableAt",
+          "reason"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0911234567"
+          },
+          "pin": {
+            "type": "string"
+          },
+          "device": {
+            "$ref": "#/components/schemas/DeviceDto"
+          }
+        },
+        "required": [
+          "phone",
+          "pin",
+          "device"
+        ]
+      },
+      "MemberResponse": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "nullable": true
+          },
+          "joinedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "GOOD",
+              "LATE",
+              "DEFAULTED"
+            ]
+          },
+          "phoneMasked": {
+            "type": "string",
+            "nullable": true,
+            "description": "Organizer and group admins only"
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName",
+          "role",
+          "status",
+          "position",
+          "joinedAt",
+          "standing",
+          "phoneMasked"
+        ]
+      },
+      "MembershipRequirementsDto": {
+        "type": "object",
+        "properties": {
+          "minAge": {
+            "type": "number",
+            "minimum": 18,
+            "maximum": 100
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "MembershipResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "joinSource": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "nullable": true
+          },
+          "agreedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "agreementHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "role",
+          "status",
+          "joinSource",
+          "position",
+          "agreedAt",
+          "agreementHash",
+          "createdAt"
+        ]
+      },
+      "MeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "nullable": true,
+            "example": "+2519****4567"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kycLevel": {
+            "type": "string",
+            "enum": [
+              "L0_PHONE",
+              "L1_BASIC",
+              "L2_VERIFIED"
+            ]
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "am",
+              "en"
+            ]
+          },
+          "profile": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileResponse"
+              }
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/CapabilitiesResponse"
+          },
+          "deletionScheduledFor": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "etag": {
+            "type": "string",
+            "example": "W/\"3\""
+          }
+        },
+        "required": [
+          "id",
+          "phoneMasked",
+          "status",
+          "kycLevel",
+          "preferredLocale",
+          "profile",
+          "roles",
+          "capabilities",
+          "deletionScheduledFor",
+          "createdAt",
+          "etag"
+        ]
+      },
+      "MoneyResponse": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "1000.00"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "ETB"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ]
+      },
+      "MyMembershipSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "status",
+          "position"
+        ]
+      },
+      "OrganizerSummary": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "displayName",
+          "verified"
+        ]
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "limit"
+        ]
+      },
+      "PayoutAccountResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "providerCode": {
+            "type": "string"
+          },
+          "accountIdentifierMasked": {
+            "type": "string",
+            "example": "+2519****4321"
+          },
+          "accountHolderName": {
+            "type": "string"
+          },
+          "nameMatchStatus": {
+            "type": "string",
+            "enum": [
+              "UNVERIFIED",
+              "MATCHED",
+              "MISMATCH"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_COOLDOWN",
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "cooldownUntil": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "providerCode",
+          "accountIdentifierMasked",
+          "accountHolderName",
+          "nameMatchStatus",
+          "status",
+          "cooldownUntil",
+          "isDefault",
+          "createdAt"
+        ]
+      },
+      "PhoneChangeChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resendAvailableAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId",
+          "expiresAt",
+          "resendAvailableAt"
+        ]
+      },
+      "PhoneChangeConfirmDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "challengeId",
+          "code"
+        ]
+      },
+      "PhoneChangeDto": {
+        "type": "object",
+        "properties": {
+          "newPhone": {
+            "type": "string",
+            "example": "0911223344"
+          }
+        },
+        "required": [
+          "newPhone"
+        ]
+      },
+      "PinResetCompleteDto": {
+        "type": "object",
+        "properties": {
+          "continuationToken": {
+            "type": "string"
+          },
+          "newPin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "continuationToken",
+          "newPin"
+        ]
+      },
+      "PinResetStartDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0911234567"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "PolicyNotesDto": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "PositionAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "membershipId",
+          "position"
+        ]
+      },
+      "PositionsDto": {
+        "type": "object",
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionAssignmentDto"
+            }
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PREDETERMINED_ROTATION"
+            ]
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "JOIN_ORDER"
+            ]
+          }
+        }
+      },
+      "PositionsResponse": {
+        "type": "object",
+        "properties": {
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionAssignmentDto"
+            }
+          }
+        },
+        "required": [
+          "positions"
+        ]
+      },
+      "ProfileResponse": {
+        "type": "object",
+        "properties": {
+          "givenName": {
+            "type": "string"
+          },
+          "fatherName": {
+            "type": "string"
+          },
+          "grandfatherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true,
+            "example": "1990-04-21"
+          },
+          "address": {
+            "$ref": "#/components/schemas/AddressResponse"
+          }
+        },
+        "required": [
+          "givenName",
+          "fatherName",
+          "grandfatherName",
+          "displayName",
+          "dateOfBirth",
+          "address"
+        ]
+      },
+      "ProposeRuleChangeDto": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "$ref": "#/components/schemas/RulesInputDto"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          },
+          "consentRequirement": {
+            "type": "string",
+            "enum": [
+              "UNANIMOUS",
+              "SUPERMAJORITY"
+            ]
+          }
+        },
+        "required": [
+          "changes",
+          "reason"
+        ]
+      },
+      "ReasonResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "RecipientSummary": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0911234567",
+            "description": "Ethiopian mobile number (09…, 07…, +2519…, +2517…)"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "am",
+              "en"
+            ]
+          },
+          "device": {
+            "$ref": "#/components/schemas/DeviceDto"
+          }
+        },
+        "required": [
+          "phone",
+          "device"
+        ]
+      },
+      "RejectApplicationDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "example": "NON_RESPONSIVE"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reasonCode"
+        ]
+      },
+      "RemoveMemberDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "example": "NON_RESPONSIVE"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reasonCode"
+        ]
+      },
+      "RoundDetailResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "contributionDeadline": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "scheduledPayoutAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recipient": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipientSummary"
+              }
+            ]
+          },
+          "expectedPool": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "collected": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "settledCount": {
+            "type": "number"
+          },
+          "outstandingCount": {
+            "type": "number"
+          },
+          "obligations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundObligationSummary"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "status",
+          "startsAt",
+          "contributionDeadline",
+          "graceEndsAt",
+          "scheduledPayoutAt",
+          "recipient",
+          "expectedPool",
+          "collected",
+          "settledCount",
+          "outstandingCount",
+          "obligations"
+        ]
+      },
+      "RoundObligationSummary": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "isLate": {
+            "type": "boolean"
+          },
+          "settledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName",
+          "status",
+          "isLate",
+          "settledAt"
+        ]
+      },
+      "RoundResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "contributionDeadline": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "scheduledPayoutAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recipient": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipientSummary"
+              }
+            ]
+          },
+          "expectedPool": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "collected": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "settledCount": {
+            "type": "number"
+          },
+          "outstandingCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "status",
+          "startsAt",
+          "contributionDeadline",
+          "graceEndsAt",
+          "scheduledPayoutAt",
+          "recipient",
+          "expectedPool",
+          "collected",
+          "settledCount",
+          "outstandingCount"
+        ]
+      },
+      "RoundSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "contributionDeadline": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "scheduledPayoutAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recipientMembershipId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "status",
+          "startsAt",
+          "contributionDeadline",
+          "scheduledPayoutAt",
+          "recipientMembershipId"
+        ]
+      },
+      "RuleChangeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "APPROVED",
+              "REJECTED",
+              "EXPIRED",
+              "WITHDRAWN"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "consentRequirement": {
+            "type": "string",
+            "enum": [
+              "UNANIMOUS",
+              "SUPERMAJORITY"
+            ]
+          },
+          "changedFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proposedRules": {
+            "$ref": "#/components/schemas/RulesResponse"
+          },
+          "tally": {
+            "$ref": "#/components/schemas/ConsentTally"
+          },
+          "myDecision": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ]
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "status",
+          "reason",
+          "consentRequirement",
+          "changedFields",
+          "proposedRules",
+          "tally",
+          "myDecision",
+          "expiresAt",
+          "decidedAt",
+          "createdAt"
+        ]
+      },
+      "RulesInputDto": {
+        "type": "object",
+        "properties": {
+          "contributionAmount": {
+            "type": "string",
+            "example": "1000.00"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "BIWEEKLY",
+              "MONTHLY"
+            ]
+          },
+          "maxMembers": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 500
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-01-05"
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/DeadlineDto"
+          },
+          "gracePeriodHours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 168
+          },
+          "defaultAfterDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "payoutOffsetDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "payoutAllocationMethod": {
+            "type": "string",
+            "enum": [
+              "PREDETERMINED_ROTATION",
+              "ORGANIZER_MANAGED",
+              "MEMBER_AGREED"
+            ]
+          },
+          "contributionCollector": {
+            "type": "string",
+            "enum": [
+              "RECIPIENT_DIRECT",
+              "ORGANIZER",
+              "PLATFORM"
+            ]
+          },
+          "shortfallPolicy": {
+            "type": "string",
+            "enum": [
+              "BLOCK_UNTIL_SETTLED",
+              "PAY_PRO_RATA_WITH_CONSENT",
+              "ORGANIZER_GUARANTEE"
+            ]
+          },
+          "lateFee": {
+            "$ref": "#/components/schemas/LateFeeDto"
+          },
+          "minKycLevel": {
+            "type": "string",
+            "enum": [
+              "L0_PHONE",
+              "L1_BASIC",
+              "L2_VERIFIED"
+            ]
+          },
+          "requiresJoinApproval": {
+            "type": "boolean"
+          },
+          "membershipRequirements": {
+            "$ref": "#/components/schemas/MembershipRequirementsDto"
+          },
+          "cancellationPolicy": {
+            "$ref": "#/components/schemas/PolicyNotesDto"
+          },
+          "exitPolicy": {
+            "$ref": "#/components/schemas/ExitPolicyDto"
+          },
+          "agreement": {
+            "$ref": "#/components/schemas/AgreementDto"
+          }
+        }
+      },
+      "RulesResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "SUPERSEDED",
+              "REJECTED"
+            ]
+          },
+          "contribution": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "BIWEEKLY",
+              "MONTHLY"
+            ]
+          },
+          "maxMembers": {
+            "type": "number"
+          },
+          "numberOfRounds": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/DeadlineDto"
+          },
+          "gracePeriodHours": {
+            "type": "number"
+          },
+          "defaultAfterDays": {
+            "type": "number"
+          },
+          "payoutOffsetDays": {
+            "type": "number"
+          },
+          "payoutAllocationMethod": {
+            "type": "string",
+            "enum": [
+              "PREDETERMINED_ROTATION",
+              "ORGANIZER_MANAGED",
+              "MEMBER_AGREED"
+            ]
+          },
+          "contributionCollector": {
+            "type": "string",
+            "enum": [
+              "RECIPIENT_DIRECT",
+              "ORGANIZER",
+              "PLATFORM"
+            ]
+          },
+          "shortfallPolicy": {
+            "type": "string",
+            "enum": [
+              "BLOCK_UNTIL_SETTLED",
+              "PAY_PRO_RATA_WITH_CONSENT",
+              "ORGANIZER_GUARANTEE"
+            ]
+          },
+          "lateFee": {
+            "type": "object"
+          },
+          "minKycLevel": {
+            "type": "string",
+            "enum": [
+              "L0_PHONE",
+              "L1_BASIC",
+              "L2_VERIFIED"
+            ]
+          },
+          "requiresJoinApproval": {
+            "type": "boolean"
+          },
+          "membershipRequirements": {
+            "$ref": "#/components/schemas/MembershipRequirementsDto"
+          },
+          "cancellationPolicy": {
+            "$ref": "#/components/schemas/PolicyNotesDto"
+          },
+          "exitPolicy": {
+            "$ref": "#/components/schemas/ExitPolicyDto"
+          },
+          "agreement": {
+            "type": "object",
+            "description": "{ locale, text, hash }"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "contribution",
+          "frequency",
+          "maxMembers",
+          "numberOfRounds",
+          "startDate",
+          "timezone",
+          "deadline",
+          "gracePeriodHours",
+          "defaultAfterDays",
+          "payoutOffsetDays",
+          "payoutAllocationMethod",
+          "contributionCollector",
+          "shortfallPolicy",
+          "lateFee",
+          "minKycLevel",
+          "requiresJoinApproval",
+          "membershipRequirements",
+          "cancellationPolicy",
+          "exitPolicy",
+          "agreement"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "object",
+            "nullable": true
+          },
+          "deviceModel": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "audience",
+          "platform",
+          "deviceModel",
+          "createdAt",
+          "lastUsedAt",
+          "current"
+        ]
+      },
+      "StaffLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "totp": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "totp"
+        ]
+      },
+      "StaffStepUpDto": {
+        "type": "object",
+        "properties": {
+          "totp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "totp"
+        ]
+      },
+      "StepUpDto": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pin"
+        ]
+      },
+      "StepUpResponse": {
+        "type": "object",
+        "properties": {
+          "stepUpExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stepUpExpiresAt"
+        ]
+      },
+      "SubmitVerificationDto": {
+        "type": "object",
+        "properties": {
+          "targetLevel": {
+            "type": "string",
+            "enum": [
+              "L1_BASIC",
+              "L2_VERIFIED"
+            ]
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VerificationDocumentDto"
+            }
+          }
+        },
+        "required": [
+          "targetLevel",
+          "documents"
+        ]
+      },
+      "TokensResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refreshTokenExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "accessTokenExpiresAt",
+          "refreshToken",
+          "refreshTokenExpiresAt"
+        ]
+      },
+      "UpdateGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "object",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesInputDto"
+          }
+        }
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "givenName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "fatherName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "grandfatherName": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "dateOfBirth": {
+            "type": "object",
+            "nullable": true,
+            "example": "1990-04-21"
+          },
+          "address": {
+            "$ref": "#/components/schemas/AddressDto"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "am",
+              "en"
+            ]
+          }
+        }
+      },
+      "UploadIntentDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "KYC_DOCUMENT",
+              "DISPUTE_EVIDENCE",
+              "ATTESTATION_EVIDENCE"
+            ]
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "sizeBytes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 52428800
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Lower-case hex SHA-256 of the file"
+          }
+        },
+        "required": [
+          "purpose",
+          "contentType",
+          "sizeBytes",
+          "sha256"
+        ]
+      },
+      "UploadIntentResponse": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "uploadHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "uploadUrl",
+          "uploadHeaders",
+          "expiresAt"
+        ]
+      },
+      "UserSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phoneMasked": {
+            "type": "object",
+            "nullable": true,
+            "example": "+2519****4567"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kycLevel": {
+            "type": "string"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "am",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "phoneMasked",
+          "status",
+          "kycLevel",
+          "preferredLocale"
+        ]
+      },
+      "VerificationDocumentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "FAYDA_NATIONAL_ID",
+              "KEBELE_ID",
+              "PASSPORT",
+              "DRIVING_LICENSE",
+              "SELFIE",
+              "PROOF_OF_ADDRESS",
+              "TRADE_LICENSE"
+            ]
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "documentNumber": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "issuedOn": {
+            "type": "string",
+            "example": "2022-03-01"
+          },
+          "expiresOn": {
+            "type": "string",
+            "example": "2032-03-01"
+          }
+        },
+        "required": [
+          "type",
+          "fileId"
+        ]
+      },
+      "VerificationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetLevel": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionReason": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReasonResponse"
+              }
+            ]
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentTypeResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "targetLevel",
+          "submittedAt",
+          "decidedAt",
+          "rejectionReason",
+          "requiredDocuments",
+          "documents"
+        ]
+      },
+      "VerificationStatusResponse": {
+        "type": "object",
+        "properties": {
+          "currentLevel": {
+            "type": "string",
+            "enum": [
+              "L0_PHONE",
+              "L1_BASIC",
+              "L2_VERIFIED"
+            ]
+          },
+          "latest": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationResponse"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VerificationResponse"
+            }
+          }
+        },
+        "required": [
+          "currentLevel",
+          "latest",
+          "history"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "challengeId",
+          "code"
+        ]
+      },
+      "ViewUrlResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      }
+    }
+  }
+}

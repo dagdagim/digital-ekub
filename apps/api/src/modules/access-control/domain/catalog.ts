@@ -1,0 +1,262 @@
+/**
+ * Platform permission and role catalog — the code form of docs/11-authorization-matrix.md.
+ * Seeded into `permissions`, `roles`, `role_permissions`. Changing it requires a migration
+ * of the seed and review by the security owner (CODEOWNERS).
+ */
+export interface PermissionDef {
+  key: string;
+  description: string;
+  requiresStepUp?: boolean;
+  requiresDualControl?: boolean;
+}
+
+export const PERMISSIONS = [
+  // customer layer
+  { key: 'profile:manage_own', description: 'Read and update own profile' },
+  { key: 'kyc:submit_own', description: 'Submit own identity verification' },
+  { key: 'payout_account:manage_own', description: 'Manage own payout accounts', requiresStepUp: true },
+  { key: 'ekub:create', description: 'Create a private Ekub group' },
+  { key: 'ekub:create_public', description: 'Create a public Ekub group' },
+  { key: 'discovery:browse', description: 'Browse public Ekub groups' },
+  { key: 'application:submit', description: 'Apply to public groups' },
+  { key: 'invitation:accept', description: 'Accept invitations' },
+  { key: 'contribution:pay_own', description: 'Pay own contributions' },
+  { key: 'dispute:open', description: 'Open disputes' },
+  { key: 'subscription:manage_own', description: 'Manage own subscription' },
+  { key: 'organizer:reports', description: 'Generate organizer reports' },
+  // staff layer
+  { key: 'users:read', description: 'Read users (masked)' },
+  { key: 'users:read_pii', description: 'Read unmasked personal data (audited)' },
+  { key: 'users:suspend', description: 'Suspend or reinstate users', requiresStepUp: true },
+  { key: 'roles:request_grant', description: 'Request a role grant', requiresStepUp: true },
+  {
+    key: 'roles:approve',
+    description: 'Approve role grants',
+    requiresStepUp: true,
+    requiresDualControl: true,
+  },
+  { key: 'kyc:review', description: 'Review KYC submissions' },
+  { key: 'kyc:decide', description: 'Approve/reject KYC', requiresStepUp: true },
+  { key: 'kyc:view_documents', description: 'View KYC documents (audited)' },
+  { key: 'groups:read', description: 'Read all groups' },
+  { key: 'groups:verify', description: 'Verify public groups', requiresStepUp: true },
+  { key: 'groups:suspend', description: 'Suspend groups', requiresStepUp: true },
+  { key: 'rounds:suspend', description: 'Suspend rounds', requiresStepUp: true },
+  { key: 'ekub:terminate_request', description: 'Request group termination', requiresStepUp: true },
+  {
+    key: 'ekub:terminate_approve',
+    description: 'Approve group termination',
+    requiresStepUp: true,
+    requiresDualControl: true,
+  },
+  { key: 'transactions:read', description: 'Read payment transactions' },
+  { key: 'transactions:read_raw', description: 'Read raw webhook bodies (audited)' },
+  { key: 'payments:resolve', description: 'Resolve payments needing review', requiresStepUp: true },
+  { key: 'payouts:read', description: 'Read payouts' },
+  { key: 'payouts:approve', description: 'Approve payouts', requiresStepUp: true, requiresDualControl: true },
+  { key: 'payouts:execute', description: 'Execute or retry payouts', requiresStepUp: true },
+  { key: 'refunds:request', description: 'Request refunds' },
+  { key: 'refunds:approve', description: 'Approve refunds', requiresStepUp: true },
+  { key: 'ledger:read', description: 'Read ledger' },
+  { key: 'ledger:request_adjustment', description: 'Request ledger adjustment', requiresStepUp: true },
+  {
+    key: 'ledger:approve_adjustment',
+    description: 'Approve ledger adjustment',
+    requiresStepUp: true,
+    requiresDualControl: true,
+  },
+  { key: 'recon:run', description: 'Run reconciliation' },
+  { key: 'recon:resolve', description: 'Resolve reconciliation records', requiresStepUp: true },
+  { key: 'disputes:read', description: 'Read disputes' },
+  { key: 'disputes:manage', description: 'Assign, note, escalate disputes' },
+  { key: 'disputes:resolve', description: 'Resolve disputes', requiresStepUp: true },
+  { key: 'disputes:block_payout', description: 'Block payouts on dispute', requiresStepUp: true },
+  { key: 'risk:read', description: 'Read risk events' },
+  { key: 'risk:action', description: 'Action risk events', requiresStepUp: true },
+  { key: 'fees:manage', description: 'Draft fee schedules' },
+  {
+    key: 'fees:activate',
+    description: 'Activate fee schedules',
+    requiresStepUp: true,
+    requiresDualControl: true,
+  },
+  { key: 'subscriptions:manage', description: 'Manage plans and subscriptions' },
+  { key: 'config:read', description: 'Read system configuration' },
+  { key: 'config:request_change', description: 'Request configuration change', requiresStepUp: true },
+  {
+    key: 'config:approve_change',
+    description: 'Approve sensitive configuration change',
+    requiresStepUp: true,
+    requiresDualControl: true,
+  },
+  { key: 'audit:read', description: 'Read audit logs' },
+  { key: 'reports:generate', description: 'Generate operational reports' },
+] as const satisfies readonly PermissionDef[];
+
+export type PermissionKey = (typeof PERMISSIONS)[number]['key'];
+
+export interface RoleDef {
+  key: string;
+  name: string;
+  appliesTo: 'CUSTOMER' | 'STAFF';
+  permissions: PermissionKey[];
+}
+
+const CUSTOMER_BASE: PermissionKey[] = [
+  'profile:manage_own',
+  'kyc:submit_own',
+  'payout_account:manage_own',
+  'ekub:create',
+  'discovery:browse',
+  'application:submit',
+  'invitation:accept',
+  'contribution:pay_own',
+  'dispute:open',
+  'subscription:manage_own',
+];
+
+export const ROLES: RoleDef[] = [
+  { key: 'CUSTOMER', name: 'Customer', appliesTo: 'CUSTOMER', permissions: CUSTOMER_BASE },
+  {
+    key: 'ORGANIZER',
+    name: 'Verified organizer',
+    appliesTo: 'CUSTOMER',
+    permissions: ['ekub:create_public', 'organizer:reports'],
+  },
+  {
+    key: 'SUPPORT_AGENT',
+    name: 'Customer support agent',
+    appliesTo: 'STAFF',
+    permissions: [
+      'users:read',
+      'users:suspend',
+      'groups:read',
+      'transactions:read',
+      'payouts:read',
+      'refunds:request',
+      'disputes:read',
+      'disputes:manage',
+      'disputes:resolve',
+      'reports:generate',
+    ],
+  },
+  {
+    key: 'COMPLIANCE_OFFICER',
+    name: 'Compliance officer',
+    appliesTo: 'STAFF',
+    permissions: [
+      'users:read',
+      'users:read_pii',
+      'users:suspend',
+      'kyc:review',
+      'kyc:decide',
+      'kyc:view_documents',
+      'groups:read',
+      'groups:verify',
+      'groups:suspend',
+      'rounds:suspend',
+      'ekub:terminate_request',
+      'transactions:read',
+      'payouts:read',
+      'disputes:read',
+      'disputes:manage',
+      'disputes:resolve',
+      'disputes:block_payout',
+      'risk:read',
+      'risk:action',
+      'audit:read',
+      'reports:generate',
+    ],
+  },
+  {
+    key: 'FINANCE_OPERATOR',
+    name: 'Finance operator',
+    appliesTo: 'STAFF',
+    permissions: [
+      'users:read',
+      'groups:read',
+      'groups:suspend',
+      'rounds:suspend',
+      'transactions:read',
+      'transactions:read_raw',
+      'payments:resolve',
+      'payouts:read',
+      'payouts:execute',
+      'refunds:request',
+      'ledger:read',
+      'ledger:request_adjustment',
+      'recon:run',
+      'recon:resolve',
+      'disputes:read',
+      'disputes:manage',
+      'disputes:resolve',
+      'disputes:block_payout',
+      'risk:read',
+      'fees:manage',
+      'subscriptions:manage',
+      'audit:read',
+      'reports:generate',
+    ],
+  },
+  {
+    key: 'FINANCE_APPROVER',
+    name: 'Finance approver',
+    appliesTo: 'STAFF',
+    permissions: [
+      'users:read',
+      'groups:read',
+      'transactions:read',
+      'payouts:read',
+      'payouts:approve',
+      'payouts:execute',
+      'refunds:approve',
+      'ledger:read',
+      'ledger:approve_adjustment',
+      'ekub:terminate_approve',
+      'fees:activate',
+      'config:approve_change',
+      'audit:read',
+      'reports:generate',
+    ],
+  },
+  {
+    key: 'AUDITOR',
+    name: 'Auditor (read-only)',
+    appliesTo: 'STAFF',
+    permissions: [
+      'users:read',
+      'groups:read',
+      'transactions:read',
+      'payouts:read',
+      'ledger:read',
+      'disputes:read',
+      'risk:read',
+      'config:read',
+      'audit:read',
+      'reports:generate',
+    ],
+  },
+  {
+    key: 'SUPER_ADMIN',
+    name: 'Super administrator',
+    appliesTo: 'STAFF',
+    permissions: [
+      'users:read',
+      'users:read_pii',
+      'users:suspend',
+      'roles:request_grant',
+      'roles:approve',
+      'groups:read',
+      'groups:suspend',
+      'fees:manage',
+      'subscriptions:manage',
+      'config:read',
+      'config:request_change',
+      'config:approve_change',
+      'audit:read',
+      'reports:generate',
+    ],
+  },
+];
+
+export const PERMISSION_KEYS: ReadonlySet<string> = new Set(PERMISSIONS.map((p) => p.key));

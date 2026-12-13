@@ -1,0 +1,216 @@
+import { z } from 'zod';
+
+const bool = z
+  .enum(['true', 'false'])
+  .default('false')
+  .transform((v) => v === 'true');
+
+const csv = z
+  .string()
+  .default('')
+  .transform((v) =>
+    v
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+
+/** Money amount in config, e.g. "10.00" (two decimal places, never a float). */
+const decimal = z.string().regex(/^\d{1,13}\.\d{2}$/, 'decimal with two places, e.g. 10.00');
+const santim = (v: string): bigint => BigInt(v.replace('.', ''));
+
+/**
+ * Typed, validated configuration. The process refuses to boot on any error.
+ * Secrets are either given inline (local/test only) or resolved from files under SECRETS_DIR.
+ */
+export const configSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+
+    DATABASE_URL: z.string().url(),
+    REDIS_QUEUE_URL: z.string().url(),
+    REDIS_CACHE_URL: z.string().url(),
+
+    SECRETS_DIR: z.string().default('.secrets'),
+    /** PEM (PKCS#8) ES256 private key for access tokens. Inline only outside production. */
+    JWT_PRIVATE_KEY_PEM: z.string().optional(),
+    JWT_PRIVATE_KEY_FILE: z.string().default('jwt-es256.pem'),
+    JWT_KEY_ID: z.string().min(1).default('dev-1'),
+    JWT_ISSUER: z.string().default('digital-ekub'),
+    ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(600),
+
+    /** Pepper for HMAC of OTP codes, invitation codes and lookup hashes. */
+    HMAC_PEPPER: z.string().optional(),
+    HMAC_PEPPER_FILE: z.string().default('hmac-pepper'),
+
+    /** 32-byte base64 AES-256-GCM key for field-level encryption (KMS-wrapped in production). */
+    FIELD_ENCRYPTION_KEY: z.string().optional(),
+    FIELD_ENCRYPTION_KEY_FILE: z.string().default('field-key'),
+
+    OTP_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
+    OTP_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(10).default(5),
+    OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().min(10).default(60),
+
+    PIN_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(10).default(5),
+    PIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(30),
+
+    SESSION_APP_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+    SESSION_WEB_HOURS: z.coerce.number().int().min(1).max(48).default(12),
+    SESSION_ADMIN_HOURS: z.coerce.number().int().min(1).max(12).default(8),
+    STEP_UP_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
+    NEW_DEVICE_PAYOUT_HOLD_HOURS: z.coerce.number().int().min(0).default(48),
+
+    /** Allowed Ethiopian mobile prefixes after +251 (first digits of the national number). */
+    PHONE_ALLOWED_PREFIXES: csv.default('9,7'),
+
+    SMS_PROVIDER: z.enum(['sink']).default('sink'),
+
+    /** Versions of the legal documents users must accept at registration. */
+    CURRENT_TERMS_VERSION: z.string().min(1).default('2026-12-01'),
+    CURRENT_PRIVACY_VERSION: z.string().min(1).default('2026-12-01'),
+
+    /** Public web origin used to build invitation links. */
+    APP_PUBLIC_URL: z.string().url().default('http://localhost:3001'),
+
+    /** Object storage. `memory` exists only for the automated test suite. */
+    STORAGE_DRIVER: z.enum(['s3', 'memory']).default('s3'),
+    S3_ENDPOINT: z
+      .string()
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    S3_REGION: z.string().default('us-east-1'),
+    S3_FORCE_PATH_STYLE: bool,
+    /** Inline credentials for local MinIO only; production uses the workload identity. */
+    S3_ACCESS_KEY_ID: z.string().optional(),
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
+    S3_QUARANTINE_BUCKET: z.string().min(3).default('ekub-quarantine'),
+    S3_PRIVATE_BUCKET: z.string().min(3).default('ekub-private'),
+    FILE_MAX_BYTES: z.coerce
+      .number()
+      .int()
+      .min(1024)
+      .max(50 * 1024 * 1024)
+      .default(10 * 1024 * 1024),
+
+    /** `signature` (EICAR-only) is for local development and tests; real environments use clamd. */
+    MALWARE_SCANNER: z.enum(['clamd', 'signature']).default('clamd'),
+    CLAMD_HOST: z.string().default('localhost'),
+    CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+
+    KYC_MIN_AGE_YEARS: z.coerce.number().int().min(16).max(21).default(18),
+    PAYOUT_ACCOUNT_COOLDOWN_HOURS: z.coerce.number().int().min(0).default(72),
+    PAYOUT_ACCOUNT_MAX: z.coerce.number().int().min(1).max(20).default(5),
+    ACCOUNT_DELETION_COOLING_DAYS: z.coerce.number().int().min(1).default(14),
+
+    /** Ekub limits (open decision D-21 — placeholders until business sign-off). */
+    EKUB_MIN_CONTRIBUTION: decimal.default('10.00'),
+    EKUB_MAX_CONTRIBUTION: decimal.default('500000.00'),
+    EKUB_MAX_LATE_FEE_BPS: z.coerce.number().int().min(0).max(10_000).default(1000),
+    EKUB_RULE_CHANGE_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+    EKUB_ORGANIZER_EARLY_POSITION_ALLOWED: bool,
+    /** Entitlements when the user has no paid subscription (FREE tier, D-22). */
+    FREE_PLAN_MAX_ACTIVE_GROUPS: z.coerce.number().int().min(1).default(3),
+    FREE_PLAN_MAX_MEMBERS: z.coerce.number().int().min(2).max(500).default(50),
+    APPLICATION_MAX_OPEN: z.coerce.number().int().min(1).max(50).default(5),
+    APPLICATION_TTL_DAYS: z.coerce.number().int().min(1).max(60).default(14),
+
+    ADMIN_ROUTES_ENABLED: bool,
+    CORS_ORIGINS: csv,
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+
+    CUSTODY_ENABLED: bool,
+    CUSTODY_AUTHORISATION_REF: z.string().optional(),
+    PUBLIC_EKUB_ENABLED: bool,
+    SANDBOX_PROVIDER_ENABLED: bool,
+    PAYMENT_PROVIDERS_ENABLED: csv,
+
+    SENTRY_DSN: z
+      .string()
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    OTEL_EXPORTER_OTLP_ENDPOINT: z
+      .string()
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    APP_VERSION: z.string().default('0.0.0-dev'),
+  })
+  .superRefine((c, ctx) => {
+    const prod = c.NODE_ENV === 'production';
+    if (prod && c.JWT_PRIVATE_KEY_PEM) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_PRIVATE_KEY_PEM'],
+        message: 'inline keys are not allowed in production',
+      });
+    }
+    if (prod && c.FIELD_ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FIELD_ENCRYPTION_KEY'],
+        message: 'inline secrets are not allowed in production',
+      });
+    }
+    if (prod && c.HMAC_PEPPER) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['HMAC_PEPPER'],
+        message: 'inline secrets are not allowed in production',
+      });
+    }
+    if (prod && c.SMS_PROVIDER === 'sink') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMS_PROVIDER'],
+        message: 'the SMS sink cannot run in production',
+      });
+    }
+    if (prod && (c.SANDBOX_PROVIDER_ENABLED || c.PAYMENT_PROVIDERS_ENABLED.includes('SANDBOX'))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SANDBOX_PROVIDER_ENABLED'],
+        message: 'sandbox payment provider is forbidden in production',
+      });
+    }
+    if (c.STORAGE_DRIVER === 'memory' && c.NODE_ENV !== 'test') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STORAGE_DRIVER'],
+        message: 'in-memory storage is only for the test suite',
+      });
+    }
+    if ((prod || c.NODE_ENV === 'staging') && c.MALWARE_SCANNER !== 'clamd') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MALWARE_SCANNER'],
+        message: 'uploads must be scanned by clamd outside development',
+      });
+    }
+    if (prod && c.S3_SECRET_ACCESS_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['S3_SECRET_ACCESS_KEY'],
+        message: 'inline secrets are not allowed in production',
+      });
+    }
+    if (santim(c.EKUB_MIN_CONTRIBUTION) > santim(c.EKUB_MAX_CONTRIBUTION)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EKUB_MIN_CONTRIBUTION'],
+        message: 'minimum contribution exceeds the maximum',
+      });
+    }
+    if (c.CUSTODY_ENABLED && !c.CUSTODY_AUTHORISATION_REF) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CUSTODY_AUTHORISATION_REF'],
+        message: 'custody requires a recorded legal authorisation reference',
+      });
+    }
+  });
+
+export type AppConfig = z.infer<typeof configSchema>;

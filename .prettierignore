@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+packages/api-contracts
+apps/api/prisma/migrations
+docs
+.test-tmp
+apps/api/.secrets

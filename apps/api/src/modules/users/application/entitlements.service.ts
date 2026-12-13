@@ -1,0 +1,87 @@
+import { Injectable } from '@nestjs/common';
+import type { KycLevel, PlanTier } from '@prisma/client';
+import { kycAtLeast } from '../../../common/domain/kyc-level';
+import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
+import { Clock } from '../../../common/time/clock';
+import { AppConfigService } from '../../../config/config.service';
+import { PermissionService } from '../../access-control/application/permission.service';
+
+export interface Entitlements {
+  tier: PlanTier;
+  maxActiveGroups: number;
+  maxMembersPerGroup: number;
+  publicGroups: boolean;
+}
+
+export interface Capabilities {
+  canOrganize: boolean;
+  canCreatePublicEkub: boolean;
+  maxActiveGroups: number;
+}
+
+/** Group statuses that count against the organizer's active-group limit. */
+export const COUNTED_GROUP_STATUSES = [
+  'DRAFT',
+  'PENDING_REVIEW',
+  'RECRUITING',
+  'READY',
+  'ACTIVE',
+  'SUSPENDED',
+] as const;
+
+/**
+ * Plan entitlements (docs/17 D-22): a paid subscription's plan limits, or the FREE tier
+ * (private TRACKING groups only) when the user has none.
+ */
+@Injectable()
+export class EntitlementsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+    private readonly clock: Clock,
+    private readonly permissions: PermissionService,
+  ) {}
+
+  async of(userId: string, db: Tx | PrismaService = this.prisma): Promise<Entitlements> {
+    const sub = await db.subscription.findFirst({
+      where: {
+        userId,
+        status: { in: ['TRIALING', 'ACTIVE', 'PAST_DUE'] },
+        currentPeriodEnd: { gt: this.clock.now() },
+      },
+      include: { plan: true },
+    });
+    const free: Entitlements = {
+      tier: 'FREE',
+      maxActiveGroups: this.config.get('FREE_PLAN_MAX_ACTIVE_GROUPS'),
+      maxMembersPerGroup: this.config.get('FREE_PLAN_MAX_MEMBERS'),
+      publicGroups: false,
+    };
+    if (!sub) return free;
+    const limits = (sub.plan.limits ?? {}) as Record<string, unknown>;
+    const int = (v: unknown, fallback: number) =>
+      typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : fallback;
+    return {
+      tier: sub.plan.tier,
+      maxActiveGroups: int(limits.maxActiveGroups, free.maxActiveGroups),
+      maxMembersPerGroup: Math.min(500, int(limits.maxMembersPerGroup, free.maxMembersPerGroup)),
+      publicGroups: limits.publicGroups === true,
+    };
+  }
+
+  async capabilities(user: { id: string; status: string; kycLevel: KycLevel }): Promise<Capabilities> {
+    const ent = await this.of(user.id);
+    const canOrganize = user.status === 'ACTIVE' && kycAtLeast(user.kycLevel, 'L1_BASIC');
+    const perms = await this.permissions.permissionsOf(user.id);
+    return {
+      canOrganize,
+      canCreatePublicEkub:
+        canOrganize &&
+        this.config.get('PUBLIC_EKUB_ENABLED') &&
+        perms.has('ekub:create_public') &&
+        kycAtLeast(user.kycLevel, 'L2_VERIFIED') &&
+        ent.publicGroups,
+      maxActiveGroups: ent.maxActiveGroups,
+    };
+  }
+}

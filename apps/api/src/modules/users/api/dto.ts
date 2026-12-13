@@ -1,0 +1,198 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  MinLength,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+
+/** Letters in any script (Ge'ez included), combining marks, spaces, apostrophes, dots, hyphens. */
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M}' .-]{0,99}$/u;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export class AddressDto {
+  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  region?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  city?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  subCity?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 50 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  woreda?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 50 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  kebele?: string | null;
+}
+
+export class UpdateMeDto {
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @Matches(NAME)
+  givenName?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @Matches(NAME)
+  fatherName?: string;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @Matches(NAME)
+  grandfatherName?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  displayName?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: '1990-04-21' })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @Matches(DATE)
+  dateOfBirth?: string | null;
+
+  @ApiPropertyOptional({ type: AddressDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AddressDto)
+  address?: AddressDto;
+
+  @ApiPropertyOptional({ enum: ['am', 'en'] })
+  @IsOptional()
+  @IsIn(['am', 'en'])
+  preferredLocale?: 'am' | 'en';
+}
+
+export class AddressResponse {
+  @ApiProperty({ nullable: true, type: String }) region!: string | null;
+  @ApiProperty({ nullable: true, type: String }) city!: string | null;
+  @ApiProperty({ nullable: true, type: String }) subCity!: string | null;
+  @ApiProperty({ nullable: true, type: String }) woreda!: string | null;
+  @ApiProperty({ nullable: true, type: String }) kebele!: string | null;
+}
+
+export class ProfileResponse {
+  @ApiProperty() givenName!: string;
+  @ApiProperty() fatherName!: string;
+  @ApiProperty({ nullable: true, type: String }) grandfatherName!: string | null;
+  @ApiProperty({ nullable: true, type: String }) displayName!: string | null;
+  @ApiProperty({ nullable: true, type: String, example: '1990-04-21' }) dateOfBirth!: string | null;
+  @ApiProperty({ type: AddressResponse }) address!: AddressResponse;
+}
+
+export class CapabilitiesResponse {
+  @ApiProperty() canOrganize!: boolean;
+  @ApiProperty() canCreatePublicEkub!: boolean;
+  @ApiProperty() maxActiveGroups!: number;
+}
+
+export class MeResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty({ nullable: true, type: String, example: '+2519****4567' }) phoneMasked!: string | null;
+  @ApiProperty() status!: string;
+  @ApiProperty({ enum: ['L0_PHONE', 'L1_BASIC', 'L2_VERIFIED'] }) kycLevel!: string;
+  @ApiProperty({ enum: ['am', 'en'] }) preferredLocale!: string;
+  @ApiProperty({ type: ProfileResponse, nullable: true }) profile!: ProfileResponse | null;
+  @ApiProperty({ type: [String] }) roles!: string[];
+  @ApiProperty({ type: CapabilitiesResponse }) capabilities!: CapabilitiesResponse;
+  @ApiProperty({ nullable: true, type: Date }) deletionScheduledFor!: Date | null;
+  @ApiProperty() createdAt!: Date;
+  @ApiProperty({ example: 'W/"3"' }) etag!: string;
+}
+
+export class PhoneChangeDto {
+  @ApiProperty({ example: '0911223344' })
+  @IsString()
+  @MaxLength(20)
+  newPhone!: string;
+}
+
+export class PhoneChangeConfirmDto {
+  @ApiProperty()
+  @IsUUID()
+  challengeId!: string;
+
+  @ApiProperty({ example: '123456' })
+  @IsString()
+  @Matches(/^\d{6}$/)
+  code!: string;
+}
+
+export class PhoneChangeChallengeResponse {
+  @ApiProperty() challengeId!: string;
+  @ApiProperty() expiresAt!: Date;
+  @ApiProperty() resendAvailableAt!: Date;
+}
+
+export class DeletionRequestResponse {
+  @ApiProperty({ enum: ['PENDING'] }) status!: 'PENDING';
+  @ApiProperty() requestedAt!: Date;
+  @ApiProperty() scheduledFor!: Date;
+}
+
+export class AddPayoutAccountDto {
+  @ApiProperty({ example: 'TELEBIRR', description: 'TELEBIRR | MPESA_ET | CBE_BIRR | BANK:<code>' })
+  @IsString()
+  @Matches(/^(TELEBIRR|MPESA_ET|CBE_BIRR|BANK:[A-Z0-9_]{2,20})$/)
+  providerCode!: string;
+
+  @ApiProperty({ example: '0911223344' })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(30)
+  accountIdentifier!: string;
+
+  @ApiProperty({ maxLength: 200 })
+  @IsString()
+  @Matches(/^[\p{L}\p{M}][\p{L}\p{M}' .-]{1,199}$/u)
+  accountHolderName!: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  makeDefault!: boolean;
+}
+
+export class PayoutAccountResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty() providerCode!: string;
+  @ApiProperty({ example: '+2519****4321' }) accountIdentifierMasked!: string;
+  @ApiProperty() accountHolderName!: string;
+  @ApiProperty({ enum: ['UNVERIFIED', 'MATCHED', 'MISMATCH'] }) nameMatchStatus!: string;
+  @ApiProperty({ enum: ['PENDING_COOLDOWN', 'ACTIVE', 'DISABLED'] }) status!: string;
+  @ApiProperty({ nullable: true, type: Date }) cooldownUntil!: Date | null;
+  @ApiProperty() isDefault!: boolean;
+  @ApiProperty() createdAt!: Date;
+}

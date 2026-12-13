@@ -1,0 +1,17 @@
+# Replace the placeholder teams with real GitHub teams before enabling branch protection.
+# Changes to money, auth, access control and the schema need a security/finance owner.
+
+*                                              @digital-ekub/engineering
+
+/apps/api/prisma/                              @digital-ekub/backend-leads @digital-ekub/security
+/apps/api/src/modules/auth/                    @digital-ekub/security
+/apps/api/src/modules/access-control/          @digital-ekub/security
+/apps/api/src/modules/audit/                   @digital-ekub/security
+/apps/api/src/common/security/                 @digital-ekub/security
+/apps/api/src/common/idempotency/              @digital-ekub/backend-leads
+/apps/api/src/common/money/                    @digital-ekub/backend-leads @digital-ekub/finance-eng
+/apps/api/src/config/                          @digital-ekub/backend-leads @digital-ekub/security
+/packages/api-contracts/                       @digital-ekub/backend-leads
+/infra/                                        @digital-ekub/platform
+/.github/                                      @digital-ekub/platform @digital-ekub/security
+/docs/                                         @digital-ekub/backend-leads

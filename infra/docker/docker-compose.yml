@@ -1,0 +1,61 @@
+# Local development dependencies. Not used in staging/production (see docs/15).
+name: digital-ekub
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ekub
+      POSTGRES_PASSWORD: ekub_local_only
+      POSTGRES_DB: ekub
+      TZ: UTC
+    ports: ['${POSTGRES_PORT:-5442}:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ekub -d ekub']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Queue Redis: persistence on, noeviction (jobs must never be evicted).
+  redis-queue:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports: ['${REDIS_QUEUE_PORT:-6390}:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      retries: 20
+
+  # Cache Redis: rate limits, permission cache, denylist, OTP context.
+  redis-cache:
+    image: redis:7-alpine
+    command: ['redis-server', '--maxmemory', '256mb', '--maxmemory-policy', 'volatile-lru']
+    ports: ['${REDIS_CACHE_PORT:-6391}:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      retries: 20
+
+  # S3-compatible object storage for KYC documents and receipts (used from Phase 3).
+  minio:
+    image: minio/minio:latest
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ekub
+      MINIO_ROOT_PASSWORD: ekub_local_only
+    ports: ['9000:9000', '9001:9001']
+    volumes: [miniodata:/data]
+    profiles: [storage]
+
+  # Malware scanning for uploads (clamd INSTREAM on 3310). First start downloads signatures.
+  clamav:
+    image: clamav/clamav:stable
+    ports: ['3310:3310']
+    profiles: [storage]
+
+volumes:
+  pgdata:
+  miniodata:
