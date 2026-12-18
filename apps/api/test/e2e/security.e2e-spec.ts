@@ -435,7 +435,7 @@ describe('SEC-02 privilege escalation and mass assignment', () => {
     await t.http.delete(`/api/v1/auth/devices/${bDevice.id}`).set(bearer(a.accessToken)).expect(404);
     await t.http.get('/api/v1/users/me').set(bearer(b.accessToken)).expect(200);
     const list = await t.http.get('/api/v1/auth/sessions').set(bearer(a.accessToken)).expect(200);
-    expect(list.body.data.map((s: { id: string }) => s.id)).not.toContain(bSession.id);
+    expect(list.body.map((s: { id: string }) => s.id)).not.toContain(bSession.id);
   });
 
   it('a customer token cannot reach admin routes even with a forged audience claim path', async () => {

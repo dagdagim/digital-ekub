@@ -205,8 +205,8 @@ export class AuthController {
   @Authenticated()
   @ApiBearerAuth()
   @ApiOkResponse({ type: SessionResponse, isArray: true })
-  async sessionsList(@CurrentPrincipal() principal: Principal): Promise<{ data: SessionResponse[] }> {
-    return { data: await this.auth.listSessions(principal) };
+  async sessionsList(@CurrentPrincipal() principal: Principal): Promise<SessionResponse[]> {
+    return this.auth.listSessions(principal);
   }
 
   @Delete('sessions/:id')
@@ -226,8 +226,8 @@ export class AuthController {
   @Authenticated()
   @ApiBearerAuth()
   @ApiOkResponse({ type: DeviceResponse, isArray: true })
-  async devicesList(@CurrentPrincipal() principal: Principal): Promise<{ data: DeviceResponse[] }> {
-    return { data: await this.auth.listDevices(principal) };
+  async devicesList(@CurrentPrincipal() principal: Principal): Promise<DeviceResponse[]> {
+    return this.auth.listDevices(principal);
   }
 
   @Delete('devices/:id')

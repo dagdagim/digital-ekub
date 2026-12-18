@@ -95,7 +95,7 @@ digital-ekub/
 │       │   └── features/             # feature-first: auth, ekub, contributions, payouts, …
 │       │       └── <feature>/{data,application,presentation}/
 │       ├── packages/
-│       │   └── api_client/           # GENERATED from OpenAPI (Dio + Freezed); do not edit
+│       │   └── api_client/           # GENERATED from OpenAPI (Dio, plain classes; ADR 0007); do not edit
 │       ├── test/                     # unit + widget tests
 │       ├── integration_test/
 │       ├── l10n/                     # app_en.arb, app_am.arb

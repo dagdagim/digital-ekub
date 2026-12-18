@@ -1,0 +1,35 @@
+name: digital_ekub
+description: "Digital Ekub: rotating savings (Ekub) for Ethiopia. Functional layer; the design team builds the visual design on top (docs/16)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  api_client:
+    path: packages/api_client
+  crypto: ^3.0.8
+  dio: ^5.11.1
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  go_router: ^18.2.1
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  path_provider: ^2.1.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
+
+flutter:
+  generate: true
+  uses-material-design: true

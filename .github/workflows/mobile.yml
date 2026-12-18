@@ -1,0 +1,58 @@
+name: mobile
+
+on:
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - packages/api-contracts/**
+      - .github/workflows/mobile.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/**
+      - packages/api-contracts/**
+      - .github/workflows/mobile.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Generated API client matches the contract
+        working-directory: apps/mobile/packages/api_client
+        run: |
+          dart pub get
+          dart format --set-exit-if-changed lib tool test
+          dart analyze --fatal-infos
+          dart test
+      - run: dart format --set-exit-if-changed lib test
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Release builds are obfuscated, with symbols kept apart (docs/10 §9). The API URL and pins
+      # here are placeholders: a real release gets them from the release pipeline.
+      - name: Obfuscated release build compiles
+        run: >
+          flutter build apk --release --obfuscate --split-debug-info=build/symbols
+          --dart-define=API_URL=https://api.example.invalid
+          --dart-define=API_PINS=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=,BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=

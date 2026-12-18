@@ -117,5 +117,5 @@ The production build loads with no CSP errors. In development only:
 * The worker process must boot on its own module graph. A provider that needs an API-only
   dependency (for example `SessionService`) must be registered only for the API. The e2e test
   `worker.e2e-spec.ts` guards this.
-* The Flutter app (the other Phase 6 client) is not built here: the Flutter SDK is not on the
-  build machine. It will use the same contract and the same `allowedActions` model.
+* The Flutter app (the other Phase 6 client) is built separately (`apps/mobile`). It uses the
+  same contract and the same `allowedActions` model.

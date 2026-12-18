@@ -1,0 +1,43 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'app/app.dart';
+import 'app/env.dart';
+import 'app/providers.dart';
+import 'app/session.dart';
+import 'core/auth/device.dart';
+import 'core/auth/tokens.dart';
+import 'core/net/problem.dart';
+import 'core/net/read_cache.dart';
+import 'core/push/push.dart';
+import 'core/storage/secret_store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final env = AppEnv.fromDefines();
+  final secrets = DeviceSecretStore();
+  final device = await DeviceIdentity.load(secrets, appVersion: env.appVersion);
+  // Signed in only while the refresh token can still renew the session.
+  final stored = await TokenStore(secrets).read();
+  final signedIn = stored != null && stored.refreshUsable(DateTime.now());
+  final language = await secrets.read(LocaleController.storageKey);
+  final cacheDir = await getApplicationSupportDirectory();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        envProvider.overrideWithValue(env),
+        secretStoreProvider.overrideWithValue(secrets),
+        deviceProvider.overrideWithValue(device),
+        cacheStoreProvider.overrideWithValue(FileCacheStore(cacheDir)),
+        if (env.push != null) pushServiceProvider.overrideWithValue(FcmPushService(env.push!)),
+        initialSessionProvider.overrideWithValue(signedIn ? SessionStatus.signedIn : SessionStatus.signedOut),
+        initialLocaleProvider.overrideWithValue(language == null ? null : Locale(language)),
+      ],
+      // Retry reads only when the network failed; an answer from the API is final.
+      retry: (count, error) => count < 3 && ApiProblem.from(error).isTransport ? Duration(seconds: 1 << count) : null,
+      child: const EkubApp(),
+    ),
+  );
+}

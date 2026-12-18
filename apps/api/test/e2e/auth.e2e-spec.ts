@@ -402,8 +402,12 @@ describe('AUTH-10 revoked session denied within access-token lifetime', () => {
       .send({ phone: u.phone.national, pin: GOOD_PIN, device: u.device })
       .expect(200);
     const list = await t.http.get('/api/v1/auth/sessions').set(bearer(u.accessToken)).expect(200);
-    expect(list.body.data).toHaveLength(2);
-    const target = list.body.data.find((s: { current: boolean }) => !s.current);
+    // A bare array, as the contract documents (the mobile client parses it strictly).
+    expect(Array.isArray(list.body)).toBe(true);
+    expect(list.body).toHaveLength(2);
+    const devices = await t.http.get('/api/v1/auth/devices').set(bearer(u.accessToken)).expect(200);
+    expect(Array.isArray(devices.body)).toBe(true);
+    const target = list.body.find((s: { current: boolean }) => !s.current);
 
     const noStepUp = await t.http
       .delete(`/api/v1/auth/sessions/${target.id}`)

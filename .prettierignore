@@ -10,3 +10,6 @@ apps/api/.secrets
 .next
 apps/admin/src/generated
 apps/web/src/generated
+
+# Dart project: formatted with dart format
+apps/mobile/
