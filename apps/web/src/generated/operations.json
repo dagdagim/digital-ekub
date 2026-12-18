@@ -1,0 +1,3020 @@
+{
+  "DELETE /api/v1/auth/devices/{id}": {
+    "method": "DELETE",
+    "path": "/api/v1/auth/devices/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "auth",
+    "permissions": [],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "DELETE /api/v1/auth/sessions/{id}": {
+    "method": "DELETE",
+    "path": "/api/v1/auth/sessions/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "auth",
+    "permissions": [],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "DELETE /api/v1/ekubs/{id}/members/{membershipId}": {
+    "method": "DELETE",
+    "path": "/api/v1/ekubs/{id}/members/{membershipId}",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id",
+      "membershipId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "DELETE /api/v1/invitations/{id}": {
+    "method": "DELETE",
+    "path": "/api/v1/invitations/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "invitations",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "DELETE /api/v1/users/me/deletion-request": {
+    "method": "DELETE",
+    "path": "/api/v1/users/me/deletion-request",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "DELETE /api/v1/users/me/payout-accounts/{id}": {
+    "method": "DELETE",
+    "path": "/api/v1/users/me/payout-accounts/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [
+      "payout_account:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/auth/devices": {
+    "method": "GET",
+    "path": "/api/v1/auth/devices",
+    "summary": null,
+    "description": null,
+    "tag": "auth",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/auth/sessions": {
+    "method": "GET",
+    "path": "/api/v1/auth/sessions",
+    "summary": null,
+    "description": null,
+    "tag": "auth",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/contribution-records/pending-attestation": {
+    "method": "GET",
+    "path": "/api/v1/contribution-records/pending-attestation",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/contributions": {
+    "method": "GET",
+    "path": "/api/v1/contributions",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SCHEDULED",
+            "DUE",
+            "PROCESSING",
+            "SETTLED",
+            "OVERDUE",
+            "DEFAULTED",
+            "WAIVED",
+            "CANCELLED"
+          ]
+        }
+      },
+      {
+        "name": "groupId",
+        "required": false,
+        "description": null,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "name": "dueBefore",
+        "required": false,
+        "description": null,
+        "schema": {
+          "format": "date-time",
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/contributions/{id}": {
+    "method": "GET",
+    "path": "/api/v1/contributions/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/contributions/{id}/receipt": {
+    "method": "GET",
+    "path": "/api/v1/contributions/{id}/receipt",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/discovery/ekubs": {
+    "method": "GET",
+    "path": "/api/v1/discovery/ekubs",
+    "summary": null,
+    "description": null,
+    "tag": "discovery",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "q",
+        "required": false,
+        "description": null,
+        "schema": {
+          "maxLength": 60,
+          "type": "string"
+        }
+      },
+      {
+        "name": "minAmount",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "maxAmount",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "frequency",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "DAILY",
+            "WEEKLY",
+            "BIWEEKLY",
+            "MONTHLY"
+          ]
+        }
+      },
+      {
+        "name": "startsAfter",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "startsBefore",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "hasCapacity",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "verifiedOnly",
+        "required": false,
+        "description": "Always true: only verified groups are listed",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "startDate",
+            "amount",
+            "-createdAt",
+            "capacity"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/discovery/ekubs/{id}": {
+    "method": "GET",
+    "path": "/api/v1/discovery/ekubs/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "discovery",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/discovery/ekubs/{id}/eligibility": {
+    "method": "GET",
+    "path": "/api/v1/discovery/ekubs/{id}/eligibility",
+    "summary": null,
+    "description": null,
+    "tag": "discovery",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/disputes": {
+    "method": "GET",
+    "path": "/api/v1/disputes",
+    "summary": null,
+    "description": null,
+    "tag": "disputes",
+    "permissions": [
+      "dispute:open"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "ASSIGNED",
+            "AWAITING_INFO",
+            "UNDER_REVIEW",
+            "ESCALATED",
+            "RESOLVED",
+            "REJECTED",
+            "CLOSED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/disputes/{id}": {
+    "method": "GET",
+    "path": "/api/v1/disputes/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "disputes",
+    "permissions": [
+      "dispute:open"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs": {
+    "method": "GET",
+    "path": "/api/v1/ekubs",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "role",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ORGANIZER",
+            "GROUP_ADMIN",
+            "MEMBER"
+          ]
+        }
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PENDING_REVIEW",
+            "RECRUITING",
+            "READY",
+            "ACTIVE",
+            "SUSPENDED",
+            "COMPLETED",
+            "CLOSED",
+            "CANCELLED",
+            "TERMINATED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/announcements": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/announcements",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/applications": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/applications",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "WAITLISTED",
+            "APPROVED",
+            "REJECTED",
+            "WITHDRAWN",
+            "EXPIRED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/contributions": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/contributions",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [
+      {
+        "name": "roundNumber",
+        "required": false,
+        "description": null,
+        "schema": {
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SCHEDULED",
+            "DUE",
+            "PROCESSING",
+            "SETTLED",
+            "OVERDUE",
+            "DEFAULTED",
+            "WAIVED",
+            "CANCELLED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/invitations": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/invitations",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/members": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/members",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/payouts": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/payouts",
+    "summary": null,
+    "description": null,
+    "tag": "payouts",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/rounds": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/rounds",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/rule-changes": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/rule-changes",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/files/{id}": {
+    "method": "GET",
+    "path": "/api/v1/files/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "files",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/invoices": {
+    "method": "GET",
+    "path": "/api/v1/invoices",
+    "summary": null,
+    "description": null,
+    "tag": "subscriptions",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/invoices/{id}": {
+    "method": "GET",
+    "path": "/api/v1/invoices/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "subscriptions",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/notifications": {
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "summary": null,
+    "description": null,
+    "tag": "notifications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "unreadOnly",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/organizer/dashboard": {
+    "method": "GET",
+    "path": "/api/v1/organizer/dashboard",
+    "summary": null,
+    "description": null,
+    "tag": "organizer",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/organizer/ekubs/{id}/activity": {
+    "method": "GET",
+    "path": "/api/v1/organizer/ekubs/{id}/activity",
+    "summary": null,
+    "description": null,
+    "tag": "organizer",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/organizer/ekubs/{id}/outstanding": {
+    "method": "GET",
+    "path": "/api/v1/organizer/ekubs/{id}/outstanding",
+    "summary": null,
+    "description": null,
+    "tag": "organizer",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/organizer/reports/{id}": {
+    "method": "GET",
+    "path": "/api/v1/organizer/reports/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "organizer",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/payments/{id}": {
+    "method": "GET",
+    "path": "/api/v1/payments/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/payouts/{id}": {
+    "method": "GET",
+    "path": "/api/v1/payouts/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "payouts",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/receipts/verify/{token}": {
+    "method": "GET",
+    "path": "/api/v1/receipts/verify/{token}",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "token"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/rounds/{id}": {
+    "method": "GET",
+    "path": "/api/v1/rounds/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "rounds",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/rounds/{id}/payout-eligibility": {
+    "method": "GET",
+    "path": "/api/v1/rounds/{id}/payout-eligibility",
+    "summary": null,
+    "description": null,
+    "tag": "payouts",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/rule-changes/{id}": {
+    "method": "GET",
+    "path": "/api/v1/rule-changes/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/subscription-plans": {
+    "method": "GET",
+    "path": "/api/v1/subscription-plans",
+    "summary": null,
+    "description": null,
+    "tag": "subscriptions",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/subscriptions/me": {
+    "method": "GET",
+    "path": "/api/v1/subscriptions/me",
+    "summary": null,
+    "description": null,
+    "tag": "subscriptions",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me": {
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me/applications": {
+    "method": "GET",
+    "path": "/api/v1/users/me/applications",
+    "summary": null,
+    "description": null,
+    "tag": "applications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/users/me/notification-preferences": {
+    "method": "GET",
+    "path": "/api/v1/users/me/notification-preferences",
+    "summary": null,
+    "description": null,
+    "tag": "notifications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me/payout-accounts": {
+    "method": "GET",
+    "path": "/api/v1/users/me/payout-accounts",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me/verification": {
+    "method": "GET",
+    "path": "/api/v1/users/me/verification",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "PATCH /api/v1/ekubs/{id}": {
+    "method": "PATCH",
+    "path": "/api/v1/ekubs/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "nullable": true
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "contributionAmount": {
+              "type": "string"
+            },
+            "frequency": {
+              "type": "string",
+              "enum": [
+                "DAILY",
+                "WEEKLY",
+                "BIWEEKLY",
+                "MONTHLY"
+              ]
+            },
+            "maxMembers": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 500
+            },
+            "startDate": {
+              "type": "string"
+            },
+            "deadline": {
+              "type": "object",
+              "properties": {
+                "offsetDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 27
+                },
+                "localTime": {
+                  "type": "string"
+                }
+              }
+            },
+            "gracePeriodHours": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 168
+            },
+            "defaultAfterDays": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "payoutOffsetDays": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 14
+            },
+            "payoutAllocationMethod": {
+              "type": "string",
+              "enum": [
+                "PREDETERMINED_ROTATION",
+                "ORGANIZER_MANAGED",
+                "MEMBER_AGREED"
+              ]
+            },
+            "contributionCollector": {
+              "type": "string",
+              "enum": [
+                "RECIPIENT_DIRECT",
+                "ORGANIZER",
+                "PLATFORM"
+              ]
+            },
+            "shortfallPolicy": {
+              "type": "string",
+              "enum": [
+                "BLOCK_UNTIL_SETTLED",
+                "PAY_PRO_RATA_WITH_CONSENT",
+                "ORGANIZER_GUARANTEE"
+              ]
+            },
+            "lateFee": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "FIXED",
+                    "BASIS_POINTS"
+                  ]
+                },
+                "amount": {
+                  "type": "string"
+                },
+                "basisPoints": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "minKycLevel": {
+              "type": "string",
+              "enum": [
+                "L0_PHONE",
+                "L1_BASIC",
+                "L2_VERIFIED"
+              ]
+            },
+            "requiresJoinApproval": {
+              "type": "boolean"
+            },
+            "membershipRequirements": {
+              "type": "object",
+              "properties": {
+                "minAge": {
+                  "type": "number",
+                  "minimum": 18,
+                  "maximum": 100
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            },
+            "cancellationPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            },
+            "exitPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "exitAfterActivation": {
+                  "type": "string",
+                  "enum": [
+                    "NOT_ALLOWED"
+                  ],
+                  "description": "v1: no exit after activation (D-17)"
+                }
+              },
+              "required": [
+                "exitAfterActivation"
+              ]
+            },
+            "agreement": {
+              "type": "object",
+              "properties": {
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "am",
+                    "en"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "PATCH /api/v1/ekubs/{id}/members/{membershipId}": {
+    "method": "PATCH",
+    "path": "/api/v1/ekubs/{id}/members/{membershipId}",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id",
+      "membershipId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "GROUP_ADMIN",
+            "MEMBER"
+          ]
+        }
+      },
+      "required": [
+        "role"
+      ]
+    }
+  },
+  "PATCH /api/v1/users/me": {
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "givenName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "fatherName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "grandfatherName": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 100
+        },
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "maxLength": 100
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "format": "date",
+          "nullable": true
+        },
+        "address": {
+          "type": "object",
+          "properties": {
+            "region": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 100
+            },
+            "city": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 100
+            },
+            "subCity": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 100
+            },
+            "woreda": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 50
+            },
+            "kebele": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 50
+            }
+          }
+        },
+        "preferredLocale": {
+          "type": "string",
+          "enum": [
+            "am",
+            "en"
+          ]
+        }
+      }
+    }
+  },
+  "POST /api/v1/applications/{id}/approve": {
+    "method": "POST",
+    "path": "/api/v1/applications/{id}/approve",
+    "summary": null,
+    "description": null,
+    "tag": "applications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/applications/{id}/reject": {
+    "method": "POST",
+    "path": "/api/v1/applications/{id}/reject",
+    "summary": null,
+    "description": null,
+    "tag": "applications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "POST /api/v1/applications/{id}/withdraw": {
+    "method": "POST",
+    "path": "/api/v1/applications/{id}/withdraw",
+    "summary": null,
+    "description": null,
+    "tag": "applications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/auth/logout-all": {
+    "method": "POST",
+    "path": "/api/v1/auth/logout-all",
+    "summary": null,
+    "description": null,
+    "tag": "auth",
+    "permissions": [],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/auth/step-up": {
+    "method": "POST",
+    "path": "/api/v1/auth/step-up",
+    "summary": null,
+    "description": null,
+    "tag": "auth",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pin"
+      ]
+    }
+  },
+  "POST /api/v1/contribution-records/{id}/attest": {
+    "method": "POST",
+    "path": "/api/v1/contribution-records/{id}/attest",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "CONFIRM",
+            "DENY"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    }
+  },
+  "POST /api/v1/contributions/{id}/off-platform": {
+    "method": "POST",
+    "path": "/api/v1/contributions/{id}/off-platform",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "CASH",
+            "MOBILE_MONEY_P2P",
+            "BANK_TRANSFER",
+            "OTHER"
+          ]
+        },
+        "paidAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "externalReference": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "evidenceFileId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "method",
+        "paidAt"
+      ]
+    }
+  },
+  "POST /api/v1/contributions/{id}/pay": {
+    "method": "POST",
+    "path": "/api/v1/contributions/{id}/pay",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "providerCode": {
+          "type": "string"
+        },
+        "payerAccount": {
+          "type": "string",
+          "description": "Wallet MSISDN for a push prompt"
+        },
+        "returnUrl": {
+          "type": "string",
+          "description": "Web return URL (https)"
+        }
+      },
+      "required": [
+        "providerCode"
+      ]
+    }
+  },
+  "POST /api/v1/disputes": {
+    "method": "POST",
+    "path": "/api/v1/disputes",
+    "summary": null,
+    "description": null,
+    "tag": "disputes",
+    "permissions": [
+      "dispute:open"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "PAYMENT_NOT_RECORDED",
+            "INCORRECT_AMOUNT",
+            "PAYOUT_NOT_RECEIVED",
+            "UNAUTHORISED_TRANSACTION",
+            "ORGANIZER_MISCONDUCT",
+            "MEMBER_DEFAULT",
+            "REFUND_REQUEST",
+            "ACCOUNT_ACCESS",
+            "OTHER"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 5000
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "roundId": {
+          "type": "string"
+        },
+        "contributionId": {
+          "type": "string"
+        },
+        "paymentId": {
+          "type": "string"
+        },
+        "payoutId": {
+          "type": "string"
+        },
+        "evidenceFileIds": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "category",
+        "description"
+      ]
+    }
+  },
+  "POST /api/v1/disputes/{id}/evidence": {
+    "method": "POST",
+    "path": "/api/v1/disputes/{id}/evidence",
+    "summary": null,
+    "description": null,
+    "tag": "disputes",
+    "permissions": [
+      "dispute:open"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "fileId": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "fileId"
+      ]
+    }
+  },
+  "POST /api/v1/disputes/{id}/messages": {
+    "method": "POST",
+    "path": "/api/v1/disputes/{id}/messages",
+    "summary": null,
+    "description": null,
+    "tag": "disputes",
+    "permissions": [
+      "dispute:open"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      },
+      "required": [
+        "body"
+      ]
+    }
+  },
+  "POST /api/v1/disputes/{id}/withdraw": {
+    "method": "POST",
+    "path": "/api/v1/disputes/{id}/withdraw",
+    "summary": null,
+    "description": null,
+    "tag": "disputes",
+    "permissions": [
+      "dispute:open"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/ekubs": {
+    "method": "POST",
+    "path": "/api/v1/ekubs",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [
+      "ekub:create"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "PRIVATE",
+            "PUBLIC"
+          ]
+        },
+        "operatingMode": {
+          "type": "string",
+          "enum": [
+            "TRACKING",
+            "PROVIDER_COLLECTED",
+            "PARTNER_HELD"
+          ]
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "contributionAmount": {
+              "type": "string"
+            },
+            "frequency": {
+              "type": "string",
+              "enum": [
+                "DAILY",
+                "WEEKLY",
+                "BIWEEKLY",
+                "MONTHLY"
+              ]
+            },
+            "maxMembers": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 500
+            },
+            "startDate": {
+              "type": "string"
+            },
+            "deadline": {
+              "type": "object",
+              "properties": {
+                "offsetDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 27
+                },
+                "localTime": {
+                  "type": "string"
+                }
+              }
+            },
+            "gracePeriodHours": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 168
+            },
+            "defaultAfterDays": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "payoutOffsetDays": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 14
+            },
+            "payoutAllocationMethod": {
+              "type": "string",
+              "enum": [
+                "PREDETERMINED_ROTATION",
+                "ORGANIZER_MANAGED",
+                "MEMBER_AGREED"
+              ]
+            },
+            "contributionCollector": {
+              "type": "string",
+              "enum": [
+                "RECIPIENT_DIRECT",
+                "ORGANIZER",
+                "PLATFORM"
+              ]
+            },
+            "shortfallPolicy": {
+              "type": "string",
+              "enum": [
+                "BLOCK_UNTIL_SETTLED",
+                "PAY_PRO_RATA_WITH_CONSENT",
+                "ORGANIZER_GUARANTEE"
+              ]
+            },
+            "lateFee": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "FIXED",
+                    "BASIS_POINTS"
+                  ]
+                },
+                "amount": {
+                  "type": "string"
+                },
+                "basisPoints": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "minKycLevel": {
+              "type": "string",
+              "enum": [
+                "L0_PHONE",
+                "L1_BASIC",
+                "L2_VERIFIED"
+              ]
+            },
+            "requiresJoinApproval": {
+              "type": "boolean"
+            },
+            "membershipRequirements": {
+              "type": "object",
+              "properties": {
+                "minAge": {
+                  "type": "number",
+                  "minimum": 18,
+                  "maximum": 100
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            },
+            "cancellationPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            },
+            "exitPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "exitAfterActivation": {
+                  "type": "string",
+                  "enum": [
+                    "NOT_ALLOWED"
+                  ],
+                  "description": "v1: no exit after activation (D-17)"
+                }
+              },
+              "required": [
+                "exitAfterActivation"
+              ]
+            },
+            "agreement": {
+              "type": "object",
+              "properties": {
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "am",
+                    "en"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "name",
+        "visibility",
+        "operatingMode",
+        "rules"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/activate": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/activate",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/ekubs/{id}/announcements": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/announcements",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/applications": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/applications",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [
+      "application:submit"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "agreementHash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "agreementHash"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/cancel": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/cancel",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  },
+  "POST /api/v1/ekubs/{id}/exit": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/exit",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/ekubs/{id}/invitations": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/invitations",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": [
+            "LINK",
+            "CODE",
+            "DIRECT"
+          ]
+        },
+        "phone": {
+          "type": "string",
+          "description": "DIRECT only"
+        },
+        "maxUses": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "expiresInHours": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 336,
+          "default": 72
+        }
+      },
+      "required": [
+        "channel"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/members/me/confirm": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/members/me/confirm",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "agreementHash": {
+          "type": "string",
+          "description": "Hash of the agreement the member read"
+        }
+      },
+      "required": [
+        "agreementHash"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/positions": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/positions",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "assignments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "membershipId": {
+                "type": "string"
+              },
+              "position": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 500
+              }
+            },
+            "required": [
+              "membershipId",
+              "position"
+            ]
+          }
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "PREDETERMINED_ROTATION"
+          ]
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "JOIN_ORDER"
+          ]
+        }
+      }
+    }
+  },
+  "POST /api/v1/ekubs/{id}/rule-changes": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/rule-changes",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "changes": {
+          "type": "object",
+          "properties": {
+            "contributionAmount": {
+              "type": "string"
+            },
+            "frequency": {
+              "type": "string",
+              "enum": [
+                "DAILY",
+                "WEEKLY",
+                "BIWEEKLY",
+                "MONTHLY"
+              ]
+            },
+            "maxMembers": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 500
+            },
+            "startDate": {
+              "type": "string"
+            },
+            "deadline": {
+              "type": "object",
+              "properties": {
+                "offsetDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 27
+                },
+                "localTime": {
+                  "type": "string"
+                }
+              }
+            },
+            "gracePeriodHours": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 168
+            },
+            "defaultAfterDays": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "payoutOffsetDays": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 14
+            },
+            "payoutAllocationMethod": {
+              "type": "string",
+              "enum": [
+                "PREDETERMINED_ROTATION",
+                "ORGANIZER_MANAGED",
+                "MEMBER_AGREED"
+              ]
+            },
+            "contributionCollector": {
+              "type": "string",
+              "enum": [
+                "RECIPIENT_DIRECT",
+                "ORGANIZER",
+                "PLATFORM"
+              ]
+            },
+            "shortfallPolicy": {
+              "type": "string",
+              "enum": [
+                "BLOCK_UNTIL_SETTLED",
+                "PAY_PRO_RATA_WITH_CONSENT",
+                "ORGANIZER_GUARANTEE"
+              ]
+            },
+            "lateFee": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "FIXED",
+                    "BASIS_POINTS"
+                  ]
+                },
+                "amount": {
+                  "type": "string"
+                },
+                "basisPoints": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "minKycLevel": {
+              "type": "string",
+              "enum": [
+                "L0_PHONE",
+                "L1_BASIC",
+                "L2_VERIFIED"
+              ]
+            },
+            "requiresJoinApproval": {
+              "type": "boolean"
+            },
+            "membershipRequirements": {
+              "type": "object",
+              "properties": {
+                "minAge": {
+                  "type": "number",
+                  "minimum": 18,
+                  "maximum": 100
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            },
+            "cancellationPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            },
+            "exitPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "exitAfterActivation": {
+                  "type": "string",
+                  "enum": [
+                    "NOT_ALLOWED"
+                  ],
+                  "description": "v1: no exit after activation (D-17)"
+                }
+              },
+              "required": [
+                "exitAfterActivation"
+              ]
+            },
+            "agreement": {
+              "type": "object",
+              "properties": {
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "am",
+                    "en"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              }
+            }
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 2000
+        },
+        "consentRequirement": {
+          "type": "string",
+          "enum": [
+            "UNANIMOUS",
+            "SUPERMAJORITY"
+          ]
+        }
+      },
+      "required": [
+        "changes",
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/submit": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/submit",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/files/{id}/finalize": {
+    "method": "POST",
+    "path": "/api/v1/files/{id}/finalize",
+    "summary": null,
+    "description": null,
+    "tag": "files",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/files/upload-intents": {
+    "method": "POST",
+    "path": "/api/v1/files/upload-intents",
+    "summary": null,
+    "description": null,
+    "tag": "files",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "KYC_DOCUMENT",
+            "DISPUTE_EVIDENCE",
+            "ATTESTATION_EVIDENCE"
+          ]
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/png",
+            "application/pdf"
+          ]
+        },
+        "sizeBytes": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 52428800
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Lower-case hex SHA-256 of the file"
+        }
+      },
+      "required": [
+        "purpose",
+        "contentType",
+        "sizeBytes",
+        "sha256"
+      ]
+    }
+  },
+  "POST /api/v1/invitations/accept": {
+    "method": "POST",
+    "path": "/api/v1/invitations/accept",
+    "summary": null,
+    "description": null,
+    "tag": "invitations",
+    "permissions": [
+      "invitation:accept"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "agreementHash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "agreementHash"
+      ]
+    }
+  },
+  "POST /api/v1/invitations/preview": {
+    "method": "POST",
+    "path": "/api/v1/invitations/preview",
+    "summary": null,
+    "description": null,
+    "tag": "invitations",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "POST /api/v1/notifications/{id}/read": {
+    "method": "POST",
+    "path": "/api/v1/notifications/{id}/read",
+    "summary": null,
+    "description": null,
+    "tag": "notifications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/notifications/read-all": {
+    "method": "POST",
+    "path": "/api/v1/notifications/read-all",
+    "summary": null,
+    "description": null,
+    "tag": "notifications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/organizer/ekubs/{id}/reports": {
+    "method": "POST",
+    "path": "/api/v1/organizer/ekubs/{id}/reports",
+    "summary": null,
+    "description": null,
+    "tag": "organizer",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "CONTRIBUTION_STATEMENT",
+            "ROUND_SUMMARY",
+            "MEMBER_STANDING"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ]
+    }
+  },
+  "POST /api/v1/payments/{id}/refresh-status": {
+    "method": "POST",
+    "path": "/api/v1/payments/{id}/refresh-status",
+    "summary": null,
+    "description": null,
+    "tag": "payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/payouts": {
+    "method": "POST",
+    "path": "/api/v1/payouts",
+    "summary": null,
+    "description": null,
+    "tag": "payouts",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "roundId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "declaration": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": [
+                "CASH",
+                "MOBILE_MONEY_P2P",
+                "BANK_TRANSFER",
+                "OTHER"
+              ]
+            },
+            "handedOverAt": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "method",
+            "handedOverAt"
+          ],
+          "description": "TRACKING (organizer collects): how the pool was handed over"
+        }
+      },
+      "required": [
+        "roundId"
+      ]
+    }
+  },
+  "POST /api/v1/payouts/{id}/cancel": {
+    "method": "POST",
+    "path": "/api/v1/payouts/{id}/cancel",
+    "summary": null,
+    "description": null,
+    "tag": "payouts",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/payouts/{id}/confirm-receipt": {
+    "method": "POST",
+    "path": "/api/v1/payouts/{id}/confirm-receipt",
+    "summary": null,
+    "description": null,
+    "tag": "payouts",
+    "permissions": [
+      "payout:confirm_receipt"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "CONFIRM",
+            "DENY"
+          ]
+        },
+        "receivedAmount": {
+          "type": "string"
+        },
+        "receivedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "CASH",
+            "MOBILE_MONEY_P2P",
+            "BANK_TRANSFER",
+            "OTHER"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    }
+  },
+  "POST /api/v1/rule-changes/{id}/consent": {
+    "method": "POST",
+    "path": "/api/v1/rule-changes/{id}/consent",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "ACCEPT",
+            "REJECT"
+          ]
+        },
+        "agreementHash": {
+          "type": "string",
+          "description": "Hash of the proposed version the member saw"
+        }
+      },
+      "required": [
+        "decision",
+        "agreementHash"
+      ]
+    }
+  },
+  "POST /api/v1/subscriptions": {
+    "method": "POST",
+    "path": "/api/v1/subscriptions",
+    "summary": null,
+    "description": null,
+    "tag": "subscriptions",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "planId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "providerCode": {
+          "type": "string"
+        },
+        "payerAccount": {
+          "type": "string"
+        },
+        "returnUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "planId",
+        "providerCode"
+      ]
+    }
+  },
+  "POST /api/v1/subscriptions/me/cancel": {
+    "method": "POST",
+    "path": "/api/v1/subscriptions/me/cancel",
+    "summary": null,
+    "description": null,
+    "tag": "subscriptions",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "atPeriodEnd": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "atPeriodEnd"
+      ]
+    }
+  },
+  "POST /api/v1/users/me/deletion-request": {
+    "method": "POST",
+    "path": "/api/v1/users/me/deletion-request",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/users/me/payout-accounts": {
+    "method": "POST",
+    "path": "/api/v1/users/me/payout-accounts",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [
+      "payout_account:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "providerCode": {
+          "type": "string",
+          "description": "TELEBIRR | MPESA_ET | CBE_BIRR | BANK:<code>"
+        },
+        "accountIdentifier": {
+          "type": "string"
+        },
+        "accountHolderName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "makeDefault": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "providerCode",
+        "accountIdentifier",
+        "accountHolderName",
+        "makeDefault"
+      ]
+    }
+  },
+  "POST /api/v1/users/me/phone-change": {
+    "method": "POST",
+    "path": "/api/v1/users/me/phone-change",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": true,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "newPhone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "newPhone"
+      ]
+    }
+  },
+  "POST /api/v1/users/me/phone-change/confirm": {
+    "method": "POST",
+    "path": "/api/v1/users/me/phone-change/confirm",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "challengeId",
+        "code"
+      ]
+    }
+  },
+  "POST /api/v1/users/me/verification": {
+    "method": "POST",
+    "path": "/api/v1/users/me/verification",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [
+      "kyc:submit_own"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "targetLevel": {
+          "type": "string",
+          "enum": [
+            "L1_BASIC",
+            "L2_VERIFIED"
+          ]
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "FAYDA_NATIONAL_ID",
+                  "KEBELE_ID",
+                  "PASSPORT",
+                  "DRIVING_LICENSE",
+                  "SELFIE",
+                  "PROOF_OF_ADDRESS",
+                  "TRADE_LICENSE"
+                ]
+              },
+              "fileId": {
+                "type": "string"
+              },
+              "documentNumber": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "issuedOn": {
+                "type": "string"
+              },
+              "expiresOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "fileId"
+            ]
+          }
+        }
+      },
+      "required": [
+        "targetLevel",
+        "documents"
+      ]
+    }
+  },
+  "PUT /api/v1/devices/current/push-token": {
+    "method": "PUT",
+    "path": "/api/v1/devices/current/push-token",
+    "summary": null,
+    "description": null,
+    "tag": "notifications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "fcmToken": {
+          "type": "string",
+          "description": "FCM registration token of this device"
+        }
+      },
+      "required": [
+        "fcmToken"
+      ]
+    }
+  },
+  "PUT /api/v1/users/me/notification-preferences": {
+    "method": "PUT",
+    "path": "/api/v1/users/me/notification-preferences",
+    "summary": null,
+    "description": null,
+    "tag": "notifications",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "SECURITY",
+                  "PAYMENT",
+                  "ROUND",
+                  "GROUP",
+                  "MARKETING"
+                ]
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "PUSH",
+                  "SMS"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "category",
+              "channel",
+              "enabled"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    }
+  }
+}

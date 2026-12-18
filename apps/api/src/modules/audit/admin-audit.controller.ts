@@ -8,8 +8,8 @@ import { AuditService } from './audit.service';
 
 class ChainStatusResponse {
   @ApiProperty() valid!: boolean;
-  @ApiProperty({ nullable: true, description: 'First audit record whose hash does not verify' }) brokenAtId!:
-    string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'First audit record whose hash does not verify' })
+  brokenAtId!: string | null;
 }
 
 @ApiTags('admin-audit')

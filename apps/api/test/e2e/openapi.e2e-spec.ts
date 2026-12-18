@@ -47,6 +47,30 @@ it('openapi.v1.json matches the code', () => {
   check(OPENAPI_FILE, JSON.stringify(doc, null, 2) + '\n');
 });
 
+/**
+ * `@ApiProperty({ nullable: true })` on a `string | null` property gives Swagger no runtime type,
+ * so it documents an untyped `object` and the generated clients lose the field's type. Every
+ * nullable property must name its type; free-form objects must say so explicitly here.
+ */
+const FREE_FORM = new Set([
+  'PaymentEventResponse.detail',
+  'ReconRunResponse.totals',
+  'SubscriptionPaymentRef.nextAction',
+]);
+
+it('documents a type for every nullable property', () => {
+  const doc = buildOpenApiDocument(t.app);
+  const untyped: string[] = [];
+  for (const [name, schema] of Object.entries(doc.components?.schemas ?? {})) {
+    const props = (schema as { properties?: Record<string, Record<string, unknown>> }).properties ?? {};
+    for (const [prop, s] of Object.entries(props)) {
+      const bare = s.type === 'object' && !s.properties && !s.additionalProperties && !s.allOf && !s.$ref;
+      if (s.nullable === true && bare && !FREE_FORM.has(`${name}.${prop}`)) untyped.push(`${name}.${prop}`);
+    }
+  }
+  expect(untyped).toEqual([]);
+});
+
 it('error-codes.json matches the code', () => {
   check(ERRORS_FILE, JSON.stringify(ErrorCodes, null, 2) + '\n');
 });

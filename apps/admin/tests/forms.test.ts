@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildBody, fieldsOf, FormError, prefillValues } from '@/lib/forms';
-import { cellText, formatMoney, tone } from '@/lib/format';
+import { buildBody, fieldsOf, FormError, prefillValues } from '@digital-ekub/web-kit/forms';
+import { cellText, formatMoney, tone } from '@digital-ekub/web-kit/format';
 import { operation } from '@/lib/operations';
 
 describe('forms from request schemas', () => {

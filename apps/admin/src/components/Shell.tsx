@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { call } from '@/lib/client/api';
+import { call } from '@digital-ekub/web-kit/client';
 import { allowed, operation } from '@/lib/operations';
 import { SECTIONS, type Section } from '@/lib/sections';
 import { useMe } from './Providers';

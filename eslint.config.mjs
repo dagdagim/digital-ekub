@@ -52,7 +52,11 @@ export default tseslint.config(
     rules: { 'no-console': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   {
-    files: ['apps/admin/**/*.{ts,tsx,mjs}'],
+    files: [
+      'apps/admin/**/*.{ts,tsx,mjs}',
+      'apps/web/**/*.{ts,tsx,mjs}',
+      'packages/web-kit/**/*.{ts,tsx,mjs}',
+    ],
     languageOptions: {
       globals: {
         process: 'readonly',

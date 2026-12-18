@@ -4,13 +4,13 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { ApiError, call } from '@/lib/client/api';
-import { labelOf } from '@/lib/forms';
+import { ApiError, call } from '@digital-ekub/web-kit/client';
+import { labelOf } from '@digital-ekub/web-kit/forms';
 import { allowed, detailOperations, fillPath, operation, type Operation } from '@/lib/operations';
 import type { Section } from '@/lib/sections';
-import { ActionForm } from './ActionForm';
+import { ActionForm } from '@digital-ekub/web-kit/ui';
 import { useMe } from './Providers';
-import { Fields, Scalar, Value } from './Value';
+import { Fields, Scalar, Value } from '@digital-ekub/web-kit/ui';
 
 type Row = Record<string, unknown>;
 

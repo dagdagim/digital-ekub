@@ -35,6 +35,10 @@ menu shows only the pages your permissions allow.
   permissions, step-up and idempotency flags.
 - **`src/lib/sections.ts`**: the pages, each built from those operations. Lists, filters, detail
   views and action forms are generated. Actions on a record are discovered automatically.
+- **`packages/web-kit`**: the session handling (cookies, CSRF, refresh, proxy), the generic
+  form builder, value rendering and the operation generator, shared with the customer web app
+  (`apps/web`, ADR 0006). `src/lib/bff.ts` holds the portal's settings: cookie names, the
+  refresh endpoint and the `/api/v1/admin/` allow-list.
 
 After an API change:
 

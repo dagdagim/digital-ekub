@@ -18,31 +18,31 @@ const NAME = /^[\p{L}\p{M}][\p{L}\p{M}' .-]{0,99}$/u;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export class AddressDto {
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   region?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   city?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   subCity?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 50 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 50 })
   @IsOptional()
   @IsString()
   @MaxLength(50)
   woreda?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 50 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 50 })
   @IsOptional()
   @IsString()
   @MaxLength(50)
@@ -62,14 +62,14 @@ export class UpdateMeDto {
   @Matches(NAME)
   fatherName?: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 100 })
   @IsOptional()
   @ValidateIf((_, v) => v !== null)
   @IsString()
   @Matches(NAME)
   grandfatherName?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 100 })
   @IsOptional()
   @ValidateIf((_, v) => v !== null)
   @IsString()
@@ -77,7 +77,7 @@ export class UpdateMeDto {
   @MaxLength(100)
   displayName?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, example: '1990-04-21' })
+  @ApiPropertyOptional({ type: String, format: 'date', nullable: true, example: '1990-04-21' })
   @IsOptional()
   @ValidateIf((_, v) => v !== null)
   @IsString()

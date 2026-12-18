@@ -9,3 +9,4 @@ docs
 apps/api/.secrets
 .next
 apps/admin/src/generated
+apps/web/src/generated

@@ -78,3 +78,12 @@ jobs:
           tags: digital-ekub-admin:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Build customer web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          tags: digital-ekub-web:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

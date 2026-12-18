@@ -1,0 +1,36 @@
+{
+  "name": "@digital-ekub/web-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared BFF session handling and contract-driven UI for the Next.js apps (admin, web)",
+  "exports": {
+    "./server": "./src/server/index.ts",
+    "./client": "./src/client/api.ts",
+    "./ui": "./src/ui/index.ts",
+    "./forms": "./src/ui/forms.ts",
+    "./format": "./src/ui/format.ts",
+    "./operations": "./src/ui/operations.ts",
+    "./gen-operations": "./scripts/gen-operations.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.100.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.100.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

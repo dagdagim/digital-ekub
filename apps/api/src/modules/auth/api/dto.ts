@@ -124,7 +124,7 @@ export class TokensResponse {
 
 export class UserSummaryResponse {
   @ApiProperty() id!: string;
-  @ApiProperty({ nullable: true, example: '+2519****4567' }) phoneMasked!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: '+2519****4567' }) phoneMasked!: string | null;
   @ApiProperty() status!: string;
   @ApiProperty() kycLevel!: string;
   @ApiProperty({ enum: ['am', 'en'] }) preferredLocale!: string;
@@ -152,8 +152,8 @@ export class StepUpResponse {
 export class SessionResponse {
   @ApiProperty() id!: string;
   @ApiProperty() audience!: string;
-  @ApiProperty({ nullable: true }) platform!: string | null;
-  @ApiProperty({ nullable: true }) deviceModel!: string | null;
+  @ApiProperty({ type: String, nullable: true }) platform!: string | null;
+  @ApiProperty({ type: String, nullable: true }) deviceModel!: string | null;
   @ApiProperty() createdAt!: Date;
   @ApiProperty() lastUsedAt!: Date;
   @ApiProperty() current!: boolean;
@@ -162,11 +162,11 @@ export class SessionResponse {
 export class DeviceResponse {
   @ApiProperty() id!: string;
   @ApiProperty() platform!: string;
-  @ApiProperty({ nullable: true }) model!: string | null;
-  @ApiProperty({ nullable: true }) appVersion!: string | null;
+  @ApiProperty({ type: String, nullable: true }) model!: string | null;
+  @ApiProperty({ type: String, nullable: true }) appVersion!: string | null;
   @ApiProperty() trusted!: boolean;
-  @ApiProperty({ nullable: true }) trustedAt!: Date | null;
-  @ApiProperty({ nullable: true }) lastSeenAt!: Date | null;
+  @ApiProperty({ type: Date, nullable: true }) trustedAt!: Date | null;
+  @ApiProperty({ type: Date, nullable: true }) lastSeenAt!: Date | null;
   @ApiProperty() current!: boolean;
 }
 

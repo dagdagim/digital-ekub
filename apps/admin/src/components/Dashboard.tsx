@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { call } from '@/lib/client/api';
+import { call } from '@digital-ekub/web-kit/client';
 import { allowed, operation } from '@/lib/operations';
 import { useMe } from './Providers';
 import { rowsOf } from './Views';

@@ -1,0 +1,31 @@
+{
+  "name": "@digital-ekub/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3200",
+    "build": "next build",
+    "start": "next start --port 3200",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
+    "test": "vitest run",
+    "api:generate": "node ../../packages/web-kit/scripts/gen-operations.mjs web src/generated/operations.json && openapi-typescript ../../packages/api-contracts/openapi/openapi.v1.json -o src/generated/api.d.ts"
+  },
+  "dependencies": {
+    "@digital-ekub/web-kit": "workspace:*",
+    "@tanstack/react-query": "^5.100.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "openapi-typescript": "^7.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

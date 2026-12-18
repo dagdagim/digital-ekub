@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain ESM script without types
-import { CONTRACT, render } from '../scripts/gen-operations.mjs';
+import { readContract, render } from '@digital-ekub/web-kit/gen-operations';
 import { actionLabel, detailOperations, fillPath, OPERATIONS, operation } from '@/lib/operations';
 import { ID_LINKS, SECTIONS, section } from '@/lib/sections';
 
 describe('operation registry', () => {
   it('is up to date with the API contract', () => {
-    const doc = JSON.parse(readFileSync(CONTRACT, 'utf8'));
+    const doc = readContract();
     const current = readFileSync(new URL('../src/generated/operations.json', import.meta.url), 'utf8');
-    expect(current.replace(/\r\n/g, '\n')).toBe(render(doc));
+    expect(current.replace(/\r\n/g, '\n')).toBe(render(doc, 'admin'));
   });
 
   it('never exposes the token endpoints to the page', () => {

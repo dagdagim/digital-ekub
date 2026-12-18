@@ -9,7 +9,9 @@ WORKDIR /repo
 FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY apps/admin/package.json apps/admin/
+COPY packages/web-kit/package.json packages/web-kit/
 RUN pnpm install --frozen-lockfile --filter @digital-ekub/admin...
+COPY packages/web-kit packages/web-kit
 COPY apps/admin apps/admin
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @digital-ekub/admin build

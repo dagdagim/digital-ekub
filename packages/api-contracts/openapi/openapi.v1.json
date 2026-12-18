@@ -8470,27 +8470,27 @@
         "type": "object",
         "properties": {
           "region": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "city": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "subCity": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "woreda": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 50
           },
           "kebele": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 50
           }
@@ -9706,7 +9706,7 @@
             "type": "boolean"
           },
           "brokenAtId": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "description": "First audit record whose hash does not verify"
           }
@@ -10443,22 +10443,24 @@
             "type": "string"
           },
           "model": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "appVersion": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "trusted": {
             "type": "boolean"
           },
           "trustedAt": {
-            "type": "object",
+            "format": "date-time",
+            "type": "string",
             "nullable": true
           },
           "lastSeenAt": {
-            "type": "object",
+            "format": "date-time",
+            "type": "string",
             "nullable": true
           },
           "current": {
@@ -15081,11 +15083,11 @@
             "type": "string"
           },
           "platform": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "deviceModel": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "createdAt": {
@@ -15570,7 +15572,7 @@
             "maxLength": 120
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "maxLength": 2000,
             "nullable": true
           },
@@ -15591,17 +15593,18 @@
             "maxLength": 100
           },
           "grandfatherName": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "displayName": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "dateOfBirth": {
-            "type": "object",
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "example": "1990-04-21"
           },
@@ -15701,7 +15704,7 @@
             "type": "string"
           },
           "phoneMasked": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "example": "+2519****4567"
           },

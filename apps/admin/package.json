@@ -10,9 +10,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
     "test": "vitest run",
-    "operations:generate": "node scripts/gen-operations.mjs"
+    "operations:generate": "node ../../packages/web-kit/scripts/gen-operations.mjs admin src/generated/operations.json"
   },
   "dependencies": {
+    "@digital-ekub/web-kit": "workspace:*",
     "@tanstack/react-query": "^5.100.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

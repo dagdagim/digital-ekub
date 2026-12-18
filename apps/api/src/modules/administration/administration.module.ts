@@ -17,14 +17,7 @@ import { OrganizerService } from './application/organizer.service';
 import { ReportsService } from './application/reports.service';
 import { SystemSettings } from './application/system-settings';
 
-const SERVICES = [
-  AdminConfigService,
-  AdminUsersService,
-  AuditLogsService,
-  OrganizerService,
-  ReportsService,
-  SystemSettings,
-];
+const SERVICES = [AdminConfigService, AuditLogsService, OrganizerService, ReportsService, SystemSettings];
 
 /** Back-office administration, runtime config, audit search, reports and the organizer dashboard. */
 @Module({})
@@ -47,7 +40,8 @@ export class AdministrationModule {
               : []),
           ]
         : [],
-      providers: SERVICES,
+      // AdminUsersService revokes sessions (AuthModule), which only the API process has.
+      providers: opts.admin ? [...SERVICES, AdminUsersService] : SERVICES,
       exports: SERVICES,
     };
   }
