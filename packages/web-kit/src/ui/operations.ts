@@ -30,6 +30,8 @@ export interface Operation {
   permissions: string[];
   stepUp: boolean;
   idempotent: boolean;
+  /** Needs If-Match: the `etag` of the resource as last read. */
+  ifMatch?: boolean;
   pathParams: string[];
   query: QueryParam[];
   paginated: boolean;

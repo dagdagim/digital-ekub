@@ -32,6 +32,9 @@ interface Rule {
 export class OpsMonitor implements OnModuleInit {
   private readonly rules: Rule[];
 
+  /** The last completed run in this process (exported as metrics by OpsMetrics). */
+  last: { at: Date; states: RuleState[] } | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
@@ -152,6 +155,7 @@ export class OpsMonitor implements OnModuleInit {
       }
       states.push({ rule: r.rule, active, severity: r.severity, value, threshold });
     }
+    this.last = { at: now, states };
     return states;
   }
 }

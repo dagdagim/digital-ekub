@@ -107,7 +107,13 @@ export class PaymentWebhooksController {
   @Public()
   @HttpCode(200)
   @SkipDefaultRateLimit()
-  @RateLimit({ name: 'payment-webhook', limit: 600, windowSeconds: 60, by: 'ip' })
+  @RateLimit({
+    name: 'payment-webhook',
+    limit: 600,
+    windowSeconds: 60,
+    by: 'ip',
+    limitSetting: 'WEBHOOK_RATE_LIMIT_PER_MINUTE',
+  })
   @ApiOkResponse({ type: WebhookAckResponse })
   async receive(
     @Param('provider') provider: string,

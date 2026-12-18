@@ -7,6 +7,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
+  // Document uploads go straight from the browser to object storage (pre-signed PUT).
+  const uploads = (process.env.UPLOAD_ORIGINS ?? '')
+    .split(/[\s,]+/)
+    .filter((o) => /^https?:\/\/[^/\s;']+$/.test(o));
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
@@ -14,7 +18,7 @@ export function proxy(request: NextRequest) {
     dev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    ['connect-src', "'self'", ...uploads].join(' '),
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

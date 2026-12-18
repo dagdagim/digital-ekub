@@ -31,6 +31,46 @@ describe('operation registry', () => {
 });
 
 describe('sections', () => {
+  it('name table columns the contract returns (where it types the rows)', () => {
+    const doc = readContract() as {
+      paths: Record<
+        string,
+        Record<string, { responses: Record<string, { content?: Record<string, { schema: unknown }> }> }>
+      >;
+      components: {
+        schemas: Record<string, { properties?: Record<string, unknown>; type?: string; items?: unknown }>;
+      };
+    };
+    type Schema = {
+      $ref?: string;
+      allOf?: Schema[];
+      properties?: Record<string, Schema>;
+      type?: string;
+      items?: Schema;
+    };
+    const deref = (x: Schema | undefined): Schema | undefined =>
+      x?.$ref
+        ? (doc.components.schemas[x.$ref.split('/').pop()!] as Schema)
+        : x?.allOf
+          ? deref(x.allOf[0])
+          : x;
+    for (const s of SECTIONS) {
+      if (!s.read || !s.columns) continue;
+      const [, path] = s.read.split(' ');
+      let schema = deref(
+        doc.paths[path!]?.get?.responses['200']?.content?.['application/json']?.schema as Schema,
+      );
+      if (schema?.type === 'array') schema = deref(schema.items);
+      else if (schema?.properties?.data?.type === 'array') schema = deref(schema.properties.data.items);
+      const props = Object.keys(schema?.properties ?? {});
+      if (props.length === 0) continue; // untyped rows: nothing to check against
+      expect(
+        s.columns.filter((c) => !props.includes(c)),
+        s.key,
+      ).toEqual([]);
+    }
+  });
+
   it('reference only operations that exist', () => {
     for (const s of SECTIONS) {
       const keys = [

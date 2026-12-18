@@ -1,0 +1,6 @@
+apiVersion: v2
+name: digital-ekub
+description: Digital Ekub — API, admin API, workers, customer web app and admin portal (docs/15)
+type: application
+version: 0.1.0
+appVersion: '0.1.0'

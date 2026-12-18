@@ -1,0 +1,21 @@
+# ZAP rule actions for the baseline and API scans (docs/13 §6). Tab-separated: id, action, name.
+# FAIL blocks the nightly run; WARN is reported; IGNORE is for findings reviewed as not applicable.
+10010	FAIL	Cookie No HttpOnly Flag
+10011	FAIL	Cookie Without Secure Flag
+10054	FAIL	Cookie without SameSite Attribute
+10020	FAIL	Missing Anti-clickjacking Header
+10021	FAIL	X-Content-Type-Options Header Missing
+10035	FAIL	Strict-Transport-Security Header Not Set
+10038	FAIL	Content Security Policy (CSP) Header Not Set
+10055	WARN	CSP: wildcard / unsafe directives
+10062	FAIL	PII Disclosure
+10098	FAIL	Cross-Domain Misconfiguration
+10105	FAIL	Weak Authentication Method
+40012	FAIL	Cross Site Scripting (Reflected)
+40014	FAIL	Cross Site Scripting (Persistent)
+40018	FAIL	SQL Injection
+90022	WARN	Application Error Disclosure
+10027	IGNORE	Information Disclosure - Suspicious Comments (minified framework bundles)
+10049	IGNORE	Storable and Cacheable Content (informational; API responses set no-store)
+10096	IGNORE	Timestamp Disclosure (ISO dates are API data)
+10109	IGNORE	Modern Web Application (informational)

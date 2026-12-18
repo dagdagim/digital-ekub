@@ -1,0 +1,88 @@
+name: e2e
+
+# The launch journey in a real browser (apps/web/e2e): customer registration and ID upload,
+# KYC approval in the admin portal, creating an Ekub, inviting and joining. It runs against a
+# development-mode stack started here (the SMS sink is development-only), nightly and on demand.
+on:
+  schedule:
+    - cron: '40 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UPLOAD_CORS_ORIGINS: http://localhost:3200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start Postgres, Redis and S3 storage
+        run: docker compose -f infra/docker/docker-compose.yml up -d --wait postgres redis-queue redis-cache storage
+
+      - name: Prepare the API (dev keys, migrations, seed, buckets, build)
+        working-directory: apps/api
+        run: |
+          cp .env.example .env
+          pnpm keys:generate
+          pnpm exec prisma generate
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm storage:init
+          pnpm build
+
+      - name: Staff account for the admin steps
+        working-directory: apps/api
+        run: pnpm -s exec tsx scripts/create-staff.ts --email e2e-compliance@ekub.test --role COMPLIANCE_OFFICER | node ../web/e2e/staff-env.mjs
+
+      - name: Start API and worker
+        working-directory: apps/api
+        # ClamAV is not part of this stack; the signature scanner is refused outside development.
+        env:
+          MALWARE_SCANNER: signature
+        run: |
+          nohup node dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup node dist/worker.js > "$RUNNER_TEMP/worker.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/health/live > /dev/null && exit 0; sleep 2; done
+          echo "::error::API did not start"; tail -50 "$RUNNER_TEMP/api.log"; exit 1
+
+      - name: Build and start the customer web app and admin portal
+        run: |
+          cp apps/web/.env.example apps/web/.env.local
+          cp apps/admin/.env.example apps/admin/.env.local
+          pnpm --filter @digital-ekub/web --filter @digital-ekub/admin build
+          (cd apps/web && nohup pnpm start > "$RUNNER_TEMP/web.log" 2>&1 &)
+          (cd apps/admin && nohup pnpm start > "$RUNNER_TEMP/admin.log" 2>&1 &)
+          for port in 3200 3100; do
+            for i in $(seq 1 60); do curl -fsS -o /dev/null "http://localhost:$port/login" && break; sleep 2; done
+          done
+
+      - name: Install Chromium
+        run: pnpm --filter @digital-ekub/web exec playwright install --with-deps chromium
+
+      - name: Run the journey
+        run: pnpm --filter @digital-ekub/web e2e
+
+      - name: Keep the report and logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          retention-days: 7
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            ${{ runner.temp }}/*.log

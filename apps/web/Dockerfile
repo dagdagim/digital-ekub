@@ -19,10 +19,10 @@ RUN pnpm --filter @digital-ekub/web build
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3200 HOSTNAME=0.0.0.0
 WORKDIR /app
-RUN apk add --no-cache tini && addgroup -S app && adduser -S app -G app
+RUN apk add --no-cache tini && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static
-USER app
+USER 10001:10001
 EXPOSE 3200
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "apps/web/server.js"]

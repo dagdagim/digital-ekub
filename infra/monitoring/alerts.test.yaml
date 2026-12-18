@@ -1,0 +1,92 @@
+# promtool test rules alerts.test.yaml (CI: .github/workflows/ci.yml, monitoring job)
+rule_files: [alerts.yaml]
+evaluation_interval: 1m
+tests:
+  - name: a silent worker pages; a working one does not
+    interval: 1m
+    input_series:
+      # Stopped reporting a run at t=0 (value = unix time of the last run).
+      - series: 'ekub_ops_monitor_last_run_seconds{job="digital-ekub-worker", pod="w1"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: EkubOpsMonitorStale
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: EkubOpsMonitorStale
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: 'Ops monitor last ran 25m 0s ago: workers may be down'
+
+  - name: a healthy worker keeps the heartbeat fresh
+    interval: 1m
+    input_series:
+      - series: 'ekub_ops_monitor_last_run_seconds{job="digital-ekub-worker", pod="w1"}'
+        values: '0+60x40' # a run every minute
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: EkubOpsMonitorStale
+        exp_alerts: []
+
+  - name: critical ops rules page, others make a ticket after 15 minutes
+    interval: 1m
+    input_series:
+      - series: 'ekub_ops_rule_active{rule="PAYOUTS_PAUSED", severity="CRITICAL", pod="w1"}'
+        values: '1x20'
+      - series: 'ekub_ops_rule_active{rule="SMS_VOLUME", severity="HIGH", pod="w1"}'
+        values: '1x20'
+      - series: 'ekub_ops_rule_active{rule="NEEDS_REVIEW_BACKLOG", severity="HIGH", pod="w1"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: EkubOpsRuleCritical
+        exp_alerts:
+          - exp_labels: { severity: page, rule: PAYOUTS_PAUSED }
+            exp_annotations:
+              runbook: docs/runbooks/README.md (one runbook per rule)
+              summary: Ops rule PAYOUTS_PAUSED is active
+      - eval_time: 5m
+        alertname: EkubOpsRuleHigh
+        exp_alerts: []
+      - eval_time: 17m
+        alertname: EkubOpsRuleHigh
+        exp_alerts:
+          - exp_labels: { severity: ticket, rule: SMS_VOLUME }
+            exp_annotations:
+              runbook: docs/runbooks/README.md (one runbook per rule)
+              summary: Ops rule SMS_VOLUME has been active for 15 minutes
+
+  - name: a financial queue that does not drain pages
+    interval: 1m
+    input_series:
+      - series: 'ekub_queue_jobs{queue="payments", state="waiting", pod="w1"}'
+        values: '300x20'
+      - series: 'ekub_queue_jobs{queue="notifications", state="waiting", pod="w1"}'
+        values: '300x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: EkubFinancialQueueBacklog
+        exp_alerts:
+          - exp_labels: { severity: page, queue: payments }
+            exp_annotations:
+              summary: Financial queue payments is not draining (300 waiting)
+      - eval_time: 15m
+        alertname: EkubQueueBacklog
+        exp_alerts: []
+
+  - name: 5xx above 1% pages
+    interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{job="digital-ekub-api", http_response_status_code="200"}'
+        values: '0+970x20'
+      - series: 'http_server_request_duration_seconds_count{job="digital-ekub-api", http_response_status_code="503"}'
+        values: '0+30x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: EkubApiErrorRateHigh
+        exp_alerts:
+          - exp_labels: { severity: page, job: digital-ekub-api }
+            exp_annotations:
+              summary: 'digital-ekub-api: 3% of requests fail with 5xx'
+              runbook: docs/runbooks/10-database-failover.md (5xx with DB errors), 00-alerts-and-fire-drill.md

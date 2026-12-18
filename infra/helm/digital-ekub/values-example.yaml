@@ -1,0 +1,17 @@
+# Example overrides for a production-like install (used by CI to render and validate the chart).
+image:
+  tag: 0123456789abcdef
+ingress:
+  adminAllowCidrs: [203.0.113.0/24]
+networkPolicy:
+  backendEgressCidrs: [10.20.0.0/16]
+config:
+  APP_PUBLIC_URL: https://app.digitalekub.et
+  S3_ENDPOINT: https://s3.example.net
+  SMS_GATEWAY_URL: https://sms.example.net/v1/messages
+  FCM_PROJECT_ID: digital-ekub-prod
+  PAYMENT_PROVIDERS_ENABLED: ''
+components:
+  web:
+    env:
+      UPLOAD_ORIGINS: https://s3.example.net

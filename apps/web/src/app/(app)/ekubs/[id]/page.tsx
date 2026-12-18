@@ -61,6 +61,7 @@ export default function EkubPage() {
                         key={a}
                         opKey={GROUP_ACTIONS[a]!.op}
                         params={{ id }}
+                        initial={g}
                         label={GROUP_ACTIONS[a]!.label}
                       />
                     ))}

@@ -1,0 +1,8 @@
+Digital Ekub {{ .Values.image.tag }} released as {{ .Release.Name }}.
+
+Customer app: https://{{ .Values.ingress.hosts.web }}
+API:          https://{{ .Values.ingress.hosts.api }}
+Admin portal: https://{{ .Values.ingress.hosts.admin }} (from {{ join ", " .Values.ingress.adminAllowCidrs }} only)
+
+Launch scope: custody {{ .Values.config.CUSTODY_ENABLED }}, public Ekubs {{ .Values.config.PUBLIC_EKUB_ENABLED }}.
+Before opening traffic, go through docs/go-live-checklist.md.

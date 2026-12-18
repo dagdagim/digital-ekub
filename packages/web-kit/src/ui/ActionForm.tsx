@@ -78,6 +78,7 @@ export function ActionForm({
       const res = await call(op.method, path, {
         body,
         idempotencyKey: op.idempotent ? key.current : undefined,
+        ifMatch: op.ifMatch && typeof initial?.etag === 'string' ? initial.etag : undefined,
       });
       setResult(res);
       key.current = newIdempotencyKey();

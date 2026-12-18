@@ -1,0 +1,163 @@
+{{- $root := . -}}
+{{- range $name, $c := .Values.components }}
+{{- if $c.enabled }}
+{{- $component := include "ekub.component" $name }}
+{{- $useApiEnv := ne (toString $c.useApiEnv) "false" }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  labels: {{- include "ekub.labels" $root | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  labels:
+    {{- include "ekub.labels" $root | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  {{- if not (and $c.autoscaling $c.autoscaling.enabled) }}
+  replicas: {{ $c.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 25% }
+  selector:
+    matchLabels: {{- include "ekub.selector" (dict "ctx" $root "name" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ekub.labels" $root | nindent 8 }}
+        app.kubernetes.io/component: {{ $component }}
+      annotations:
+        checksum/config: {{ toYaml $root.Values.config | sha256sum }}
+    spec:
+      serviceAccountName: {{ include "ekub.fullname" $root }}-{{ $component }}
+      automountServiceAccountToken: false
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: {{ $c.terminationGracePeriodSeconds | default 30 }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {{- include "ekub.selector" (dict "ctx" $root "name" $name) | nindent 14 }}
+      containers:
+        - name: {{ $component }}
+          image: {{ include "ekub.image" (dict "ctx" $root "image" $c.image) }}
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          # args, not command: the image ENTRYPOINT (tini) stays PID 1.
+          args: {{- toYaml $c.args | nindent 12 }}
+          securityContext: {{- toYaml $root.Values.containerSecurityContext | nindent 12 }}
+          {{- if $useApiEnv }}
+          envFrom: {{- include "ekub.apiEnvFrom" $root | nindent 12 }}
+          {{- end }}
+          env:
+            {{- range $k, $v := $c.env }}
+            - name: {{ $k }}
+              value: {{ tpl (toString $v) $root | quote }}
+            {{- end }}
+            {{- if $c.port }}
+            - name: PORT
+              value: {{ $c.port | quote }}
+            {{- end }}
+          {{- if $c.port }}
+          ports:
+            - name: http
+              containerPort: {{ $c.port }}
+          {{- end }}
+          {{- with $c.probes }}
+          startupProbe:
+            httpGet: { path: {{ .live }}, port: http }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: {{ .live }}, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: {{ .ready }}, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          {{- end }}
+          resources: {{- toYaml $c.resources | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            {{- if $useApiEnv }}
+            - { name: secret-files, mountPath: {{ $root.Values.secrets.secretsDir }}, readOnly: true }
+            {{- end }}
+            {{- range $i, $p := $c.writablePaths }}
+            - { name: writable-{{ $i }}, mountPath: {{ $p }} }
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 256Mi }
+        {{- if $useApiEnv }}
+        - name: secret-files
+          secret:
+            secretName: {{ $root.Values.secrets.files }}
+            defaultMode: 0440 # owner root, readable through fsGroup
+        {{- end }}
+        {{- range $i, $p := $c.writablePaths }}
+        - name: writable-{{ $i }}
+          emptyDir: { sizeLimit: 512Mi }
+        {{- end }}
+{{- if $c.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  labels: {{- include "ekub.labels" $root | nindent 4 }}
+spec:
+  selector: {{- include "ekub.selector" (dict "ctx" $root "name" $name) | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $c.port }}
+      targetPort: http
+{{- end }}
+{{- if and $c.autoscaling $c.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  labels: {{- include "ekub.labels" $root | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  minReplicas: {{ $c.autoscaling.minReplicas }}
+  maxReplicas: {{ $c.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: {{ $c.autoscaling.targetCPU }} }
+  behavior:
+    scaleDown: { stabilizationWindowSeconds: 300 }
+{{- end }}
+{{- with $c.pdb }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  labels: {{- include "ekub.labels" $root | nindent 4 }}
+spec:
+  minAvailable: {{ .minAvailable }}
+  selector:
+    matchLabels: {{- include "ekub.selector" (dict "ctx" $root "name" $name) | nindent 6 }}
+{{- end }}
+{{- end }}
+{{- end }}
