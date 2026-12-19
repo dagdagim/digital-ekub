@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icon, Notice } from '@digital-ekub/web-kit/ui';
 import { errorText, useCommand } from '@/lib/api';
 import { uploadFile, UPLOAD_TYPES, type UploadStep } from '@/lib/upload';
 
@@ -47,7 +48,7 @@ function FilePicker({
 }) {
   const [state, setState] = useState<{ step?: UploadStep; error?: string }>({});
   return (
-    <div className="field">
+    <div className="field wide">
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
@@ -66,11 +67,15 @@ function FilePicker({
         }}
       />
       {state.step && (
-        <p className="muted" role="status">
+        <p className={`file-status ${state.step === 'ready' ? 'ready' : ''}`} role="status">
+          <Icon name={state.step === 'ready' ? 'checkCircle' : 'upload'} />
           {STEP_TEXT[state.step]}
         </p>
       )}
-      {state.error && <p className="error">{state.error}</p>}
+      {state.error && <span className="field-error">{state.error}</span>}
+      {!state.step && !state.error && (
+        <span className="hint">JPG, PNG or PDF. A clear photo of the whole document.</span>
+      )}
     </div>
   );
 }
@@ -89,7 +94,7 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
     !idFile || (rules.selfie && !selfie) || (rules.numberRequired && number.trim().length === 0);
   return (
     <form
-      className="stack"
+      className="kyc-form"
       onSubmit={(e) => {
         e.preventDefault();
         if (missing || !idFile) return;
@@ -137,7 +142,10 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
         </select>
       </div>
       <div className="field">
-        <label htmlFor="kyc-doc-number">Document number{rules.numberRequired ? '' : ' (optional)'}</label>
+        <div className="field-label">
+          <label htmlFor="kyc-doc-number">Document number</label>
+          {!rules.numberRequired && <span className="optional">Optional</span>}
+        </div>
         <input
           id="kyc-doc-number"
           maxLength={40}
@@ -147,11 +155,30 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       </div>
       <FilePicker id="kyc-doc-file" label="Photo or scan of the document" onReady={setIdFile} />
       {rules.selfie && <FilePicker id="kyc-selfie" label="A photo of your face" onReady={setSelfie} />}
-      {submit.error && <p className="error">{errorText(submit.error)}</p>}
-      {submit.isSuccess && <p role="status">Submitted. We will let you know when it is reviewed.</p>}
-      <button type="submit" disabled={missing || submit.isPending}>
-        Submit for review
-      </button>
+      {submit.error && (
+        <Notice tone="bad" role="alert">
+          {errorText(submit.error)}
+        </Notice>
+      )}
+      {submit.isSuccess && (
+        <Notice tone="good" role="status">
+          Submitted. We will let you know when it is reviewed.
+        </Notice>
+      )}
+      <div className="form-actions">
+        <button
+          type="submit"
+          className={`primary ${submit.isPending ? 'busy' : ''}`}
+          disabled={missing || submit.isPending}
+        >
+          Submit for review
+        </button>
+        {missing && (
+          <span className="hint">
+            Add the document{rules.selfie ? ' and a photo of your face' : ''} to continue.
+          </span>
+        )}
+      </div>
     </form>
   );
 }

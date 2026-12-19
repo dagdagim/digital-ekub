@@ -27,22 +27,30 @@ class PayoutScreen extends ConsumerWidget {
             value: value,
             onRetry: () => ref.invalidate(payoutProvider(id)),
             data: (p) => Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, Space.s8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  StatTile(
+                    label: l.totalDue,
+                    value: MoneyText(p.amount, size: MoneySize.xl, color: context.colors.accentText),
+                    note: p.recipient.displayName,
+                    highlight: true,
+                  ),
+                  const SizedBox(height: Space.s4),
                   Facts([
                     (l.recipient, p.recipient.displayName),
-                    (l.totalDue, formatMoney(p.amount)),
                     (l.statusLabel, humanize(p.status)),
                     (l.dateLabel, formatDateTime(p.createdAt, locale)),
                   ]),
                   if (p.allowedActions.contains('CONFIRM_RECEIPT')) ...[
+                    const SizedBox(height: Space.s6),
                     FilledButton(
                       key: const Key('payout.confirm'),
                       onPressed: () => _decide(context, ref, p, 'CONFIRM'),
                       child: Text(l.confirmPayout),
                     ),
+                    const SizedBox(height: Space.s2),
                     OutlinedButton(
                       key: const Key('payout.deny'),
                       onPressed: () => _decide(context, ref, p, 'DENY'),

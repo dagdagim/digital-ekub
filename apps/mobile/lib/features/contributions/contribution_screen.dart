@@ -106,28 +106,42 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final actions = o.allowedActions.toSet();
+    final t = Theme.of(context).textTheme;
+    final c = context.colors;
+    final overdue = o.status == 'OVERDUE';
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, Space.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(o.group.name, style: Theme.of(context).textTheme.titleMedium),
+          Row(
+            children: [
+              Expanded(child: Text(o.group.name, style: t.titleMedium)),
+              Semantics(label: l.statusLabel, child: StatusChip(o.status)),
+            ],
+          ),
+          const SizedBox(height: Space.s4),
+          StatTile(
+            label: l.totalDue,
+            value: MoneyText(o.totalDue, size: MoneySize.xl, color: overdue ? c.bad : null),
+            note: '${l.dueAt}: ${formatDateTime(o.dueAt, locale)}',
+          ),
+          const SizedBox(height: Space.s4),
           Facts([
-            (l.statusLabel, humanize(o.status)),
             (l.amountDue, formatMoney(o.amountDue)),
             if (o.lateFeeDue.amount != '0' && o.lateFeeDue.amount != '0.00') (l.lateFee, formatMoney(o.lateFeeDue)),
-            (l.totalDue, formatMoney(o.totalDue)),
-            (l.dueAt, formatDateTime(o.dueAt, locale)),
             (l.graceEndsAt, formatDateTime(o.graceEndsAt, locale)),
             if (o.settlement != null) (l.paidAt, formatDate(o.settlement!.paidAt, locale)),
             if (o.settlement != null) (l.statusLabel, humanize(o.settlement!.status)),
           ]),
+          const SizedBox(height: Space.s4),
           if (_next != null) _NextAction(_next!),
           if (actions.contains('PAY'))
             for (final option in o.paymentOptions) _PayButton(option: option, onPay: (acct) => _pay(o, option, acct)),
           if (actions.contains('RECORD_OFF_PLATFORM_PAYMENT')) ...[
-            const SizedBox(height: 12),
-            Text(l.offPlatformHint, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: Space.s4),
+            NoticeBox(text: l.offPlatformHint),
+            const SizedBox(height: Space.s3),
             OutlinedButton(
               key: const Key('contribution.offPlatform'),
               onPressed: () => _recordOffPlatform(o),
@@ -174,6 +188,7 @@ class _PayButtonState extends State<_PayButton> {
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(labelText: l.payerAccount),
           ),
+          const SizedBox(height: Space.s3),
           FilledButton(
             key: Key('contribution.pay.${widget.option.providerCode}'),
             onPressed: _busy
@@ -200,6 +215,8 @@ class _NextAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+    color: context.colors.infoSoft,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -259,12 +276,13 @@ class _OffPlatformFormState extends State<_OffPlatformForm> {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s6 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.recordOffPlatform, style: Theme.of(context).textTheme.titleMedium),
+          Text(l.recordOffPlatform, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: Space.s4),
           DropdownButtonFormField<String>(
             initialValue: _method,
             decoration: InputDecoration(labelText: l.methodLabel),
@@ -275,8 +293,10 @@ class _OffPlatformFormState extends State<_OffPlatformForm> {
             ],
             onChanged: (v) => setState(() => _method = v ?? 'CASH'),
           ),
+          const SizedBox(height: Space.s2),
           ListTile(
             contentPadding: EdgeInsets.zero,
+            trailing: const Icon(Icons.calendar_today_outlined, size: 20),
             title: Text(l.paidAt),
             subtitle: Text(formatDate(_paidAt, locale)),
             onTap: () async {
@@ -295,6 +315,7 @@ class _OffPlatformFormState extends State<_OffPlatformForm> {
             decoration: InputDecoration(labelText: l.referenceLabel),
             maxLength: 64,
           ),
+          const SizedBox(height: Space.s2),
           FilledButton(
             key: const Key('offPlatform.save'),
             onPressed: () {

@@ -27,8 +27,8 @@ class OrganizerScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(organizerDashboardProvider),
               data: (d) => JsonView(d),
             ),
-            const SizedBox(height: 16),
-            Text(l.reportsOnWeb, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: Space.s4),
+            NoticeBox(text: l.reportsOnWeb),
           ],
         ),
       ),
@@ -61,8 +61,14 @@ class JsonView extends StatelessWidget {
       return Column(
         children: [
           for (final item in v)
-            Card(
-              child: Padding(padding: const EdgeInsets.all(8), child: JsonView(item)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s2),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
+                  child: JsonView(item),
+                ),
+              ),
             ),
         ],
       );

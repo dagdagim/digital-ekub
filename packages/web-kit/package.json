@@ -11,7 +11,8 @@
     "./forms": "./src/ui/forms.ts",
     "./format": "./src/ui/format.ts",
     "./operations": "./src/ui/operations.ts",
-    "./gen-operations": "./scripts/gen-operations.mjs"
+    "./gen-operations": "./scripts/gen-operations.mjs",
+    "./styles.css": "./src/styles/kit.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

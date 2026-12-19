@@ -1,9 +1,8 @@
+import type { Metadata } from 'next';
 import { AuthFlow } from '@/components/AuthFlow';
 
+export const metadata: Metadata = { title: 'Sign in' };
+
 export default function Page() {
-  return (
-    <div className="login">
-      <AuthFlow mode="login" />
-    </div>
-  );
+  return <AuthFlow mode="login" />;
 }

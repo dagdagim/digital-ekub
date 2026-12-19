@@ -24,11 +24,11 @@ class SecurityScreen extends ConsumerWidget {
             child: AsyncBody(
               value: ref.watch(sessionsProvider),
               onRetry: () => ref.invalidate(sessionsProvider),
-              data: (sessions) => Column(
+              data: (sessions) => Panel(
                 children: [
                   for (final s in sessions)
                     ListTile(
-                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(s.current ? Icons.smartphone : Icons.devices_other_outlined),
                       title: Text(s.current ? l.thisDevice : (s.deviceModel ?? s.platform ?? s.audience)),
                       subtitle: Text(formatDateTime(s.lastUsedAt, locale)),
                       trailing: s.current
@@ -41,6 +41,7 @@ class SecurityScreen extends ConsumerWidget {
                                 );
                                 if (ok) ref.invalidate(sessionsProvider);
                               },
+                              style: TextButton.styleFrom(foregroundColor: context.colors.bad),
                               child: Text(l.endSession),
                             ),
                     ),
@@ -53,11 +54,11 @@ class SecurityScreen extends ConsumerWidget {
             child: AsyncBody(
               value: ref.watch(devicesProvider),
               onRetry: () => ref.invalidate(devicesProvider),
-              data: (devices) => Column(
+              data: (devices) => Panel(
                 children: [
                   for (final d in devices)
                     ListTile(
-                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(d.current ? Icons.smartphone : Icons.phone_android_outlined),
                       title: Text(d.current ? l.thisDevice : (d.model ?? d.platform)),
                       subtitle: Text(
                         d.lastSeenAt == null ? humanize(d.platform) : formatDateTime(d.lastSeenAt!, locale),
@@ -72,6 +73,7 @@ class SecurityScreen extends ConsumerWidget {
                                 );
                                 if (ok) ref.invalidate(devicesProvider);
                               },
+                              style: TextButton.styleFrom(foregroundColor: context.colors.bad),
                               child: Text(l.forgetDevice),
                             ),
                     ),

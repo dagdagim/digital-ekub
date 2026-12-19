@@ -64,17 +64,53 @@ class _Header extends ConsumerWidget {
     final l = context.l10n;
     final actions = g.allowedActions.toSet();
     final position = g.myMembership?.position;
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    return Container(
+      color: c.surface,
+      padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Facts([
-            (l.statusLabel, humanize(g.status)),
-            (l.organizedBy(g.organizer.displayName), l.membersCount(g.memberCount)),
-            (l.payoutPerRound, formatMoney(g.payoutPerRound)),
-            if (position != null) (l.myPosition, '$position'),
-          ]),
+          Wrap(
+            spacing: Space.s2,
+            runSpacing: Space.s1,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(label: l.statusLabel, child: StatusChip(g.status)),
+              Text('${l.organizedBy(g.organizer.displayName)} · ${l.membersCount(g.memberCount)}', style: t.bodySmall),
+            ],
+          ),
+          const SizedBox(height: Space.s3),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: StatTile(
+                  label: l.payoutPerRound,
+                  value: MoneyText(g.payoutPerRound, size: MoneySize.lg, color: c.accentText),
+                  highlight: true,
+                ),
+              ),
+              if (position != null) ...[
+                const SizedBox(width: Space.s2),
+                Expanded(
+                  flex: 2,
+                  child: StatTile(
+                    label: l.myPosition,
+                    value: Text(
+                      '#$position',
+                      style: t.headlineSmall?.copyWith(
+                        color: c.gold,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: Space.s3),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -108,7 +144,7 @@ class _Header extends ConsumerWidget {
           if (g.access == 'ORGANIZER' || g.myMembership?.role == 'ORGANIZER')
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(l.moreOnWeb, style: Theme.of(context).textTheme.bodySmall),
+              child: Text(l.moreOnWeb, style: t.bodySmall),
             ),
         ],
       ),
@@ -243,6 +279,17 @@ Future<bool> _ask(BuildContext context, String title, String body) async {
   return yes ?? false;
 }
 
+/// A tab's scrolling body with the page's side padding.
+class _Tab extends StatelessWidget {
+  const _Tab({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      SingleChildScrollView(padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s8), child: child);
+}
+
 class _Rounds extends ConsumerWidget {
   const _Rounds(this.id);
 
@@ -251,26 +298,38 @@ class _Rounds extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final c = context.colors;
     final locale = Localizations.localeOf(context).languageCode;
-    return SingleChildScrollView(
+    return _Tab(
       child: AsyncBody(
         value: ref.watch(roundsProvider(id)),
         onRetry: () => ref.invalidate(roundsProvider(id)),
         isEmpty: (r) => r.isEmpty,
-        data: (rounds) => Column(
+        data: (rounds) => Panel(
           children: [
             for (final r in rounds)
-              ListTile(
-                title: Text('${l.roundNumber('${r.roundNumber}')} · ${humanize(r.status)}'),
+              ListRow(
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(Radii.md)),
+                  child: Text('${r.roundNumber}', style: Theme.of(context).textTheme.titleSmall),
+                ),
+                title: Text(l.roundNumber('${r.roundNumber}')),
                 subtitle: Text(
                   [
                     '${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}',
                     if (r.recipient != null) '${l.recipient}: ${r.recipient!.displayName}',
                   ].join('\n'),
                 ),
-                trailing: Text(
-                  '${formatMoney(r.collected)}\n/ ${formatMoney(r.expectedPool)}',
-                  textAlign: TextAlign.end,
+                below: StatusChip(r.status),
+                trailing: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    MoneyText(r.collected, size: MoneySize.sm),
+                    Text('/ ${formatMoney(r.expectedPool)}', style: Theme.of(context).textTheme.bodySmall),
+                  ],
                 ),
               ),
           ],
@@ -289,33 +348,38 @@ class _Payments extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+    return _Tab(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AsyncBody(
             value: ref.watch(myGroupContributionsProvider(id)),
             onRetry: () => ref.invalidate(myGroupContributionsProvider(id)),
             isEmpty: (p) => p.data.isEmpty,
-            data: (p) => Column(children: [for (final o in p.data) ObligationTile(o)]),
+            data: (p) => Panel(children: [for (final o in p.data) ObligationTile(o)]),
           ),
           AsyncBody(
             value: ref.watch(groupPayoutsProvider(id)),
             onRetry: () => ref.invalidate(groupPayoutsProvider(id)),
-            data: (payouts) => Column(
-              children: [
-                for (final p in payouts)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l.payoutTitle('${p.roundNumber}')),
-                    subtitle: Text(
-                      '${p.recipient.displayName} · ${humanize(p.status)} · ${formatDate(p.createdAt, locale)}',
+            data: (payouts) => payouts.isEmpty
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: Space.s4),
+                    child: Panel(
+                      children: [
+                        for (final p in payouts)
+                          ListRow(
+                            leading: const LeadIcon(Icons.account_balance_wallet_outlined),
+                            title: Text(l.payoutTitle('${p.roundNumber}')),
+                            subtitle: Text(
+                              '${p.recipient.displayName} · ${humanize(p.status)} · ${formatDate(p.createdAt, locale)}',
+                            ),
+                            trailing: MoneyText(p.amount),
+                            onTap: () => context.push('/payouts/${p.id}'),
+                          ),
+                      ],
                     ),
-                    trailing: Text(formatMoney(p.amount)),
-                    onTap: () => context.push('/payouts/${p.id}'),
                   ),
-              ],
-            ),
           ),
         ],
       ),
@@ -329,23 +393,36 @@ class _Members extends ConsumerWidget {
   final String id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SingleChildScrollView(
-    child: AsyncBody(
-      value: ref.watch(membersProvider(id)),
-      onRetry: () => ref.invalidate(membersProvider(id)),
-      isEmpty: (m) => m.isEmpty,
-      data: (members) => Column(
-        children: [
-          for (final m in members)
-            ListTile(
-              leading: CircleAvatar(child: Text(m.position == null ? '–' : '${m.position}')),
-              title: Text(m.displayName),
-              subtitle: Text('${humanize(m.role)} · ${humanize(m.status)} · ${humanize(m.standing)}'),
-            ),
-        ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    return _Tab(
+      child: AsyncBody(
+        value: ref.watch(membersProvider(id)),
+        onRetry: () => ref.invalidate(membersProvider(id)),
+        isEmpty: (m) => m.isEmpty,
+        data: (members) => Panel(
+          children: [
+            for (final m in members)
+              ListRow(
+                leading: Avatar(m.displayName),
+                title: Text(m.displayName),
+                subtitle: Text('${humanize(m.role)} · ${humanize(m.status)} · ${humanize(m.standing)}'),
+                trailing: m.position == null
+                    ? null
+                    : Container(
+                        padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 2),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.lineStrong),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text('#${m.position}', style: Theme.of(context).textTheme.labelMedium),
+                      ),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Announcements extends ConsumerWidget {
@@ -356,18 +433,28 @@ class _Announcements extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = Localizations.localeOf(context).languageCode;
-    return SingleChildScrollView(
+    final t = Theme.of(context).textTheme;
+    return _Tab(
       child: AsyncBody(
         value: ref.watch(announcementsProvider(id)),
         onRetry: () => ref.invalidate(announcementsProvider(id)),
         isEmpty: (p) => p.data.isEmpty,
-        data: (p) => Column(
+        empty: EmptyState(icon: Icons.campaign_outlined, text: context.l10n.emptyList),
+        data: (p) => Panel(
           children: [
             for (final a in p.data)
-              ListTile(
-                title: Text(a.title),
-                subtitle: Text('${a.body}\n${formatDateTime(a.publishedAt, locale)}'),
-                isThreeLine: true,
+              Padding(
+                padding: const EdgeInsets.all(Space.s4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(a.title, style: t.titleSmall),
+                    const SizedBox(height: Space.s1),
+                    Text(a.body, style: t.bodyMedium),
+                    const SizedBox(height: Space.s2),
+                    Text(formatDateTime(a.publishedAt, locale), style: t.bodySmall),
+                  ],
+                ),
               ),
           ],
         ),
@@ -386,20 +473,25 @@ class _Rules extends StatelessWidget {
     final l = context.l10n;
     final r = group.value?.rules;
     if (r == null) return const SizedBox.shrink();
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Facts([
-        (l.amountDue, formatMoney(r.contribution)),
-        (l.ruleFrequency, humanize(r.frequency)),
-        (l.ruleMaxMembers, '${r.maxMembers}'),
-        (l.rounds, '${r.numberOfRounds}'),
-        (l.ruleStart, r.startDate),
-        (l.ruleGrace, l.ruleGraceHours('${r.gracePeriodHours}')),
-        (l.rulePayoutOrder, humanize(r.payoutAllocationMethod)),
-        (l.ruleCollector, humanize(r.contributionCollector)),
-        (l.ruleShortfall, humanize(r.shortfallPolicy)),
-        (l.ruleMinKyc, humanize(r.minKycLevel)),
-      ]),
+    return _Tab(
+      child: Panel(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
+        divided: false,
+        children: [
+          Facts([
+            (l.amountDue, formatMoney(r.contribution)),
+            (l.ruleFrequency, humanize(r.frequency)),
+            (l.ruleMaxMembers, '${r.maxMembers}'),
+            (l.rounds, '${r.numberOfRounds}'),
+            (l.ruleStart, r.startDate),
+            (l.ruleGrace, l.ruleGraceHours('${r.gracePeriodHours}')),
+            (l.rulePayoutOrder, humanize(r.payoutAllocationMethod)),
+            (l.ruleCollector, humanize(r.contributionCollector)),
+            (l.ruleShortfall, humanize(r.shortfallPolicy)),
+            (l.ruleMinKyc, humanize(r.minKycLevel)),
+          ]),
+        ],
+      ),
     );
   }
 }

@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ApiError, call, configureClient } from '@digital-ekub/web-kit/client';
-import { LinksProvider, StepUpProvider } from '@digital-ekub/web-kit/ui';
+import { BrandMark, LinksProvider, StepUpProvider } from '@digital-ekub/web-kit/ui';
 import { ID_LINKS, section } from '@/lib/sections';
 
 configureClient({ app: 'admin', loginPath: '/login' });
@@ -80,12 +80,21 @@ function MeProvider({ children }: { children: ReactNode }) {
   const q = useQuery({ queryKey: ['me'], queryFn: () => call<Me>('GET', '/api/v1/admin/auth/me') });
   const me = q.data ?? null;
   const value = { me, permissions: new Set(me?.permissions ?? []) };
-  if (q.isPending) return <div className="splash">Loading…</div>;
+  if (q.isPending)
+    return (
+      <div className="splash loading" role="status">
+        <BrandMark />
+        <span className="sr-only">Loading…</span>
+      </div>
+    );
   if (q.isError) {
     return (
-      <div className="splash">
+      <div className="splash" role="alert">
+        <BrandMark />
         <p>The admin API is not reachable.</p>
-        <button onClick={() => q.refetch()}>Retry</button>
+        <button className="primary" onClick={() => q.refetch()}>
+          Retry
+        </button>
       </div>
     );
   }

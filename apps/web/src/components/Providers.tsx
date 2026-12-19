@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ApiError, configureClient } from '@digital-ekub/web-kit/client';
-import { LinksProvider, StepUpProvider } from '@digital-ekub/web-kit/ui';
+import { BrandMark, CodeStyleProvider, LinksProvider, StepUpProvider } from '@digital-ekub/web-kit/ui';
 import { useApi, type Data } from '@/lib/api';
 
 configureClient({ app: 'web', loginPath: '/login' });
@@ -50,15 +50,17 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <LinksProvider value={linkFor}>
-        <MeProvider>
-          <PinStepUp>{children}</PinStepUp>
-        </MeProvider>
+        <CodeStyleProvider value="words">
+          <MeProvider>
+            <PinStepUp>{children}</PinStepUp>
+          </MeProvider>
+        </CodeStyleProvider>
       </LinksProvider>
     </QueryClientProvider>
   );
 }
 
-/** 🔒 actions (payout accounts, payout confirmation, session revocation, …) need the PIN again. */
+/** Locked actions (payout accounts, payout confirmation, session revocation, …) need the PIN again. */
 function PinStepUp({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   return (
@@ -77,12 +79,21 @@ function PinStepUp({ children }: { children: ReactNode }) {
 
 function MeProvider({ children }: { children: ReactNode }) {
   const q = useApi('/api/v1/users/me');
-  if (q.isPending) return <div className="splash">Loading…</div>;
+  if (q.isPending)
+    return (
+      <div className="splash loading" role="status">
+        <BrandMark />
+        <span className="sr-only">Loading…</span>
+      </div>
+    );
   if (q.isError) {
     return (
-      <div className="splash">
-        <p>We could not reach Digital Ekub. Check your connection.</p>
-        <button onClick={() => q.refetch()}>Try again</button>
+      <div className="splash" role="alert">
+        <BrandMark />
+        <p>We could not reach Digital Ekub. Check your connection and try again.</p>
+        <button className="primary" onClick={() => q.refetch()}>
+          Try again
+        </button>
       </div>
     );
   }

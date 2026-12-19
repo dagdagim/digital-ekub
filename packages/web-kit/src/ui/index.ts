@@ -1,6 +1,10 @@
 export { ActionForm } from './ActionForm';
+export { AppShell, type NavGroup, type NavItem } from './AppShell';
+export { BrandMark, Wordmark } from './Brand';
+export { Icon, type IconName } from './Icon';
+export * from './kit';
 export { StepUpProvider, type StepUpProps } from './StepUp';
-export { Fields, LinksProvider, Scalar, Value, type LinkResolver } from './Value';
+export { cellClass, Fields, LinksProvider, Scalar, Value, type LinkResolver } from './Value';
 export * from './operations';
 export * from './forms';
 export * from './format';

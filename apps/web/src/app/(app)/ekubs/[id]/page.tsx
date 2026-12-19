@@ -2,7 +2,24 @@
 
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { Action, Async, Card, PageHead, Rows, Value } from '@/components/ui';
+import { formatDue, frequencyText, formatDay, RulesSummary } from '@/components/ekub';
+import {
+  Action,
+  Async,
+  Avatar,
+  Card,
+  Icon,
+  Money,
+  PageHead,
+  Rows,
+  Stat,
+  Stats,
+  StatusBadge,
+  TabPanel,
+  Tabs,
+  Value,
+} from '@/components/ui';
+import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { useApi } from '@/lib/api';
 import { GROUP_ACTIONS } from '@/lib/operations';
 
@@ -16,7 +33,7 @@ export default function EkubPage() {
   const group = useApi('/api/v1/ekubs/{id}', { params: { id } });
 
   return (
-    <Async q={group}>
+    <Async q={group} lines={6}>
       {(g) => {
         const actions = g.allowedActions.filter((a) => GROUP_ACTIONS[a]);
         const member = g.access === 'MEMBER';
@@ -27,72 +44,131 @@ export default function EkubPage() {
           return member || t === 'Rules';
         });
         const active = visible.includes(tab) ? tab : (visible[0] ?? 'Rules');
+        const rounds = g.rules.numberOfRounds;
+        const current = g.progress?.currentRound ?? null;
+        const done = g.progress?.roundsCompleted ?? 0;
+        const myPosition = g.myMembership?.position ?? null;
         return (
           <>
             <PageHead
               title={g.name}
               back={{ href: '/ekubs', label: 'My Ekubs' }}
-              sub={
+              meta={
                 <>
-                  {g.referenceCode} · <Value value={g.status} /> · organised by {g.organizer.displayName}
-                  {g.organizer.verified ? ' (verified)' : ''}
+                  <StatusBadge value={g.status} />
+                  <span className="ref">{g.referenceCode}</span>
+                  <span>
+                    Organised by {g.organizer.displayName}
+                    {g.organizer.verified && (
+                      <span className="verified">
+                        {' '}
+                        <Icon name="shield" /> verified
+                      </span>
+                    )}
+                  </span>
                 </>
               }
+              sub={g.description ?? undefined}
             />
-            <div className="grid-2">
-              <Card title="Overview">
-                <Value
-                  value={{
-                    payoutPerRound: g.payoutPerRound,
-                    members: g.memberCount,
-                    currentRound: g.progress?.currentRound ?? null,
-                    roundsCompleted: g.progress?.roundsCompleted ?? null,
-                    myRole: g.myMembership?.role ?? null,
-                    myPosition: g.myMembership?.position ?? null,
-                    myStatus: g.myMembership?.status ?? null,
-                  }}
-                />
-              </Card>
-              {actions.length > 0 && (
-                <Card title="What you can do">
-                  <div className="stack">
-                    {actions.map((a) => (
-                      <Action
-                        key={a}
-                        opKey={GROUP_ACTIONS[a]!.op}
-                        params={{ id }}
-                        initial={g}
-                        label={GROUP_ACTIONS[a]!.label}
-                      />
-                    ))}
-                    {g.allowedActions.includes('REVIEW_APPLICATIONS') && <Applications id={id} />}
-                  </div>
-                </Card>
-              )}
-            </div>
-            <div className="tabs" role="tablist">
-              {visible.map((t) => (
-                <button key={t} role="tab" aria-selected={t === active} onClick={() => setTab(t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
-            {active === 'Rounds' && <Rounds id={id} />}
-            {active === 'Members' && (
-              <Members
-                id={id}
-                canRemove={g.allowedActions.includes('REMOVE_MEMBER')}
-                canChangeRoles={g.allowedActions.includes('CHANGE_ROLES')}
+
+            <Stats label="Key figures">
+              <Stat
+                label="Pot each round"
+                value={<Money value={g.payoutPerRound} size="lg" />}
+                note={`${g.memberCount} × ${frequencyText(g.rules.frequency).toLowerCase()} payments`}
+                tone="accent"
               />
-            )}
-            {active === 'Contributions' && <Contributions id={id} />}
-            {active === 'Payouts' && <Payouts id={id} />}
-            {active === 'Announcements' && <Announcements id={id} />}
-            {active === 'Rules' && (
-              <Card>
-                <Value value={g.rules} />
-              </Card>
-            )}
+              <Stat
+                label="You pay"
+                value={<Money value={g.rules.contribution} />}
+                note={frequencyText(g.rules.frequency)}
+              />
+              <Stat
+                label="Members"
+                value={
+                  <span className="num">
+                    {g.memberCount}
+                    <span className="muted"> / {g.rules.maxMembers}</span>
+                  </span>
+                }
+                note={
+                  <progress className="meter" value={g.memberCount} max={Math.max(g.rules.maxMembers, 1)}>
+                    {g.memberCount} of {g.rules.maxMembers}
+                  </progress>
+                }
+              />
+              <Stat
+                label={current ? 'Round' : 'Starts'}
+                value={
+                  current ? (
+                    <span className="num">
+                      {current}
+                      <span className="muted"> of {rounds}</span>
+                    </span>
+                  ) : (
+                    formatDay(g.rules.startDate)
+                  )
+                }
+                note={current ? `${done} completed` : `${rounds} rounds`}
+              />
+              {myPosition !== null && (
+                <Stat
+                  label="Your turn"
+                  value={<span className="position mine">#{myPosition}</span>}
+                  note={`You receive the pot in round ${myPosition}`}
+                />
+              )}
+            </Stats>
+
+            <div className="ekub-layout">
+              {actions.length > 0 && (
+                <aside className="ekub-actions" aria-label="Actions">
+                  <Card title="What you can do">
+                    <div className="stack tight">
+                      {actions.map((a, i) => (
+                        <Action
+                          key={a}
+                          opKey={GROUP_ACTIONS[a]!.op}
+                          params={{ id }}
+                          initial={g}
+                          label={GROUP_ACTIONS[a]!.label}
+                          primary={i === 0}
+                        />
+                      ))}
+                    </div>
+                  </Card>
+                  {g.allowedActions.includes('REVIEW_APPLICATIONS') && <Applications id={id} />}
+                </aside>
+              )}
+              <div className="ekub-main">
+                <Tabs
+                  label="Ekub sections"
+                  idBase="ekub"
+                  items={visible.map((t) => ({ key: t, label: t }))}
+                  value={active}
+                  onChange={setTab}
+                />
+                <TabPanel idBase="ekub" tab={active}>
+                  {active === 'Rounds' && <Rounds id={id} />}
+                  {active === 'Members' && (
+                    <Members
+                      id={id}
+                      myPosition={myPosition}
+                      canRemove={g.allowedActions.includes('REMOVE_MEMBER')}
+                      canChangeRoles={g.allowedActions.includes('CHANGE_ROLES')}
+                    />
+                  )}
+                  {active === 'Contributions' && <Contributions id={id} />}
+                  {active === 'Payouts' && <Payouts id={id} />}
+                  {active === 'Announcements' && <Announcements id={id} />}
+                  {active === 'Rules' && (
+                    <Card>
+                      <RulesSummary rules={g.rules} payoutPerRound={g.payoutPerRound} />
+                    </Card>
+                  )}
+                </TabPanel>
+              </div>
+            </div>
           </>
         );
       }}
@@ -103,7 +179,15 @@ export default function EkubPage() {
 function Rounds({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/rounds', { params: { id } });
   return (
-    <Async q={q} empty={(d) => d.length === 0}>
+    <Async
+      q={q}
+      empty={(d) => d.length === 0}
+      emptyState={{
+        icon: 'calendar',
+        title: 'No rounds yet',
+        body: 'Rounds are scheduled when the Ekub starts, one for each member.',
+      }}
+    >
       {(rows) => (
         <Rows
           rows={rows}
@@ -124,19 +208,52 @@ function Rounds({ id }: { id: string }) {
 
 function Members({
   id,
+  myPosition,
   canRemove,
   canChangeRoles,
 }: {
   id: string;
+  myPosition: number | null;
   canRemove: boolean;
   canChangeRoles: boolean;
 }) {
   const q = useApi('/api/v1/ekubs/{id}/members', { params: { id } });
   return (
-    <Async q={q} empty={(d) => d.length === 0}>
+    <Async q={q} empty={(d) => d.length === 0} emptyState={{ icon: 'users', title: 'No members yet' }}>
       {(rows) => (
         <>
-          <Rows rows={rows} columns={['displayName', 'role', 'status', 'position', 'standing', 'joinedAt']} />
+          <Card>
+            <ul className="list">
+              {rows
+                .slice()
+                .sort((a, b) => (a.position ?? 999) - (b.position ?? 999))
+                .map((m) => (
+                  <li key={m.membershipId} className="list-row member-row">
+                    <Avatar name={m.displayName} />
+                    <span className="list-main">
+                      <span className="list-title">{m.displayName}</span>
+                      <span className="list-meta">
+                        <StatusBadge value={m.status} />
+                        <span>{humanizeCode(m.role)}</span>
+                        {m.standing !== 'GOOD' && <span className="late">{m.standing.toLowerCase()}</span>}
+                        <span>Joined {formatDue(m.joinedAt)}</span>
+                        {m.phoneMasked && <span className="mono">{m.phoneMasked}</span>}
+                      </span>
+                    </span>
+                    <span className="list-end">
+                      {m.position !== null && (
+                        <span
+                          className={`position ${m.position === myPosition ? 'mine' : ''}`}
+                          title={`Receives the pot in round ${m.position}`}
+                        >
+                          #{m.position}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          </Card>
           {(canRemove || canChangeRoles) && (
             <div className="page-actions">
               {canChangeRoles && (
@@ -164,7 +281,11 @@ function Members({
 function Contributions({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/contributions', { params: { id }, query: { limit: 100 } });
   return (
-    <Async q={q} empty={(d) => d.data.length === 0}>
+    <Async
+      q={q}
+      empty={(d) => d.data.length === 0}
+      emptyState={{ icon: 'coins', title: 'No contributions yet', body: 'They start with the first round.' }}
+    >
       {(d) => (
         <Rows
           rows={d.data}
@@ -178,7 +299,15 @@ function Contributions({ id }: { id: string }) {
 function Payouts({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/payouts', { params: { id } });
   return (
-    <Async q={q} empty={(d) => d.length === 0}>
+    <Async
+      q={q}
+      empty={(d) => d.length === 0}
+      emptyState={{
+        icon: 'wallet',
+        title: 'No payouts yet',
+        body: 'Each round ends with one member receiving the pot.',
+      }}
+    >
       {(rows) => (
         <Rows
           rows={rows}
@@ -193,18 +322,30 @@ function Payouts({ id }: { id: string }) {
 function Announcements({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/announcements', { params: { id } });
   return (
-    <Async q={q} empty={(d) => d.data.length === 0}>
+    <Async
+      q={q}
+      empty={(d) => d.data.length === 0}
+      emptyState={{
+        icon: 'megaphone',
+        title: 'No announcements',
+        body: 'Messages from the organizer appear here.',
+      }}
+    >
       {(d) => (
-        <div className="stack">
-          {d.data.map((a) => (
-            <Card key={a.id} title={a.title}>
-              <p>{a.body}</p>
-              <p className="muted">
-                <Value value={a.publishedAt} />
-              </p>
-            </Card>
-          ))}
-        </div>
+        <Card>
+          <ul className="list">
+            {d.data.map((a) => (
+              <li key={a.id} className="notif">
+                <span className="notif-dot" />
+                <div>
+                  <div className="notif-title">{a.title}</div>
+                  <p className="notif-body">{a.body}</p>
+                </div>
+                <span className="notif-meta num">{a.publishedAt ? formatDue(a.publishedAt) : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </Async>
   );
@@ -218,8 +359,8 @@ function Applications({ id }: { id: string }) {
       <Async q={q}>
         {(d) => (
           <>
-            <Value value={d} />
-            <div className="page-actions">
+            <RowsOrValue value={d} />
+            <div className="stack tight">
               <Action opKey="POST /api/v1/applications/{id}/approve" label="Approve a request" />
               <Action opKey="POST /api/v1/applications/{id}/reject" label="Decline a request" />
             </div>
@@ -228,4 +369,10 @@ function Applications({ id }: { id: string }) {
       </Async>
     </Card>
   );
+}
+
+function RowsOrValue({ value }: { value: unknown }) {
+  const rows = Array.isArray(value) ? value : (value as { data?: unknown[] } | null)?.data;
+  if (Array.isArray(rows) && rows.length === 0) return <p className="muted">No requests waiting.</p>;
+  return <Value value={value} />;
 }

@@ -131,10 +131,26 @@ class _Shell extends StatelessWidget {
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.home_outlined), label: l.navHome),
-          NavigationDestination(icon: const Icon(Icons.groups_outlined), label: l.navEkubs),
-          NavigationDestination(icon: const Icon(Icons.inbox_outlined), label: l.navInbox),
-          NavigationDestination(icon: const Icon(Icons.person_outline), label: l.navProfile),
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l.navHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.donut_large_outlined),
+            selectedIcon: const Icon(Icons.donut_large),
+            label: l.navEkubs,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.notifications_none),
+            selectedIcon: const Icon(Icons.notifications),
+            label: l.navInbox,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: l.navProfile,
+          ),
         ],
       ),
     );

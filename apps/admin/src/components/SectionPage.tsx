@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { Icon, Loading } from '@digital-ekub/web-kit/ui';
 import { section } from '@/lib/sections';
 import { DetailView, ListView, LookupView, QueryView } from './Views';
 
@@ -10,19 +11,23 @@ export function SectionPage({ sectionKey, id }: { sectionKey: string; id?: strin
   return (
     <>
       <header className="page-head">
-        <h1>
-          {id ? (
-            <>
-              <Link href={`/${s.key}`}>{s.title}</Link> <span className="muted">/</span>{' '}
-              <span className="mono">{id}</span>
-            </>
-          ) : (
-            s.title
-          )}
-        </h1>
-        {!id && s.description && <p className="muted">{s.description}</p>}
+        {id && (
+          <nav aria-label="Breadcrumb" className="crumbs">
+            <Link href={`/${s.key}`} className="back-link">
+              <Icon name="arrowLeft" />
+              {s.title}
+            </Link>
+          </nav>
+        )}
+        <div className="page-head-row">
+          <div className="page-head-title">
+            <span className="eyebrow">{s.group}</span>
+            <h1>{id ? <span className="mono record-id">{id}</span> : s.title}</h1>
+            {!id && s.description && <p className="sub">{s.description}</p>}
+          </div>
+        </div>
       </header>
-      <Suspense fallback={<p className="muted">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         {id ? (
           <DetailView section={s} id={id} />
         ) : s.kind === 'list' ? (

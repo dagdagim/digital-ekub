@@ -2,52 +2,56 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ActionForm, Scalar, Value } from '@digital-ekub/web-kit/ui';
+import {
+  ActionForm,
+  cellClass,
+  Icon,
+  PageHeader,
+  Panel,
+  QueryState,
+  Scalar,
+  Value,
+  type EmptyProps,
+} from '@digital-ekub/web-kit/ui';
 import { labelOf } from '@digital-ekub/web-kit/forms';
-import { errorText } from '@/lib/api';
 import { op } from '@/lib/operations';
 
-export function PageHead({
-  title,
-  sub,
-  back,
-}: {
-  title: ReactNode;
-  sub?: ReactNode;
-  back?: { href: string; label: string };
-}) {
-  return (
-    <header className="page-head">
-      {back && (
-        <Link href={back.href} className="muted">
-          ← {back.label}
-        </Link>
-      )}
-      <h1>{title}</h1>
-      {sub && <p className="muted">{sub}</p>}
-    </header>
-  );
-}
+export {
+  Avatar,
+  EmptyState,
+  Icon,
+  Loading,
+  Money,
+  Notice,
+  Segmented,
+  Stat,
+  Stats,
+  StatusBadge,
+  TabPanel,
+  Tabs,
+} from '@digital-ekub/web-kit/ui';
 
+/** The page title block (shared design: packages/web-kit). */
+export const PageHead = PageHeader;
+
+/** A titled section of a page. */
 export function Card({
   title,
   children,
   actions,
+  description,
+  className,
 }: {
   title?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
+  description?: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="card">
-      {(title || actions) && (
-        <div className="card-head">
-          {title && <h2>{title}</h2>}
-          {actions}
-        </div>
-      )}
+    <Panel title={title} actions={actions} description={description} className={className}>
       {children}
-    </section>
+    </Panel>
   );
 }
 
@@ -55,26 +59,21 @@ export function Card({
 export function Async<T>({
   q,
   empty,
+  emptyState,
+  lines,
   children,
 }: {
   q: { isPending: boolean; isError: boolean; error: unknown; data: T | undefined; refetch: () => unknown };
   empty?: (data: T) => boolean;
+  emptyState?: EmptyProps;
+  lines?: number;
   children: (data: T) => ReactNode;
 }) {
-  if (q.isPending) return <p className="muted">Loading…</p>;
-  if (q.isError) {
-    return (
-      <div className="error" role="alert">
-        {errorText(q.error)}{' '}
-        <button className="link" onClick={() => q.refetch()}>
-          Try again
-        </button>
-      </div>
-    );
-  }
-  const data = q.data as T;
-  if (empty?.(data)) return <p className="muted">Nothing here yet.</p>;
-  return <>{children(data)}</>;
+  return (
+    <QueryState q={q} empty={empty} emptyState={emptyState} lines={lines}>
+      {children}
+    </QueryState>
+  );
 }
 
 /** A table of records; `href` makes each row open a page. */
@@ -93,22 +92,30 @@ export function Rows<R extends object>({
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c}>{labelOf(c)}</th>
+              <th key={c} className={cellClass(rows.find((r) => r[c] != null)?.[c])}>
+                {labelOf(c)}
+              </th>
             ))}
-            {href && <th />}
+            {href && (
+              <th>
+                <span className="sr-only">Open</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={String((r as { id?: unknown }).id ?? i)}>
               {columns.map((c) => (
-                <td key={c}>
+                <td key={c} className={cellClass(r[c])}>
                   <Cell name={c} value={r[c]} />
                 </td>
               ))}
               {href && (
                 <td className="row-links">
-                  <Link href={href(r)}>Open</Link>
+                  <Link href={href(r)}>
+                    Open <Icon name="chevronRight" />
+                  </Link>
                 </td>
               )}
             </tr>
@@ -140,6 +147,7 @@ export function Action({
   initial,
   prefill,
   collapsed = true,
+  primary,
   onDone,
 }: {
   opKey: string;
@@ -148,6 +156,7 @@ export function Action({
   initial?: Record<string, unknown>;
   prefill?: Record<string, string>;
   collapsed?: boolean;
+  primary?: boolean;
   onDone?: (result: unknown) => void;
 }) {
   return (
@@ -158,6 +167,7 @@ export function Action({
       initial={initial}
       prefill={prefill}
       collapsed={collapsed}
+      primary={primary}
       onDone={onDone}
     />
   );

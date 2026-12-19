@@ -127,7 +127,7 @@ export function buildBody(fields: Field[], values: FormValues): Record<string, u
   return out;
 }
 
-function anyFilled(fields: Field[], values: FormValues): boolean {
+export function anyFilled(fields: Field[], values: FormValues): boolean {
   return fields.some((f) => {
     if (f.kind === 'group') return anyFilled(f.children ?? [], values);
     const v = values[f.name];

@@ -19,7 +19,17 @@ class HomeScreen extends ConsumerWidget {
     final me = ref.watch(meProvider);
     final name = me.value?.profile?.displayName ?? me.value?.profile?.givenName;
     return Scaffold(
-      appBar: AppBar(title: Text(name == null ? l.homeGreetingNoName : l.homeGreeting(name))),
+      appBar: AppBar(
+        titleSpacing: Space.s4,
+        title: Row(
+          children: [
+            const BrandMark(size: 26),
+            const SizedBox(width: Space.s3),
+            Flexible(child: Text(name == null ? l.homeGreetingNoName : l.homeGreeting(name))),
+          ],
+        ),
+        shape: const Border(),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           ref
@@ -40,10 +50,23 @@ class HomeScreen extends ConsumerWidget {
                 value: ref.watch(myEkubsProvider),
                 onRetry: () => ref.invalidate(myEkubsProvider),
                 isEmpty: (p) => p.data.isEmpty,
-                data: (p) => Column(children: [for (final g in p.data.take(5)) EkubTile(g)]),
+                empty: Panel(
+                  children: [
+                    EmptyState(
+                      icon: Icons.groups_outlined,
+                      text: l.emptyList,
+                      action: FilledButton.icon(
+                        onPressed: () => context.push('/join'),
+                        icon: const Icon(Icons.group_add_outlined, size: 18),
+                        label: Text(l.joinWithCode),
+                      ),
+                    ),
+                  ],
+                ),
+                data: (p) => Panel(children: [for (final g in p.data.take(5)) EkubTile(g)]),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Space.s8),
           ],
         ),
       ),
@@ -67,7 +90,7 @@ class _Obligations extends ConsumerWidget {
       child: AsyncBody(
         value: value,
         onRetry: () => ref.invalidate(contributionsByStatusProvider(status)),
-        data: (p) => Column(children: [for (final o in p.data) ObligationTile(o)]),
+        data: (p) => Panel(children: [for (final o in p.data) ObligationTile(o)]),
       ),
     );
   }
@@ -82,11 +105,16 @@ class ObligationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
+    final c = context.colors;
+    final overdue = o.status == 'OVERDUE';
+    return ListRow(
+      leading: LeadIcon(
+        overdue ? Icons.error_outline : Icons.event_outlined,
+        tone: overdue ? (c.bad, c.badSoft) : (c.warn, c.warnSoft),
+      ),
       title: Text('${o.group.name} · ${l.roundNumber('${o.roundNumber}')}'),
       subtitle: Text('${l.dueAt}: ${formatDate(o.dueAt, locale)} · ${humanize(o.status)}'),
-      trailing: Text(formatMoney(o.totalDue)),
+      trailing: MoneyText(o.totalDue, color: overdue ? c.bad : null),
       onTap: () => context.push('/contributions/${o.id}'),
     );
   }
@@ -109,41 +137,52 @@ class _ToConfirm extends ConsumerWidget {
         data: (rows) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.toConfirmHint, style: Theme.of(context).textTheme.bodySmall),
+            Text(l.toConfirmHint, style: Theme.of(context).textTheme.bodyMedium),
             for (final r in rows)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('${r.group.name} · ${l.roundNumber('${r.roundNumber}')}'),
-                      Facts([
-                        (l.recipient, r.payer),
-                        (l.totalDue, formatMoney(r.amount)),
-                        (l.paidAt, formatDate(r.paidAt, locale)),
-                        if (r.method != null) (l.methodLabel, humanize(r.method!)),
-                        if (r.externalReference != null) (l.referenceLabel, r.externalReference!),
-                      ]),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => _attest(context, ref, r, 'DENY'),
-                              child: Text(l.denyReceived),
-                            ),
+              Padding(
+                padding: const EdgeInsets.only(top: Space.s3),
+                child: Panel(
+                  padding: const EdgeInsets.all(Space.s4),
+                  divided: false,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${r.group.name} · ${l.roundNumber('${r.roundNumber}')}',
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: () => _attest(context, ref, r, 'CONFIRM'),
-                              child: Text(l.confirmReceived),
-                            ),
+                        ),
+                        MoneyText(r.amount),
+                      ],
+                    ),
+                    const SizedBox(height: Space.s2),
+                    Facts([
+                      (l.recipient, r.payer),
+                      (l.totalDue, formatMoney(r.amount)),
+                      (l.paidAt, formatDate(r.paidAt, locale)),
+                      if (r.method != null) (l.methodLabel, humanize(r.method!)),
+                      if (r.externalReference != null) (l.referenceLabel, r.externalReference!),
+                    ]),
+                    const SizedBox(height: Space.s3),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => _attest(context, ref, r, 'DENY'),
+                            child: Text(l.denyReceived),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => _attest(context, ref, r, 'CONFIRM'),
+                            child: Text(l.confirmReceived),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -177,11 +216,12 @@ class EkubTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
+    final (fg, bg) = context.colors.tone(g.status);
+    return ListRow(
+      leading: LeadIcon(Icons.donut_large_outlined, tone: g.status == 'ACTIVE' ? null : (fg, bg)),
       title: Text(g.name),
       subtitle: Text('${humanize(g.status)} · ${l.membersCount(g.memberCount)}'),
-      trailing: Text(formatMoney(g.contribution)),
+      trailing: MoneyText(g.contribution),
       onTap: () => context.go('/ekubs/${g.id}'),
     );
   }

@@ -7,11 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/step_up_dialog.dart';
 import '../features/data.dart';
 import '../l10n/app_localizations.dart';
+import '../shared/theme/theme.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'session.dart';
 
-/// The app: theme placeholder (the design team owns the look, docs/16), Amharic and English,
+/// The app: the Digital Ekub theme (shared/theme, the same tokens as the web), Amharic and English,
 /// routing by session, the step-up PIN prompt and push while signed in.
 class EkubApp extends ConsumerStatefulWidget {
   const EkubApp({super.key});
@@ -60,7 +61,8 @@ class _EkubAppState extends ConsumerState<EkubApp> {
       localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       localeResolutionCallback: (locale, supported) =>
           supported.firstWhere((s) => s.languageCode == locale?.languageCode, orElse: () => const Locale('am')),
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1B6E4A), useMaterial3: true),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
     );
   }
 }

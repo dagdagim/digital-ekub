@@ -1,8 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Async, Card, PageHead, Value } from '@/components/ui';
+import { formatDue } from '@/components/ekub';
+import { Async, Card, Icon, Notice, PageHead, Segmented } from '@/components/ui';
 import { errorText, useApi, useCommand } from '@/lib/api';
+
+const CATEGORY: Record<string, string> = {
+  SECURITY: 'Security',
+  PAYMENT: 'Payment',
+  ROUND: 'Round',
+  GROUP: 'Ekub',
+  MARKETING: 'News',
+};
 
 export default function Notifications() {
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -13,48 +22,71 @@ export default function Notifications() {
   const readAll = useCommand('post', '/api/v1/notifications/read-all', {
     invalidates: ['/api/v1/notifications'],
   });
+  const unread = q.data?.unreadCount ?? 0;
   return (
-    <>
-      <PageHead title="Notifications" />
-      <div className="row">
-        <label className="check">
-          <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} />
-          <span>Unread only</span>
-        </label>
-        <button onClick={() => readAll.mutate({})} disabled={readAll.isPending}>
-          Mark all as read
-        </button>
+    <div className="narrow-page">
+      <PageHead
+        title="Notifications"
+        sub={unread > 0 ? `${unread} unread` : 'You are up to date.'}
+        actions={
+          <button onClick={() => readAll.mutate({})} disabled={readAll.isPending || unread === 0}>
+            <Icon name="check" /> Mark all as read
+          </button>
+        }
+      />
+      <div className="toolbar">
+        <Segmented
+          label="Show"
+          value={unreadOnly ? 'unread' : 'all'}
+          onChange={(k) => setUnreadOnly(k === 'unread')}
+          options={[
+            { key: 'all', label: 'All' },
+            { key: 'unread', label: 'Unread' },
+          ]}
+        />
       </div>
-      {(read.error || readAll.error) && <p className="error">{errorText(read.error ?? readAll.error)}</p>}
-      <Async q={q} empty={(d) => d.data.length === 0}>
-        {(d) => (
-          <div className="stack">
-            {d.data.map((n) => (
-              <Card
-                key={n.id}
-                title={
-                  <>
-                    {n.readAt ? '' : '● '}
-                    {n.title}
-                  </>
-                }
-                actions={
-                  !n.readAt && (
-                    <button className="link" onClick={() => read.mutate({ params: { id: n.id } })}>
+      {(read.error || readAll.error) && (
+        <Notice tone="bad" role="alert">
+          {errorText(read.error ?? readAll.error)}
+        </Notice>
+      )}
+      <Card>
+        <Async
+          q={q}
+          lines={5}
+          empty={(d) => d.data.length === 0}
+          emptyState={{
+            icon: 'bell',
+            title: unreadOnly ? 'No unread notifications' : 'No notifications yet',
+            body: 'Payment reminders, round results and messages from your Ekubs appear here.',
+          }}
+        >
+          {(d) => (
+            <ul className="list">
+              {d.data.map((n) => (
+                <li key={n.id} className={`notif ${n.readAt ? '' : 'unread'}`}>
+                  <span className="notif-dot" aria-hidden="true" />
+                  <div>
+                    <div className="notif-title">
+                      {!n.readAt && <span className="sr-only">Unread: </span>}
+                      {n.title}
+                    </div>
+                    <p className="notif-body">{n.body}</p>
+                    <span className="notif-meta">
+                      {CATEGORY[n.category] ?? n.category} · {formatDue(n.createdAt)}
+                    </span>
+                  </div>
+                  {!n.readAt && (
+                    <button className="small ghost" onClick={() => read.mutate({ params: { id: n.id } })}>
                       Mark as read
                     </button>
-                  )
-                }
-              >
-                <p>{n.body}</p>
-                <p className="muted">
-                  <Value value={n.createdAt} /> · {n.category}
-                </p>
-              </Card>
-            ))}
-          </div>
-        )}
-      </Async>
-    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Async>
+      </Card>
+    </div>
   );
 }

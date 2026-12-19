@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '@digital-ekub/web-kit/client';
+import { EmptyState, Icon, Notice, PageHeader } from '@digital-ekub/web-kit/ui';
 import { allowed, operation } from '@/lib/operations';
 import { useMe } from './Providers';
 import { rowsOf } from './Views';
@@ -82,10 +83,30 @@ function Tile({ title, op, query, href }: (typeof TILES)[number]) {
   });
   const n = q.data === undefined ? null : rowsOf(q.data).length;
   const more = (q.data as { page?: { nextCursor?: string | null } } | undefined)?.page?.nextCursor;
+  const state = q.isError ? 'error' : n === null ? 'loading' : n > 0 ? 'attention' : 'clear';
   return (
-    <Link href={href} className={`tile ${n ? 'attention' : ''}`}>
-      <span className="tile-value">{q.isError ? '!' : n === null ? '…' : `${n}${more ? '+' : ''}`}</span>
+    <Link href={href} className={`tile ${state}`}>
       <span className="tile-title">{title}</span>
+      <span className="tile-value" aria-live="polite">
+        {q.isError ? '—' : n === null ? '·' : `${n}${more ? '+' : ''}`}
+      </span>
+      <span className="tile-state">
+        {state === 'error' ? (
+          <>
+            <Icon name="alert" /> Could not load
+          </>
+        ) : state === 'attention' ? (
+          <>
+            Open queue <Icon name="arrowRight" />
+          </>
+        ) : state === 'clear' ? (
+          <>
+            <Icon name="check" /> Clear
+          </>
+        ) : (
+          'Loading…'
+        )}
+      </span>
     </Link>
   );
 }
@@ -100,16 +121,24 @@ export function Dashboard() {
     enabled: showChain,
     queryFn: () => call<Record<string, unknown>>('GET', chain.path),
   });
+  const chainState = String(audit.data?.status ?? audit.data?.ok ?? '');
+  const chainOk = /^(ok|true|valid|intact|verified)$/i.test(chainState);
   return (
     <>
-      <header className="page-head">
-        <h1>Dashboard</h1>
-        <p className="muted">
-          Signed in as {me?.email} · {me?.roles.join(', ') || 'no roles'}
-        </p>
-      </header>
+      <PageHeader
+        title="Work queues"
+        sub={
+          <>
+            Signed in as {me?.email} · {me?.roles.join(', ') || 'no roles'}. Counts refresh every minute.
+          </>
+        }
+      />
       {tiles.length === 0 ? (
-        <p className="muted">Your roles give you no work queues. Use the menu for what you can see.</p>
+        <EmptyState
+          icon="inbox"
+          title="No work queues for your roles"
+          body="Use the menu for the sections you can see."
+        />
       ) : (
         <div className="tiles">
           {tiles.map((t) => (
@@ -118,10 +147,9 @@ export function Dashboard() {
         </div>
       )}
       {showChain && audit.data && (
-        <p className="muted">
-          Audit chain:{' '}
-          <Link href="/audit-chain">{String(audit.data.status ?? audit.data.ok ?? 'see details')}</Link>
-        </p>
+        <Notice tone={chainOk ? 'good' : 'warn'} title="Audit chain">
+          Status: <Link href="/audit-chain">{chainState || 'see details'}</Link>
+        </Notice>
       )}
     </>
   );
