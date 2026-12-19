@@ -57,9 +57,9 @@ test.describe.serial('organiser journey', () => {
       await page.getByRole('button', { name: 'Edit profile' }).last().click();
       await expect(page.getByText(person.name).first()).toBeVisible();
 
-      await page.getByLabel('Identity document').selectOption('KEBELE_ID');
+      await page.getByLabel('Identity document').selectOption('FAYDA_NATIONAL_ID');
       await page.getByLabel('Photo or scan of the document').setInputFiles({
-        name: 'kebele-id.png',
+        name: 'national-id.png',
         mimeType: 'image/png',
         buffer: ID_IMAGE,
       });

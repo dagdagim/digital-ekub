@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { ApiError, call } from '@digital-ekub/web-kit/client';
+import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { labelOf } from '@digital-ekub/web-kit/forms';
 import { allowed, detailOperations, fillPath, operation, type Operation } from '@/lib/operations';
 import type { Section } from '@/lib/sections';
@@ -465,7 +466,11 @@ function ItemViews({
           const itemId = String(item.id ?? '');
           return (
             <li key={itemId || i}>
-              <Scalar value={item[spec.label]} />
+              <span title={String(item[spec.label] ?? '')}>
+                {typeof item[spec.label] === 'string'
+                  ? humanizeCode(item[spec.label] as string)
+                  : String(item[spec.label] ?? '—')}
+              </span>
               {links[itemId] ? (
                 <a href={links[itemId]} target="_blank" rel="noreferrer noopener">
                   Open <Icon name="external" />
@@ -475,7 +480,7 @@ function ItemViews({
                   type="button"
                   onClick={() => void view(itemId)}
                   disabled={!itemId || busy === itemId}
-                  aria-label={`View ${String(item[spec.label] ?? 'item')} ${i + 1}`}
+                  aria-label={`View ${typeof item[spec.label] === 'string' ? humanizeCode(item[spec.label] as string) : 'item'} ${i + 1}`}
                 >
                   <Icon name="eye" /> {busy === itemId ? 'Opening…' : 'View'}
                 </button>
