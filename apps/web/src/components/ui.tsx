@@ -149,6 +149,8 @@ export function Action({
   collapsed = true,
   primary,
   onDone,
+  doneText,
+  showResult,
 }: {
   opKey: string;
   params?: Record<string, string>;
@@ -158,6 +160,8 @@ export function Action({
   collapsed?: boolean;
   primary?: boolean;
   onDone?: (result: unknown) => void;
+  doneText?: string;
+  showResult?: boolean;
 }) {
   return (
     <ActionForm
@@ -169,6 +173,8 @@ export function Action({
       collapsed={collapsed}
       primary={primary}
       onDone={onDone}
+      doneText={doneText}
+      showResult={showResult}
     />
   );
 }

@@ -47,7 +47,13 @@ export default function Profile() {
             }}
           />
           <div className="page-actions profile-actions">
-            <Action opKey="PATCH /api/v1/users/me" label="Edit profile" initial={me} />
+            <Action
+              opKey="PATCH /api/v1/users/me"
+              label="Edit profile"
+              initial={me}
+              doneText="Profile saved."
+              showResult={false}
+            />
             <Action opKey="POST /api/v1/users/me/phone-change" label="Change phone number" />
           </div>
         </Card>

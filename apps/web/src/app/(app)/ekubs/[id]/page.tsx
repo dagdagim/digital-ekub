@@ -19,7 +19,7 @@ import {
   Tabs,
   Value,
 } from '@/components/ui';
-import { humanizeCode } from '@digital-ekub/web-kit/format';
+import { formatMoney, humanizeCode } from '@digital-ekub/web-kit/format';
 import { useApi } from '@/lib/api';
 import { GROUP_ACTIONS } from '@/lib/operations';
 
@@ -75,7 +75,7 @@ export default function EkubPage() {
               <Stat
                 label="Pot each round"
                 value={<Money value={g.payoutPerRound} size="lg" />}
-                note={`${g.memberCount} × ${frequencyText(g.rules.frequency).toLowerCase()} payments`}
+                note={`${g.rules.numberOfRounds} payments of ${formatMoney(g.rules.contribution)}`}
                 tone="accent"
               />
               <Stat

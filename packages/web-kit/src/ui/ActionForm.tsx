@@ -33,6 +33,13 @@ interface Props {
   label?: string;
   /** Primary button style for the collapsed trigger (the main action of a page). */
   primary?: boolean;
+  /** What the confirmation says when the call succeeds (default "Done."). */
+  doneText?: string;
+  /**
+   * Show the API's response under the confirmation (default). Turn it off where the page
+   * already shows the updated record, so people are not shown raw fields twice.
+   */
+  showResult?: boolean;
 }
 
 const DANGER = /(suspend|reject|revoke|discard|block|void|cancel|delete|escalate|exit)/i;
@@ -79,6 +86,8 @@ export function ActionForm({
   collapsed = true,
   label: labelText,
   primary,
+  doneText = 'Done.',
+  showResult = true,
 }: Props) {
   const qc = useQueryClient();
   const formId = useId();
@@ -277,9 +286,16 @@ export function ActionForm({
         </div>
       )}
       {result !== undefined && (
-        <div className="success" role="status">
-          <strong>Done.</strong>
-          {result !== null && <Value value={result} />}
+        <div className="success action-result" role="status">
+          <Icon name="checkCircle" />
+          <div>
+            <strong>{doneText}</strong>
+            {showResult && result !== null && (
+              <div className="action-result-body">
+                <Value value={result} />
+              </div>
+            )}
+          </div>
         </div>
       )}
       <div className="form-actions">
