@@ -21,7 +21,7 @@ void main() {
     expect(find.byType(BrandLoader), findsNothing);
     expect(find.text('Merkato Ekub'), findsOneWidget);
     expect(find.text('Office Ekub'), findsOneWidget);
-    expect(find.text('1,000.00 ETB'), findsNWidgets(2));
+    expect(find.text('1,000 birr'), findsNWidgets(2));
     expect(find.text('Active · 7 members'), findsNWidgets(2));
   });
 

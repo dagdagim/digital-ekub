@@ -4,14 +4,14 @@
  * they are in the privileged tool), the queue dashboard and the record layout.
  */
 :root {
-  --rail-bg: #142019;
-  --rail-line: #22302a;
-  --rail-ink: #c9d4cd;
-  --rail-muted: #84968b;
-  --rail-hover: #1d2b24;
-  --rail-active-bg: #233a2f;
+  --rail-bg: #16181d;
+  --rail-line: #2b2e36;
+  --rail-ink: #c8ccd4;
+  --rail-muted: #949aa7;
+  --rail-hover: #24272e;
+  --rail-active-bg: #2d3038;
   --rail-active-ink: #ffffff;
-  --rail-indicator: #7fcca6;
+  --rail-indicator: #ffc72c;
 }
 .rail .wordmark .tag,
 .topbar .wordmark .tag {
@@ -61,18 +61,17 @@
   border-color: var(--line-strong);
   text-decoration: none;
 }
-.tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: transparent;
+.tile.attention {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: var(--sun-ink);
+  --ink-2: rgb(22 24 29 / 0.84);
+  --ink-3: rgb(22 24 29 / 0.74);
+  --warn: rgb(22 24 29 / 0.84);
 }
-.tile.attention::before {
-  background: var(--warn);
-}
-.tile.error::before {
-  background: var(--bad);
+.tile.error {
+  background: var(--bad-soft);
+  border-color: var(--bad-soft);
 }
 .tile-title {
   font-size: var(--text-sm);
@@ -80,8 +79,9 @@
   color: var(--ink-2);
 }
 .tile-value {
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: 750;
+  font-stretch: var(--wide);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -105,6 +105,22 @@
 }
 .tile.error .tile-state {
   color: var(--bad);
+}
+
+/* What waits in each queue, under the counts. */
+.next-up {
+  margin-bottom: var(--s-6);
+}
+.next-up header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+}
+.next-up h2 {
+  margin: 0;
+  font-size: 1.0625rem;
 }
 
 /* ------------------------------------------------------------------ lists and records */
@@ -160,11 +176,8 @@
   padding: 2px;
 }
 .detail-actions h2 {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-weight: 700;
   margin: var(--s-2) 0 0;
 }
 .detail-actions > button {
@@ -185,6 +198,7 @@
 
 /* ------------------------------------------------------------------ sign-in */
 .staff-auth {
+  border-top: 10px solid var(--sun);
   min-height: 100vh;
   display: grid;
   place-items: center;

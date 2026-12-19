@@ -19,7 +19,10 @@ export const useCodeStyle = () => useContext(CodeStyleContext);
 
 /* ------------------------------------------------------------------------------ money & status */
 
-/** An amount: grouped, always two decimals, currency set smaller. Never through a float. */
+/**
+ * An amount, never through a float. Staff see two decimals and the currency code; customers read
+ * it the way they say it: "10,000 birr", with santim only when there are any.
+ */
 export function Money({
   value,
   size,
@@ -29,32 +32,37 @@ export function Money({
   size?: 'lg' | 'xl';
   className?: string;
 }) {
+  const words = useCodeStyle() === 'words';
   if (!value) return <span className="muted">—</span>;
   const { neg, whole, frac } = moneyParts(value.amount);
+  const currency = words && value.currency === 'ETB' ? 'birr' : value.currency;
   return (
     <span className={`money ${size ?? ''} ${neg ? 'neg' : ''} ${className ?? ''}`}>
       {neg && '−'}
       {whole}
-      <span className="frac">.{frac}</span> <span className="cur">{value.currency}</span>
+      {!(words && /^0+$/.test(frac)) && <span className="frac">.{frac}</span>}{' '}
+      <span className="cur">{currency}</span>
     </span>
   );
 }
 
-/** A status chip coloured by meaning (settled, due, failed, …). */
-export function StatusBadge({ value, style }: { value: string; style?: CodeStyle }) {
-  const ctx = useCodeStyle();
-  const mode = style ?? ctx;
-  const t = statusTone(value);
+/** A status in words and its colour. Staff also get the code itself on hover, as the API writes it. */
+export function StatusBadge({ value }: { value: string }) {
+  const codes = useCodeStyle() === 'codes';
   return (
-    <span className={`badge dot ${t ?? ''} ${mode === 'codes' ? 'code' : ''}`}>
-      {mode === 'words' ? humanizeCode(value) : value}
+    <span className={`badge dot ${statusTone(value) ?? ''}`} title={codes ? value : undefined}>
+      {humanizeCode(value)}
     </span>
   );
 }
 
-/** A code shown as words in the customer app and as itself in the staff portal. */
+/** A code in words; staff see the code itself on hover. */
 export function CodeText({ value }: { value: string }) {
-  return <>{useCodeStyle() === 'words' ? humanizeCode(value) : value}</>;
+  return useCodeStyle() === 'codes' ? (
+    <span title={value}>{humanizeCode(value)}</span>
+  ) : (
+    <>{humanizeCode(value)}</>
+  );
 }
 
 export function Avatar({ name, size }: { name: string; size?: 'lg' }) {

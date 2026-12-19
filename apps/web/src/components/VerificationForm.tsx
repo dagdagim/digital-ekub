@@ -1,20 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Icon, Notice } from '@digital-ekub/web-kit/ui';
+import { Notice } from '@digital-ekub/web-kit/ui';
 import { errorText, useCommand } from '@/lib/api';
-import { uploadFile, UPLOAD_TYPES, type UploadStep } from '@/lib/upload';
+import { FilePicker } from './FilePicker';
 
 /** The document rules of the API (kyc/domain/requirements.ts); the API checks them again. */
 export const LEVELS = {
   L1_BASIC: {
-    label: 'Basic (L1): organise private Ekubs',
+    label: 'Basic: join and organise private Ekubs',
     identity: ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'DRIVING_LICENSE'],
     numberRequired: false,
     selfie: false,
   },
   L2_VERIFIED: {
-    label: 'Verified (L2)',
+    label: 'Full: every kind of Ekub',
     identity: ['FAYDA_NATIONAL_ID', 'PASSPORT'],
     numberRequired: true,
     selfie: true,
@@ -28,57 +28,6 @@ const DOC_LABELS: Record<string, string> = {
   PASSPORT: 'Passport',
   DRIVING_LICENSE: 'Driving licence',
 };
-
-const STEP_TEXT: Record<UploadStep, string> = {
-  hashing: 'Preparing…',
-  uploading: 'Uploading…',
-  scanning: 'Checking the file…',
-  ready: 'Ready',
-};
-
-/** One file: uploads as soon as it is chosen, so the form only submits checked files. */
-function FilePicker({
-  id,
-  label,
-  onReady,
-}: {
-  id: string;
-  label: string;
-  onReady: (fileId: string | null) => void;
-}) {
-  const [state, setState] = useState<{ step?: UploadStep; error?: string }>({});
-  return (
-    <div className="field wide">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="file"
-        accept={UPLOAD_TYPES.join(',')}
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          onReady(null);
-          if (!file) return setState({});
-          try {
-            const f = await uploadFile(file, 'KYC_DOCUMENT', (step) => setState({ step }));
-            onReady(f.id);
-          } catch (err) {
-            setState({ error: errorText(err) });
-          }
-        }}
-      />
-      {state.step && (
-        <p className={`file-status ${state.step === 'ready' ? 'ready' : ''}`} role="status">
-          <Icon name={state.step === 'ready' ? 'checkCircle' : 'upload'} />
-          {STEP_TEXT[state.step]}
-        </p>
-      )}
-      {state.error && <span className="field-error">{state.error}</span>}
-      {!state.step && !state.error && (
-        <span className="hint">JPG, PNG or PDF. A clear photo of the whole document.</span>
-      )}
-    </div>
-  );
-}
 
 /** Submit identity documents for a verification level (docs/10 §4). */
 export function VerificationForm({ onDone }: { onDone?: () => void }) {
@@ -114,7 +63,7 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       }}
     >
       <div className="field">
-        <label htmlFor="kyc-level">Level</label>
+        <label htmlFor="kyc-level">Kind of check</label>
         <select
           id="kyc-level"
           value={level}

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { call } from '@digital-ekub/web-kit/client';
+import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { AppShell, type IconName, type NavGroup } from '@digital-ekub/web-kit/ui';
 import { allowed, operation } from '@/lib/operations';
 import { SECTIONS, type Section } from '@/lib/sections';
@@ -66,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <AppShell
       groups={groups}
       tag="Staff"
-      user={{ name: me?.email ?? 'Staff', detail: me?.roles.join(', ') || 'no roles' }}
+      user={{ name: me?.email ?? 'Staff', detail: me?.roles.map(humanizeCode).join(', ') || 'No roles' }}
       onSignOut={signOut}
     >
       {children}

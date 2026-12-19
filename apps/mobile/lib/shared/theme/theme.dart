@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Fonts: the platform's sans (Roboto on Android, SF on iOS) with Noto Sans Ethiopic for Amharic.
-/// The web's display face (Fraunces) is not bundled yet; titles use weight and size instead.
-const _fallback = ['Noto Sans Ethiopic', 'Nyala'];
+/// Type: Archivo, as on the web, with the wide cut for names and amounts. It has no Ethiopic
+/// letters, so Amharic falls back to the platform's Noto Sans Ethiopic.
+const sansFont = 'Archivo';
+const wideFont = 'Archivo Wide';
+const ethiopicFallback = ['Noto Sans Ethiopic', 'Nyala'];
 
 ThemeData buildTheme(Brightness brightness) {
   final c = brightness == Brightness.dark ? EkubColors.dark : EkubColors.light;
@@ -16,9 +18,9 @@ ThemeData buildTheme(Brightness brightness) {
     primaryContainer: c.accentSoft,
     onPrimaryContainer: c.accentText,
     secondary: c.gold,
-    onSecondary: c.surface,
+    onSecondary: EkubColors.sunInk,
     secondaryContainer: c.goldSoft,
-    onSecondaryContainer: c.gold,
+    onSecondaryContainer: c.goldText,
     tertiary: c.info,
     onTertiary: c.surface,
     error: c.bad,
@@ -42,37 +44,37 @@ ThemeData buildTheme(Brightness brightness) {
     inversePrimary: c.accentSoft,
   );
 
-  TextStyle t(double size, double height, FontWeight w, Color color, [double spacing = 0]) => TextStyle(
-    fontSize: size,
-    height: height / size,
-    fontWeight: w,
-    color: color,
-    letterSpacing: spacing,
-    fontFamilyFallback: _fallback,
-  );
+  TextStyle t(double size, double height, FontWeight w, Color color, {double spacing = 0, String family = sansFont}) =>
+      TextStyle(
+        fontFamily: family,
+        fontSize: size,
+        height: height / size,
+        fontWeight: w,
+        color: color,
+        letterSpacing: spacing,
+        fontFamilyFallback: ethiopicFallback,
+      );
 
   final ours = TextTheme(
-    displaySmall: t(36, 40, FontWeight.w600, c.ink, -0.6),
-    headlineMedium: t(28, 34, FontWeight.w600, c.ink, -0.4),
-    headlineSmall: t(22, 28, FontWeight.w600, c.ink, -0.2),
-    titleLarge: t(20, 26, FontWeight.w600, c.ink, -0.1),
-    titleMedium: t(16, 22, FontWeight.w600, c.ink),
-    titleSmall: t(14, 20, FontWeight.w600, c.ink),
+    displaySmall: t(36, 40, FontWeight.w800, c.ink, spacing: -0.7, family: wideFont),
+    headlineMedium: t(28, 33, FontWeight.w800, c.ink, spacing: -0.5, family: wideFont),
+    headlineSmall: t(22, 27, FontWeight.w800, c.ink, spacing: -0.3, family: wideFont),
+    titleLarge: t(20, 26, FontWeight.w700, c.ink, spacing: -0.2, family: wideFont),
+    titleMedium: t(18, 24, FontWeight.w700, c.ink),
+    titleSmall: t(15, 20, FontWeight.w600, c.ink),
     bodyLarge: t(16, 24, FontWeight.w400, c.ink),
-    bodyMedium: t(14, 20, FontWeight.w400, c.ink2),
-    bodySmall: t(12, 16, FontWeight.w400, c.ink3),
-    labelLarge: t(14, 20, FontWeight.w600, c.ink),
+    bodyMedium: t(15, 21, FontWeight.w400, c.ink2),
+    bodySmall: t(13, 18, FontWeight.w400, c.ink3),
+    labelLarge: t(15, 20, FontWeight.w600, c.ink),
     labelMedium: t(12, 16, FontWeight.w500, c.ink2),
-    labelSmall: t(11, 14, FontWeight.w600, c.ink3, 0.6),
+    labelSmall: t(12, 16, FontWeight.w500, c.ink3),
   );
-  // The platform's typography supplies the font family (Roboto, SF), so styles handed to
-  // component themes below render in it too.
   final typography = Typography.material2021(platform: defaultTargetPlatform);
   final text = (brightness == Brightness.dark ? typography.white : typography.black).merge(ours);
 
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
   final buttonText = text.labelLarge;
-  const buttonSize = Size(64, 48);
+  const buttonSize = Size(64, 52);
 
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(Radii.md),
@@ -98,7 +100,6 @@ ThemeData buildTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: text.titleLarge,
-      shape: Border(bottom: BorderSide(color: c.line)),
     ),
     cardTheme: CardThemeData(
       color: c.surface,
@@ -141,8 +142,8 @@ ThemeData buildTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: c.accent,
       foregroundColor: c.accentInk,
-      elevation: 1,
-      highlightElevation: 2,
+      elevation: 0,
+      highlightElevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -165,17 +166,17 @@ ThemeData buildTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: c.accentSoft,
+      indicatorColor: c.gold,
       elevation: 0,
-      height: 68,
+      height: 72,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => text.labelMedium?.copyWith(
-          color: s.contains(WidgetState.selected) ? c.accentText : c.ink3,
+          color: s.contains(WidgetState.selected) ? c.ink : c.ink3,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.accentText : c.ink3, size: 24),
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? EkubColors.sunInk : c.ink3, size: 24),
       ),
     ),
     tabBarTheme: TabBarThemeData(

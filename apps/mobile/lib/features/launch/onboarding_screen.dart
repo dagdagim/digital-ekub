@@ -233,7 +233,7 @@ mixin _Looping<T extends StatefulWidget> on State<T>, SingleTickerProviderStateM
 /// Members of the drawings, by the first letter of an Ethiopian name.
 const _initials = ['ሀ', 'መ', 'ሰ', 'ዮ', 'ት', 'ብ'];
 
-Color _tint(EkubColors c, int i) => [c.accentSoft, c.goldSoft, c.infoSoft, c.goodSoft, c.warnSoft, c.surface2][i % 6];
+Color _tint(BuildContext context, int i) => avatarTone(context, i).$1;
 
 class _Member extends StatelessWidget {
   const _Member(this.index, {this.size = 44, this.ring});
@@ -251,7 +251,7 @@ class _Member extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: _tint(c, index),
+        color: _tint(context, index),
         border: Border.all(color: ring ?? c.surface, width: ring == null ? 2 : 3),
         boxShadow: [BoxShadow(color: c.ink.withValues(alpha: 0.10), blurRadius: 10, offset: const Offset(0, 4))],
       ),
@@ -379,7 +379,7 @@ class _CoinStack extends StatelessWidget {
     final c = context.colors;
     return CustomPaint(
       size: Size(width, width * 0.9),
-      painter: _CoinStackPainter(coins: coins, face: c.goldSoft, edge: c.gold, mark: c.accent),
+      painter: _CoinStackPainter(coins: coins, face: c.gold, edge: const Color(0xFFD99B00), mark: EkubColors.sunInk),
     );
   }
 }
@@ -722,11 +722,11 @@ class _PotCoin extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: c.goldSoft,
-        border: Border.all(color: c.gold, width: 3),
+        color: c.gold,
+        border: Border.all(color: EkubColors.sunInk, width: 2),
         boxShadow: [BoxShadow(color: c.gold.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
       ),
-      child: BrandMark(size: size * 0.6),
+      child: BrandMark(size: size * 0.6, onSun: true),
     );
   }
 }

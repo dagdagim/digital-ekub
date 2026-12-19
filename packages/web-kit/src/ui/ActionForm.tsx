@@ -1,17 +1,20 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ApiError, call, newIdempotencyKey } from '../client/api';
 import { humanizeCode } from './format';
 import {
   anyFilled,
+  applyCopy,
   buildBody,
   fieldsOf,
   FormError,
+  initialAnswers,
   labelOf,
   prefillValues,
   type Field,
+  type FormCopy,
   type FormValues,
 } from './forms';
 import { Icon } from './Icon';
@@ -40,6 +43,12 @@ interface Props {
    * already shows the updated record, so people are not shown raw fields twice.
    */
   showResult?: boolean;
+  /** Wording, choices and starting answers for the fields. */
+  copy?: FormCopy;
+  /** Parts of the body the page already knows; sent with the form and never asked. */
+  given?: Record<string, unknown>;
+  /** Shows the API's response in the page's own way instead of as raw fields. */
+  renderResult?: (result: unknown) => ReactNode;
 }
 
 const DANGER = /(suspend|reject|revoke|discard|block|void|cancel|delete|escalate|exit)/i;
@@ -47,6 +56,7 @@ const DANGER = /(suspend|reject|revoke|discard|block|void|cancel|delete|escalate
 type Errors = Record<string, string>;
 
 function requiredText(f: Field): string {
+  if (f.optionLabels) return 'Choose one';
   return f.kind === 'select' ? `Choose ${f.label.toLowerCase()}` : `Enter ${f.label.toLowerCase()}`;
 }
 
@@ -88,13 +98,23 @@ export function ActionForm({
   primary,
   doneText = 'Done.',
   showResult = true,
+  copy,
+  given,
+  renderResult,
 }: Props) {
+  const words = useCodeStyle() === 'words';
   const qc = useQueryClient();
   const formId = useId();
-  const fields = useMemo(() => fieldsOf(op.body), [op.body]);
+  const fields = useMemo(
+    () => applyCopy(fieldsOf(op.body), { copy, given, plain: words }),
+    [op.body, copy, given, words],
+  );
   const missing = op.pathParams.filter((p) => !params[p]);
   const [open, setOpen] = useState(!collapsed);
-  const [values, setValues] = useState<FormValues>(() => prefillValues(fields, initial, prefill));
+  const [values, setValues] = useState<FormValues>(() => ({
+    ...initialAnswers(copy),
+    ...prefillValues(fields, initial, prefill),
+  }));
   const [pathValues, setPathValues] = useState<Record<string, string>>({});
   const [fieldErrors, setFieldErrors] = useState<Errors>({});
   const [error, setError] = useState<{ message: string; details?: ApiError['problem'] } | null>(null);
@@ -104,7 +124,6 @@ export function ActionForm({
   const form = useRef<HTMLFormElement>(null);
   const label = labelText ?? actionLabel(op);
   const danger = DANGER.test(op.path);
-  const words = useCodeStyle() === 'words';
 
   const clearError = (name: string) =>
     setFieldErrors((s) => {
@@ -149,7 +168,7 @@ export function ActionForm({
     }
     let body: Record<string, unknown> | undefined;
     try {
-      body = op.body ? buildBody(fields, values) : undefined;
+      body = op.body ? { ...buildBody(fields, values), ...given } : undefined;
     } catch (err) {
       if (err instanceof FormError) {
         const one = { [err.field]: err.message };
@@ -210,7 +229,9 @@ export function ActionForm({
       <div className="action-head">
         <h3 id={`${formId}-title`}>{label}</h3>
       </div>
-      {op.description && <p className="action-desc">{op.description}</p>}
+      {(copy?.intro ?? (words ? null : op.description)) && (
+        <p className="action-desc">{copy?.intro ?? op.description}</p>
+      )}
       <div className="flags">
         {op.stepUp && (
           <span className="badge warn">
@@ -264,6 +285,7 @@ export function ActionForm({
           set={set}
           blur={blur}
           errors={fieldErrors}
+          editing={words && op.method === 'PATCH'}
         />
       </div>
       {error && (
@@ -290,11 +312,14 @@ export function ActionForm({
           <Icon name="checkCircle" />
           <div>
             <strong>{doneText}</strong>
-            {showResult && result !== null && (
-              <div className="action-result-body">
-                <Value value={result} />
-              </div>
-            )}
+            {renderResult
+              ? renderResult(result)
+              : showResult &&
+                result !== null && (
+                  <div className="action-result-body">
+                    <Value value={result} />
+                  </div>
+                )}
           </div>
         </div>
       )}
@@ -304,7 +329,7 @@ export function ActionForm({
           className={`${danger ? 'danger' : 'primary'} ${busy ? 'busy' : ''}`}
           disabled={busy}
         >
-          {busy ? 'Working…' : label}
+          {busy ? 'Working…' : (copy?.submit ?? label)}
         </button>
         {collapsed && (
           <button type="button" className="ghost" onClick={() => setOpen(false)}>
@@ -323,6 +348,7 @@ function FieldList({
   set,
   blur,
   errors,
+  editing,
 }: {
   idBase: string;
   fields: Field[];
@@ -330,6 +356,8 @@ function FieldList({
   set: (name: string, v: string | boolean) => void;
   blur: (f: Field) => void;
   errors: Errors;
+  /** Changing a record: every field has its current value, so "optional" would say nothing. */
+  editing: boolean;
 }) {
   const words = useCodeStyle() === 'words';
   return (
@@ -340,7 +368,7 @@ function FieldList({
             <fieldset key={f.name}>
               <legend>
                 {f.label}
-                {!f.required && <span className="optional"> · optional</span>}
+                {!f.required && !editing && <span className="optional"> · optional</span>}
               </legend>
               {f.description && <p className="hint">{f.description}</p>}
               <div className="form-fields">
@@ -351,6 +379,7 @@ function FieldList({
                   set={set}
                   blur={blur}
                   errors={errors}
+                  editing={editing}
                 />
               </div>
             </fieldset>
@@ -409,7 +438,7 @@ function FieldList({
                 <option value="">{f.required ? 'Choose…' : '—'}</option>
                 {f.options?.map((o) => (
                   <option key={o} value={o}>
-                    {words ? humanizeCode(o) : o}
+                    {f.optionLabels?.[o] ?? (words ? humanizeCode(o) : o)}
                   </option>
                 ))}
               </select>
@@ -443,6 +472,7 @@ function FieldList({
             input = (
               <input
                 {...common}
+                type={f.schema.format === 'date' ? 'date' : undefined}
                 inputMode={f.kind === 'number' ? 'decimal' : undefined}
                 className={f.kind === 'number' ? 'num' : undefined}
                 value={typeof v === 'string' ? v : ''}
@@ -455,7 +485,7 @@ function FieldList({
           <div key={f.name} className={`field ${wide ? 'wide' : ''}`}>
             <div className="field-label">
               <label htmlFor={id}>{f.label}</label>
-              {!f.required && <span className="optional">Optional</span>}
+              {!f.required && !editing && <span className="optional">Optional</span>}
             </div>
             {input}
             {hint}

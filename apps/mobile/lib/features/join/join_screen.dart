@@ -142,7 +142,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
                 Expanded(
                   child: StatTile(
                     label: l.payoutPerRound,
-                    value: MoneyText(p.payoutPerRound, size: MoneySize.lg, color: c.accentText),
+                    value: MoneyText(p.payoutPerRound, size: MoneySize.lg, color: EkubColors.sunInk),
                     highlight: true,
                   ),
                 ),

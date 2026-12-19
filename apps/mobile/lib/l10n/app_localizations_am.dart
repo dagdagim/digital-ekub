@@ -184,6 +184,27 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
+  String get payNow => 'ይክፈሉ';
+
+  @override
+  String get nothingToPay => 'አሁን የሚከፈል ነገር የለም';
+
+  @override
+  String trackNow(String number, String total) {
+    return 'ዙር $number ከ$total';
+  }
+
+  @override
+  String trackRounds(String total) {
+    return '$total ዙሮች';
+  }
+
+  @override
+  String trackMine(String number) {
+    return 'የእርስዎ ተራ ዙር $number ነው';
+  }
+
+  @override
   String get payoutPerRound => 'በየዙሩ የሚከፈለው';
 
   @override

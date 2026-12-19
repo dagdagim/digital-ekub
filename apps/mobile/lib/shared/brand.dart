@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'theme/tokens.dart';
 
 /// The mark, drawn on a 64-unit grid (docs/brand/logo-mark.svg): six members on a ring, the
-/// gold one whose turn it is, the hand from the pot to them, and the pot in the middle.
+/// yellow one whose turn it is, the hand from the pot to them, and the pot in the middle.
 ///
 /// [turn] is fractional so the turn can travel: 0 is the first member, 1 the second and so on.
 /// [build] (0..1) draws the ring in, member by member, for the splash.
@@ -79,26 +79,26 @@ class BrandMarkPainter extends CustomPainter {
 
 /// The mark at rest, in the theme's colours.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 28, this.onDark = false});
+  const BrandMark({super.key, this.size = 28, this.onSun = false});
 
   final double size;
 
-  /// White ring on the brand green (splash, launcher-like places).
-  final bool onDark;
+  /// On a yellow surface the turn is white, as on the app icon.
+  final bool onSun;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final ring = onDark ? const Color(0xFFE7F1EB) : c.accent;
+    final ring = onSun ? EkubColors.sunInk : c.ink;
     return Semantics(
       label: 'Digital Ekub',
       child: CustomPaint(
         size: Size.square(size),
         painter: BrandMarkPainter(
           ring: ring,
-          gold: onDark ? const Color(0xFFE6B65E) : c.gold,
+          gold: onSun ? Colors.white : c.gold,
           coin: ring,
-          rim: onDark ? const Color(0xFF1C5A43) : c.surface,
+          rim: onSun ? c.gold : c.surface,
         ),
       ),
     );
@@ -163,9 +163,9 @@ class _BrandLoaderState extends State<BrandLoader> with SingleTickerProviderStat
                   child: CustomPaint(
                     size: Size.square(s),
                     painter: BrandMarkPainter(
-                      ring: c.accent,
+                      ring: c.ink,
                       gold: c.gold,
-                      coin: c.accent,
+                      coin: c.ink,
                       rim: c.surface,
                       turn: (v * 6).floorToDouble(),
                       showCoin: false,
@@ -205,7 +205,7 @@ class _Coin extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: c.surface,
-        border: Border.all(color: c.accent, width: size * 0.12),
+        border: Border.all(color: c.ink, width: size * 0.12),
         boxShadow: [
           BoxShadow(color: c.ink.withValues(alpha: 0.18), blurRadius: size * 0.25, offset: Offset(0, size * 0.15)),
         ],
@@ -215,7 +215,7 @@ class _Coin extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: c.accent.withValues(alpha: 0.45), width: size * 0.06),
+            border: Border.all(color: c.ink.withValues(alpha: 0.45), width: size * 0.06),
           ),
         ),
       ),

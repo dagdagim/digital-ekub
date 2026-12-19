@@ -32,7 +32,7 @@ class PayoutAccountsScreen extends ConsumerWidget {
                       ListRow(
                         leading: LeadIcon(
                           a.isDefault ? Icons.star_outline : Icons.account_balance_outlined,
-                          tone: a.isDefault ? (context.colors.gold, context.colors.goldSoft) : null,
+                          tone: a.isDefault ? (context.colors.goldText, context.colors.goldSoft) : null,
                         ),
                         title: Text('${a.providerCode} · ${a.accountIdentifierMasked}'),
                         subtitle: Text(

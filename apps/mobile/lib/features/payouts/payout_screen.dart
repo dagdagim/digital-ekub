@@ -33,7 +33,7 @@ class PayoutScreen extends ConsumerWidget {
                 children: [
                   StatTile(
                     label: l.totalDue,
-                    value: MoneyText(p.amount, size: MoneySize.xl, color: context.colors.accentText),
+                    value: MoneyText(p.amount, size: MoneySize.xl, color: EkubColors.sunInk),
                     note: p.recipient.displayName,
                     highlight: true,
                   ),

@@ -13,7 +13,8 @@ import {
   Value,
   type EmptyProps,
 } from '@digital-ekub/web-kit/ui';
-import { labelOf } from '@digital-ekub/web-kit/forms';
+import { labelOf, type FormCopy } from '@digital-ekub/web-kit/forms';
+import { FORM_COPY } from '@/lib/form-copy';
 import { op } from '@/lib/operations';
 
 export {
@@ -150,7 +151,10 @@ export function Action({
   primary,
   onDone,
   doneText,
-  showResult,
+  showResult = false,
+  given,
+  copy,
+  renderResult,
 }: {
   opKey: string;
   params?: Record<string, string>;
@@ -162,6 +166,10 @@ export function Action({
   onDone?: (result: unknown) => void;
   doneText?: string;
   showResult?: boolean;
+  given?: Record<string, unknown>;
+  /** Wording for this one place, over the shared wording in lib/form-copy.ts. */
+  copy?: FormCopy;
+  renderResult?: (result: unknown) => ReactNode;
 }) {
   return (
     <ActionForm
@@ -175,6 +183,13 @@ export function Action({
       onDone={onDone}
       doneText={doneText}
       showResult={showResult}
+      given={given}
+      copy={copy ? mergeCopy(FORM_COPY[opKey], copy) : FORM_COPY[opKey]}
+      renderResult={renderResult}
     />
   );
+}
+
+function mergeCopy(base: FormCopy | undefined, over: FormCopy): FormCopy {
+  return { ...base, ...over, fields: { ...base?.fields, ...over.fields } };
 }

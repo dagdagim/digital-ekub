@@ -58,6 +58,7 @@ export const SECTIONS: Section[] = [
     kind: 'list',
     read: `GET ${A}/users`,
     detail: `GET ${A}/users/{id}`,
+    heading: (r) => str(r.displayName) || str(r.phoneMasked) || null,
     columns: ['displayName', 'phoneMasked', 'emailMasked', 'kind', 'status', 'kycLevel', 'createdAt'],
   },
   {
@@ -91,6 +92,7 @@ export const SECTIONS: Section[] = [
     kind: 'list',
     read: `GET ${A}/groups`,
     detail: `GET ${A}/groups/{id}`,
+    heading: (r) => str(r.name) || null,
     columns: [
       'referenceCode',
       'name',
@@ -112,6 +114,7 @@ export const SECTIONS: Section[] = [
     kind: 'list',
     read: `GET ${A}/disputes`,
     detail: `GET ${A}/disputes/{id}`,
+    heading: (r) => [str(r.referenceCode), humanizeCode(str(r.category))].filter(Boolean).join(' · ') || null,
     columns: [
       'referenceCode',
       'category',

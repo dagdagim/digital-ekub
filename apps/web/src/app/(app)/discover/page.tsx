@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { ApiError } from '@digital-ekub/web-kit/client';
-import { Async, EmptyState, Icon, PageHead, Rows } from '@/components/ui';
+import { formatDay, frequencyText } from '@/components/ekub';
+import { Async, EmptyState, Icon, Money, PageHead } from '@/components/ui';
 import { useApi } from '@/lib/api';
 
 /** Public Ekubs open to join (only when public Ekub is enabled, docs/17 D-03). */
@@ -37,19 +38,29 @@ export default function Discover() {
           }}
         >
           {(d) => (
-            <Rows
-              rows={d.data}
-              columns={[
-                'name',
-                'organizer',
-                'contribution',
-                'frequency',
-                'availableSlots',
-                'startDate',
-                'verificationStatus',
-              ]}
-              href={(r) => `/discover/${r.id}`}
-            />
+            <div className="ekub-cards">
+              {d.data.map((g) => (
+                <Link key={g.id} href={`/discover/${g.id}`} className="ekub-card">
+                  <span className="ekub-card-top">
+                    <span className="ekub-card-name">
+                      <strong>{g.name}</strong>
+                      <span>
+                        By {g.organizer.displayName} · starts {formatDay(g.startDate)}
+                      </span>
+                    </span>
+                    <span className="ekub-card-pot">
+                      <Money value={g.payoutPerRound} size="lg" />
+                      <span>
+                        <Money value={g.contribution} /> {frequencyText(g.frequency).toLowerCase()}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="places">
+                    <strong>{g.availableSlots}</strong> of {g.maxMembers} places left
+                  </span>
+                </Link>
+              ))}
+            </div>
           )}
         </Async>
       )}

@@ -25,33 +25,61 @@ class EkubScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 5,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(group.value?.name ?? ''),
-          bottom: TabBar(
-            isScrollable: true,
-            tabs: [
-              Tab(text: l.rounds),
-              Tab(text: l.payments),
-              Tab(text: l.members),
-              Tab(text: l.announcements),
-              Tab(text: l.rules),
-            ],
-          ),
-        ),
-        body: Column(
-          children: [
-            const OfflineBanner(),
-            AsyncBody(value: group, onRetry: () => ref.invalidate(ekubProvider(id)), data: (g) => _Header(g)),
-            Expanded(
-              child: TabBarView(
-                children: [_Rounds(id), _Payments(id), _Members(id), _Announcements(id), _Rules(group)],
+        appBar: AppBar(title: Text(group.value?.name ?? '')),
+        // The pot scrolls away; the tabs stay, so long lists get the whole screen.
+        body: NestedScrollView(
+          headerSliverBuilder: (context, _) => [
+            const SliverToBoxAdapter(child: OfflineBanner()),
+            SliverToBoxAdapter(
+              child: AsyncBody(value: group, onRetry: () => ref.invalidate(ekubProvider(id)), data: (g) => _Header(g)),
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PinnedTabs(
+                color: context.colors.canvas,
+                tabs: TabBar(
+                  isScrollable: true,
+                  tabs: [
+                    Tab(text: l.rounds),
+                    Tab(text: l.payments),
+                    Tab(text: l.members),
+                    Tab(text: l.announcements),
+                    Tab(text: l.rules),
+                  ],
+                ),
               ),
             ),
           ],
+          body: TabBarView(children: [_Rounds(id), _Payments(id), _Members(id), _Announcements(id), _Rules(group)]),
         ),
       ),
     );
   }
+}
+
+class _PinnedTabs extends SliverPersistentHeaderDelegate {
+  const _PinnedTabs({required this.tabs, required this.color});
+
+  final TabBar tabs;
+  final Color color;
+
+  @override
+  double get minExtent => tabs.preferredSize.height;
+  @override
+  double get maxExtent => tabs.preferredSize.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Material(color: color, child: tabs);
+
+  @override
+  bool shouldRebuild(_PinnedTabs old) => old.tabs != tabs || old.color != color;
+}
+
+/// Where an Ekub stands, from its rounds: how many are paid out and which one is in progress.
+({int done, int? current}) _progress(List<RoundResponse> rounds) {
+  final done = rounds.where((r) => r.status == 'COMPLETED').length;
+  final open = rounds.where((r) => !const {'SCHEDULED', 'COMPLETED', 'CANCELLED'}.contains(r.status)).firstOrNull;
+  return (done: done, current: open?.roundNumber.toInt());
 }
 
 class _Header extends ConsumerWidget {
@@ -64,11 +92,15 @@ class _Header extends ConsumerWidget {
     final l = context.l10n;
     final actions = g.allowedActions.toSet();
     final position = g.myMembership?.position;
-    final c = context.colors;
     final t = Theme.of(context).textTheme;
-    return Container(
-      color: c.surface,
-      padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s4),
+    const ink = EkubColors.sunInk;
+    final rounds = ref.watch(roundsProvider(g.id)).value ?? const <RoundResponse>[];
+    final total = rounds.isNotEmpty ? rounds.length : g.rules.numberOfRounds.toInt();
+    final (:done, :current) = _progress(rounds);
+    final where = current == null ? l.trackRounds('$total') : l.trackNow('$current', '$total');
+    final mine = position == null ? null : l.trackMine('$position');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.s4, Space.s1, Space.s4, Space.s3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -82,33 +114,31 @@ class _Header extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Space.s3),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: StatTile(
-                  label: l.payoutPerRound,
-                  value: MoneyText(g.payoutPerRound, size: MoneySize.lg, color: c.accentText),
-                  highlight: true,
+          SunPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.payoutPerRound, style: t.titleSmall?.copyWith(color: ink)),
+                const SizedBox(height: Space.s1),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: MoneyText(g.payoutPerRound, size: MoneySize.xl, color: ink),
                 ),
-              ),
-              if (position != null) ...[
-                const SizedBox(width: Space.s2),
-                Expanded(
-                  flex: 2,
-                  child: StatTile(
-                    label: l.myPosition,
-                    value: Text(
-                      '#$position',
-                      style: t.headlineSmall?.copyWith(
-                        color: c.gold,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+                if (total > 0) ...[
+                  const SizedBox(height: Space.s4),
+                  RoundTrack(
+                    total: total,
+                    done: done,
+                    current: current,
+                    mine: position?.toInt(),
+                    label: [where, ?mine].join('. '),
                   ),
-                ),
+                  const SizedBox(height: Space.s2),
+                  Text([where, ?mine].join(' · '), style: t.bodySmall?.copyWith(color: ink)),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: Space.s3),
           Wrap(
@@ -300,6 +330,7 @@ class _Rounds extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final locale = Localizations.localeOf(context).languageCode;
+    final current = _progress(ref.watch(roundsProvider(id)).value ?? const []).current;
     return _Tab(
       child: AsyncBody(
         value: ref.watch(roundsProvider(id)),
@@ -313,8 +344,21 @@ class _Rounds extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c.sunken, borderRadius: BorderRadius.circular(Radii.md)),
-                  child: Text('${r.roundNumber}', style: Theme.of(context).textTheme.titleSmall),
+                  decoration: BoxDecoration(
+                    color: r.status == 'COMPLETED'
+                        ? c.ink
+                        : r.roundNumber.toInt() == current
+                        ? c.gold
+                        : c.sunken,
+                    borderRadius: BorderRadius.circular(Radii.md),
+                  ),
+                  child: r.status == 'COMPLETED'
+                      ? Icon(Icons.check, size: 20, color: c.canvas)
+                      : Text(
+                          '${r.roundNumber}',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(color: r.roundNumber.toInt() == current ? EkubColors.sunInk : null),
+                        ),
                 ),
                 title: Text(l.roundNumber('${r.roundNumber}')),
                 subtitle: Text(
@@ -328,7 +372,7 @@ class _Rounds extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     MoneyText(r.collected, size: MoneySize.sm),
-                    Text('/ ${formatMoney(r.expectedPool)}', style: Theme.of(context).textTheme.bodySmall),
+                    Text('/ ${formatMoney(r.expectedPool, locale)}', style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -471,6 +515,7 @@ class _Rules extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     final r = group.value?.rules;
     if (r == null) return const SizedBox.shrink();
     return _Tab(
@@ -479,7 +524,7 @@ class _Rules extends StatelessWidget {
         divided: false,
         children: [
           Facts([
-            (l.amountDue, formatMoney(r.contribution)),
+            (l.amountDue, formatMoney(r.contribution, locale)),
             (l.ruleFrequency, humanize(r.frequency)),
             (l.ruleMaxMembers, '${r.maxMembers}'),
             (l.rounds, '${r.numberOfRounds}'),

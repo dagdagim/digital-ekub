@@ -3,12 +3,13 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/brand.dart';
+import '../../shared/theme/tokens.dart';
 
-const _green = Color(0xFF1C5A43);
-const _mint = Color(0xFFE7F1EB);
-const _gold = Color(0xFFE6B65E);
+// The app icon's colours: ink on the daisy yellow, the turn in white. The same in both themes.
+const _sun = Color(0xFFFFC72C);
+const _ink = EkubColors.sunInk;
 
-/// The start-up splash, continuing from the native one (the same mark, size and green): the
+/// The start-up splash, continuing from the native one (the same mark, size and yellow): the
 /// ring tips back in perspective, the turn goes once round the members, the pot rises, the name
 /// comes in, and the whole thing lifts away to show the app.
 class LaunchSplash extends StatefulWidget {
@@ -65,7 +66,7 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
               child: Opacity(
                 opacity: 1 - out,
                 child: ColoredBox(
-                  color: _green,
+                  color: _sun,
                   child: Transform.scale(
                     scale: 1 + out * 0.08,
                     child: Center(
@@ -84,10 +85,10 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                               child: CustomPaint(
                                 size: const Size.square(mark),
                                 painter: BrandMarkPainter(
-                                  ring: _mint,
-                                  gold: _gold,
-                                  coin: _mint,
-                                  rim: _green,
+                                  ring: _ink,
+                                  gold: Colors.white,
+                                  coin: _ink,
+                                  rim: _sun,
                                   turn: turn,
                                   showCoin: tilt < 0.02,
                                 ),
@@ -113,21 +114,14 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                                   children: [
                                     Text(
                                       'Digital Ekub',
-                                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                        color: const Color(0xFFF2F4F0),
-                                        fontSize: 30,
-                                        letterSpacing: -0.6,
-                                        decoration: TextDecoration.none,
-                                      ),
+                                      style: Theme.of(context).textTheme.headlineMedium
+                                          ?.copyWith(color: _ink, fontSize: 30, decoration: TextDecoration.none),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       'ዲጂታል ዕቁብ',
-                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                        color: const Color(0xFFA9C9B8),
-                                        fontSize: 15,
-                                        decoration: TextDecoration.none,
-                                      ),
+                                      style: Theme.of(context).textTheme.titleSmall
+                                          ?.copyWith(color: _ink, fontSize: 15, decoration: TextDecoration.none),
                                     ),
                                   ],
                                 ),
@@ -159,9 +153,9 @@ class _SplashCoin extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: _mint,
-      border: Border.all(color: _gold, width: 3),
-      boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 14, offset: Offset(0, 8))],
+      color: Colors.white,
+      border: Border.all(color: _ink, width: 3),
+      boxShadow: const [BoxShadow(color: Color(0x3316181D), blurRadius: 14, offset: Offset(0, 8))],
     ),
     alignment: Alignment.center,
     child: Container(
@@ -169,7 +163,7 @@ class _SplashCoin extends StatelessWidget {
       height: size * 0.52,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: _green.withValues(alpha: 0.5), width: 2),
+        border: Border.all(color: _ink.withValues(alpha: 0.5), width: 2),
       ),
     ),
   );

@@ -48,6 +48,17 @@ export function sumMoney(
   return { amount: `${neg ? '-' : ''}${abs / 100n}.${String(abs % 100n).padStart(2, '0')}`, currency };
 }
 
+/** An amount times a whole number ("2500.00" × 4 members), in integer cents. */
+export function timesMoney(
+  m: { amount: string; currency: string },
+  times: number,
+): { amount: string; currency: string } {
+  const one = sumMoney([m], m.currency)!;
+  const cents = BigInt(one.amount.replace('.', '')) * BigInt(Math.max(0, Math.trunc(times)));
+  const s = (cents < 0n ? -cents : cents).toString().padStart(3, '0');
+  return { amount: `${cents < 0n ? '-' : ''}${s.slice(0, -2)}.${s.slice(-2)}`, currency: m.currency };
+}
+
 /**
  * `PENDING_CONFIRMATION` → `Pending confirmation`. Anything that is not a code is returned as is,
  * and so are acronyms and identifiers (`CBE`, `ETB`, `AB12CD`): only values with an underscore,

@@ -43,10 +43,12 @@ void main() {
 
   test('money is formatted from the decimal string without floating point', () {
     String f(String amount) => formatMoney(MoneyResponse(amount: amount, currency: 'ETB'));
-    expect(f('1500'), '1,500.00 ETB');
-    expect(f('1234567.5'), '1,234,567.50 ETB');
-    expect(f('0.10'), '0.10 ETB');
-    expect(f('-25.00'), '-25.00 ETB');
-    expect(f('9007199254740993.01'), '9,007,199,254,740,993.01 ETB');
+    expect(f('1500'), '1,500 birr');
+    expect(f('1234567.5'), '1,234,567.50 birr');
+    expect(f('0.10'), '0.10 birr');
+    expect(f('-25.00'), '-25 birr');
+    expect(f('9007199254740993.01'), '9,007,199,254,740,993.01 birr');
+    expect(formatMoney(const MoneyResponse(amount: '1500.00', currency: 'ETB'), 'am'), '1,500 ብር');
+    expect(formatMoney(const MoneyResponse(amount: '1500.00', currency: 'USD')), '1,500 USD');
   });
 }

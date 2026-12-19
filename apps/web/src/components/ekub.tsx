@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { humanizeCode } from '@digital-ekub/web-kit/format';
-import { Icon, Money, StatusBadge, Value } from '@digital-ekub/web-kit/ui';
-import type { Data } from '@/lib/api';
+import { humanizeCode, timesMoney } from '@digital-ekub/web-kit/format';
+import { Icon, Money, Value } from '@digital-ekub/web-kit/ui';
+import { useApi, type Data } from '@/lib/api';
+import { RoundTrack } from './track';
 
 type Ekub = Data<'/api/v1/ekubs'>['data'][number];
 type Obligation = Data<'/api/v1/contributions'>['data'][number];
@@ -44,55 +45,81 @@ const FREQUENCY: Record<string, string> = {
 };
 export const frequencyText = (f: string) => FREQUENCY[f] ?? humanizeCode(f);
 
-/** One Ekub in a list: name, state, how full it is and what a round costs. */
-export function EkubRow({ g }: { g: Ekub }) {
-  const role = g.myMembership?.role;
+/** Started, but its first round is still ahead. */
+export const isAhead = (g: { status: string; startDate: string }, now = Date.now()) =>
+  g.status === 'ACTIVE' &&
+  g.startDate.slice(0, 10) > new Date(now + 3 * 3_600_000).toISOString().slice(0, 10);
+
+/** One line on where this Ekub is, and what it waits for. */
+export function ekubLine(g: Ekub, currentRound: number | null): string {
+  switch (g.status) {
+    case 'DRAFT':
+      return 'A draft only you can see';
+    case 'PENDING_REVIEW':
+      return 'Being reviewed before people can join';
+    case 'RECRUITING': {
+      const left = Math.max(g.maxMembers - g.memberCount, 0);
+      return left === 0 ? 'Full, ready to start' : `${left} ${left === 1 ? 'place' : 'places'} left to fill`;
+    }
+    case 'READY':
+      return `Starts ${formatDay(g.startDate)}`;
+    case 'ACTIVE':
+      if (!currentRound && isAhead(g)) return `First round ${formatDay(g.startDate)}`;
+      return currentRound ? `Round ${currentRound} of ${g.maxMembers}` : 'Running';
+    default:
+      return humanizeCode(g.status);
+  }
+}
+
+/** Over or stopped: shown quietly, without a round line. */
+const ENDED = ['CANCELLED', 'CLOSED', 'COMPLETED', 'TERMINATED'];
+
+/** One Ekub: what it is called, the pot, what you pay, and the round line with your turn on it. */
+export function EkubCard({ g }: { g: Ekub }) {
+  // The list does not say which round is running; only a running Ekub needs the extra request.
+  const detail = useApi('/api/v1/ekubs/{id}', { params: { id: g.id } }, { enabled: g.status === 'ACTIVE' });
+  const current = detail.data?.progress?.currentRound ?? null;
+  const done = detail.data?.progress?.roundsCompleted ?? 0;
+  const mine = g.myMembership?.position ?? null;
+  const ended = ENDED.includes(g.status);
   return (
-    <Link href={`/ekubs/${g.id}`} className="list-row ekub-row">
-      <span className="lead-icon accent">
-        <Icon name="circle" />
-      </span>
-      <span className="list-main">
-        <span className="list-title">{g.name}</span>
-        <span className="list-meta">
-          <StatusBadge value={g.status} />
-          <span>{frequencyText(g.frequency)}</span>
-          {role && role !== 'MEMBER' && <span>{humanizeCode(role)}</span>}
+    <Link href={`/ekubs/${g.id}`} className={`ekub-card ${ended ? 'ended' : ''}`}>
+      <span className="ekub-card-top">
+        <span className="ekub-card-name">
+          <strong>{g.name}</strong>
+          <span>
+            {ekubLine(g, current)}
+            {g.myMembership?.role === 'ORGANIZER' && ' · you organise it'}
+          </span>
+        </span>
+        <span className="ekub-card-pot">
+          <Money value={timesMoney(g.contribution, g.maxMembers)} size="lg" />
+          <span>
+            <Money value={g.contribution} /> {frequencyText(g.frequency).toLowerCase()}
+          </span>
         </span>
       </span>
-      <span className="ekub-members">
-        <span>
-          {g.memberCount} of {g.maxMembers} members
-        </span>
-        <progress className="meter" value={g.memberCount} max={Math.max(g.maxMembers, 1)}>
-          {g.memberCount} of {g.maxMembers}
-        </progress>
-      </span>
-      <span className="list-end">
-        <span className="ekub-amount">
-          <Money value={g.contribution} />
-          <small>per round</small>
-        </span>
-        <Icon name="chevronRight" className="chev" />
-      </span>
+      {!ended && <RoundTrack total={g.maxMembers} current={current} done={done} mine={mine} />}
     </Link>
   );
 }
 
 /** One payment owed: which Ekub and round, when, how much. */
 export function ObligationRow({ o }: { o: Obligation }) {
-  const late = o.status === 'OVERDUE' || o.isLate;
+  const late = o.status === 'OVERDUE' || (o.isLate && !o.settledAt);
   return (
     <Link href={`/contributions/${o.id}`} className="list-row">
-      <span className={`lead-icon ${late ? 'bad' : o.status === 'DUE' ? 'warn' : ''}`}>
-        <Icon name={late ? 'alert' : 'calendar'} />
+      <span className={`lead-icon ${late ? 'bad' : o.status === 'SETTLED' ? 'good' : ''}`}>
+        <Icon name={late ? 'alert' : o.status === 'SETTLED' ? 'check' : 'calendar'} />
       </span>
       <span className="list-main">
         <span className="list-title">{o.group.name}</span>
         <span className="list-meta">
           <span>Round {o.roundNumber}</span>
           <span className={late ? 'late' : undefined}>
-            {late ? 'Was due' : 'Due'} {formatDue(o.dueAt)}
+            {o.settledAt
+              ? `Paid ${formatDue(o.settledAt)}`
+              : `${late ? 'Was due' : 'Due'} ${formatDue(o.dueAt)}`}
           </span>
         </span>
       </span>
@@ -103,6 +130,30 @@ export function ObligationRow({ o }: { o: Obligation }) {
     </Link>
   );
 }
+
+/** How a payment was proved. */
+export const EVIDENCE: Record<string, string> = {
+  PROVIDER_VERIFIED: 'Confirmed by the payment provider',
+  PARTNER_VERIFIED: 'Confirmed by the partner bank',
+  MUTUAL_ATTESTATION: 'Confirmed by both sides',
+};
+
+/** Rule codes as sentences a member would say. */
+const PAYOUT_ORDER: Record<string, string> = {
+  PREDETERMINED_ROTATION: 'Fixed before the start, in the order people joined',
+  ORGANIZER_MANAGED: 'Set by the organizer; every member confirms it',
+  MEMBER_AGREED: 'Agreed between the members; everyone confirms it',
+};
+const COLLECTOR: Record<string, string> = {
+  RECIPIENT_DIRECT: 'The member whose turn it is collects directly',
+  ORGANIZER: 'The organizer collects and hands over the pot',
+  PLATFORM: 'Collected through Digital Ekub',
+};
+const KYC_LEVEL: Record<string, string> = {
+  L0_PHONE: 'A confirmed phone number',
+  L1_BASIC: 'A checked ID (basic)',
+  L2_VERIFIED: 'A checked ID (full)',
+};
 
 /** The agreement members accept, as words. */
 export function Agreement({ rules }: { rules: Rules }) {
@@ -159,26 +210,26 @@ export function RulesSummary({
             <dt>Payment deadline</dt>
             <dd>
               {deadline.offsetDays ?? 0} day{deadline.offsetDays === 1 ? '' : 's'} into each round, by{' '}
-              {deadline.localTime} · {rules.gracePeriodHours} h grace
+              {deadline.localTime} · late after {rules.gracePeriodHours} more hours
             </dd>
           </div>
         )}
         <div className="field">
           <dt>Payout order</dt>
-          <dd>{humanizeCode(rules.payoutAllocationMethod)}</dd>
+          <dd>{PAYOUT_ORDER[rules.payoutAllocationMethod] ?? humanizeCode(rules.payoutAllocationMethod)}</dd>
         </div>
         <div className="field">
           <dt>Who collects</dt>
-          <dd>{humanizeCode(rules.contributionCollector)}</dd>
+          <dd>{COLLECTOR[rules.contributionCollector] ?? humanizeCode(rules.contributionCollector)}</dd>
         </div>
         <div className="field">
           <dt>Late fee</dt>
           <dd>{lateFee?.type === 'NONE' || !lateFee?.type ? 'None' : humanizeCode(lateFee.type)}</dd>
         </div>
         <div className="field">
-          <dt>Members must be</dt>
+          <dt>Members need</dt>
           <dd>
-            Verified at {humanizeCode(rules.minKycLevel)}
+            {KYC_LEVEL[rules.minKycLevel] ?? humanizeCode(rules.minKycLevel)}
             {rules.requiresJoinApproval ? ' · organizer approves each request' : ''}
           </dd>
         </div>

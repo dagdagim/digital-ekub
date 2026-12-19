@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { cellText, formatMoney, humanizeCode, initials, moneyParts, sumMoney, tone } from '../src/ui/format';
+import {
+  cellText,
+  formatMoney,
+  humanizeCode,
+  initials,
+  moneyParts,
+  sumMoney,
+  timesMoney,
+  tone,
+} from '../src/ui/format';
 
 describe('money', () => {
   it('always shows two decimals and groups thousands', () => {
@@ -7,6 +16,15 @@ describe('money', () => {
     expect(moneyParts('0007.125')).toEqual({ neg: false, whole: '7', frac: '125' });
     expect(formatMoney({ amount: '1234567.5', currency: 'ETB' })).toBe('1,234,567.50 ETB');
     expect(formatMoney({ amount: '-10.25', currency: 'ETB' })).toBe('-10.25 ETB');
+  });
+
+  it('multiplies by a number of members exactly', () => {
+    const m = (amount: string) => ({ amount, currency: 'ETB' });
+    expect(timesMoney(m('2500.00'), 4)).toEqual(m('10000.00'));
+    expect(timesMoney(m('0.10'), 3)).toEqual(m('0.30'));
+    expect(timesMoney(m('9007199254740993.01'), 2)).toEqual(m('18014398509481986.02'));
+    expect(timesMoney(m('-1.05'), 2)).toEqual(m('-2.10'));
+    expect(timesMoney(m('5.00'), 0)).toEqual(m('0.00'));
   });
 
   it('sums decimal strings exactly, without floats', () => {

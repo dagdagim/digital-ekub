@@ -419,6 +419,36 @@ abstract class AppLocalizations {
   /// **'Round {number}'**
   String roundNumber(String number);
 
+  /// No description provided for @payNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get payNow;
+
+  /// No description provided for @nothingToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay right now'**
+  String get nothingToPay;
+
+  /// No description provided for @trackNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} of {total}'**
+  String trackNow(String number, String total);
+
+  /// No description provided for @trackRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} rounds'**
+  String trackRounds(String total);
+
+  /// No description provided for @trackMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn is round {number}'**
+  String trackMine(String number);
+
   /// No description provided for @payoutPerRound.
   ///
   /// In en, this message translates to:

@@ -185,6 +185,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get payNow => 'Pay';
+
+  @override
+  String get nothingToPay => 'Nothing to pay right now';
+
+  @override
+  String trackNow(String number, String total) {
+    return 'Round $number of $total';
+  }
+
+  @override
+  String trackRounds(String total) {
+    return '$total rounds';
+  }
+
+  @override
+  String trackMine(String number) {
+    return 'Your turn is round $number';
+  }
+
+  @override
   String get payoutPerRound => 'Payout per round';
 
   @override

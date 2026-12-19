@@ -2,79 +2,69 @@
 
 import { useState } from 'react';
 import { ObligationRow } from '@/components/ekub';
-import { Async, Card, PageHead } from '@/components/ui';
+import { Async, Card, Money, PageHead, Segmented } from '@/components/ui';
+import { sumMoney } from '@digital-ekub/web-kit/format';
 import { useApi } from '@/lib/api';
 
-const STATUSES = [
-  'DUE',
-  'OVERDUE',
-  'SCHEDULED',
-  'PROCESSING',
-  'SETTLED',
-  'DEFAULTED',
-  'WAIVED',
-  'CANCELLED',
-] as const;
-type Status = (typeof STATUSES)[number];
-
-const LABEL: Record<Status, string> = {
-  DUE: 'Due',
-  OVERDUE: 'Overdue',
-  SCHEDULED: 'Scheduled',
-  PROCESSING: 'Processing',
-  SETTLED: 'Paid',
-  DEFAULTED: 'Defaulted',
-  WAIVED: 'Waived',
-  CANCELLED: 'Cancelled',
+type View = 'open' | 'next' | 'paid';
+const STATUSES: Record<View, string[]> = {
+  open: ['DUE', 'OVERDUE', 'PROCESSING', 'DEFAULTED'],
+  next: ['SCHEDULED'],
+  paid: ['SETTLED', 'WAIVED', 'CANCELLED'],
+};
+const EMPTY: Record<View, { title: string; body: string }> = {
+  open: { title: 'Nothing to pay now', body: 'We remind you before the next round starts.' },
+  next: { title: 'No payments coming up', body: 'They appear when one of your Ekubs starts.' },
+  paid: { title: 'No payments yet', body: 'Every round you pay is kept here with its receipt.' },
 };
 
-export default function Contributions() {
-  const [status, setStatus] = useState<Status | ''>('');
-  const q = useApi('/api/v1/contributions', { query: { limit: 50, status: status || undefined } });
+/** Everything the customer owes or has paid, across all their Ekubs. */
+export default function Payments() {
+  const [view, setView] = useState<View>('open');
+  const q = useApi('/api/v1/contributions', { query: { limit: 100 } });
+  const open = (q.data?.data ?? []).filter((o) => STATUSES.open.includes(o.status));
+  const total = open.length > 1 ? sumMoney(open.map((o) => o.totalDue)) : null;
   return (
-    <>
-      <PageHead title="Contributions" sub="Everything you owe or have paid, across your Ekubs." />
+    <div className="narrow-page">
+      <PageHead title="Payments" />
       <div className="toolbar">
-        <div className="field inline-field">
-          <div className="field-label">
-            <label htmlFor="contrib-status">Status</label>
-          </div>
-          <select
-            id="contrib-status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as Status | '')}
-          >
-            <option value="">All statuses</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {LABEL[s]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Segmented
+          label="Show"
+          value={view}
+          onChange={setView}
+          options={[
+            { key: 'open', label: 'To pay' },
+            { key: 'next', label: 'Coming up' },
+            { key: 'paid', label: 'Paid' },
+          ]}
+        />
+        {view === 'open' && total && (
+          <span className="toolbar-sum">
+            <Money value={total} /> in all
+          </span>
+        )}
       </div>
       <Card>
         <Async
           q={q}
           lines={5}
-          empty={(d) => d.data.length === 0}
-          emptyState={{
-            icon: 'coins',
-            title: status ? `No ${LABEL[status].toLowerCase()} contributions` : 'No contributions yet',
-            body: 'Contributions appear when a round of one of your Ekubs opens.',
-          }}
+          empty={(d) => !d.data.some((o) => STATUSES[view].includes(o.status))}
+          emptyState={{ icon: 'coins', ...EMPTY[view] }}
         >
           {(d) => (
             <ul className="list">
-              {d.data.map((o) => (
-                <li key={o.id}>
-                  <ObligationRow o={o} />
-                </li>
-              ))}
+              {d.data
+                .filter((o) => STATUSES[view].includes(o.status))
+                .sort((a, b) => (view === 'paid' ? -1 : 1) * a.dueAt.localeCompare(b.dueAt))
+                .map((o) => (
+                  <li key={o.id}>
+                    <ObligationRow o={o} />
+                  </li>
+                ))}
             </ul>
           )}
         </Async>
       </Card>
-    </>
+    </div>
   );
 }

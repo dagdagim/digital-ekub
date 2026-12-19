@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Action, EmptyState, Notice, PageHead } from '@/components/ui';
+import { EkubForm } from '@/components/EkubForm';
+import { EmptyState, PageHead } from '@/components/ui';
 import { useMe } from '@/components/Providers';
 
 /** Organizers create a draft Ekub; it is reviewed before members can join (docs/06). */
@@ -27,24 +28,9 @@ export default function NewEkub() {
     );
   }
   return (
-    <div className="narrow-form">
-      <PageHead
-        title="Create an Ekub"
-        back={{ href: '/ekubs', label: 'My Ekubs' }}
-        sub="It starts as a draft that only you can see. Invite members, then submit it for review."
-      />
-      <Notice tone="plain" title="Rules are fixed once members join">
-        You can edit the draft freely. After members accept the agreement, any change needs their consent.
-      </Notice>
-      <Action
-        opKey="POST /api/v1/ekubs"
-        label="Create draft"
-        collapsed={false}
-        onDone={(r) => {
-          const id = (r as { id?: string } | null)?.id;
-          if (id) router.push(`/ekubs/${id}`);
-        }}
-      />
-    </div>
+    <>
+      <PageHead title="Create an Ekub" back={{ href: '/ekubs', label: 'My Ekubs' }} />
+      <EkubForm submitLabel="Create draft" onDone={(id) => router.push(`/ekubs/${id}`)} />
+    </>
   );
 }

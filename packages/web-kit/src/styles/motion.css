@@ -69,7 +69,7 @@
   overflow: visible;
 }
 .bl-plate .seg {
-  stroke: var(--accent);
+  stroke: var(--ink);
   animation: bl-turn var(--bl-cycle) step-end infinite;
 }
 .bl-plate .seg-1 {
@@ -111,9 +111,9 @@
   border-radius: 50%;
   background: var(--surface);
   box-shadow:
-    inset 0 0 0 calc(var(--bl-size) * 0.03) var(--accent),
+    inset 0 0 0 calc(var(--bl-size) * 0.03) var(--ink),
     inset 0 0 0 calc(var(--bl-size) * 0.055) var(--surface),
-    inset 0 0 0 calc(var(--bl-size) * 0.07) color-mix(in srgb, var(--accent) 45%, transparent),
+    inset 0 0 0 calc(var(--bl-size) * 0.07) color-mix(in srgb, var(--ink) 45%, transparent),
     0 calc(var(--bl-size) * 0.04) calc(var(--bl-size) * 0.06) color-mix(in srgb, var(--ink) 18%, transparent);
   animation: bl-flip calc(var(--bl-cycle) * 0.8) linear infinite;
 }
@@ -125,7 +125,7 @@
     stroke: var(--gold);
   }
   16.667% {
-    stroke: var(--accent);
+    stroke: var(--ink);
   }
 }
 @keyframes bl-hand {
@@ -171,14 +171,14 @@
 .content {
   overflow-x: clip;
 }
-@keyframes rise-3d {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: perspective(1000px) rotateX(5deg) translateY(12px);
+    transform: translateY(8px);
   }
 }
 .content-inner > * {
-  animation: rise-3d 460ms var(--ease) backwards;
+  animation: rise 320ms var(--ease) backwards;
   transform-origin: 50% 0;
 }
 .content-inner > :nth-child(2) {
@@ -195,7 +195,7 @@
 }
 .auth-card,
 .modal {
-  animation: rise-3d 520ms var(--ease) backwards;
+  animation: rise 320ms var(--ease) backwards;
 }
 
 /* ------------------------------------------------------------------ things you can open lift */
@@ -210,20 +210,7 @@ a.stat,
 }
 a.stat:hover,
 .tile:hover {
-  transform: perspective(800px) translateZ(8px) rotateX(2deg);
   box-shadow: var(--shadow-2);
-}
-a.list-row:hover .lead-icon,
-a.list-row:hover .avatar {
-  transform: perspective(300px) rotateY(-14deg) scale(1.04);
-}
-.lead-icon,
-.avatar {
-  transition: transform 260ms var(--ease);
-}
-button.primary:not(:disabled):active,
-.button.primary:active {
-  transform: perspective(400px) translateZ(-6px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -239,11 +226,5 @@ button.primary:not(:disabled):active,
   }
   .bl-plate .seg-0 {
     stroke: var(--gold);
-  }
-  a.stat:hover,
-  .tile:hover,
-  a.list-row:hover .lead-icon,
-  a.list-row:hover .avatar {
-    transform: none;
   }
 }

@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { EkubRow } from '@/components/ekub';
-import { Async, Card, Icon, PageHead, Segmented } from '@/components/ui';
+import { EkubCard } from '@/components/ekub';
+import { Async, Icon, PageHead, Segmented } from '@/components/ui';
 import { useMe } from '@/components/Providers';
 import { useApi } from '@/lib/api';
 
@@ -17,7 +17,6 @@ export default function Ekubs() {
     <>
       <PageHead
         title="My Ekubs"
-        sub="Every Ekub you belong to or organise."
         actions={
           me.capabilities.canOrganize ? (
             <Link href="/ekubs/new" className="button primary">
@@ -41,41 +40,32 @@ export default function Ekubs() {
             { key: 'ORGANIZER', label: 'Organising' },
           ]}
         />
-        {q.data && (
-          <span className="muted num">
-            {q.data.data.length} Ekub{q.data.data.length === 1 ? '' : 's'}
-          </span>
-        )}
       </div>
-      <Card>
-        <Async
-          q={q}
-          lines={4}
-          empty={(d) => d.data.length === 0}
-          emptyState={{
-            icon: 'circle',
-            title: role ? 'No Ekubs in this view' : 'You are not in an Ekub yet',
-            body: role
-              ? 'Try another filter.'
-              : 'Join with an invitation code from an organizer, or browse public Ekubs.',
-            action: !role && (
-              <Link href="/invitations" className="button primary small">
-                Join with a code
-              </Link>
-            ),
-          }}
-        >
-          {(d) => (
-            <ul className="list">
-              {d.data.map((g) => (
-                <li key={g.id}>
-                  <EkubRow g={g} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Async>
-      </Card>
+      <Async
+        q={q}
+        lines={4}
+        empty={(d) => d.data.length === 0}
+        emptyState={{
+          icon: 'circle',
+          title: role ? 'No Ekubs in this view' : 'You are not in an Ekub yet',
+          body: role
+            ? 'Try another filter.'
+            : 'Join with an invitation code from an organizer, or browse public Ekubs.',
+          action: !role && (
+            <Link href="/invitations" className="button primary small">
+              Join with a code
+            </Link>
+          ),
+        }}
+      >
+        {(d) => (
+          <div className="ekub-cards">
+            {d.data.map((g) => (
+              <EkubCard key={g.id} g={g} />
+            ))}
+          </div>
+        )}
+      </Async>
     </>
   );
 }

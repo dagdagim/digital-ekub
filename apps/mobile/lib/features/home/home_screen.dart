@@ -40,8 +40,7 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           children: [
             const OfflineBanner(),
-            _Obligations(title: l.overdue, status: 'OVERDUE'),
-            _Obligations(title: l.dueNow, status: 'DUE'),
+            const _Now(),
             const _ToConfirm(),
             Section(
               title: l.myEkubs,
@@ -74,23 +73,92 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _Obligations extends ConsumerWidget {
-  const _Obligations({required this.title, required this.status});
-
-  final String title;
-  final String status;
+/// What to pay now: the most urgent contribution large, with its button; the rest as rows.
+class _Now extends ConsumerWidget {
+  const _Now();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(contributionsByStatusProvider(status));
-    // A section with nothing in it is left out, not shown empty.
-    if (value.value?.data.isEmpty ?? false) return const SizedBox.shrink();
-    return Section(
-      title: title,
-      child: AsyncBody(
-        value: value,
-        onRetry: () => ref.invalidate(contributionsByStatusProvider(status)),
-        data: (p) => Panel(children: [for (final o in p.data) ObligationTile(o)]),
+    final l = context.l10n;
+    final overdue = ref.watch(contributionsByStatusProvider('OVERDUE'));
+    final due = ref.watch(contributionsByStatusProvider('DUE'));
+    final failed = overdue.hasError && !overdue.hasValue ? overdue : due;
+    if (!overdue.hasValue || !due.hasValue) {
+      return AsyncBody(
+        value: failed,
+        onRetry: () => ref.invalidate(contributionsByStatusProvider),
+        data: (_) => const SizedBox.shrink(),
+      );
+    }
+    final late = overdue.value!.data, now = due.value!.data;
+    if (late.isEmpty && now.isEmpty) {
+      // Someone without an Ekub has nothing to be up to date with; the list below says what to do.
+      if (ref.watch(myEkubsProvider).value?.data.isEmpty ?? true) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, 0),
+        child: NoticeBox(text: l.nothingToPay, tone: NoticeTone.good),
+      );
+    }
+    final first = late.isNotEmpty ? late.first : now.first;
+    final restLate = late.where((o) => o.id != first.id).toList();
+    final restNow = now.where((o) => o.id != first.id).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, 0), child: _NowCard(first)),
+        for (final (title, rows) in [(l.overdue, restLate), (l.dueNow, restNow)])
+          if (rows.isNotEmpty)
+            Section(
+              title: title,
+              child: Panel(children: [for (final o in rows) ObligationTile(o)]),
+            ),
+      ],
+    );
+  }
+}
+
+class _NowCard extends StatelessWidget {
+  const _NowCard(this.o);
+
+  final ObligationResponse o;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    const ink = EkubColors.sunInk;
+    final overdue = o.status == 'OVERDUE';
+    return SunPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              '${overdue ? l.overdue : l.dueNow} · ${l.roundNumber('${o.roundNumber}')}',
+              style: t.titleSmall?.copyWith(color: ink),
+            ),
+          ),
+          const SizedBox(height: Space.s2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: MoneyText(o.totalDue, size: MoneySize.xl, color: ink),
+          ),
+          const SizedBox(height: Space.s1),
+          Text(
+            '${o.group.name}\n${l.dueAt}: ${formatDate(o.dueAt, locale)}',
+            style: t.bodyMedium?.copyWith(color: ink),
+          ),
+          const SizedBox(height: Space.s5),
+          FilledButton(
+            key: const Key('home.pay'),
+            style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white),
+            onPressed: () => context.push('/contributions/${o.id}'),
+            child: Text(l.payNow),
+          ),
+        ],
       ),
     );
   }
@@ -113,7 +181,10 @@ class ObligationTile extends StatelessWidget {
         tone: overdue ? (c.bad, c.badSoft) : (c.warn, c.warnSoft),
       ),
       title: Text('${o.group.name} · ${l.roundNumber('${o.roundNumber}')}'),
-      subtitle: Text('${l.dueAt}: ${formatDate(o.dueAt, locale)} · ${humanize(o.status)}'),
+      subtitle: Text(
+        // "Due: 21 Dec" already says a contribution is due; other states are named.
+        ['${l.dueAt}: ${formatDate(o.dueAt, locale)}', if (o.status != 'DUE') humanize(o.status)].join(' · '),
+      ),
       trailing: MoneyText(o.totalDue, color: overdue ? c.bad : null),
       onTap: () => context.push('/contributions/${o.id}'),
     );
@@ -159,7 +230,7 @@ class _ToConfirm extends ConsumerWidget {
                     const SizedBox(height: Space.s2),
                     Facts([
                       (l.recipient, r.payer),
-                      (l.totalDue, formatMoney(r.amount)),
+                      (l.totalDue, formatMoney(r.amount, locale)),
                       (l.paidAt, formatDate(r.paidAt, locale)),
                       if (r.method != null) (l.methodLabel, humanize(r.method!)),
                       if (r.externalReference != null) (l.referenceLabel, r.externalReference!),
@@ -216,9 +287,8 @@ class EkubTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final (fg, bg) = context.colors.tone(g.status);
     return ListRow(
-      leading: LeadIcon(Icons.donut_large_outlined, tone: g.status == 'ACTIVE' ? null : (fg, bg)),
+      leading: Avatar(g.name, size: 44, square: true),
       title: Text(g.name),
       subtitle: Text('${humanize(g.status)} · ${l.membersCount(g.memberCount)}'),
       trailing: MoneyText(g.contribution),

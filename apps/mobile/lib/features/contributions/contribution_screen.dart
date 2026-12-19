@@ -128,8 +128,9 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
           ),
           const SizedBox(height: Space.s4),
           Facts([
-            (l.amountDue, formatMoney(o.amountDue)),
-            if (o.lateFeeDue.amount != '0' && o.lateFeeDue.amount != '0.00') (l.lateFee, formatMoney(o.lateFeeDue)),
+            (l.amountDue, formatMoney(o.amountDue, locale)),
+            if (o.lateFeeDue.amount != '0' && o.lateFeeDue.amount != '0.00')
+              (l.lateFee, formatMoney(o.lateFeeDue, locale)),
             (l.graceEndsAt, formatDateTime(o.graceEndsAt, locale)),
             if (o.settlement != null) (l.paidAt, formatDate(o.settlement!.paidAt, locale)),
             if (o.settlement != null) (l.statusLabel, humanize(o.settlement!.status)),
@@ -235,6 +236,7 @@ class _Receipt extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     return Section(
       title: l.receipt,
       child: AsyncBody(
@@ -243,7 +245,7 @@ class _Receipt extends ConsumerWidget {
         data: (r) => Facts([
           (l.receiptNumber, r.receiptNumber),
           (l.paidAt, r.paidAtEthiopian),
-          (l.totalDue, formatMoney(r.amount)),
+          (l.totalDue, formatMoney(r.amount, locale)),
           (l.recipient, r.payer),
           if (r.method != null) (l.methodLabel, humanize(r.method!)),
           if (r.paymentReference != null) (l.referenceLabel, r.paymentReference!),

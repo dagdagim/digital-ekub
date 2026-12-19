@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: 'Run your Ekub with the people you trust: agreed rules, recorded payments, one pot in turn.',
 };
 
-const CANVAS = { light: '#f5f3ee', dark: '#111412' };
+const CANVAS = { light: '#f1f2f4', dark: '#121317' };
 
 /** The browser bar matches the chosen theme (light unless the customer picked otherwise). */
 export async function generateViewport(): Promise<Viewport> {

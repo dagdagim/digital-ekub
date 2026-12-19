@@ -22,7 +22,7 @@ import {
 } from '@digital-ekub/web-kit/ui';
 import { useMe } from './Providers';
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
 /** Page responses are `{ data, page }`; a few endpoints return a bare array or `{ items }`. */
 export function rowsOf(res: unknown): Row[] {
@@ -106,16 +106,18 @@ function Filters({
             <span>{labelOf(q.name)}</span>
             {s.enum ? (
               <select value={v} onChange={(e) => set(e.target.value)}>
-                <option value="">any</option>
+                <option value="">Any</option>
                 {s.enum.map((o) => (
-                  <option key={String(o)}>{String(o)}</option>
+                  <option key={String(o)} value={String(o)}>
+                    {humanizeCode(String(o))}
+                  </option>
                 ))}
               </select>
             ) : s.type === 'boolean' ? (
               <select value={v} onChange={(e) => set(e.target.value)}>
-                <option value="">any</option>
-                <option value="true">yes</option>
-                <option value="false">no</option>
+                <option value="">Any</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
               </select>
             ) : (
               <input
@@ -328,7 +330,7 @@ function ListRow({
   );
 }
 
-function columnsFor(section: Section, rows: Row[]): string[] {
+export function columnsFor(section: Section, rows: Row[]): string[] {
   const present = new Set(rows.flatMap((r) => Object.keys(r)));
   const preferred = (section.columns ?? []).filter((c) => present.has(c));
   if (preferred.length >= 3) return preferred;

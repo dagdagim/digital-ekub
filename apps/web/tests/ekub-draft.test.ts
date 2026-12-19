@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addisDate,
+  agreementText,
+  apiErrors,
+  check,
+  emptyDraft,
+  fromGroup,
+  outlook,
+  toAmount,
+  toBody,
+  type Draft,
+} from '@/lib/ekub-draft';
+
+const NOW = Date.parse('2026-12-19T22:30:00Z'); // already the 20th in Addis Ababa
+
+const filled = (over: Partial<Draft> = {}): Draft => {
+  const d = { ...emptyDraft(NOW), name: 'Merkato Traders', amount: '2,500', members: '12', ...over };
+  return { ...d, agreement: over.agreement ?? agreementText(d) };
+};
+
+describe('the create form', () => {
+  it('counts days in Addis Ababa', () => {
+    expect(addisDate(0, NOW)).toBe('2026-12-20');
+    expect(addisDate(1, NOW)).toBe('2026-12-21');
+  });
+
+  it('reads amounts the way people type them', () => {
+    expect(toAmount('2,500')).toBe('2500.00');
+    expect(toAmount(' 10 000.5 ')).toBe('10000.50');
+    expect(toAmount('0075')).toBe('75.00');
+    for (const bad of ['', '-5', '1.234', '2500 birr']) expect(toAmount(bad)).toBeNull();
+  });
+
+  it('shows what the answers add up to', () => {
+    expect(outlook(filled({ startDate: '2027-01-04', payWithinDays: '2' }))).toEqual({
+      pot: { amount: '30000.00', currency: 'ETB' },
+      members: 12,
+      firstDeadline: '2027-01-06',
+      lastRound: '2027-03-22',
+    });
+    // The 31st becomes the last day of a shorter month, not the start of the next.
+    expect(outlook(filled({ frequency: 'MONTHLY', startDate: '2027-01-31', members: '2' })).lastRound).toBe(
+      '2027-02-28',
+    );
+    expect(outlook(emptyDraft(NOW)).pot).toBeNull();
+  });
+
+  it('writes the agreement from the answers, the fee included', () => {
+    const text = agreementText(filled({ lateFee: 'FIXED', lateFeeAmount: '1000' }));
+    expect(text).toContain('12 members');
+    expect(text).toContain('2,500 birr every week');
+    expect(text).toContain('A late payment costs 1,000 birr more.');
+    expect(agreementText(emptyDraft(NOW))).toBe('');
+  });
+
+  it('names every problem beside its field, and none when the form is complete', () => {
+    expect(check(filled(), NOW)).toEqual({});
+    expect(Object.keys(check(emptyDraft(NOW), NOW))).toEqual(['name', 'amount', 'members', 'agreement']);
+    expect(check(filled({ startDate: '2026-12-20' }), NOW)).toHaveProperty('startDate');
+    expect(check(filled({ frequency: 'DAILY', payWithinDays: '1' }), NOW)).toHaveProperty('payWithinDays');
+    expect(check(filled({ lateFee: 'BASIS_POINTS' }), NOW)).toHaveProperty('lateFeePercent');
+    expect(check(filled({ members: '1' }), NOW)).toHaveProperty('members');
+  });
+
+  it('sends rules the API accepts', () => {
+    const body = toBody(filled({ lateFee: 'BASIS_POINTS', lateFeePercent: '2.5' }));
+    expect(body.rules).toMatchObject({
+      contributionAmount: '2500.00',
+      maxMembers: 12,
+      deadline: { offsetDays: 2, localTime: '18:00' },
+      contributionCollector: 'RECIPIENT_DIRECT',
+      lateFee: { type: 'BASIS_POINTS', basisPoints: 250 },
+    });
+    // Money that goes through a provider is always collected by the platform.
+    expect(toBody(filled({ operatingMode: 'PROVIDER_COLLECTED' })).rules.contributionCollector).toBe(
+      'PLATFORM',
+    );
+  });
+
+  it('puts API errors on the answers they are about', () => {
+    expect(
+      apiErrors([
+        { field: 'rules.maxMembers', code: 'PLAN_LIMIT' },
+        { field: 'rules.contributionAmount', code: 'NEW_CODE', message: 'Too much' },
+        { field: 'somethingElse', code: 'REQUIRED' },
+      ]),
+    ).toEqual({ members: 'Your plan does not allow this many members', amount: 'Too much' });
+  });
+
+  it('opens an existing Ekub with its own answers', () => {
+    const d = filled({ lateFee: 'FIXED', lateFeeAmount: '50', description: 'Shop rent' });
+    const { rules, ...about } = toBody(d);
+    const { contributionAmount, ...rest } = rules;
+    const back = fromGroup({
+      ...about,
+      description: about.description ?? null,
+      rules: {
+        ...rest,
+        contribution: { amount: contributionAmount },
+        lateFee: { type: 'FIXED', amount: { amount: '50.00' } },
+        membershipRequirements: { minAge: 18 },
+      },
+    });
+    expect(toBody(back)).toEqual(toBody(d));
+  });
+});

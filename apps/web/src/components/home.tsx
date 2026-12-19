@@ -25,15 +25,10 @@ export function RoundDrawing() {
         <circle cx={at(0).x} cy={at(0).y} r={24} className="rd-halo" />
         <path d={`M${CX} ${CY}L${CX} ${CY - R + 30}`} className="rd-hand" />
       </g>
-      <g className="rd-pot">
-        <ellipse cx={CX} cy={CY + 12} rx={26} ry={9} className="rd-coin-edge" />
-        <rect x={CX - 26} y={CY - 2} width={52} height={14} className="rd-coin-edge" />
-        <ellipse cx={CX} cy={CY - 2} rx={26} ry={9} className="rd-coin-face" />
-        <ellipse cx={CX} cy={CY - 2} rx={17} ry={5.6} className="rd-coin-rim" />
-        <text x={CX} y={CY + 34} className="rd-pot-label">
-          pot
-        </text>
-      </g>
+      <circle cx={CX} cy={CY} r={27} className="rd-pot" />
+      <text x={CX} y={CY + 7} className="rd-pot-label">
+        ብር
+      </text>
       {MEMBERS.map((m, i) => {
         const p = at(i);
         return (
@@ -52,30 +47,23 @@ export function RoundDrawing() {
 /** The first thing someone sees before they are in any Ekub. */
 export function Welcome({ canOrganize }: { canOrganize: boolean }) {
   return (
-    <section className="welcome" aria-labelledby="welcome-title">
+    <section className="sun welcome" aria-labelledby="welcome-title">
       <div className="welcome-copy">
-        <h2 id="welcome-title">Start saving with people you trust</h2>
+        <h2 id="welcome-title">Find your circle</h2>
         <p>
-          In an Ekub everyone puts in the same amount each round, and one member takes the whole pot, in the
-          order you all agreed. Join a group you already know, or find a public one.
+          Everyone puts in the same amount each round, and each round one member takes the whole pot. Join
+          people you know with the code they sent you.
         </p>
         <div className="welcome-actions">
           <Link href="/invitations" className="button primary">
-            <Icon name="key" /> Join with a code
+            Join with a code
           </Link>
-          <Link href="/discover" className="button">
-            <Icon name="compass" /> Find a public Ekub
+          <Link href={canOrganize ? '/ekubs/new' : '/discover'} className="button ghost">
+            {canOrganize ? 'Start your own' : 'Find a public Ekub'}
           </Link>
-          {canOrganize && (
-            <Link href="/ekubs/new" className="button">
-              <Icon name="plus" /> Start one
-            </Link>
-          )}
         </div>
       </div>
-      <div className="welcome-art">
-        <RoundDrawing />
-      </div>
+      <RoundDrawing />
     </section>
   );
 }
@@ -88,47 +76,27 @@ export interface SetupStep {
   cta: string;
 }
 
-/** What is left before the first round: a short checklist that shrinks as it is done. */
-export function SetupSteps({
-  steps,
-  title = 'Before your first round',
-}: {
-  steps: SetupStep[];
-  title?: string;
-}) {
-  const done = steps.filter((s) => s.done).length;
+/** What is still missing before the first round. Finished steps leave the list. */
+export function SetupSteps({ steps, title }: { steps: SetupStep[]; title: string }) {
+  const left = steps.filter((s) => !s.done);
   return (
-    <section className="card setup" aria-labelledby="setup-title">
-      <div className="setup-head">
-        <div>
-          <h2 id="setup-title">{title}</h2>
-          <p>
-            {done} of {steps.length} done
-          </p>
-        </div>
-        <progress value={done} max={steps.length} aria-label="Setup progress" />
-      </div>
-      <ol className="setup-steps">
-        {steps.map((s, i) => (
-          <li key={s.title} className={s.done ? 'done' : undefined}>
-            <span className="step-mark" aria-hidden="true">
-              {s.done ? <Icon name="check" /> : i + 1}
-            </span>
-            <div className="step-text">
-              <strong>
-                {s.title}
-                {s.done && <span className="sr-only"> (done)</span>}
-              </strong>
-              <span>{s.body}</span>
-            </div>
-            {!s.done && (
-              <Link href={s.href} className="button small">
-                {s.cta}
-              </Link>
-            )}
+    <section className="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">{title}</h2>
+      <ul>
+        {left.map((s) => (
+          <li key={s.title}>
+            <Link href={s.href}>
+              <span className="setup-text">
+                <strong>{s.title}</strong>
+                <span>{s.body}</span>
+              </span>
+              <span className="setup-go">
+                {s.cta} <Icon name="arrowRight" />
+              </span>
+            </Link>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }

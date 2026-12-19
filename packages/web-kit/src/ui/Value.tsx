@@ -5,7 +5,7 @@ import { cellText, formatDate, humanizeCode, isIsoDate, isMoney, isUrl, tone } f
 import { createContext, useContext } from 'react';
 import { labelOf } from './forms';
 import { Icon } from './Icon';
-import { Money, StatusBadge, useCodeStyle } from './kit';
+import { CodeText, Money, StatusBadge, useCodeStyle } from './kit';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -65,13 +65,10 @@ export function Scalar({ name, value }: { name?: string; value: unknown }) {
     );
   }
   if (typeof value === 'boolean') {
-    if (codes === 'codes')
-      return <span className={`badge ${value ? 'info' : ''}`}>{value ? 'yes' : 'no'}</span>;
     return <span className={value ? '' : 'muted'}>{value ? 'Yes' : 'No'}</span>;
   }
   if (typeof value === 'number') return <span className="num">{value.toLocaleString('en')}</span>;
-  if (codes === 'words' && typeof value === 'string' && CODE.test(value))
-    return <span>{humanizeCode(value)}</span>;
+  if (typeof value === 'string' && CODE.test(value)) return <CodeText value={value} />;
   if (typeof value === 'string' && UUID.test(value))
     return (
       <span className="mono id" title={value}>
