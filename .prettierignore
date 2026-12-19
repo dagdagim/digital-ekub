@@ -13,3 +13,5 @@ apps/web/src/generated
 
 # Dart project: formatted with dart format
 apps/mobile/
+# Helm templates are Go templates, not YAML.
+infra/helm/*/templates/

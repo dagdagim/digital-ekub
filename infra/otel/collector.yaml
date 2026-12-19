@@ -1,0 +1,47 @@
+# OpenTelemetry Collector for the API, admin API and workers (docs/15). They send OTLP/HTTP to
+# :4318 (OTEL_EXPORTER_OTLP_ENDPOINT). Metrics are exposed for Prometheus to scrape on :8889; the
+# exporter puts service.name in the `job` label. Traces go on to the tracing backend.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  batch:
+    timeout: 5s
+  # Defence in depth: request bodies are never recorded, but query strings and client addresses
+  # can carry personal data (phone numbers in search, IPs), so they are dropped before export.
+  attributes/scrub:
+    actions:
+      - { key: url.query, action: delete }
+      - { key: http.target, action: delete }
+      - { key: client.address, action: delete }
+      - { key: http.client_ip, action: delete }
+      - { key: user_agent.original, action: delete }
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+  otlphttp/traces:
+    endpoint: ${env:TRACES_ENDPOINT}
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/scrub, batch]
+      exporters: [otlphttp/traces]

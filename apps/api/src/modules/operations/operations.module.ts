@@ -9,6 +9,7 @@ import { AlertsService } from './application/alerts.service';
 import { DeadLettersService } from './application/dead-letters.service';
 import { FireDrillService } from './application/fire-drill.service';
 import { OpsJobs } from './application/ops-jobs';
+import { OpsMetrics } from './application/ops-metrics';
 import { OpsMonitor } from './application/ops-monitor';
 
 const SERVICES = [AlertsService, DeadLettersService, OpsJobs, OpsMonitor, FireDrillService];
@@ -23,7 +24,8 @@ export class OperationsModule {
       global: true,
       imports: [DiscoveryModule],
       controllers: http && opts.admin ? [AdminOperationsController] : [],
-      providers: SERVICES,
+      // The monitor runs in the worker (ops queue), so its gauges are exported there.
+      providers: http ? SERVICES : [...SERVICES, OpsMetrics],
       exports: SERVICES,
     };
   }

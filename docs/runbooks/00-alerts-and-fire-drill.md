@@ -7,6 +7,9 @@
    the log pipeline's alert rule pages on it.
 3. If `ALERT_WEBHOOK_URL` is set, the same payload is POSTed there (Slack/Teams/PagerDuty bridge).
    A live alert is re-sent when its severity rises, or every hour while it stays `OPEN`.
+4. Independently of the API, Prometheus evaluates `infra/monitoring/alerts.yaml` on the exported
+   metrics: SLO burn (5xx, latency), the same ops rules (`ekub_ops_rule_active`), queue backlogs, and
+   **worker silence** (`EkubOpsMonitorStale`): the one failure the in-app path cannot report itself.
 
 Sources: the dead-letter hook (every queue), the ops monitor (every 5 min), dispute SLA breaches,
 and scheduled jobs that keep failing (`SCHEDULED_JOB_FAILING`).

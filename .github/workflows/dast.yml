@@ -1,0 +1,70 @@
+name: dast
+
+# ZAP against staging (docs/13 §6): the passive baseline of the customer web app and the admin
+# portal nightly, and an active scan of the API driven by the OpenAPI contract weekly. Targets
+# come from repository variables; nothing runs until they are set. Rule actions:
+# infra/security/zap/rules.tsv (FAIL entries break the run).
+on:
+  schedule:
+    - cron: '10 2 * * *' # baseline, nightly
+    - cron: '10 3 * * 0' # API active scan, Sundays
+  workflow_dispatch:
+    inputs:
+      api_scan:
+        description: Also run the active API scan
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: vars.STAGING_WEB_URL != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { name: web, url: '${{ vars.STAGING_WEB_URL }}' }
+          - { name: admin, url: '${{ vars.STAGING_ADMIN_URL }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZAP baseline (${{ matrix.target.name }})
+        if: matrix.target.url != ''
+        run: |
+          mkdir -p zap-out && cp infra/security/zap/rules.tsv zap-out/
+          chmod -R a+rwx zap-out
+          docker run --rm -v "$PWD/zap-out:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "${{ matrix.target.url }}" -c rules.tsv -I -j \
+            -r report.html -J report.json -m 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-baseline-${{ matrix.target.name }}
+          path: zap-out/report.*
+          retention-days: 30
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    if: vars.STAGING_API_URL != '' && (github.event.schedule == '10 3 * * 0' || inputs.api_scan)
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZAP API scan from the OpenAPI contract
+        run: |
+          mkdir -p zap-out && cp infra/security/zap/rules.tsv zap-out/
+          # Point the contract at staging so every operation is exercised there.
+          jq --arg url "${{ vars.STAGING_API_URL }}" '.servers = [{url: $url}]' \
+            packages/api-contracts/openapi/openapi.v1.json > zap-out/openapi.json
+          chmod -R a+rwx zap-out
+          docker run --rm -v "$PWD/zap-out:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py -t openapi.json -f openapi -c rules.tsv -I \
+            -r report.html -J report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-api
+          path: zap-out/report.*
+          retention-days: 30

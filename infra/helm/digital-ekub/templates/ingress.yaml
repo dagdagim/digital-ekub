@@ -1,0 +1,40 @@
+{{- $root := . -}}
+{{- range $name, $c := .Values.components }}
+{{- if and $c.enabled $c.ingress }}
+{{- $component := include "ekub.component" $name }}
+{{- $host := ternary $root.Values.ingress.hosts.admin (ternary $root.Values.ingress.hosts.api $root.Values.ingress.hosts.web (eq $name "api")) (eq $c.ingress "admin") }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "ekub.fullname" $root }}-{{ $component }}
+  labels: {{- include "ekub.labels" $root | nindent 4 }}
+  annotations:
+    {{- with $root.Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if eq $c.ingress "admin" }}
+    {{- if not $root.Values.ingress.adminAllowCidrs }}
+    {{- fail "ingress.adminAllowCidrs must list the networks allowed to reach the admin portal" }}
+    {{- end }}
+    nginx.ingress.kubernetes.io/whitelist-source-range: {{ join "," $root.Values.ingress.adminAllowCidrs | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ $root.Values.ingress.className }}
+  {{- if $root.Values.ingress.tls }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ include "ekub.fullname" $root }}-{{ $component }}-tls
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "ekub.fullname" $root }}-{{ $component }}
+                port: { name: http }
+{{- end }}
+{{- end }}

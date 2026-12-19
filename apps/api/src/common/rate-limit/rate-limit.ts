@@ -2,6 +2,8 @@ import { CanActivate, ExecutionContext, Inject, Injectable, SetMetadata } from '
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import Redis from 'ioredis';
+import type { AppConfig } from '../../config/config.schema';
+import { AppConfigService } from '../../config/config.service';
 import { AppError } from '../errors/app-error';
 import { PhoneNumber } from '../phone/phone-number';
 import { REDIS_CACHE } from '../redis/redis.module';
@@ -16,7 +18,11 @@ export interface RateLimitRule {
   limit: number;
   windowSeconds: number;
   by: RateLimitKey;
+  /** Numeric setting that overrides `limit` when the deployment sizes it (e.g. provider volume). */
+  limitSetting?: NumericSetting;
 }
+
+type NumericSetting = { [K in keyof AppConfig]: AppConfig[K] extends number ? K : never }[keyof AppConfig];
 
 const RATE_LIMIT_RULES = 'rateLimitRules';
 const SKIP_DEFAULT = 'rateLimitSkipDefault';
@@ -43,6 +49,7 @@ export class RateLimitGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     @Inject(REDIS_CACHE) private readonly redis: Redis,
+    private readonly config: AppConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -61,7 +68,8 @@ export class RateLimitGuard implements CanActivate {
         number,
         number,
       ];
-      if (count > rule.limit) {
+      const limit = rule.limitSetting ? this.config.get(rule.limitSetting) : rule.limit;
+      if (count > limit) {
         throw new AppError('RATE_LIMITED', undefined, { retryAfterSeconds: Math.max(ttl, 1) });
       }
     }

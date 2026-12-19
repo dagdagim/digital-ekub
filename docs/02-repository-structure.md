@@ -80,7 +80,8 @@ digital-ekub/
 │   │   ├── src/app/                  # App Router; route handlers act as BFF for httpOnly cookies
 │   │   ├── src/features/             # feature folders using generated hooks
 │   │   ├── src/lib/api/              # thin wrapper around generated client
-│   │   ├── tests/                    # Vitest + Playwright
+│   │   ├── tests/                    # Vitest
+│   │   ├── e2e/                      # Playwright: launch journey across web + admin (ADR 0008)
 │   │   ├── Dockerfile
 │   │   └── .env.example
 │   │
@@ -111,17 +112,23 @@ digital-ekub/
 │
 ├── infra/
 │   ├── docker/
-│   │   ├── docker-compose.yml        # postgres, redis, minio, mailpit-like sms sink, otel, api, worker
+│   │   ├── docker-compose.yml        # postgres, redis, S3 storage (RustFS), sms sink, otel, api, worker
 │   │   └── docker-compose.override.example.yml
-│   ├── helm/digital-ekub/            # chart: api, worker, web, admin, jobs, network policies
-│   ├── k8s/                          # environment overlays (staging, production)
-│   ├── terraform/                    # optional: cloud/object storage/DNS if cloud-hosted
+│   ├── helm/digital-ekub/            # chart: api, api-admin, worker, web, admin, migration job, network policies
+│   ├── k8s/                          # environment overlays (staging, production) — after D-09
+│   ├── terraform/                    # optional: cloud/object storage/DNS if cloud-hosted — after D-09
+│   ├── monitoring/                   # Prometheus alert rules + promtool tests
+│   ├── security/zap/rules.tsv        # ZAP rule actions for the DAST runs
 │   └── otel/collector.yaml
+│
+├── tests/perf/                       # k6 scenarios for docs/13 §7 (README: perf stack, results)
 │
 ├── .github/
 │   ├── workflows/
-│   │   ├── ci.yml                    # lint, typecheck, unit, integration, e2e, contract drift
-│   │   ├── security.yml              # CodeQL, dependency audit, secret scanning, container scan
+│   │   ├── ci.yml                    # lint, typecheck, unit, integration, contract drift, infra checks, images
+│   │   ├── security.yml              # CodeQL, dependency audit, secret scanning, Trivy + SBOM
+│   │   ├── e2e.yml                   # nightly: Playwright journey against a stack started in the job
+│   │   ├── dast.yml                  # nightly ZAP baseline (web, admin); weekly API scan
 │   │   ├── mobile.yml                # flutter analyze/test, build artefacts
 │   │   ├── deploy-staging.yml
 │   │   └── deploy-production.yml     # manual approval gate, migration job first
@@ -130,7 +137,8 @@ digital-ekub/
 │
 ├── docs/                             # this design set + ADRs + runbooks
 │   ├── adr/                          # Architecture Decision Records (one per significant decision)
-│   └── runbooks/
+│   ├── runbooks/
+│   └── go-live-checklist.md          # release gates + readiness, with status
 │
 ├── package.json · pnpm-workspace.yaml · turbo.json
 └── README.md

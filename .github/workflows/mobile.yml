@@ -48,7 +48,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          # 21, as Android Studio bundles: Android lint crashes under 17 with AGP 9.3 (NoSuchMethodError).
+          java-version: 21
       # Release builds are obfuscated, with symbols kept apart (docs/10 §9). The API URL and pins
       # here are placeholders: a real release gets them from the release pipeline.
       - name: Obfuscated release build compiles

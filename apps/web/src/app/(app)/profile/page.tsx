@@ -3,6 +3,7 @@
 import { Action, Async, Card, PageHead, Value } from '@/components/ui';
 import { useMe } from '@/components/Providers';
 import { useApi } from '@/lib/api';
+import { VerificationForm } from '@/components/VerificationForm';
 
 export default function Profile() {
   const me = useMe();
@@ -25,15 +26,14 @@ export default function Profile() {
             }}
           />
           <div className="page-actions">
-            <Action opKey="PATCH /api/v1/users/me" label="Edit profile" />
+            <Action opKey="PATCH /api/v1/users/me" label="Edit profile" initial={me} />
             <Action opKey="POST /api/v1/users/me/phone-change" label="Change phone number" />
           </div>
         </Card>
         <Card title="Verification (KYC)">
           <Async q={verification}>{(v) => <Value value={v} />}</Async>
-          <div className="page-actions">
-            <Action opKey="POST /api/v1/users/me/verification" label="Submit verification" />
-          </div>
+          <p className="muted">Add your full name and date of birth (Edit profile) before you submit.</p>
+          <VerificationForm onDone={() => void verification.refetch()} />
         </Card>
       </div>
       <Card title="Notification preferences">

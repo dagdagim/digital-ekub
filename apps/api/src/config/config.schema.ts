@@ -63,7 +63,8 @@ export const configSchema = z
     NEW_DEVICE_PAYOUT_HOLD_HOURS: z.coerce.number().int().min(0).default(48),
 
     /** Allowed Ethiopian mobile prefixes after +251 (first digits of the national number). */
-    PHONE_ALLOWED_PREFIXES: csv.default('9,7'),
+    // prefault, not default: zod 4 returns a default as-is, so '9,7' must go through the csv transform.
+    PHONE_ALLOWED_PREFIXES: csv.prefault('9,7'),
 
     SMS_PROVIDER: z.enum(['sink', 'http']).default('sink'),
     /** Generic HTTP SMS aggregator (docs/12 §5.1). The API key is read from SECRETS_DIR. */
@@ -93,6 +94,9 @@ export const configSchema = z
     OPS_STUCK_PAYMENT_MINUTES: z.coerce.number().int().min(5).default(30),
     OPS_NEEDS_REVIEW_ALERT_COUNT: z.coerce.number().int().min(1).default(10),
     OPS_WEBHOOK_FORGERY_ALERT_COUNT: z.coerce.number().int().min(1).default(5),
+    // Provider callbacks per source IP per minute. Providers deliver from few addresses: size it to
+    // the expected burst (docs/13 §7 targets 200/s, i.e. 12000) before go-live.
+    WEBHOOK_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(60).max(60_000).default(600),
     OPS_RECON_UNRESOLVED_HOURS: z.coerce.number().int().min(1).default(48),
     DISPUTE_SLA_HOURS: z.coerce.number().int().min(1).max(720).default(72),
     DISPUTE_MAX_OPEN_PER_USER: z.coerce.number().int().min(1).max(50).default(5),
@@ -103,7 +107,7 @@ export const configSchema = z
     CURRENT_PRIVACY_VERSION: z.string().min(1).default('2026-12-01'),
 
     /** Public web origin used to build invitation links. */
-    APP_PUBLIC_URL: z.string().url().default('http://localhost:3001'),
+    APP_PUBLIC_URL: z.string().url().default('http://localhost:3200'),
 
     /** Object storage. `memory` exists only for the automated test suite. */
     STORAGE_DRIVER: z.enum(['s3', 'memory']).default('s3'),
@@ -114,7 +118,7 @@ export const configSchema = z
       .or(z.literal('').transform(() => undefined)),
     S3_REGION: z.string().default('us-east-1'),
     S3_FORCE_PATH_STYLE: bool,
-    /** Inline credentials for local MinIO only; production uses the workload identity. */
+    /** Inline credentials for local S3 storage only; production uses the workload identity. */
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     S3_QUARANTINE_BUCKET: z.string().min(3).default('ekub-quarantine'),

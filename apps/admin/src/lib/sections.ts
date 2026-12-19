@@ -54,7 +54,7 @@ export const SECTIONS: Section[] = [
     kind: 'list',
     read: `GET ${A}/kyc/queue`,
     detail: `GET ${A}/kyc/{id}`,
-    columns: ['level', 'status', 'phoneMasked', 'submittedAt', 'claimedById'],
+    columns: ['targetLevel', 'status', 'documentTypes', 'openRiskEvents', 'submittedAt', 'claimedById'],
   },
   // ---------------------------------------------------------------- ekub
   {
@@ -159,7 +159,7 @@ export const SECTIONS: Section[] = [
     group: 'Money',
     kind: 'list',
     read: `GET ${A}/reconciliation/runs`,
-    columns: ['status', 'providerCode', 'periodStart', 'periodEnd', 'matched', 'mismatched', 'startedAt'],
+    columns: ['status', 'providerId', 'periodStart', 'periodEnd', 'totals', 'startedAt', 'finishedAt'],
     pageActions: [`POST ${A}/reconciliation/runs`],
   },
   {
@@ -211,7 +211,7 @@ export const SECTIONS: Section[] = [
     group: 'Money',
     kind: 'list',
     read: `GET ${A}/subscriptions`,
-    columns: ['userId', 'planCode', 'status', 'currentPeriodStart', 'currentPeriodEnd'],
+    columns: ['userId', 'plan', 'status', 'currentPeriodStart', 'currentPeriodEnd', 'cancelAtPeriodEnd'],
   },
   // ---------------------------------------------------------------- platform
   {

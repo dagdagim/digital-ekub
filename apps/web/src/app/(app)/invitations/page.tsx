@@ -1,9 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, PageHead, Value } from '@/components/ui';
 import { errorText, useCommand } from '@/lib/api';
+import { invitationSecret, TOKEN_FRAGMENT } from '@/lib/invite';
 
 /**
  * Joining with an invitation: preview the Ekub and its agreement first, then accept that exact
@@ -18,7 +19,20 @@ export default function Invitations() {
   // The agreement shown is the one accepted: the API refuses a hash that no longer matches.
   const agreement = data?.rules.agreement as { hash?: unknown; text?: unknown } | undefined;
   const agreementHash = typeof agreement?.hash === 'string' ? agreement.hash : undefined;
-  const secret = code.includes('-') || code.length > 12 ? { token: code.trim() } : { code: code.trim() };
+  const secret = invitationSecret(code);
+
+  // Arriving from an invitation link (/i/<token>): take the token from the fragment, then clear it.
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash.startsWith(TOKEN_FRAGMENT)) return;
+    const found = invitationSecret(hash.slice(TOKEN_FRAGMENT.length));
+    window.history.replaceState(null, '', window.location.pathname);
+    if (found && 'token' in found) {
+      setCode(found.token);
+      preview.mutate({ body: found });
+    }
+    // Once, on arrival.
+  }, []);
 
   return (
     <>
@@ -27,12 +41,15 @@ export default function Invitations() {
         className="filters"
         onSubmit={(e) => {
           e.preventDefault();
-          preview.mutate({ body: secret });
+          if (secret) preview.mutate({ body: secret });
         }}
       >
         <label>
           <span>Invitation code</span>
           <input value={code} onChange={(e) => setCode(e.target.value)} required />
+          {code.trim() && !secret && (
+            <small className="error">Enter the 8-character code (like K7Q2-M9XB) or the whole link.</small>
+          )}
         </label>
         <div className="row">
           <button type="submit" className="primary" disabled={preview.isPending}>
@@ -47,10 +64,10 @@ export default function Invitations() {
           <p className="muted">By joining you agree to the rules shown above.</p>
           <button
             className="primary"
-            disabled={accept.isPending || !agreementHash}
+            disabled={accept.isPending || !agreementHash || !secret}
             onClick={() =>
               accept.mutate(
-                { body: { ...secret, agreementHash: agreementHash! } },
+                { body: { ...secret!, agreementHash: agreementHash! } },
                 {
                   onSuccess: (r) => {
                     router.push(r?.groupId ? `/ekubs/${r.groupId}` : '/ekubs');

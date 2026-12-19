@@ -1,0 +1,114 @@
+# Prometheus alert rules for Digital Ekub (docs/15 §7, docs/13 §7). Load as a rule file, or wrap
+# in a PrometheusRule (spec.groups = groups below). Metric names are the OTel names as the
+# collector exports them (infra/otel/collector.yaml): dots become underscores, units suffix, and
+# `job` is the OTel service.name (digital-ekub-api, -api-admin, -worker).
+# severity: page = wake the on-call; ticket = next working day.
+groups:
+  - name: digital-ekub-slo
+    rules:
+      - alert: EkubApiErrorRateHigh
+        # SLO: 99.9% of API requests succeed. 5xx above 1% for 5 minutes burns the monthly budget fast.
+        expr: |
+          sum by (job) (rate(http_server_request_duration_seconds_count{job=~"digital-ekub-api.*", http_response_status_code=~"5.."}[5m]))
+            /
+          sum by (job) (rate(http_server_request_duration_seconds_count{job=~"digital-ekub-api.*"}[5m]))
+            > 0.01
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: '{{ $labels.job }}: {{ $value | humanizePercentage }} of requests fail with 5xx'
+          runbook: docs/runbooks/10-database-failover.md (5xx with DB errors), 00-alerts-and-fire-drill.md
+
+      - alert: EkubApiLatencyHigh
+        # Target from docs/13 §7: p95 < 300 ms for customer reads.
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job="digital-ekub-api", http_request_method="GET"}[5m])))
+            > 0.3
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: 'API p95 read latency is {{ $value | humanizeDuration }}'
+
+      - alert: EkubApiDown
+        expr: absent(rate(http_server_request_duration_seconds_count{job="digital-ekub-api"}[5m]))
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: 'No API request metrics for 5 minutes (API or collector down)'
+
+  - name: digital-ekub-operations
+    rules:
+      - alert: EkubOpsMonitorStale
+        # The worker's ops monitor runs every 5 minutes; silence means the workers (or their queue)
+        # are not working, which is also how a dead worker shows (workers have no HTTP probe).
+        expr: time() - max(ekub_ops_monitor_last_run_seconds) > 900
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: 'Ops monitor last ran {{ $value | humanizeDuration }} ago: workers may be down'
+
+      - alert: EkubOpsMonitorMissing
+        expr: absent(ekub_ops_monitor_last_run_seconds)
+        for: 20m
+        labels: { severity: page }
+        annotations:
+          summary: 'No worker has reported an ops monitor run for 20 minutes'
+
+      - alert: EkubOpsRuleCritical
+        # Mirrors the in-app alerts (docs/14): stuck payments, payouts past SLA, forged webhooks,
+        # paused payouts, financial dead letters, … Prometheus pages even if the in-app path fails.
+        expr: max by (rule) (ekub_ops_rule_active{severity="CRITICAL"}) == 1
+        for: 1m
+        labels: { severity: page }
+        annotations:
+          summary: 'Ops rule {{ $labels.rule }} is active'
+          runbook: docs/runbooks/README.md (one runbook per rule)
+
+      - alert: EkubOpsRuleHigh
+        expr: max by (rule) (ekub_ops_rule_active{severity=~"HIGH|MEDIUM"}) == 1
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: 'Ops rule {{ $labels.rule }} has been active for 15 minutes'
+          runbook: docs/runbooks/README.md (one runbook per rule)
+
+      - alert: EkubQueueBacklog
+        # docs/13 §7: a webhook burst's processing backlog drains in < 5 minutes.
+        expr: max by (queue) (ekub_queue_jobs{state="waiting"}) > 500
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: 'Queue {{ $labels.queue }} has {{ $value }} jobs waiting for 10 minutes'
+
+      - alert: EkubFinancialQueueBacklog
+        expr: max by (queue) (ekub_queue_jobs{state="waiting", queue=~"payments|payouts|contributions|ledger-integrity|reconciliation|outbox"}) > 200
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: 'Financial queue {{ $labels.queue }} is not draining ({{ $value }} waiting)'
+
+      - alert: EkubQueueFailures
+        expr: increase(ekub_queue_jobs{state="failed"}[30m]) > 0 and on (queue) ekub_queue_jobs{state="failed"} > 0
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: 'Queue {{ $labels.queue }} has new failed jobs (see Dead letters in the admin portal)'
+
+  - name: digital-ekub-capacity
+    rules:
+      - alert: EkubPodMemoryNearLimit
+        # Soak criterion (docs/13 §7): no memory growth. Needs cAdvisor and kube-state-metrics.
+        expr: |
+          max by (pod) (container_memory_working_set_bytes{container=~"api|api-admin|worker|web|admin"})
+            / max by (pod) (kube_pod_container_resource_limits{resource="memory", container=~"api|api-admin|worker|web|admin"})
+            > 0.9
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: '{{ $labels.pod }} uses {{ $value | humanizePercentage }} of its memory limit'
+
+      - alert: EkubPodRestarting
+        expr: increase(kube_pod_container_status_restarts_total{container=~"api|api-admin|worker|web|admin"}[30m]) > 2
+        labels: { severity: ticket }
+        annotations:
+          summary: '{{ $labels.pod }} restarted {{ $value }} times in 30 minutes'

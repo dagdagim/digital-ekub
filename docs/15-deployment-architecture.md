@@ -96,7 +96,7 @@ flowchart LR
 ## 5. Local development (Docker Compose)
 
 `infra/docker/docker-compose.yml` services: `postgres:18`, `redis:7` (queues) + `redis:7` (cache),
-`minio` + bucket bootstrap, `clamav`, `otel-collector` + `jaeger` (optional profile), `sms-sink`
+`storage` (RustFS, S3-compatible) + bucket bootstrap (`storage:init`), `clamav`, `otel-collector` + `jaeger` (optional profile), `sms-sink`
 (captures SMS to a local web UI), `api`, `worker`, `web`, `admin`. `pnpm dev` runs apps on the host
 against compose infrastructure; `pnpm db:reset` migrates and seeds.
 
@@ -131,6 +131,9 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
   uses a file-based secret provider in `.secrets/` (git-ignored).
 
 ## 7. Production readiness checklist (abridged)
+
+The working list, with status and evidence per item, is [go-live-checklist.md](go-live-checklist.md);
+the chart is `infra/helm/digital-ekub` and the Phase 7 choices are in ADR 0008.
 
 Legal sign-off for operating mode · provider contracts · secret rotation tested · backups + restore
 drill passed · pen-test findings closed · runbooks reviewed · on-call rota · status page · support

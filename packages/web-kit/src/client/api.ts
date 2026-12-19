@@ -49,6 +49,8 @@ export interface CallOptions {
   body?: unknown;
   /** Sent as Idempotency-Key; reused unchanged when the call is retried after step-up. */
   idempotencyKey?: string;
+  /** Sent as If-Match (the ETag last read) for optimistic locking. */
+  ifMatch?: string;
 }
 
 export function withQuery(path: string, query?: CallOptions['query']): string {
@@ -77,6 +79,7 @@ export async function call<T = unknown>(method: string, path: string, opts: Call
     if (method !== 'GET') headers['x-csrf-token'] = csrfToken();
     if (opts.body !== undefined) headers['content-type'] = 'application/json';
     if (opts.idempotencyKey) headers['idempotency-key'] = opts.idempotencyKey;
+    if (opts.ifMatch) headers['if-match'] = opts.ifMatch;
     const res = await fetch(`/bff${withQuery(path, opts.query)}`, {
       method,
       headers,

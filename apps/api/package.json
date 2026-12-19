@@ -16,9 +16,12 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "tsx prisma/seed/seed.ts",
+    "storage:init": "tsx scripts/storage-init.ts",
     "db:reset": "prisma migrate reset --force",
     "keys:generate": "tsx scripts/generate-dev-keys.ts",
-    "contracts:generate": "node scripts/generate-openapi.cjs"
+    "contracts:generate": "node scripts/generate-openapi.cjs",
+    "perf:seed": "tsx scripts/perf-seed.ts",
+    "restore:drill": "tsx scripts/restore-drill.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed/seed.ts"
@@ -31,8 +34,11 @@
     "@nestjs/core": "^11.2.12",
     "@nestjs/platform-express": "^11.2.12",
     "@nestjs/swagger": "^11.4.8",
+    "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
     "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
     "@opentelemetry/sdk-node": "^0.302.0",
     "@prisma/client": "~6.19.3",
     "@sentry/node": "^10.78.0",
@@ -50,7 +56,7 @@
     "pino-http": "^10.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.24",

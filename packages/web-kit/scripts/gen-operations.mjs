@@ -85,6 +85,8 @@ export function buildOperations(doc, profile) {
         permissions: op['x-permissions'] ?? [],
         stepUp: op['x-step-up'] === true,
         idempotent: op['x-idempotent'] === true,
+        // Optimistic locking: the client must send the ETag it last read.
+        ifMatch: (op.parameters ?? []).some((x) => x.in === 'header' && x.name.toLowerCase() === 'if-match'),
         pathParams: params.filter((x) => x.in === 'path').map((x) => x.name),
         query: params
           .filter((x) => x.in === 'query' && x.name !== 'limit' && x.name !== 'cursor')

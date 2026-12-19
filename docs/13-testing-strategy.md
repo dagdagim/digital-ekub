@@ -130,12 +130,17 @@ environment; staging uses synthetic seed + sandbox providers.
 
 * SAST (CodeQL) and secret scanning on every PR; dependency (OSV) and container (Trivy) scans block
   high/critical.
-* DAST (ZAP baseline) nightly against staging; authenticated scan weekly.
+* DAST (ZAP baseline) nightly against staging; API scan from the OpenAPI contract weekly
+  (`.github/workflows/dast.yml`, rules in `infra/security/zap/rules.tsv`). That scan covers the
+  unauthenticated surface; the authenticated scan still needs a staging test account and token
+  injection (open, go-live checklist).
 * External penetration test (web, API, mobile, admin) before public launch and before enabling any
   custodial flow; findings tracked to closure.
 * Threat-model review on every change touching auth, payments, payouts, ledger.
 
 ## 7. Performance testing (k6)
+
+Scripts, the perf-stack setup and the latest results: `tests/perf/README.md`.
 
 | Scenario | Target (initial) |
 |---|---|
