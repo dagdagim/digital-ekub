@@ -56,9 +56,15 @@ export function sumMoney(
 export function humanizeCode(v: string): string {
   if (!/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/.test(v)) return v;
   if (!v.includes('_') && (v.length < 4 || /\d/.test(v))) return v;
-  const s = v.replace(/_/g, ' ').toLowerCase();
+  const s = v
+    .split('_')
+    .map((w) => (ACRONYMS.has(w) ? w : w.toLowerCase()))
+    .join(' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/** Words that stay in capitals inside a humanized code: "KEBELE_ID" → "Kebele ID". */
+const ACRONYMS = new Set(['ID', 'KYC', 'ETB', 'CBE', 'PIN', 'OTP', 'SMS', 'TIN', 'URL', 'API', 'TOTP']);
 
 /** Initials for an avatar: "Selamawit Tesfaye" → "ST". */
 export function initials(name: string): string {
@@ -102,6 +108,11 @@ export function cellText(v: unknown): string {
   if (typeof v === 'boolean') return v ? 'yes' : 'no';
   if (isMoney(v)) return formatMoney(v);
   if (isIsoDate(v)) return formatDate(v);
+  // A list of plain values reads as a list, not as JSON.
+  if (Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object')) {
+    const s = v.map((x) => cellText(x)).join(', ');
+    return s.length > 80 ? `${s.slice(0, 77)}…` : s || '—';
+  }
   if (typeof v === 'object') {
     const s = JSON.stringify(v);
     return s.length > 80 ? `${s.slice(0, 77)}…` : s;

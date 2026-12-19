@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, humanizeCode, initials, moneyParts, sumMoney, tone } from '../src/ui/format';
+import { cellText, formatMoney, humanizeCode, initials, moneyParts, sumMoney, tone } from '../src/ui/format';
 
 describe('money', () => {
   it('always shows two decimals and groups thousands', () => {
@@ -26,6 +26,8 @@ describe('codes', () => {
     expect(humanizeCode('PENDING_CONFIRMATION')).toBe('Pending confirmation');
     expect(humanizeCode('RECRUITING')).toBe('Recruiting');
     expect(humanizeCode('L1_BASIC')).toBe('L1 basic');
+    expect(humanizeCode('KEBELE_ID')).toBe('Kebele ID');
+    expect(humanizeCode('KYC_REVIEW')).toBe('KYC review');
   });
 
   it('leaves acronyms, identifiers and ordinary text alone', () => {
@@ -37,5 +39,12 @@ describe('codes', () => {
     expect(tone('OVERDUE')).toBe('warn');
     expect(tone('RECRUITING')).toBe('info');
     expect(initials('Selamawit Tesfaye')).toBe('ST');
+  });
+});
+
+describe('cellText', () => {
+  it('reads a list of plain values as a list', () => {
+    expect(cellText(['KEBELE_ID', 'PASSPORT'])).toBe('KEBELE_ID, PASSPORT');
+    expect(cellText([])).toBe('—');
   });
 });

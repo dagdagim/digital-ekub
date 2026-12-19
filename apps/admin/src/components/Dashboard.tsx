@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '@digital-ekub/web-kit/client';
-import { EmptyState, Icon, Notice, PageHeader } from '@digital-ekub/web-kit/ui';
+import { EmptyState, Icon, PageHeader } from '@digital-ekub/web-kit/ui';
 import { allowed, operation } from '@/lib/operations';
 import { useMe } from './Providers';
 import { rowsOf } from './Views';
@@ -116,13 +116,13 @@ export function Dashboard() {
   const tiles = TILES.filter((t) => allowed(operation(t.op), permissions));
   const chain = operation(`GET ${A}/audit/chain-status`);
   const showChain = allowed(chain, permissions);
+  // The same check the Audit chain page runs: { valid, brokenAtId }.
   const audit = useQuery({
     queryKey: ['chain'],
     enabled: showChain,
-    queryFn: () => call<Record<string, unknown>>('GET', chain.path),
+    queryFn: () => call<{ valid?: boolean; brokenAtId?: string | null }>('GET', chain.path),
   });
-  const chainState = String(audit.data?.status ?? audit.data?.ok ?? '');
-  const chainOk = /^(ok|true|valid|intact|verified)$/i.test(chainState);
+  const broken = audit.data?.valid === false;
   return (
     <>
       <PageHeader
@@ -146,10 +146,30 @@ export function Dashboard() {
           ))}
         </div>
       )}
-      {showChain && audit.data && (
-        <Notice tone={chainOk ? 'good' : 'warn'} title="Audit chain">
-          Status: <Link href="/audit-chain">{chainState || 'see details'}</Link>
-        </Notice>
+      {showChain && (
+        <div
+          className={`chain-status ${broken ? 'broken' : audit.data ? 'intact' : 'checking'}`}
+          role={broken ? 'alert' : 'status'}
+        >
+          <Icon name={broken ? 'alert' : audit.data ? 'checkCircle' : 'clock'} />
+          {audit.isError ? (
+            <span>
+              <strong>Audit chain</strong> could not be checked just now.
+            </span>
+          ) : broken ? (
+            <span>
+              <strong>Audit chain broken</strong> at entry{' '}
+              <span className="mono">{audit.data?.brokenAtId ?? 'unknown'}</span>. Treat this as an incident.
+            </span>
+          ) : audit.data ? (
+            <span>
+              <strong>Audit chain intact.</strong> Every entry checks against the one before it.
+            </span>
+          ) : (
+            <span>Checking the audit chain…</span>
+          )}
+          <Link href="/audit-chain">Details</Link>
+        </div>
       )}
     </>
   );

@@ -1608,6 +1608,23 @@ dl.fields.nested dd {
 }
 .rail .wordmark {
   color: var(--rail-active-ink);
+  white-space: nowrap;
+}
+/* The staff rail is narrower: the name and its tag stay on one line. */
+[data-density='compact'] .rail-brand {
+  padding-inline: var(--s-4);
+}
+[data-density='compact'] .rail .wordmark {
+  gap: 8px;
+  font-size: 1.0625rem;
+}
+[data-density='compact'] .rail .wordmark .brand-mark {
+  width: 24px;
+  height: 24px;
+}
+[data-density='compact'] .rail .wordmark .tag {
+  font-size: 0.625rem;
+  padding: 1px 5px;
 }
 .rail-nav {
   flex: 1;
@@ -1741,6 +1758,8 @@ dl.fields.nested dd {
   .shell,
   [data-density='compact'] .shell {
     grid-template-columns: 1fr;
+    /* The top bar keeps its height; short pages must not stretch it. */
+    grid-template-rows: auto 1fr;
   }
   .topbar {
     position: sticky;
@@ -1994,4 +2013,22 @@ dl.fields dd > dl.fields {
 .success.action-result {
   display: flex;
   align-items: flex-start;
+}
+
+/* Lists of codes in a cell or field. */
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: nowrap;
 }

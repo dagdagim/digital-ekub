@@ -30,6 +30,19 @@
   gap: var(--s-3);
   margin-bottom: var(--s-5);
 }
+/* Phones: two counts per row, so the queues fit on about one screen. */
+@media (max-width: 560px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  .tile {
+    padding: var(--s-3);
+  }
+  .tile-value {
+    font-size: 1.5rem;
+  }
+}
 .tile {
   position: relative;
   display: flex;
@@ -190,4 +203,37 @@
   gap: 6px;
   margin: var(--s-5) 0 0;
   justify-content: center;
+}
+
+/* ------------------------------------------------------------------ dashboard: audit chain */
+.chain-status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+}
+.chain-status > .icon {
+  flex: none;
+  color: var(--good);
+}
+.chain-status.broken {
+  border-color: color-mix(in srgb, var(--bad) 40%, var(--line));
+  background: var(--bad-soft);
+}
+.chain-status.broken > .icon {
+  color: var(--bad);
+}
+.chain-status.checking > .icon {
+  color: var(--ink-3);
+}
+.chain-status strong {
+  font-weight: 600;
+}
+.chain-status a {
+  margin-left: auto;
+  white-space: nowrap;
 }

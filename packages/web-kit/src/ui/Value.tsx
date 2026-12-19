@@ -52,6 +52,18 @@ export function Scalar({ name, value }: { name?: string; value: unknown }) {
     );
   }
   if (typeof value === 'string' && tone(value)) return <StatusBadge value={value} />;
+  // Codes in a list ("KEBELE_ID", "PASSPORT") are labels, not statuses: chips, the code on hover.
+  if (Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'string')) {
+    return (
+      <span className="chips">
+        {value.map((v: string) => (
+          <span key={v} className="chip" title={v}>
+            {CODE.test(v) ? humanizeCode(v) : v}
+          </span>
+        ))}
+      </span>
+    );
+  }
   if (typeof value === 'boolean') {
     if (codes === 'codes')
       return <span className={`badge ${value ? 'info' : ''}`}>{value ? 'yes' : 'no'}</span>;
