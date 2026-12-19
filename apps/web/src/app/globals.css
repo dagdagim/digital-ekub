@@ -194,6 +194,269 @@
   margin-right: var(--s-1);
 }
 
+/* ------------------------------------------------------------------ home: welcome (no Ekub yet) */
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: stretch;
+  margin-bottom: var(--s-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.welcome-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-10) var(--s-8);
+}
+.welcome h2 {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    'SOFT' 50,
+    'opsz' 72;
+}
+.welcome p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.welcome-art {
+  display: grid;
+  place-items: center;
+  padding: var(--s-6);
+  background: var(--accent-soft);
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 860px) {
+  .welcome {
+    grid-template-columns: 1fr;
+  }
+  .welcome-art {
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    padding: var(--s-4);
+  }
+  .welcome-copy {
+    padding: var(--s-6) var(--s-5);
+  }
+}
+
+/* The drawn round: members on a ring, the pot, the turn moving on. */
+.round-drawing {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  overflow: visible;
+}
+.rd-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 35%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+}
+.rd-member circle {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+.rd-member text {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.rd-member.t1 circle {
+  fill: var(--surface);
+}
+.rd-member.t2 circle {
+  fill: var(--gold-soft);
+}
+.rd-member.t3 circle {
+  fill: var(--info-soft);
+}
+.rd-member.t4 circle {
+  fill: var(--good-soft);
+}
+.rd-member.t5 circle {
+  fill: var(--warn-soft);
+}
+.rd-member.t6 circle {
+  fill: var(--surface-2);
+}
+.rd-halo {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+.rd-hand {
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.rd-turn {
+  transform-box: view-box;
+  transform-origin: 130px 112px;
+  animation: rd-turn 12s steps(6, jump-none) infinite;
+}
+.rd-coin-edge {
+  fill: var(--gold);
+}
+.rd-coin-face {
+  fill: color-mix(in srgb, var(--gold) 30%, var(--surface));
+}
+.rd-coin-rim {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.rd-pot-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--accent-text);
+}
+.rd-pot {
+  animation: rd-bob 3s ease-in-out infinite alternate;
+}
+@keyframes rd-turn {
+  to {
+    transform: rotate(300deg);
+  }
+}
+@keyframes rd-bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-turn,
+  .rd-pot {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ home: setup checklist */
+.setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding: var(--s-5) var(--panel-pad) var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.setup-head h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.setup-head p {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+.setup-head progress {
+  appearance: none;
+  width: min(180px, 35%);
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--sunken);
+  accent-color: var(--accent);
+}
+.setup-head progress::-webkit-progress-bar {
+  background: var(--sunken);
+  border-radius: 999px;
+}
+.setup-head progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+.setup-head progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}
+.setup-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.setup-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--panel-pad);
+}
+.setup-steps li + li {
+  border-top: 1px solid var(--line);
+}
+.step-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.setup-steps li.done .step-mark {
+  border-color: var(--good);
+  background: var(--good);
+  color: var(--surface);
+}
+.step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.step-text strong {
+  font-weight: 600;
+}
+.step-text span {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+.setup-steps li.done .step-text strong {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+@media (max-width: 560px) {
+  .setup-steps li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .setup-steps li > .button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 /* ------------------------------------------------------------------ Ekub rows */
 .ekub-row {
   grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1fr) auto;

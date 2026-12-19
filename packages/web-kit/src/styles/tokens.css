@@ -100,8 +100,44 @@
   color-scheme: light;
 }
 
+/*
+ * Dark: chosen (data-theme="dark"), or following the device when no light theme was chosen.
+ * The customer app sets data-theme from its theme switch; the staff portal follows the device.
+ */
+:root[data-theme='dark'] {
+  --canvas: #111412;
+  --surface: #181c19;
+  --surface-2: #1e231f;
+  --sunken: #0d100e;
+  --line: #2a302c;
+  --line-strong: #3d453f;
+  --ink: #eceee9;
+  --ink-2: #c0c5be;
+  --ink-3: #979e96;
+  --accent: #6cc19a;
+  --accent-hover: #86cfac;
+  --accent-ink: #0a1912;
+  --accent-soft: #1b3328;
+  --accent-text: #8ad3b0;
+  --gold: #d9a54a;
+  --gold-soft: #33280f;
+  --good: #8fd3ac;
+  --good-soft: #17301f;
+  --warn: #e9be6a;
+  --warn-soft: #33280f;
+  --bad: #f29a8a;
+  --bad-soft: #3a1b16;
+  --info: #a3bfd0;
+  --info-soft: #1a2730;
+  --focus: #8ad3b0;
+  --focus-halo: rgb(138 211 176 / 0.25);
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --canvas: #111412;
     --surface: #181c19;
     --surface-2: #1e231f;

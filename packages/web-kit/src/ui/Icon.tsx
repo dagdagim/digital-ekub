@@ -6,6 +6,18 @@ const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 
 const PATHS = {
+  sun: [
+    circle(12, 12, 3.8),
+    'M12 2.8v2',
+    'M12 19.2v2',
+    'M2.8 12h2',
+    'M19.2 12h2',
+    'm5.5 5.5 1.4 1.4',
+    'm17.1 17.1 1.4 1.4',
+    'm5.5 18.5 1.4-1.4',
+    'm17.1 6.9 1.4-1.4',
+  ],
+  moon: ['M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z'],
   home: ['M3.5 10.5 12 3.5l8.5 7', 'M5.5 9v11h13V9', 'M10 20v-5.5h4V20'],
   circle: [
     // An Ekub: members around one ring, and the pot that goes round.

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { call } from '@digital-ekub/web-kit/client';
-import { AppShell, Icon, type NavGroup } from '@digital-ekub/web-kit/ui';
+import { AppShell, Icon, ThemeSwitch, type NavGroup } from '@digital-ekub/web-kit/ui';
 import { useApi } from '@/lib/api';
 import { useMe } from './Providers';
 
@@ -63,6 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
       groups={groups}
       user={{ name: me.profile?.displayName ?? 'My account', detail: me.phoneMasked ?? undefined }}
       onSignOut={signOut}
+      railExtra={<ThemeSwitch />}
       topbar={
         <Link
           href="/notifications"

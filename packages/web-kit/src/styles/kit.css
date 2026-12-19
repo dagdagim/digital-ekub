@@ -985,28 +985,52 @@ a.list-row:hover .chev {
   background: #e9e7dd;
   color: #545241;
 }
+:root[data-theme='dark'] .avatar.t1 {
+  background: #1f3529;
+  color: #a6d8bf;
+}
+:root[data-theme='dark'] .avatar.t2 {
+  background: #3a2e18;
+  color: #e6c78c;
+}
+:root[data-theme='dark'] .avatar.t3 {
+  background: #2c2838;
+  color: #c8c0e0;
+}
+:root[data-theme='dark'] .avatar.t4 {
+  background: #3a231e;
+  color: #f0b8aa;
+}
+:root[data-theme='dark'] .avatar.t5 {
+  background: #1e2c34;
+  color: #a9c9da;
+}
+:root[data-theme='dark'] .avatar.t6 {
+  background: #2d2c25;
+  color: #d4d1bd;
+}
 @media (prefers-color-scheme: dark) {
-  .avatar.t1 {
+  :root:not([data-theme='light']) .avatar.t1 {
     background: #1f3529;
     color: #a6d8bf;
   }
-  .avatar.t2 {
+  :root:not([data-theme='light']) .avatar.t2 {
     background: #3a2e18;
     color: #e6c78c;
   }
-  .avatar.t3 {
+  :root:not([data-theme='light']) .avatar.t3 {
     background: #2c2838;
     color: #c8c0e0;
   }
-  .avatar.t4 {
+  :root:not([data-theme='light']) .avatar.t4 {
     background: #3a231e;
     color: #f0b8aa;
   }
-  .avatar.t5 {
+  :root:not([data-theme='light']) .avatar.t5 {
     background: #1e2c34;
     color: #a9c9da;
   }
-  .avatar.t6 {
+  :root:not([data-theme='light']) .avatar.t6 {
     background: #2d2c25;
     color: #d4d1bd;
   }
@@ -2031,4 +2055,46 @@ dl.fields dd > dl.fields {
   line-height: 1.6;
   color: var(--ink-2);
   white-space: nowrap;
+}
+
+/* Theme switch (customer app): three choices in one control. */
+.theme-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+.theme-switch button {
+  --btn-bg: transparent;
+  --btn-line: transparent;
+  --btn-ink: var(--ink-3);
+  --btn-hover: var(--surface-2);
+  min-height: 30px;
+  padding: 0 var(--s-2);
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.theme-switch button[aria-pressed='true'] {
+  --btn-bg: var(--surface);
+  --btn-line: var(--line);
+  --btn-ink: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.rail .theme-switch {
+  margin: 0 var(--s-4) var(--s-3);
+  background: color-mix(in srgb, var(--rail-ink) 6%, transparent);
+  border-color: var(--rail-line);
+}
+.rail .theme-switch button {
+  --btn-ink: var(--rail-ink);
+  --btn-hover: var(--rail-hover);
+}
+.rail .theme-switch button[aria-pressed='true'] {
+  --btn-bg: var(--rail-active-bg, var(--surface));
+  --btn-ink: var(--rail-active-ink);
+  --btn-line: var(--rail-line);
 }

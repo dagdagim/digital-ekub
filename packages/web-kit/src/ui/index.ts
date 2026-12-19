@@ -8,3 +8,5 @@ export { cellClass, Fields, LinksProvider, Scalar, Value, type LinkResolver } fr
 export * from './operations';
 export * from './forms';
 export * from './format';
+export { ThemeSwitch } from './ThemeSwitch';
+export { parseTheme, THEME_COOKIE, type Theme } from './theme';

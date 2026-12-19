@@ -52,6 +52,14 @@ defined once per platform:
   comes in. A first run then shows three welcome pages (`features/launch/`), once per install and
   never to someone already signed in.
 
+## Themes
+
+The customer web app opens in **light**. A switch at the foot of the menu offers Light, Dark and
+Auto (follow the device). The choice is a cookie (`ekub-theme`), read on the server into
+`<html data-theme>`, so pages render in the right theme with no flash and no inline script.
+Dark tokens apply to `[data-theme='dark']`, and under `prefers-color-scheme: dark` to any page
+that has not chosen light.
+
 ## Constraints
 
 - **No inline styles.** Production CSP has no `'unsafe-inline'` in `style-src` (`src/proxy.ts`), so
@@ -66,4 +74,4 @@ defined once per platform:
 
 - The mobile app uses platform fonts. Bundling Fraunces and IBM Plex as assets would match the web
   exactly.
-- There is no user-facing light/dark switch. Both platforms follow the system setting.
+- The mobile app has no light/dark switch yet; it follows the device. The staff portal follows the device too.

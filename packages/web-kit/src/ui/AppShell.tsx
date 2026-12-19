@@ -47,6 +47,7 @@ export function AppShell({
   onSignOut,
   tag,
   topbar,
+  railExtra,
   children,
 }: {
   groups: NavGroup[];
@@ -56,6 +57,8 @@ export function AppShell({
   tag?: string;
   /** Extra controls in the small-screen top bar (e.g. notifications). */
   topbar?: ReactNode;
+  /** Shown above the user block in the rail (and the drawer on phones). */
+  railExtra?: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -146,6 +149,7 @@ export function AppShell({
             </div>
           ))}
         </div>
+        {railExtra}
         <div className="rail-foot">
           <Avatar name={user.name} />
           <div className="rail-user">
