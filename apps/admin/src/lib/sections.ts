@@ -1,3 +1,5 @@
+import { humanizeCode } from '@digital-ekub/web-kit/format';
+
 /**
  * The portal's navigation. Each section points at operations in the generated registry; actions
  * on a record are discovered from the registry (detailOperations), so new API actions appear
@@ -32,7 +34,18 @@ export interface Section {
   /** Re-fetch the detail every few seconds while this field has one of these values. */
   pollWhile?: { field: string; values: string[] };
   description?: string;
+  /** Detail page: actions in workflow order, by the last segment of their path. */
+  actionOrder?: string[];
+  /** Detail page: a readable title from the record (the id is shown beneath it). */
+  heading?: (record: Record<string, unknown>) => string | null;
+  /**
+   * Detail page: one "View" per item of a list field, calling a GET that returns a short-lived
+   * `{ url }` for that item (e.g. a KYC document), with the item's id in `param`.
+   */
+  itemViews?: { field: string; op: string; param: string; label: string };
 }
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 const A = '/api/v1/admin';
 
@@ -55,6 +68,20 @@ export const SECTIONS: Section[] = [
     read: `GET ${A}/kyc/queue`,
     detail: `GET ${A}/kyc/{id}`,
     columns: ['targetLevel', 'status', 'documentTypes', 'openRiskEvents', 'submittedAt', 'claimedById'],
+    // A reviewer claims first, then decides.
+    actionOrder: ['claim', 'approve', 'reject', 'request-info'],
+    heading: (r) => {
+      const a = (r.applicant ?? {}) as Record<string, unknown>;
+      const name = [str(a.givenName), str(a.fatherName)].filter(Boolean).join(' ');
+      const level = humanizeCode(str(r.targetLevel));
+      return [level, name].filter(Boolean).join(' · ') || null;
+    },
+    itemViews: {
+      field: 'documents',
+      op: `GET ${A}/kyc/{id}/documents/{docId}/view-url`,
+      param: 'docId',
+      label: 'type',
+    },
   },
   // ---------------------------------------------------------------- ekub
   {

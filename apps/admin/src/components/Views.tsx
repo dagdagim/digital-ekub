@@ -359,9 +359,19 @@ export function DetailView({ section, id }: { section: Section; id: string }) {
     },
   });
 
-  const { actions, views } = detailOperations(op.path);
+  const { actions, views: allViews } = detailOperations(op.path);
   const extra = (section.extraActions ?? []).map((x) => ({ ...x, operation: operation(x.op) }));
-  const visible = actions.filter((a) => allowed(a, permissions));
+  const order = section.actionOrder ?? [];
+  const rank = (a: Operation) => {
+    const i = order.indexOf(a.path.split('/').pop() ?? '');
+    return i < 0 ? order.length : i;
+  };
+  const visible = actions.filter((a) => allowed(a, permissions)).sort((a, b) => rank(a) - rank(b));
+  const itemView = section.itemViews ? operation(section.itemViews.op) : null;
+  const canViewItems = itemView !== null && allowed(itemView, permissions);
+  // The per-item buttons replace the generic lookup for the same operation.
+  const views = canViewItems ? allViews.filter((v) => v.path !== itemView.path) : allViews;
+  const items = section.itemViews && q.data ? q.data[section.itemViews.field] : undefined;
 
   if (!canRead) return <Denied op={op} />;
   return (
@@ -378,6 +388,14 @@ export function DetailView({ section, id }: { section: Section; id: string }) {
         {q.data && <Fields data={q.data} />}
       </div>
       <aside className="detail-actions" aria-label="Actions">
+        {canViewItems && section.itemViews && Array.isArray(items) && items.length > 0 && (
+          <ItemViews
+            op={itemView}
+            spec={section.itemViews}
+            items={items as Row[]}
+            params={{ [param]: id, id }}
+          />
+        )}
         <h2>Actions</h2>
         {visible.length === 0 && extra.length === 0 && (
           <p className="muted">No actions are available to your roles.</p>
@@ -398,6 +416,77 @@ export function DetailView({ section, id }: { section: Section; id: string }) {
           ))}
       </aside>
     </div>
+  );
+}
+
+/**
+ * One "View" per item (a KYC document): fetches its short-lived URL and opens it in a new tab.
+ * The tab is opened before the request so pop-up blockers allow it; without one, a link is shown.
+ */
+function ItemViews({
+  op,
+  spec,
+  items,
+  params,
+}: {
+  op: Operation;
+  spec: NonNullable<Section['itemViews']>;
+  items: Row[];
+  params: Record<string, string>;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [error, setError] = useState<unknown>(null);
+  async function view(itemId: string) {
+    setError(null);
+    setBusy(itemId);
+    const tab = window.open('', '_blank');
+    try {
+      const res = await call<{ url?: string }>('GET', fillPath(op.path, { ...params, [spec.param]: itemId }));
+      if (!res.url) throw new Error('No link came back for this document.');
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = res.url;
+      } else {
+        setLinks((l) => ({ ...l, [itemId]: res.url! }));
+      }
+    } catch (err) {
+      tab?.close();
+      setError(err);
+    } finally {
+      setBusy(null);
+    }
+  }
+  return (
+    <>
+      <h2>{labelOf(spec.field)}</h2>
+      <ul className="item-views">
+        {items.map((item, i) => {
+          const itemId = String(item.id ?? '');
+          return (
+            <li key={itemId || i}>
+              <Scalar value={item[spec.label]} />
+              {links[itemId] ? (
+                <a href={links[itemId]} target="_blank" rel="noreferrer noopener">
+                  Open <Icon name="external" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void view(itemId)}
+                  disabled={!itemId || busy === itemId}
+                  aria-label={`View ${String(item[spec.label] ?? 'item')} ${i + 1}`}
+                >
+                  <Icon name="eye" /> {busy === itemId ? 'Opening…' : 'View'}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {error !== null && <ErrorBox error={error} />}
+      <p className="muted item-views-note">Links expire after a few minutes; each view is audited.</p>
+    </>
   );
 }
 
