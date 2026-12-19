@@ -33,6 +33,25 @@ defined once per platform:
   follow the ARIA pattern. Text meets WCAG AA contrast in both themes, layouts work from 360 px up,
   and `prefers-reduced-motion` is respected.
 
+## Brand and motion
+
+- **The mark.** Six members on a ring, the gold one whose turn it is, a hand from the pot in the
+  middle pointing at them. Sources are in `docs/brand/`: the mark (light and dark), the lockup and
+  the app icon with its adaptive-icon foreground and monochrome layer. The app icons, the Android and
+  iOS launch screens and the web `icon.svg` / `apple-icon.png` are exported from these.
+- **Loading is the mark.** `BrandLoader` (web-kit) and `BrandLoader` (mobile `shared/brand.dart`)
+  tilt the ring back in perspective, move the turn round the members with the hand following it, and
+  spin the pot above the middle like a coin. It replaces spinners on start-up, route changes and
+  data loads.
+- **Depth only where it carries meaning.** Pages settle in with a slight 3D tilt; things that can be
+  opened lift on hover; the welcome pages turn in perspective as they are swiped. All web motion is
+  CSS (`packages/web-kit/src/styles/motion.css`), and both platforms keep still under
+  reduced-motion settings.
+- **Start-up on the phone.** The native splash (green, the mark at 150 dp) hands over to an
+  animated Flutter splash in the same place: the ring tips back, the turn goes once round, the name
+  comes in. A first run then shows three welcome pages (`features/launch/`), once per install and
+  never to someone already signed in.
+
 ## Constraints
 
 - **No inline styles.** Production CSP has no `'unsafe-inline'` in `style-src` (`src/proxy.ts`), so

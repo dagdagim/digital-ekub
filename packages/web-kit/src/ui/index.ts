@@ -1,6 +1,6 @@
 export { ActionForm } from './ActionForm';
 export { AppShell, type NavGroup, type NavItem } from './AppShell';
-export { BrandMark, Wordmark } from './Brand';
+export { BrandLoader, BrandMark, Wordmark } from './Brand';
 export { Icon, type IconName } from './Icon';
 export * from './kit';
 export { StepUpProvider, type StepUpProps } from './StepUp';

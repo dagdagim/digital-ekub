@@ -6,55 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'format.dart';
 import 'theme/tokens.dart';
 
+export 'brand.dart';
 export 'theme/tokens.dart';
-
-/// The brand mark: a ring of six members, one segment (whose turn it is) in gold, the pot in
-/// the middle. The same drawing as the web's BrandMark.
-class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 28});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      label: 'Digital Ekub',
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _BrandPainter(ring: c.accent, turn: c.gold),
-      ),
-    );
-  }
-}
-
-class _BrandPainter extends CustomPainter {
-  _BrandPainter({required this.ring, required this.turn});
-
-  final Color ring;
-  final Color turn;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / 28;
-    final center = Offset(size.width / 2, size.height / 2);
-    final rect = Rect.fromCircle(center: center, radius: 11 * s);
-    const gap = 16 * math.pi / 180;
-    const sweep = 2 * math.pi / 6 - gap;
-    for (var i = 0; i < 6; i++) {
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3 * s
-        ..strokeCap = StrokeCap.round
-        ..color = i == 0 ? turn : ring;
-      canvas.drawArc(rect, -math.pi / 2 + gap / 2 + i * 2 * math.pi / 6, sweep, false, paint);
-    }
-    canvas.drawCircle(center, 3.6 * s, Paint()..color = ring);
-  }
-
-  @override
-  bool shouldRepaint(_BrandPainter old) => old.ring != ring || old.turn != turn;
-}
 
 /// `2,500.00 ETB` with the currency set smaller. Reads as one string to screen readers and tests.
 class MoneyText extends StatelessWidget {

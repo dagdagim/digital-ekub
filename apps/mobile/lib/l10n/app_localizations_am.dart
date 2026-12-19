@@ -531,4 +531,36 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get ruleMinKyc => 'ዝቅተኛ የማረጋገጫ ደረጃ';
+
+  @override
+  String get onboardSkip => 'ዝለል';
+
+  @override
+  String get onboardNext => 'ቀጣይ';
+
+  @override
+  String get onboardHaveAccount => 'መለያ አለኝ';
+
+  @override
+  String onboardStep(String number, String total) {
+    return 'ገጽ $number ከ $total';
+  }
+
+  @override
+  String get onboardCircleTitle => 'ከሚያምኗቸው ሰዎች ጋር አብረው ይቆጥቡ';
+
+  @override
+  String get onboardCircleBody => 'ዕቁብ አባላት በየዙሩ እኩል መጠን የሚያዋጡበት ክብ ነው። ደንቦቹ አንድ ጊዜ ይስማማሉ፤ ሁሉም ያያቸዋል።';
+
+  @override
+  String get onboardRecordTitle => 'እያንዳንዱ ክፍያ በመዝገብ';
+
+  @override
+  String get onboardRecordBody => 'ይክፈሉ፣ ከዚያ ደረሰኝዎን ያያይዙ። ሰብሳቢው ያረጋግጣል፤ ቡድኑም በዚህ ዙር ማን እንደከፈለ ያያል።';
+
+  @override
+  String get onboardPotTitle => 'ሁሉም የዕቁቡን ገንዘብ አንድ ጊዜ ይወስዳል';
+
+  @override
+  String get onboardPotBody => 'በየዙሩ አንድ አባል፣ ቡድኑ በተስማማበት ቅደም ተከተል። ዕጣ የለም፤ ድንገተኛ ነገርም የለም።';
 }

@@ -1,0 +1,245 @@
+/*
+ * Motion and depth. Everything here is CSS (the nonce CSP allows no inline styles) and stops
+ * under prefers-reduced-motion. Depth is used where it carries meaning: the turn going round
+ * the ring, a page settling into place, a card lifting when it can be opened.
+ */
+
+/* ------------------------------------------------------------------ the mark */
+.brand-mark .hand {
+  stroke: var(--gold);
+}
+.brand-mark .rim {
+  stroke: var(--surface);
+  opacity: 0.6;
+}
+.rail .brand-mark .hand,
+.topbar .brand-mark .hand {
+  stroke: var(--gold);
+}
+.rail .brand-mark .rim,
+.topbar .brand-mark .rim {
+  stroke: var(--rail-bg);
+}
+.brand-mark .turn {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.wordmark:hover .brand-mark .hand {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(60deg);
+  transition: transform 420ms var(--ease);
+}
+
+/* ------------------------------------------------------------------ 3D loader */
+.brand-loader {
+  --bl-size: 72px;
+  --bl-cycle: 3s;
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--s-3);
+  color: var(--ink-3);
+}
+.brand-loader.sm {
+  --bl-size: 40px;
+}
+.brand-loader.lg {
+  --bl-size: 120px;
+}
+.brand-loader.xl {
+  --bl-size: 320px;
+  --bl-cycle: 6s;
+}
+.bl-scene {
+  position: relative;
+  width: var(--bl-size);
+  height: var(--bl-size);
+  perspective: calc(var(--bl-size) * 5);
+}
+.bl-plate {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(54deg);
+  animation: bl-sway calc(var(--bl-cycle) * 2) ease-in-out infinite;
+}
+.bl-plate svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bl-plate .seg {
+  stroke: var(--accent);
+  animation: bl-turn var(--bl-cycle) step-end infinite;
+}
+.bl-plate .seg-1 {
+  animation-delay: calc(var(--bl-cycle) / 6);
+}
+.bl-plate .seg-2 {
+  animation-delay: calc(var(--bl-cycle) / 6 * 2);
+}
+.bl-plate .seg-3 {
+  animation-delay: calc(var(--bl-cycle) / 6 * 3);
+}
+.bl-plate .seg-4 {
+  animation-delay: calc(var(--bl-cycle) / 6 * 4);
+}
+.bl-plate .seg-5 {
+  animation-delay: calc(var(--bl-cycle) / 6 * 5);
+}
+.bl-plate .hand {
+  stroke: var(--gold);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: bl-hand var(--bl-cycle) steps(6, end) infinite;
+}
+/* The pot: a coin standing over the middle of the ring, turning as it waits. */
+.bl-coin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  height: 26%;
+  margin: -13% 0 0 -13%;
+  transform-style: preserve-3d;
+  animation: bl-bob calc(var(--bl-cycle) / 2) ease-in-out infinite alternate;
+}
+.bl-coin-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 calc(var(--bl-size) * 0.03) var(--accent),
+    inset 0 0 0 calc(var(--bl-size) * 0.055) var(--surface),
+    inset 0 0 0 calc(var(--bl-size) * 0.07) color-mix(in srgb, var(--accent) 45%, transparent),
+    0 calc(var(--bl-size) * 0.04) calc(var(--bl-size) * 0.06) color-mix(in srgb, var(--ink) 18%, transparent);
+  animation: bl-flip calc(var(--bl-cycle) * 0.8) linear infinite;
+}
+.bl-label {
+  font-size: var(--text-sm);
+}
+@keyframes bl-turn {
+  0% {
+    stroke: var(--gold);
+  }
+  16.667% {
+    stroke: var(--accent);
+  }
+}
+@keyframes bl-hand {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bl-sway {
+  0%,
+  100% {
+    transform: rotateX(54deg) rotateY(-8deg);
+  }
+  50% {
+    transform: rotateX(48deg) rotateY(8deg);
+  }
+}
+@keyframes bl-bob {
+  from {
+    transform: translateY(-38%);
+  }
+  to {
+    transform: translateY(-62%);
+  }
+}
+@keyframes bl-flip {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* Full-screen waits (first load, route changes). */
+.splash .brand-loader {
+  --bl-size: 88px;
+}
+.route-loading {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}
+
+/* ------------------------------------------------------------------ pages settle in */
+@keyframes rise-3d {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(5deg) translateY(12px);
+  }
+}
+.content-inner > * {
+  animation: rise-3d 460ms var(--ease) backwards;
+  transform-origin: 50% 0;
+}
+.content-inner > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.content-inner > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.content-inner > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.content-inner > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+.auth-card,
+.modal {
+  animation: rise-3d 520ms var(--ease) backwards;
+}
+
+/* ------------------------------------------------------------------ things you can open lift */
+a.list-row,
+a.stat,
+.tile {
+  transition:
+    transform 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+a.stat:hover,
+.tile:hover {
+  transform: perspective(800px) translateZ(8px) rotateX(2deg);
+  box-shadow: var(--shadow-2);
+}
+a.list-row:hover .lead-icon,
+a.list-row:hover .avatar {
+  transform: perspective(300px) rotateY(-14deg) scale(1.04);
+}
+.lead-icon,
+.avatar {
+  transition: transform 260ms var(--ease);
+}
+button.primary:not(:disabled):active,
+.button.primary:active {
+  transform: perspective(400px) translateZ(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-inner > *,
+  .auth-card,
+  .modal,
+  .bl-plate,
+  .bl-coin,
+  .bl-coin-face,
+  .bl-plate .seg,
+  .bl-plate .hand {
+    animation: none;
+  }
+  .bl-plate .seg-0 {
+    stroke: var(--gold);
+  }
+  a.stat:hover,
+  .tile:hover,
+  a.list-row:hover .lead-icon,
+  a.list-row:hover .avatar {
+    transform: none;
+  }
+}

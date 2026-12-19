@@ -20,17 +20,21 @@
   position: relative;
   overflow: hidden;
 }
-.auth-aside::after {
-  /* The ring of the mark, large and quiet, at the corner. */
-  content: '';
+/* The mark, large and slowly turning in 3D at the corner: the turn going round the ring. */
+.auth-orbit {
   position: absolute;
-  right: -180px;
-  bottom: -180px;
-  width: 460px;
-  height: 460px;
-  border-radius: 50%;
-  border: 28px dashed rgb(233 239 233 / 0.06);
+  right: -100px;
+  bottom: -118px;
+  z-index: 0;
+  opacity: 0.9;
   pointer-events: none;
+  --accent: rgb(233 239 233 / 0.13);
+  --gold: rgb(226 178 92 / 0.5);
+  --surface: #173f30;
+}
+.auth-orbit .bl-coin-face {
+  --surface: rgb(233 239 233 / 0.12);
+  --accent: rgb(233 239 233 / 0.3);
 }
 .auth-aside-brand {
   display: flex;

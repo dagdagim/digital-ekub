@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:digital_ekub/features/ekubs/ekubs_screen.dart';
+import 'package:digital_ekub/shared/brand.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_api.dart';
 import '../support/harness.dart';
@@ -14,11 +14,11 @@ void main() {
     api.on('GET /api/v1/ekubs', (_) => answer.future);
     await tester.pumpWidget(screen(const EkubsScreen(), api));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(BrandLoader), findsOneWidget);
 
     answer.complete(Reply(200, page([ekubJson('g1', 'Merkato Ekub'), ekubJson('g2', 'Office Ekub')])));
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(BrandLoader), findsNothing);
     expect(find.text('Merkato Ekub'), findsOneWidget);
     expect(find.text('Office Ekub'), findsOneWidget);
     expect(find.text('1,000.00 ETB'), findsNWidgets(2));

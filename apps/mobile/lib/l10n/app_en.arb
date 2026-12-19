@@ -189,5 +189,17 @@
   "rulePayoutOrder": "Payout order",
   "ruleCollector": "Collected by",
   "ruleShortfall": "If a round is short",
-  "ruleMinKyc": "Minimum verification"
+  "ruleMinKyc": "Minimum verification",
+
+  "onboardSkip": "Skip",
+  "onboardNext": "Next",
+  "onboardHaveAccount": "I already have an account",
+  "onboardStep": "Page {number} of {total}",
+  "@onboardStep": { "placeholders": { "number": { "type": "String" }, "total": { "type": "String" } } },
+  "onboardCircleTitle": "Save together, with people you trust",
+  "onboardCircleBody": "An Ekub is a circle of members who each put in the same amount every round. The rules are agreed once, and everyone sees them.",
+  "onboardRecordTitle": "Every payment, on the record",
+  "onboardRecordBody": "Pay, then add your receipt. The collector confirms it, and the group can see who has paid this round.",
+  "onboardPotTitle": "Everyone receives the pot once",
+  "onboardPotBody": "One member each round, in the order the group agreed. No draws and no surprises."
 }

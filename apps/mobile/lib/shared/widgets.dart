@@ -32,7 +32,7 @@ class AsyncBody<T> extends StatelessWidget {
       data: (d) => (isEmpty?.call(d) ?? false) ? (empty ?? EmptyState(text: l.emptyList)) : data(d),
       loading: () => const Padding(
         padding: EdgeInsets.all(Space.s8),
-        child: Center(child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 2.5))),
+        child: Center(child: BrandLoader(size: 44)),
       ),
       error: (e, _) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.s6, vertical: Space.s8),

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand evergreen (docs/19-design-system.md). -->
+    <color name="ic_launcher_background">#1C5A43</color>
+    <color name="splash_background">#1C5A43</color>
+</resources>

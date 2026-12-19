@@ -533,4 +533,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ruleMinKyc => 'Minimum verification';
+
+  @override
+  String get onboardSkip => 'Skip';
+
+  @override
+  String get onboardNext => 'Next';
+
+  @override
+  String get onboardHaveAccount => 'I already have an account';
+
+  @override
+  String onboardStep(String number, String total) {
+    return 'Page $number of $total';
+  }
+
+  @override
+  String get onboardCircleTitle => 'Save together, with people you trust';
+
+  @override
+  String get onboardCircleBody =>
+      'An Ekub is a circle of members who each put in the same amount every round. The rules are agreed once, and everyone sees them.';
+
+  @override
+  String get onboardRecordTitle => 'Every payment, on the record';
+
+  @override
+  String get onboardRecordBody =>
+      'Pay, then add your receipt. The collector confirms it, and the group can see who has paid this round.';
+
+  @override
+  String get onboardPotTitle => 'Everyone receives the pot once';
+
+  @override
+  String get onboardPotBody => 'One member each round, in the order the group agreed. No draws and no surprises.';
 }

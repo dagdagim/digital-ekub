@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'app/env.dart';
+import 'app/launch.dart';
 import 'app/providers.dart';
 import 'app/session.dart';
 import 'core/auth/device.dart';
@@ -22,6 +23,8 @@ Future<void> main() async {
   final stored = await TokenStore(secrets).read();
   final signedIn = stored != null && stored.refreshUsable(DateTime.now());
   final language = await secrets.read(LocaleController.storageKey);
+  // The welcome pages show once per install, and never to someone already signed in.
+  final onboarded = signedIn || await secrets.read(OnboardingController.storageKey) != null;
   final cacheDir = await getApplicationSupportDirectory();
 
   runApp(
@@ -34,6 +37,8 @@ Future<void> main() async {
         if (env.push != null) pushServiceProvider.overrideWithValue(FcmPushService(env.push!)),
         initialSessionProvider.overrideWithValue(signedIn ? SessionStatus.signedIn : SessionStatus.signedOut),
         initialLocaleProvider.overrideWithValue(language == null ? null : Locale(language)),
+        showSplashProvider.overrideWithValue(true),
+        initialOnboardedProvider.overrideWithValue(onboarded),
       ],
       // Retry reads only when the network failed; an answer from the API is final.
       retry: (count, error) => count < 3 && ApiProblem.from(error).isTransport ? Duration(seconds: 1 << count) : null,

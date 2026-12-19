@@ -3,7 +3,13 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ApiError, configureClient } from '@digital-ekub/web-kit/client';
-import { BrandMark, CodeStyleProvider, LinksProvider, StepUpProvider } from '@digital-ekub/web-kit/ui';
+import {
+  BrandLoader,
+  BrandMark,
+  CodeStyleProvider,
+  LinksProvider,
+  StepUpProvider,
+} from '@digital-ekub/web-kit/ui';
 import { useApi, type Data } from '@/lib/api';
 
 configureClient({ app: 'web', loginPath: '/login' });
@@ -81,9 +87,8 @@ function MeProvider({ children }: { children: ReactNode }) {
   const q = useApi('/api/v1/users/me');
   if (q.isPending)
     return (
-      <div className="splash loading" role="status">
-        <BrandMark />
-        <span className="sr-only">Loading…</span>
+      <div className="splash loading">
+        <BrandLoader size="lg" label="Loading Digital Ekub…" />
       </div>
     );
   if (q.isError) {

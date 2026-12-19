@@ -3,6 +3,7 @@
  * Values come from tokens.css. No inline styles anywhere: the apps' CSP has no 'unsafe-inline'.
  */
 @import './tokens.css';
+@import './motion.css';
 
 /* ================================================================ base */
 *,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BrandMark } from '@digital-ekub/web-kit/ui';
+import { BrandLoader, BrandMark } from '@digital-ekub/web-kit/ui';
 
 const STEPS = [
   {
@@ -42,6 +42,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </ol>
         </div>
         <p className="auth-aside-foot">Amounts are in Ethiopian birr (ETB). Available in አማርኛ and English.</p>
+        <BrandLoader size="xl" decorative className="auth-orbit" />
       </aside>
       <main className="auth-main">{children}</main>
     </div>

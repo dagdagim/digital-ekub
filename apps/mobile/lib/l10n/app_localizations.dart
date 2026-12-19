@@ -1090,6 +1090,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minimum verification'**
   String get ruleMinKyc;
+
+  /// No description provided for @onboardSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardSkip;
+
+  /// No description provided for @onboardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardNext;
+
+  /// No description provided for @onboardHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get onboardHaveAccount;
+
+  /// No description provided for @onboardStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {total}'**
+  String onboardStep(String number, String total);
+
+  /// No description provided for @onboardCircleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save together, with people you trust'**
+  String get onboardCircleTitle;
+
+  /// No description provided for @onboardCircleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An Ekub is a circle of members who each put in the same amount every round. The rules are agreed once, and everyone sees them.'**
+  String get onboardCircleBody;
+
+  /// No description provided for @onboardRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every payment, on the record'**
+  String get onboardRecordTitle;
+
+  /// No description provided for @onboardRecordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay, then add your receipt. The collector confirms it, and the group can see who has paid this round.'**
+  String get onboardRecordBody;
+
+  /// No description provided for @onboardPotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone receives the pot once'**
+  String get onboardPotTitle;
+
+  /// No description provided for @onboardPotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One member each round, in the order the group agreed. No draws and no surprises.'**
+  String get onboardPotBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
