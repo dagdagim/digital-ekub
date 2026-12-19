@@ -1,0 +1,3 @@
+# Reviewed false positives (gitleaks fingerprints). Each needs a reason.
+# Made-up invitation link token in a unit test fixture; replaced by an obviously fake value since.
+c092df77e83d9a1bcb11a9817aed5a0184659ecf:apps/web/tests/invite.test.ts:generic-api-key:11

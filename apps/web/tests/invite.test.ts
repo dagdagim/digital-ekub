@@ -8,10 +8,10 @@ describe('invitationSecret', () => {
   });
 
   it('reads link tokens and whole links (base64url tokens may contain - and _)', () => {
-    const token = 'Ab-_cdEFghIJklMNop0123';
-    expect(invitationSecret(token)).toEqual({ token });
-    expect(invitationSecret(`https://app.digitalekub.et/i/${token}`)).toEqual({ token });
-    expect(invitationSecret(`https://app.digitalekub.et/i/${token}/?utm=x`)).toEqual({ token });
+    const fake = 'aaaa-bbbb_cccc-dddd'; // shaped like a link token; not a real one
+    expect(invitationSecret(fake)).toEqual({ token: fake });
+    expect(invitationSecret(`https://app.digitalekub.et/i/${fake}`)).toEqual({ token: fake });
+    expect(invitationSecret(`https://app.digitalekub.et/i/${fake}/?utm=x`)).toEqual({ token: fake });
   });
 
   it('refuses anything else', () => {
