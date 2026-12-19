@@ -25,6 +25,7 @@ No application code yet; Phase 2 starts from these documents.
 | 16 | Technical development roadmap | [16-development-roadmap.md](16-development-roadmap.md) |
 | 17 | Unresolved business and regulatory decisions | [17-open-decisions.md](17-open-decisions.md) |
 | — | Review for conflicts, gaps, weaknesses | [18-architecture-review.md](18-architecture-review.md) |
+| — | One visual language for web, admin and mobile | [19-design-system.md](19-design-system.md) |
 
 ## Decisions that shape everything
 

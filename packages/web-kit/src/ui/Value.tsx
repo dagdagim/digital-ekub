@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { cellText, formatDate, formatMoney, isIsoDate, isMoney, isUrl, tone } from './format';
+import { cellText, formatDate, humanizeCode, isIsoDate, isMoney, isUrl, tone } from './format';
 import { createContext, useContext } from 'react';
 import { labelOf } from './forms';
+import { Icon } from './Icon';
+import { CodeText, Money, StatusBadge, useCodeStyle } from './kit';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,16 +17,29 @@ const LinkContext = createContext<LinkResolver>(() => null);
 /** Lets each app decide which id fields link to which of its pages. */
 export const LinksProvider = LinkContext.Provider;
 
+/** Table cells holding amounts and counts are right-aligned so figures line up. */
+export function cellClass(value: unknown): string | undefined {
+  return isMoney(value) || typeof value === 'number' ? 'num' : undefined;
+}
+
+const CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
+
 /** One value, rendered by what it is: money, date, status, link to another record, URL. */
 export function Scalar({ name, value }: { name?: string; value: unknown }) {
   const linkFor = useContext(LinkContext);
+  const codes = useCodeStyle();
   if (value === null || value === undefined) return <span className="muted">—</span>;
-  if (isMoney(value)) return <span className="num">{formatMoney(value)}</span>;
-  if (isIsoDate(value)) return <time dateTime={value}>{formatDate(value)}</time>;
+  if (isMoney(value)) return <Money value={value} />;
+  if (isIsoDate(value))
+    return (
+      <time dateTime={value} className="num">
+        {formatDate(value)}
+      </time>
+    );
   if (isUrl(value)) {
     return (
       <a href={value} target="_blank" rel="noreferrer noopener">
-        Open link ↗
+        Open link <Icon name="external" />
       </a>
     );
   }
@@ -32,18 +47,33 @@ export function Scalar({ name, value }: { name?: string; value: unknown }) {
   if (href && typeof value === 'string') {
     return (
       <Link href={href} className="mono">
-        {value.slice(0, 8)}…
+        {value.slice(0, 8)}
       </Link>
     );
   }
-  const t = tone(value);
-  if (t) return <span className={`badge ${t}`}>{String(value)}</span>;
-  if (typeof value === 'boolean')
-    return <span className={`badge ${value ? 'info' : ''}`}>{value ? 'yes' : 'no'}</span>;
+  if (typeof value === 'string' && tone(value)) return <StatusBadge value={value} />;
+  // Codes in a list ("KEBELE_ID", "PASSPORT") are labels, not statuses: chips, the code on hover.
+  if (Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'string')) {
+    return (
+      <span className="chips">
+        {value.map((v: string) => (
+          <span key={v} className="chip" title={v}>
+            {CODE.test(v) ? humanizeCode(v) : v}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  if (typeof value === 'boolean') {
+    return <span className={value ? '' : 'muted'}>{value ? 'Yes' : 'No'}</span>;
+  }
+  if (typeof value === 'number') return <span className="num">{value.toLocaleString('en')}</span>;
+  if (typeof value === 'string' && CODE.test(value)) return <CodeText value={value} />;
   if (typeof value === 'string' && UUID.test(value))
     return (
-      <span className="mono" title={value}>
-        {value}
+      <span className="mono id" title={value}>
+        {/* Customers never need the full id; staff copy it from record pages. */}
+        {codes === 'words' ? value.slice(0, 8) : value}
       </span>
     );
   return <span>{cellText(value)}</span>;
@@ -99,7 +129,9 @@ function ObjectTable({ rows, depth }: { rows: Record<string, unknown>[]; depth: 
         <thead>
           <tr>
             {cols.map((c) => (
-              <th key={c}>{labelOf(c)}</th>
+              <th key={c} className={cellClass(rows.find((r) => r[c] != null)?.[c])}>
+                {labelOf(c)}
+              </th>
             ))}
           </tr>
         </thead>
@@ -107,12 +139,8 @@ function ObjectTable({ rows, depth }: { rows: Record<string, unknown>[]; depth: 
           {rows.map((r, i) => (
             <tr key={i}>
               {cols.map((c) => (
-                <td key={c}>
-                  {typeof r[c] === 'object' && r[c] !== null && !isMoney(r[c]) && !Array.isArray(r[c]) ? (
-                    <Value name={c} value={r[c]} depth={depth + 1} />
-                  ) : (
-                    <Value name={c} value={r[c]} depth={depth + 1} />
-                  )}
+                <td key={c} className={cellClass(r[c])}>
+                  <Value name={c} value={r[c]} depth={depth + 1} />
                 </td>
               ))}
             </tr>

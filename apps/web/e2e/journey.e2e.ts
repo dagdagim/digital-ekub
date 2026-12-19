@@ -54,12 +54,12 @@ test.describe.serial('organiser journey', () => {
       await page.getByLabel('Given name', { exact: true }).fill(person.name);
       await page.getByLabel('Father name', { exact: true }).fill('Kebede');
       await page.getByLabel('Date of birth').fill('1990-05-17');
-      await page.getByRole('button', { name: 'Edit profile' }).last().click();
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByText(person.name).first()).toBeVisible();
 
-      await page.getByLabel('Identity document').selectOption('KEBELE_ID');
+      await page.getByLabel('Identity document').selectOption('FAYDA_NATIONAL_ID');
       await page.getByLabel('Photo or scan of the document').setInputFiles({
-        name: 'kebele-id.png',
+        name: 'national-id.png',
         mimeType: 'image/png',
         buffer: ID_IMAGE,
       });
@@ -88,17 +88,17 @@ test.describe.serial('organiser journey', () => {
 
     await page.goto(`${ADMIN_URL}/kyc?status=SUBMITTED`);
     await expect(page.getByText(/You do not have permission/), 'needs kyc:review').toHaveCount(0);
-    await expect(page.getByRole('row').filter({ hasText: 'L1_BASIC' }).first()).toBeVisible();
+    await expect(page.getByRole('row').filter({ hasText: 'L1 basic' }).first()).toBeVisible();
 
     for (const id of submissions) {
       await page.goto(`${ADMIN_URL}/kyc/${id}`);
       const actions = page.locator('.detail-actions');
       await actions.getByRole('button', { name: 'Claim' }).click();
       await actions.getByRole('button', { name: 'Claim' }).last().click();
-      await expect(page.getByText(/IN_REVIEW|CLAIMED/).first()).toBeVisible();
+      await expect(page.getByText('In review', { exact: true }).first()).toBeVisible();
       await actions.getByRole('button', { name: 'Approve' }).click();
       await actions.getByRole('button', { name: 'Approve' }).last().click();
-      await expect(page.getByText('APPROVED').first()).toBeVisible();
+      await expect(page.getByText('Approved', { exact: true }).first()).toBeVisible();
     }
   });
 
@@ -117,11 +117,11 @@ test.describe.serial('organiser journey', () => {
 
     await page.goto(`/ekubs/${groupId}`);
     await page.getByRole('button', { name: 'Invite a member' }).click();
-    await page.getByLabel('Channel').selectOption('CODE');
+    await page.getByLabel('How to invite').selectOption('CODE');
     const created = page.waitForResponse(
       (r) => r.url().endsWith(`/ekubs/${groupId}/invitations`) && r.request().method() === 'POST',
     );
-    await page.getByRole('button', { name: 'Invite a member' }).last().click();
+    await page.getByRole('button', { name: 'Create invitation' }).click();
     const res = await created;
     expect(res.status()).toBe(201);
     inviteCode = ((await res.json()) as { code: string }).code;
@@ -145,8 +145,8 @@ test.describe.serial('organiser journey', () => {
     // Invitations can be sent while drafting; joining opens once the organiser submits
     // (a private Ekub goes straight to recruiting).
     await page.goto(`/ekubs/${groupId}`);
-    await page.getByRole('button', { name: 'Submit for review' }).click();
-    await page.getByRole('button', { name: 'Submit for review' }).last().click();
+    await page.getByRole('button', { name: 'Open for joining' }).click();
+    await page.getByRole('button', { name: 'Open for joining' }).last().click();
     await expect(page.getByText('RECRUITING').first()).toBeVisible();
   });
 

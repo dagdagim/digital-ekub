@@ -60,6 +60,11 @@
   "organizedBy": "አዘጋጅ፦ {name}",
   "membersCount": "{count, plural, =1{1 አባል} other{{count} አባላት}}",
   "roundNumber": "ዙር {number}",
+  "payNow": "ይክፈሉ",
+  "nothingToPay": "አሁን የሚከፈል ነገር የለም",
+  "trackNow": "ዙር {number} ከ{total}",
+  "trackRounds": "{total} ዙሮች",
+  "trackMine": "የእርስዎ ተራ ዙር {number} ነው",
   "payoutPerRound": "በየዙሩ የሚከፈለው",
   "myPosition": "የእኔ ተራ",
   "rounds": "ዙሮች",
@@ -179,5 +184,16 @@
   "rulePayoutOrder": "የክፍያ ቅደም ተከተል",
   "ruleCollector": "ሰብሳቢ",
   "ruleShortfall": "ዙሩ ጉድለት ሲኖረው",
-  "ruleMinKyc": "ዝቅተኛ የማረጋገጫ ደረጃ"
+  "ruleMinKyc": "ዝቅተኛ የማረጋገጫ ደረጃ",
+
+  "onboardSkip": "ዝለል",
+  "onboardNext": "ቀጣይ",
+  "onboardHaveAccount": "መለያ አለኝ",
+  "onboardStep": "ገጽ {number} ከ {total}",
+  "onboardCircleTitle": "ከሚያምኗቸው ሰዎች ጋር አብረው ይቆጥቡ",
+  "onboardCircleBody": "ዕቁብ አባላት በየዙሩ እኩል መጠን የሚያዋጡበት ክብ ነው። ደንቦቹ አንድ ጊዜ ይስማማሉ፤ ሁሉም ያያቸዋል።",
+  "onboardRecordTitle": "እያንዳንዱ ክፍያ በመዝገብ",
+  "onboardRecordBody": "ይክፈሉ፣ ከዚያ ደረሰኝዎን ያያይዙ። ሰብሳቢው ያረጋግጣል፤ ቡድኑም በዚህ ዙር ማን እንደከፈለ ያያል።",
+  "onboardPotTitle": "ሁሉም የዕቁቡን ገንዘብ አንድ ጊዜ ይወስዳል",
+  "onboardPotBody": "በየዙሩ አንድ አባል፣ ቡድኑ በተስማማበት ቅደም ተከተል። ዕጣ የለም፤ ድንገተኛ ነገርም የለም።"
 }

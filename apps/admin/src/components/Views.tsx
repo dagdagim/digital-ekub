@@ -5,14 +5,24 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { ApiError, call } from '@digital-ekub/web-kit/client';
+import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { labelOf } from '@digital-ekub/web-kit/forms';
 import { allowed, detailOperations, fillPath, operation, type Operation } from '@/lib/operations';
 import type { Section } from '@/lib/sections';
-import { ActionForm } from '@digital-ekub/web-kit/ui';
+import {
+  ActionForm,
+  cellClass,
+  EmptyState,
+  Fields,
+  Icon,
+  Loading,
+  Notice,
+  Scalar,
+  Value,
+} from '@digital-ekub/web-kit/ui';
 import { useMe } from './Providers';
-import { Fields, Scalar, Value } from '@digital-ekub/web-kit/ui';
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
 /** Page responses are `{ data, page }`; a few endpoints return a bare array or `{ items }`. */
 export function rowsOf(res: unknown): Row[] {
@@ -33,16 +43,24 @@ function nextCursorOf(res: unknown): string | null {
 export function ErrorBox({ error }: { error: unknown }) {
   if (error instanceof ApiError) {
     return (
-      <div className="error" role="alert">
-        <strong>{error.problem.code}</strong>: {error.problem.detail ?? error.problem.title}
-      </div>
+      <Notice tone="bad" role="alert" title={error.problem.code ?? 'Error'}>
+        {error.problem.detail ?? error.problem.title}
+      </Notice>
     );
   }
-  return <div className="error">{error instanceof Error ? error.message : 'Something went wrong'}</div>;
+  return (
+    <Notice tone="bad" role="alert">
+      {error instanceof Error ? error.message : 'Something went wrong'}
+    </Notice>
+  );
 }
 
 function Denied({ op }: { op: Operation }) {
-  return <p className="muted">You do not have permission for this ({op.permissions.join(', ')}).</p>;
+  return (
+    <Notice tone="warn" title="Not available to your roles">
+      You do not have permission for this (<span className="mono">{op.permissions.join(', ')}</span>).
+    </Notice>
+  );
 }
 
 function PageActions({ keys }: { keys?: string[] }) {
@@ -88,16 +106,18 @@ function Filters({
             <span>{labelOf(q.name)}</span>
             {s.enum ? (
               <select value={v} onChange={(e) => set(e.target.value)}>
-                <option value="">any</option>
+                <option value="">Any</option>
                 {s.enum.map((o) => (
-                  <option key={String(o)}>{String(o)}</option>
+                  <option key={String(o)} value={String(o)}>
+                    {humanizeCode(String(o))}
+                  </option>
                 ))}
               </select>
             ) : s.type === 'boolean' ? (
               <select value={v} onChange={(e) => set(e.target.value)}>
-                <option value="">any</option>
-                <option value="true">yes</option>
-                <option value="false">no</option>
+                <option value="">Any</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
               </select>
             ) : (
               <input
@@ -179,7 +199,7 @@ export function ListView({ section }: { section: Section }) {
           router.push(qs ? `?${qs}` : '?');
         }}
       />
-      {q.isPending && <p className="muted">Loading…</p>}
+      {q.isPending && <Loading lines={6} />}
       {q.isError && <ErrorBox error={q.error} />}
       {q.isSuccess &&
         rows.length === 0 &&
@@ -189,17 +209,39 @@ export function ListView({ section }: { section: Section }) {
         Object.keys(single).some((k) => k !== 'data' && k !== 'page') ? (
           <Value value={single} />
         ) : (
-          <p className="muted">Nothing here.</p>
+          <div className="panel">
+            <EmptyState
+              icon="inbox"
+              title={Object.keys(filters).length > 0 ? 'Nothing matches these filters' : 'Nothing here'}
+              body={
+                Object.keys(filters).length > 0
+                  ? 'Clear the filters to see everything.'
+                  : 'This queue is empty.'
+              }
+            />
+          </div>
         ))}
+      {rows.length > 0 && (
+        <div className="table-meta muted">
+          {rows.length}
+          {q.hasNextPage ? '+' : ''} row{rows.length === 1 ? '' : 's'}
+        </div>
+      )}
       {rows.length > 0 && (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 {cols.map((c) => (
-                  <th key={c}>{labelOf(c)}</th>
+                  <th key={c} className={cellClass(rows.find((r) => r[c] != null)?.[c])}>
+                    {labelOf(c)}
+                  </th>
                 ))}
-                {(section.detail || rowActions.length > 0) && <th />}
+                {(section.detail || rowActions.length > 0) && (
+                  <th>
+                    <span className="sr-only">Open</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -218,9 +260,11 @@ export function ListView({ section }: { section: Section }) {
         </div>
       )}
       {q.hasNextPage && (
-        <button onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
-          {q.isFetchingNextPage ? 'Loading…' : 'Load more'}
-        </button>
+        <div className="load-more">
+          <button onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
+            {q.isFetchingNextPage ? 'Loading…' : 'Load more'}
+          </button>
+        </div>
       )}
     </>
   );
@@ -245,16 +289,20 @@ function ListRow({
     <>
       <tr>
         {cols.map((c) => (
-          <td key={c}>
+          <td key={c} className={cellClass(row[c])}>
             <Scalar name={c} value={row[c]} />
           </td>
         ))}
         {(section.detail || actions.length > 0) && (
           <td className="row-links">
-            {section.detail && id && <Link href={`/${section.key}/${encodeURIComponent(id)}`}>Open</Link>}
+            {section.detail && id && (
+              <Link href={`/${section.key}/${encodeURIComponent(id)}`}>
+                Open <Icon name="chevronRight" />
+              </Link>
+            )}
             {!section.detail && (
-              <button className="link" onClick={() => setOpen((o) => !o)}>
-                {open ? 'Hide' : 'Details'}
+              <button className="link" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+                {open ? 'Hide' : 'Details'} <Icon name={open ? 'chevronDown' : 'chevronRight'} />
               </button>
             )}
           </td>
@@ -282,7 +330,7 @@ function ListRow({
   );
 }
 
-function columnsFor(section: Section, rows: Row[]): string[] {
+export function columnsFor(section: Section, rows: Row[]): string[] {
   const present = new Set(rows.flatMap((r) => Object.keys(r)));
   const preferred = (section.columns ?? []).filter((c) => present.has(c));
   if (preferred.length >= 3) return preferred;
@@ -314,9 +362,19 @@ export function DetailView({ section, id }: { section: Section; id: string }) {
     },
   });
 
-  const { actions, views } = detailOperations(op.path);
+  const { actions, views: allViews } = detailOperations(op.path);
   const extra = (section.extraActions ?? []).map((x) => ({ ...x, operation: operation(x.op) }));
-  const visible = actions.filter((a) => allowed(a, permissions));
+  const order = section.actionOrder ?? [];
+  const rank = (a: Operation) => {
+    const i = order.indexOf(a.path.split('/').pop() ?? '');
+    return i < 0 ? order.length : i;
+  };
+  const visible = actions.filter((a) => allowed(a, permissions)).sort((a, b) => rank(a) - rank(b));
+  const itemView = section.itemViews ? operation(section.itemViews.op) : null;
+  const canViewItems = itemView !== null && allowed(itemView, permissions);
+  // The per-item buttons replace the generic lookup for the same operation.
+  const views = canViewItems ? allViews.filter((v) => v.path !== itemView.path) : allViews;
+  const items = section.itemViews && q.data ? q.data[section.itemViews.field] : undefined;
 
   if (!canRead) return <Denied op={op} />;
   return (
@@ -328,13 +386,23 @@ export function DetailView({ section, id }: { section: Section; id: string }) {
             <span>Show full contact details (recorded in the audit log)</span>
           </label>
         )}
-        {q.isPending && <p className="muted">Loading…</p>}
+        {q.isPending && <Loading lines={8} />}
         {q.isError && <ErrorBox error={q.error} />}
         {q.data && <Fields data={q.data} />}
       </div>
-      <aside className="detail-actions">
+      <aside className="detail-actions" aria-label="Actions">
+        {canViewItems && section.itemViews && Array.isArray(items) && items.length > 0 && (
+          <ItemViews
+            op={itemView}
+            spec={section.itemViews}
+            items={items as Row[]}
+            params={{ [param]: id, id }}
+          />
+        )}
         <h2>Actions</h2>
-        {visible.length === 0 && extra.length === 0 && <p className="muted">No actions available.</p>}
+        {visible.length === 0 && extra.length === 0 && (
+          <p className="muted">No actions are available to your roles.</p>
+        )}
         {visible.map((a) => (
           <ActionForm key={`${a.method} ${a.path}`} op={a} params={{ [param]: id, id }} />
         ))}
@@ -351,6 +419,81 @@ export function DetailView({ section, id }: { section: Section; id: string }) {
           ))}
       </aside>
     </div>
+  );
+}
+
+/**
+ * One "View" per item (a KYC document): fetches its short-lived URL and opens it in a new tab.
+ * The tab is opened before the request so pop-up blockers allow it; without one, a link is shown.
+ */
+function ItemViews({
+  op,
+  spec,
+  items,
+  params,
+}: {
+  op: Operation;
+  spec: NonNullable<Section['itemViews']>;
+  items: Row[];
+  params: Record<string, string>;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [error, setError] = useState<unknown>(null);
+  async function view(itemId: string) {
+    setError(null);
+    setBusy(itemId);
+    const tab = window.open('', '_blank');
+    try {
+      const res = await call<{ url?: string }>('GET', fillPath(op.path, { ...params, [spec.param]: itemId }));
+      if (!res.url) throw new Error('No link came back for this document.');
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = res.url;
+      } else {
+        setLinks((l) => ({ ...l, [itemId]: res.url! }));
+      }
+    } catch (err) {
+      tab?.close();
+      setError(err);
+    } finally {
+      setBusy(null);
+    }
+  }
+  return (
+    <>
+      <h2>{labelOf(spec.field)}</h2>
+      <ul className="item-views">
+        {items.map((item, i) => {
+          const itemId = String(item.id ?? '');
+          return (
+            <li key={itemId || i}>
+              <span title={String(item[spec.label] ?? '')}>
+                {typeof item[spec.label] === 'string'
+                  ? humanizeCode(item[spec.label] as string)
+                  : String(item[spec.label] ?? '—')}
+              </span>
+              {links[itemId] ? (
+                <a href={links[itemId]} target="_blank" rel="noreferrer noopener">
+                  Open <Icon name="external" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void view(itemId)}
+                  disabled={!itemId || busy === itemId}
+                  aria-label={`View ${typeof item[spec.label] === 'string' ? humanizeCode(item[spec.label] as string) : 'item'} ${i + 1}`}
+                >
+                  <Icon name="eye" /> {busy === itemId ? 'Opening…' : 'View'}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {error !== null && <ErrorBox error={error} />}
+      <p className="muted item-views-note">Links expire after a few minutes; each view is audited.</p>
+    </>
   );
 }
 
@@ -393,7 +536,9 @@ function LookupForm({ op, params }: { op: Operation; params: Record<string, stri
       ))}
       {error !== null && <ErrorBox error={error} />}
       {result !== undefined && <Value value={result} />}
-      <button type="submit">Open</button>
+      <div className="form-actions">
+        <button type="submit">Open</button>
+      </div>
     </form>
   );
 }
@@ -415,14 +560,20 @@ export function QueryView({ section }: { section: Section }) {
     <>
       <PageActions keys={section.pageActions} />
       <Filters op={op} value={filters} onChange={setFilters} />
-      <div className="row">
+      <div className="toolbar">
         <button onClick={() => q.refetch()} disabled={q.isFetching}>
-          {q.isFetching ? 'Refreshing…' : 'Refresh'}
+          <Icon name="refresh" /> {q.isFetching ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>
-      {q.isPending && <p className="muted">Loading…</p>}
+      {q.isPending && <Loading lines={6} />}
       {q.isError && <ErrorBox error={q.error} />}
-      {q.data !== undefined && <Value value={q.data} />}
+      {q.data !== undefined && (
+        <div className="panel">
+          <div className="panel-body">
+            <Value value={q.data} />
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -442,7 +593,12 @@ export function LookupView({ section }: { section: Section }) {
       >
         <label>
           <span>Id</span>
-          <input value={id} onChange={(e) => setId(e.target.value)} placeholder="Paste an id" />
+          <input
+            className="mono"
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+            placeholder="Paste an id"
+          />
         </label>
         <div className="row">
           <button type="submit" className="primary">

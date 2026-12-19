@@ -176,22 +176,65 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
       AuthMode.register => l.createAccount,
       AuthMode.reset => l.resetPin,
     };
+    final t = Theme.of(context).textTheme;
+    final c = context.colors;
+    final steps = widget.mode == AuthMode.login ? 0 : 3;
+    final stepIndex = switch (_step) {
+      _Step.start => 1,
+      _Step.otp => 2,
+      _ => 3,
+    };
     return SecureScreen(
       child: Scaffold(
-        appBar: AppBar(title: Text(l.appTitle)),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(Space.s6, Space.s8, Space.s6, Space.s6),
             children: [
-              Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 16),
-              ..._fields(l),
+              Row(
+                children: [
+                  const BrandMark(size: 32),
+                  const SizedBox(width: Space.s3),
+                  Text(l.appTitle, style: t.titleMedium),
+                ],
+              ),
+              const SizedBox(height: Space.s10),
+              if (steps > 0 && _step != _Step.done) ...[
+                Text('$stepIndex / $steps', style: t.labelSmall),
+                const SizedBox(height: Space.s2),
+                Row(
+                  children: [
+                    for (var i = 1; i <= steps; i++) ...[
+                      if (i > 1) const SizedBox(width: Space.s1),
+                      Expanded(
+                        child: Container(
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: i <= stepIndex ? c.accent : c.line,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: Space.s5),
+              ],
+              Semantics(header: true, child: Text(title, style: t.headlineMedium)),
+              const SizedBox(height: Space.s6),
+              for (final f in _fields(l))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.s4),
+                  child: f,
+                ),
               if (_error != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  padding: const EdgeInsets.only(bottom: Space.s4),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: NoticeBox(text: _error!, tone: NoticeTone.bad),
+                  ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: Space.s2),
               if (_step != _Step.done)
                 FilledButton(
                   key: const Key('auth.submit'),
@@ -203,15 +246,20 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
                           _ => _finish,
                         },
                   child: _busy
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: c.accentInk),
+                        )
                       : Text(switch (_step) {
                           _Step.start => widget.mode == AuthMode.login ? l.signIn : l.continueLabel,
                           _Step.otp => l.verify,
                           _ => l.savePin,
                         }),
                 ),
-              const SizedBox(height: 16),
-              ..._links(l),
+              const SizedBox(height: Space.s6),
+              Divider(color: c.line),
+              const SizedBox(height: Space.s2),
+              Wrap(alignment: WrapAlignment.center, spacing: Space.s2, children: _links(l)),
             ],
           ),
         ),
@@ -241,7 +289,7 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
         ),
     ],
     _Step.otp => [
-      Text(widget.mode == AuthMode.login ? l.newDeviceOtp : l.otpSent),
+      NoticeBox(text: widget.mode == AuthMode.login ? l.newDeviceOtp : l.otpSent, icon: Icons.sms_outlined),
       TextField(
         key: const Key('auth.code'),
         controller: _code,
@@ -249,7 +297,8 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
         autofillHints: const [AutofillHints.oneTimeCode],
         maxLength: 6,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(labelText: l.otpLabel, errorText: _fieldErrors['code']),
+        style: const TextStyle(fontSize: 22, letterSpacing: 8, fontFeatures: [FontFeature.tabularFigures()]),
+        decoration: InputDecoration(labelText: l.otpLabel, errorText: _fieldErrors['code'], counterText: ''),
       ),
     ],
     _Step.pin => [
@@ -262,10 +311,13 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
           value: _acceptTerms,
           onChanged: (v) => setState(() => _acceptTerms = v ?? false),
           title: Text(l.acceptTerms),
-          subtitle: _fieldErrors['terms'] == null ? null : Text(_fieldErrors['terms']!),
+          controlAffinity: ListTileControlAffinity.leading,
+          subtitle: _fieldErrors['terms'] == null
+              ? null
+              : Text(_fieldErrors['terms']!, style: TextStyle(color: context.colors.bad)),
         ),
     ],
-    _Step.done => [Text(l.pinChanged)],
+    _Step.done => [NoticeBox(text: l.pinChanged, tone: NoticeTone.good)],
   };
 
   Widget _pinField(TextEditingController c, String label, String field, Key key) => TextField(
@@ -277,7 +329,7 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
     enableSuggestions: false,
     autocorrect: false,
     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    decoration: InputDecoration(labelText: label, errorText: _fieldErrors[field]),
+    decoration: InputDecoration(labelText: label, errorText: _fieldErrors[field], counterText: ''),
   );
 
   List<Widget> _links(AppLocalizations l) => [

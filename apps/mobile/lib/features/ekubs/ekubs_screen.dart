@@ -17,19 +17,25 @@ class EkubsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/join'),
         label: Text(l.joinWithCode),
-        icon: const Icon(Icons.group_add),
+        icon: const Icon(Icons.group_add_outlined),
       ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(myEkubsProvider),
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.only(bottom: 96),
           children: [
             const OfflineBanner(),
-            AsyncBody(
-              value: ref.watch(myEkubsProvider),
-              onRetry: () => ref.invalidate(myEkubsProvider),
-              isEmpty: (p) => p.data.isEmpty,
-              data: (p) => Column(children: [for (final g in p.data) EkubTile(g)]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0),
+              child: AsyncBody(
+                value: ref.watch(myEkubsProvider),
+                onRetry: () => ref.invalidate(myEkubsProvider),
+                isEmpty: (p) => p.data.isEmpty,
+                empty: Panel(
+                  children: [EmptyState(icon: Icons.groups_outlined, text: l.emptyList)],
+                ),
+                data: (p) => Panel(children: [for (final g in p.data) EkubTile(g)]),
+              ),
             ),
           ],
         ),

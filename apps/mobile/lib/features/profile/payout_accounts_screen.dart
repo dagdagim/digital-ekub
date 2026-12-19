@@ -23,19 +23,28 @@ class PayoutAccountsScreen extends ConsumerWidget {
               value: ref.watch(payoutAccountsProvider),
               onRetry: () => ref.invalidate(payoutAccountsProvider),
               isEmpty: (a) => a.isEmpty,
-              data: (accounts) => Column(
-                children: [
-                  for (final a in accounts)
-                    ListTile(
-                      leading: Icon(a.isDefault ? Icons.star : Icons.account_balance_outlined),
-                      title: Text('${a.providerCode} · ${a.accountIdentifierMasked}'),
-                      subtitle: Text('${a.accountHolderName} · ${humanize(a.status)} · ${humanize(a.nameMatchStatus)}'),
-                    ),
-                ],
+              empty: EmptyState(icon: Icons.account_balance_outlined, text: l.emptyList),
+              data: (accounts) => Padding(
+                padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0),
+                child: Panel(
+                  children: [
+                    for (final a in accounts)
+                      ListRow(
+                        leading: LeadIcon(
+                          a.isDefault ? Icons.star_outline : Icons.account_balance_outlined,
+                          tone: a.isDefault ? (context.colors.goldText, context.colors.goldSoft) : null,
+                        ),
+                        title: Text('${a.providerCode} · ${a.accountIdentifierMasked}'),
+                        subtitle: Text(
+                          '${a.accountHolderName} · ${humanize(a.status)} · ${humanize(a.nameMatchStatus)}',
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.s4),
               child: Text(l.moreOnWeb, style: Theme.of(context).textTheme.bodySmall),
             ),
           ],

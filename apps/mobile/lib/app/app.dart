@@ -6,12 +6,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/step_up_dialog.dart';
 import '../features/data.dart';
+import '../features/launch/onboarding_screen.dart';
+import '../features/launch/splash.dart';
 import '../l10n/app_localizations.dart';
+import '../shared/theme/theme.dart';
+import 'launch.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'session.dart';
 
-/// The app: theme placeholder (the design team owns the look, docs/16), Amharic and English,
+/// The app: the Digital Ekub theme (shared/theme, the same tokens as the web), Amharic and English,
 /// routing by session, the step-up PIN prompt and push while signed in.
 class EkubApp extends ConsumerStatefulWidget {
   const EkubApp({super.key});
@@ -47,6 +51,30 @@ class _EkubAppState extends ConsumerState<EkubApp> {
     );
   }
 
+  /// Leaves the welcome pages for sign-in or registration; they are not shown again.
+  void _finishOnboarding(String path) {
+    unawaited(ref.read(onboardingProvider.notifier).complete());
+    ref.read(routerProvider).go(path);
+  }
+
+  /// Above the router: the start-up splash, and the welcome pages before the first sign-in.
+  Widget _launch(BuildContext context, Widget? child) {
+    final welcome = !ref.watch(onboardingProvider) && ref.watch(sessionProvider) == SessionStatus.signedOut;
+    Widget body = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 360),
+      switchInCurve: Curves.easeOutCubic,
+      child: welcome
+          ? OnboardingScreen(
+              key: const ValueKey('onboarding'),
+              onCreateAccount: () => _finishOnboarding('/auth/register'),
+              onSignIn: () => _finishOnboarding('/auth/login'),
+            )
+          : KeyedSubtree(key: const ValueKey('app'), child: child ?? const SizedBox.shrink()),
+    );
+    if (ref.read(showSplashProvider)) body = LaunchSplash(child: body);
+    return body;
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(sessionProvider, (previous, next) {
@@ -55,12 +83,14 @@ class _EkubAppState extends ConsumerState<EkubApp> {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: ref.watch(routerProvider),
+      builder: _launch,
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       localeResolutionCallback: (locale, supported) =>
           supported.firstWhere((s) => s.languageCode == locale?.languageCode, orElse: () => const Locale('am')),
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1B6E4A), useMaterial3: true),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
     );
   }
 }

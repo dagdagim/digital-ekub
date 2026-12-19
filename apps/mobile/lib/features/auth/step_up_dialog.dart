@@ -62,12 +62,14 @@ class _StepUpDialogState extends State<_StepUpDialog> {
     final l = context.l10n;
     return SecureScreen(
       child: AlertDialog(
+        icon: Icon(Icons.lock_outline, color: context.colors.accent),
         title: Text(l.stepUpTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.stepUpHint),
+            const SizedBox(height: Space.s4),
             TextField(
               key: const Key('stepUp.pin'),
               controller: _pin,
@@ -76,7 +78,7 @@ class _StepUpDialogState extends State<_StepUpDialog> {
               keyboardType: TextInputType.number,
               maxLength: 6,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l.pinLabel, errorText: _error),
+              decoration: InputDecoration(labelText: l.pinLabel, errorText: _error, counterText: ''),
               onSubmitted: (_) => _submit(),
             ),
           ],

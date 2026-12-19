@@ -1,9 +1,8 @@
+import type { Metadata } from 'next';
 import { AuthFlow } from '@/components/AuthFlow';
 
+export const metadata: Metadata = { title: 'Reset your PIN' };
+
 export default function Page() {
-  return (
-    <div className="login">
-      <AuthFlow mode="reset" />
-    </div>
-  );
+  return <AuthFlow mode="reset" />;
 }

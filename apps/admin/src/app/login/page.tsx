@@ -1,11 +1,12 @@
+import type { Metadata } from 'next';
 import { LoginForm } from './LoginForm';
 
-export const metadata = { title: 'Sign in · Digital Ekub admin' };
+export const metadata: Metadata = { title: 'Sign in' };
 
 export default function LoginPage() {
   return (
-    <div className="login">
+    <main className="staff-auth">
       <LoginForm />
-    </div>
+    </main>
   );
 }

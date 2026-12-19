@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icon, Wordmark } from '@digital-ekub/web-kit/ui';
 
 /** Staff sign-in. The BFF exchanges the credentials for tokens and keeps them in httpOnly cookies. */
 export function LoginForm() {
@@ -43,51 +44,69 @@ export function LoginForm() {
   };
 
   return (
-    <form className="login-card" onSubmit={submit}>
-      <h1>
-        Digital Ekub <span>admin</span>
-      </h1>
-      <p className="muted">Staff sign-in. Every action is recorded in the audit log.</p>
-      <label>
-        <span>Work email</span>
+    <form className="auth-card staff-login" onSubmit={submit}>
+      <Wordmark href="/login" tag="Staff" />
+      <h1>Staff sign-in</h1>
+      <p className="lede">Every action in this portal is recorded in the audit log under your name.</p>
+      <div className="field">
+        <div className="field-label">
+          <label htmlFor="staff-email">Work email</label>
+        </div>
         <input
+          id="staff-email"
           type="email"
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          autoFocus
         />
-      </label>
-      <label>
-        <span>Password</span>
+      </div>
+      <div className="field">
+        <div className="field-label">
+          <label htmlFor="staff-password">Password</label>
+        </div>
         <input
+          id="staff-password"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-      </label>
-      <label>
-        <span>Authenticator code</span>
+      </div>
+      <div className="field">
+        <div className="field-label">
+          <label htmlFor="staff-totp">Authenticator code</label>
+        </div>
         <input
+          id="staff-totp"
+          className="code-input"
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="\d{6}"
           maxLength={6}
           value={totp}
           onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))}
+          aria-describedby="staff-totp-hint"
           required
         />
-      </label>
+        <span className="hint" id="staff-totp-hint">
+          The 6-digit code from your authenticator app.
+        </span>
+      </div>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <div className="notice bad" role="alert">
+          <Icon name="alert" />
+          <div>{error}</div>
+        </div>
       )}
-      <button type="submit" className="primary" disabled={busy}>
+      <button type="submit" className={`primary ${busy ? 'busy' : ''}`} disabled={busy}>
         {busy ? 'Signing in…' : 'Sign in'}
       </button>
+      <p className="hint staff-foot">
+        <Icon name="lock" /> Internal system. Access is limited to Digital Ekub staff.
+      </p>
     </form>
   );
 }

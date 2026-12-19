@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 72">
+  <g transform="translate(4 4)">
+  <path d="M36.95 10.56A22 22 0 0 1 48.09 17" fill="none" stroke="#ffc72c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M53.04 25.57A22 22 0 0 1 53.04 38.43" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M48.09 47A22 22 0 0 1 36.95 53.44" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M27.05 53.44A22 22 0 0 1 15.91 47" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M10.96 38.43A22 22 0 0 1 10.96 25.57" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M15.91 17A22 22 0 0 1 27.05 10.56" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M32 32L38.6 20.57" stroke="#ffc72c" stroke-width="4.6" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="7.6" fill="#ffffff"/>
+  <circle cx="32" cy="32" r="4.4" fill="none" stroke="#16181d" stroke-width="1.5" opacity=".6"/>
+  </g>
+  <text x="80" y="42" font-family="Archivo, 'Segoe UI', sans-serif" font-size="29" font-weight="750" font-stretch="116%" letter-spacing="-0.5" fill="#f3f4f6">Digital Ekub</text>
+  <text x="80" y="63" font-family="'Noto Sans Ethiopic', Nyala, sans-serif" font-size="13" fill="#9aa0ac">ዲጂታል እቁብ</text>
+</svg>

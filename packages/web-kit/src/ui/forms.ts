@@ -10,6 +10,8 @@ export interface Field {
   kind: FieldKind;
   required: boolean;
   options?: string[];
+  /** Words for the options, where they differ from the codes. */
+  optionLabels?: Record<string, string>;
   description?: string;
   children?: Field[];
   schema: JsonSchema;
@@ -17,12 +19,36 @@ export interface Field {
 
 const LONG_TEXT = /^(description|summary|body|note|reason|message|text|comment)$/i;
 
+/** Words in a field name that are written in capitals: `kycLevel` → "KYC level". */
+const INITIALISMS = new Set([
+  'id',
+  'ids',
+  'kyc',
+  'sla',
+  'url',
+  'pin',
+  'sms',
+  'otp',
+  'csv',
+  'ip',
+  'api',
+  'tin',
+]);
+
+/**
+ * A field name as a label: `contributionDeadline` → "Contribution deadline". A masked field is
+ * named after what it holds (`phoneMasked` → "Phone"): the stars already say it is masked.
+ */
 export function labelOf(name: string): string {
   const last = name.split('.').pop() ?? name;
-  const t = last
+  const words = last
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[-_]/g, ' ')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/(?<=\S) masked$/, '')
+    .split(' ')
+    .map((w) => (INITIALISMS.has(w) ? w.toUpperCase().replace(/S$/, w === 'ids' ? 's' : 'S') : w));
+  const t = words.join(' ');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -127,7 +153,7 @@ export function buildBody(fields: Field[], values: FormValues): Record<string, u
   return out;
 }
 
-function anyFilled(fields: Field[], values: FormValues): boolean {
+export function anyFilled(fields: Field[], values: FormValues): boolean {
   return fields.some((f) => {
     if (f.kind === 'group') return anyFilled(f.children ?? [], values);
     const v = values[f.name];
@@ -150,6 +176,67 @@ export function prefillValues(
     if (f.kind === 'checkbox') out[f.name] = v === true;
     else if (f.kind === 'json') out[f.name] = JSON.stringify(v, null, 2);
     else if (v !== null && v !== undefined) out[f.name] = String(v);
+  }
+  return out;
+}
+
+/** How one field of a generated form is asked in the customer app. */
+export interface FieldCopy {
+  label?: string;
+  hint?: string;
+  /** Not asked at all: the page supplies it, or a person could not know it. */
+  hide?: boolean;
+  /** The choices, in order, as [value sent, words shown]. Turns any field into a select. */
+  options?: ReadonlyArray<readonly [string, string]>;
+  /** The answer the form starts with. */
+  initial?: string | boolean | (() => string);
+}
+export interface FormCopy {
+  /** One or two sentences above the fields. */
+  intro?: string;
+  /** The button that sends the form, when it should not repeat the one that opened it. */
+  submit?: string;
+  fields?: Record<string, FieldCopy>;
+}
+
+/** Record ids and raw JSON mean nothing to a customer; ask for them only when the API insists. */
+const unknowable = (f: Field) =>
+  !f.required &&
+  (f.schema.format === 'uuid' ||
+    f.kind === 'json' ||
+    /(Id|Ids|Hash)$/.test(f.name) ||
+    f.schema.format === 'uri');
+
+/**
+ * The fields to show once the page's own answers (`given`) and wording are applied. `plain` is the
+ * customer app: descriptions written for developers are dropped with the fields nobody can fill.
+ */
+export function applyCopy(
+  fields: Field[],
+  { copy, given = {}, plain }: { copy?: FormCopy; given?: Record<string, unknown>; plain: boolean },
+): Field[] {
+  const out: Field[] = [];
+  for (const f of fields) {
+    const c = copy?.fields?.[f.name];
+    if (c?.hide || f.name in given || (plain && !c && unknowable(f))) continue;
+    out.push({
+      ...f,
+      label: c?.label ?? f.label,
+      description: c?.hint ?? (plain ? undefined : f.description),
+      kind: c?.options ? 'select' : f.kind,
+      options: c?.options?.map(([v]) => v) ?? f.options,
+      optionLabels: c?.options ? Object.fromEntries(c.options) : undefined,
+      children: f.children && applyCopy(f.children, { copy, plain }),
+    });
+  }
+  return out;
+}
+
+/** The answers a form starts with, from its wording. */
+export function initialAnswers(copy: FormCopy | undefined): FormValues {
+  const out: FormValues = {};
+  for (const [name, c] of Object.entries(copy?.fields ?? {})) {
+    if (c.initial !== undefined) out[name] = typeof c.initial === 'function' ? c.initial() : c.initial;
   }
   return out;
 }

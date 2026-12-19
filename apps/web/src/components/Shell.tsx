@@ -2,47 +2,133 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { call } from '@digital-ekub/web-kit/client';
+import { Avatar, Icon, ThemeSwitch, Wordmark, type IconName } from '@digital-ekub/web-kit/ui';
 import { useApi } from '@/lib/api';
 import { useMe } from './Providers';
 
-interface NavItem {
+interface Place {
   href: string;
   label: string;
+  icon: IconName;
+  /** Other paths that belong to this place. */
+  also?: string[];
 }
 
-const MAIN: NavItem[] = [
-  { href: '/', label: 'Home' },
-  { href: '/ekubs', label: 'My Ekubs' },
-  { href: '/contributions', label: 'Contributions' },
-  { href: '/notifications', label: 'Notifications' },
-  { href: '/invitations', label: 'Join with a code' },
-  { href: '/discover', label: 'Discover' },
-  { href: '/disputes', label: 'Disputes' },
-];
-
-const ORGANIZER: NavItem[] = [
-  { href: '/organizer', label: 'Organizer dashboard' },
-  { href: '/ekubs/new', label: 'Create an Ekub' },
-];
-
-const ACCOUNT: NavItem[] = [
-  { href: '/profile', label: 'Profile & verification' },
-  { href: '/payout-accounts', label: 'Payout accounts' },
-  { href: '/security', label: 'Sessions & devices' },
-  { href: '/subscription', label: 'Subscription' },
-];
+function isHere(p: Place, pathname: string): boolean {
+  if (p.href === '/') return pathname === '/';
+  return [p.href, ...(p.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
+}
 
 /**
- * Role-based navigation: organizer tools appear only for customers the API says may organise
- * (`capabilities.canOrganize`). The API enforces the same rule on every call.
+ * The frame of the customer app. Wide screens get one bar with the four places people go; phones
+ * get the same places as a tab bar under the thumb. Everything about the account is one menu.
+ * Organizer tools appear only for customers the API says may organise (`capabilities.canOrganize`);
+ * the API enforces the same rule on every call.
  */
 export function Shell({ children }: { children: ReactNode }) {
   const me = useMe();
   const pathname = usePathname();
   const inbox = useApi('/api/v1/notifications', { query: { unreadOnly: true } }, { refetchInterval: 60_000 });
   const unread = inbox.data?.unreadCount ?? 0;
+  const canOrganize = me.capabilities.canOrganize;
+
+  const places: Place[] = [
+    { href: '/', label: 'Home', icon: 'home' },
+    { href: '/ekubs', label: 'My Ekubs', icon: 'circle' },
+    { href: '/contributions', label: 'Payments', icon: 'coins', also: ['/payouts'] },
+    ...(canOrganize ? [{ href: '/organizer', label: 'Organise', icon: 'briefcase' as const }] : []),
+    { href: '/discover', label: 'Discover', icon: 'compass' },
+  ];
+  const tabs: Place[] = [
+    places[0]!,
+    { ...places[1]!, label: 'Ekubs' },
+    { href: '/invitations', label: 'Join', icon: 'key' },
+    places[2]!,
+  ];
+
+  return (
+    <div className="frame">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <header className="bar">
+        <div className="bar-inner">
+          <Wordmark />
+          <nav className="bar-nav" aria-label="Main">
+            {places.map((p) => (
+              <Link key={p.href} href={p.href} aria-current={isHere(p, pathname) ? 'page' : undefined}>
+                {p.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="bar-end">
+            <Link href="/invitations" className="button small bar-join">
+              <Icon name="key" /> Join with a code
+            </Link>
+            <Link
+              href="/notifications"
+              className="bar-bell"
+              aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+            >
+              <Icon name="bell" />
+              {unread > 0 && <span className="count-badge">{unread > 99 ? '99+' : unread}</span>}
+            </Link>
+            <AccountMenu canOrganize={canOrganize} />
+          </div>
+        </div>
+      </header>
+      <main id="main" className="content" tabIndex={-1}>
+        <div className="content-inner">{children}</div>
+      </main>
+      <nav className="tabbar" aria-label="Main, phone">
+        {tabs.map((p) => (
+          <Link key={p.href} href={p.href} aria-current={isHere(p, pathname) ? 'page' : undefined}>
+            <span className="tab-icon">
+              <Icon name={p.icon} />
+            </span>
+            {p.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+/** Account, settings and sign-out. Escape or a click elsewhere closes it; focus returns to the button. */
+function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
+  const me = useMe();
+  const pathname = usePathname();
+  const name = me.profile?.displayName ?? 'My account';
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    root.current?.querySelector<HTMLElement>('.menu a')?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
 
   const signOut = async () => {
     try {
@@ -52,42 +138,55 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   };
 
-  const link = (item: NavItem) => {
-    const active =
-      item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(`${item.href}/`);
-    return (
-      <Link key={item.href} href={item.href} className={active ? 'active' : ''}>
-        {item.label}
-        {item.href === '/notifications' && unread > 0 && <span className="badge warn"> {unread}</span>}
+  const links: Place[] = [
+    { href: '/profile', label: 'Profile and ID', icon: 'user' },
+    { href: '/payout-accounts', label: 'Payout accounts', icon: 'bank' },
+    { href: '/security', label: 'Devices and sign-ins', icon: 'shield' },
+    { href: '/disputes', label: 'Disputes', icon: 'scale' },
+    { href: '/subscription', label: 'Subscription', icon: 'card' },
+  ];
+  /** Places the phone's tab bar has no room for. */
+  const phone: Place[] = [
+    ...(canOrganize ? [{ href: '/organizer', label: 'Organise', icon: 'briefcase' as const }] : []),
+    { href: '/discover', label: 'Discover', icon: 'compass' },
+  ];
+  const item = (p: Place, className?: string) => (
+    <li key={p.href} className={className}>
+      <Link href={p.href} aria-current={isHere(p, pathname) ? 'page' : undefined}>
+        <Icon name={p.icon} />
+        {p.label}
       </Link>
-    );
-  };
+    </li>
+  );
 
   return (
-    <div className="shell">
-      <nav className="sidebar" aria-label="Main">
-        <Link href="/" className="brand">
-          Digital Ekub
-        </Link>
-        <div className="nav-group">{MAIN.map(link)}</div>
-        {me.capabilities.canOrganize && (
-          <div className="nav-group">
-            <h2>Organizer</h2>
-            {ORGANIZER.map(link)}
+    <div className="account" ref={root}>
+      <button
+        ref={button}
+        className="account-button"
+        aria-expanded={open}
+        aria-controls="account-menu"
+        aria-label="Account menu"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Avatar name={name} />
+      </button>
+      {open && (
+        <div className="menu" id="account-menu">
+          <div className="menu-who">
+            <strong>{name}</strong>
+            {me.phoneMasked && <span className="num">{me.phoneMasked}</span>}
           </div>
-        )}
-        <div className="nav-group">
-          <h2>Account</h2>
-          {ACCOUNT.map(link)}
-        </div>
-        <div className="nav-foot">
-          <span className="muted">{me.profile?.displayName ?? me.phoneMasked}</span>
-          <button className="link" onClick={signOut}>
-            Sign out
+          <ul>
+            {phone.map((p) => item(p, 'phone-only'))}
+            {links.map((p) => item(p))}
+          </ul>
+          <ThemeSwitch />
+          <button className="menu-out" onClick={signOut}>
+            <Icon name="logout" /> Sign out
           </button>
         </div>
-      </nav>
-      <main className="content">{children}</main>
+      )}
     </div>
   );
 }

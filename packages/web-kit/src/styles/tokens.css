@@ -1,0 +1,206 @@
+/*
+ * Digital Ekub design tokens (web). One definition for the customer app and the staff portal;
+ * the Flutter app mirrors the same values in lib/shared/theme/tokens.dart.
+ *
+ * Palette: cool paper, ink, and one loud colour, the yellow of the Meskel daisy (adey abeba).
+ * Yellow always means the pot or whose turn it is; it is a surface, never a text colour on white.
+ * Ink does the work: primary buttons, the current place, headings. Type: Archivo, set wide and
+ * heavy for names and amounts and at normal width for everything else; IBM Plex Mono for codes.
+ * Spacing is on a 4/8 grid. Density: comfortable (customer app) or compact (staff portal).
+ */
+:root {
+  /* ---------------------------------------------------------------- colour */
+  --canvas: #f1f2f4;
+  --surface: #ffffff;
+  --surface-2: #f7f8f9;
+  --sunken: #e9ebee;
+  --line: #e3e5e9;
+  --line-strong: #c4c8d0;
+  --ink: #16181d;
+  --ink-2: #444954;
+  --ink-3: #5f6572;
+  --accent: #16181d;
+  --accent-hover: #33373f;
+  --accent-ink: #ffffff;
+  --accent-soft: #eceef1;
+  --accent-text: #16181d;
+  --gold: #ffc72c;
+  --gold-soft: #fff1c9;
+  --gold-text: #6e4f00;
+  --sun: #ffc72c; /* the pot, the turn: a yellow surface with ink on it, in both themes */
+  --sun-deep: #f2b200;
+  --sun-ink: #16181d;
+  --good: #17663a;
+  --good-soft: #dff3e6;
+  --warn: #8a4b00;
+  --warn-soft: #ffebcf;
+  --bad: #b3261e;
+  --bad-soft: #fce4e1;
+  --info: #1f4e8c;
+  --info-soft: #e2ecf9;
+  --focus: #1f5fd0;
+  --focus-halo: rgb(31 95 208 / 0.2);
+  --scrim: rgb(22 24 29 / 0.5);
+
+  /* Navigation rail (customer app: paper; the staff portal overrides it with ink). */
+  --rail-bg: var(--surface);
+  --rail-line: var(--line);
+  --rail-ink: var(--ink-2);
+  --rail-muted: var(--ink-3);
+  --rail-hover: var(--sunken);
+  --rail-active-bg: var(--accent-soft);
+  --rail-active-ink: var(--accent-text);
+  --rail-indicator: var(--accent);
+
+  /* ---------------------------------------------------------------- type */
+  --font-sans:
+    var(--ff-sans, 'Archivo'), var(--ff-ethiopic, 'Noto Sans Ethiopic'), 'Nyala', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+  --wide: 116%; /* font-stretch for names and amounts */
+  --font-mono: var(--ff-mono, 'IBM Plex Mono'), ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-md: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.5rem; /* 24 */
+  --text-2xl: 2rem; /* 32 */
+  --text-3xl: 3rem; /* 48 */
+  --leading-tight: 1.2;
+  --leading: 1.5;
+
+  /* ---------------------------------------------------------------- space, shape, depth */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgb(22 24 29 / 0.06);
+  --shadow-2: 0 2px 6px rgb(22 24 29 / 0.06), 0 18px 44px -12px rgb(22 24 29 / 0.24);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --fast: 120ms;
+
+  /* ---------------------------------------------------------------- density: comfortable */
+  --control-h: 44px;
+  --control-px: 16px;
+  --cell-py: 12px;
+  --cell-px: 16px;
+  --panel-pad: 24px;
+  --page-px: 40px;
+  --page-py: 32px;
+  --base-size: 1rem;
+
+  color-scheme: light;
+}
+
+/*
+ * Dark: chosen (data-theme="dark"), or following the device when no light theme was chosen.
+ * The customer app sets data-theme from its theme switch; the staff portal follows the device.
+ */
+:root[data-theme='dark'] {
+  --canvas: #121317;
+  --surface: #1b1d22;
+  --surface-2: #23262c;
+  --sunken: #0c0d10;
+  --line: #2c3037;
+  --line-strong: #434854;
+  --ink: #f3f4f6;
+  --ink-2: #c3c7cf;
+  --ink-3: #9aa0ac;
+  --accent: #ffc72c;
+  --accent-hover: #ffd457;
+  --accent-ink: #16181d;
+  --accent-soft: #2e2b20;
+  --accent-text: #ffd457;
+  --gold: #ffc72c;
+  --gold-text: #ffd457;
+  --gold-soft: #3a2f0d;
+  --good: #8fdcae;
+  --good-soft: #14301f;
+  --warn: #ffc078;
+  --warn-soft: #38260f;
+  --bad: #ff9b90;
+  --bad-soft: #3d1b18;
+  --info: #a5c8f5;
+  --info-soft: #182a42;
+  --focus: #8ab6ff;
+  --focus-halo: rgb(138 182 255 / 0.28);
+  --scrim: rgb(0 0 0 / 0.65);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --canvas: #121317;
+    --surface: #1b1d22;
+    --surface-2: #23262c;
+    --sunken: #0c0d10;
+    --line: #2c3037;
+    --line-strong: #434854;
+    --ink: #f3f4f6;
+    --ink-2: #c3c7cf;
+    --ink-3: #9aa0ac;
+    --accent: #ffc72c;
+    --accent-hover: #ffd457;
+    --accent-ink: #16181d;
+    --accent-soft: #2e2b20;
+    --accent-text: #ffd457;
+    --gold: #ffc72c;
+    --gold-text: #ffd457;
+    --gold-soft: #3a2f0d;
+    --good: #8fdcae;
+    --good-soft: #14301f;
+    --warn: #ffc078;
+    --warn-soft: #38260f;
+    --bad: #ff9b90;
+    --bad-soft: #3d1b18;
+    --info: #a5c8f5;
+    --info-soft: #182a42;
+    --focus: #8ab6ff;
+    --focus-halo: rgb(138 182 255 / 0.28);
+    --scrim: rgb(0 0 0 / 0.65);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+  }
+}
+
+/* Staff portal: dense, work-focused. */
+[data-density='compact'] {
+  --r-sm: 4px;
+  --r-md: 7px;
+  --r-lg: 10px;
+  --text-xl: 1.375rem;
+  --control-h: 32px;
+  --control-px: 10px;
+  --cell-py: 7px;
+  --cell-px: 12px;
+  --panel-pad: 16px;
+  --page-px: 28px;
+  --page-py: 20px;
+  --base-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  :root,
+  [data-density='compact'] {
+    --page-px: 16px;
+    --page-py: 20px;
+    --panel-pad: 16px;
+    --cell-px: 12px;
+  }
+}
