@@ -37,13 +37,19 @@ async function main(): Promise<void> {
     .map((o) => o.trim())
     .filter(Boolean);
 
-  for (const bucket of [config.S3_QUARANTINE_BUCKET, config.S3_PRIVATE_BUCKET]) {
+  // Logs name buckets by role, not by name: nothing read from the config (which also holds the
+  // storage secret) is printed.
+  const buckets = [
+    { role: 'quarantine', bucket: config.S3_QUARANTINE_BUCKET },
+    { role: 'private', bucket: config.S3_PRIVATE_BUCKET },
+  ];
+  for (const { role, bucket } of buckets) {
     try {
       await s3.send(new HeadBucketCommand({ Bucket: bucket }));
-      console.log(`bucket ${bucket}: exists`);
+      console.log(`${role} bucket: exists`);
     } catch {
       await s3.send(new CreateBucketCommand({ Bucket: bucket }));
-      console.log(`bucket ${bucket}: created`);
+      console.log(`${role} bucket: created`);
     }
     try {
       await s3.send(
@@ -59,7 +65,7 @@ async function main(): Promise<void> {
       );
     } catch (err) {
       // Not every S3-compatible server implements it; buckets are private by default anyway.
-      console.log(`bucket ${bucket}: public access block not supported (${(err as Error).name})`);
+      console.log(`${role} bucket: public access block not supported (${(err as Error).name})`);
     }
   }
 
@@ -79,7 +85,7 @@ async function main(): Promise<void> {
       },
     }),
   );
-  console.log(`bucket ${config.S3_QUARANTINE_BUCKET}: uploads allowed from ${origins.join(', ')}`);
+  console.log(`quarantine bucket: uploads allowed from ${origins.join(', ')}`);
 }
 
 main().catch((err: unknown) => {
