@@ -21,8 +21,10 @@ RUN pnpm --filter @digital-ekub/api exec prisma generate \
 FROM node:24-alpine AS migrate
 ARG PRISMA_VERSION=6.19.3
 WORKDIR /app
-RUN apk add --no-cache tini openssl && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app \
- && npm install --no-save --no-audit --no-fund prisma@${PRISMA_VERSION} && npm cache clean --force
+RUN apk upgrade --no-cache && apk add --no-cache tini openssl \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app \
+ && npm install --no-save --no-audit --no-fund prisma@${PRISMA_VERSION} && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --chown=app:app apps/api/prisma/schema.prisma ./prisma/schema.prisma
 COPY --chown=app:app apps/api/prisma/migrations ./prisma/migrations
 USER 10001:10001
@@ -32,12 +34,16 @@ CMD ["node_modules/.bin/prisma", "migrate", "deploy", "--schema", "prisma/schema
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-RUN apk add --no-cache tini && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# apk upgrade: base-image packages with published fixes. npm and corepack are removed: the app
+# never runs them, and the bundled npm carries its own vulnerable dependencies (e.g. tar).
+RUN apk upgrade --no-cache && apk add --no-cache tini \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build --chown=app:app /out ./
 USER 10001:10001
 EXPOSE 3000
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "dist/main.js"]
 # Secrets are mounted at /run/secrets (SECRETS_DIR); never baked into the image.
-# Migrations run as a separate release job: node node_modules/prisma/build/index.js migrate deploy
-# (prisma CLI is a dev dependency; the release job uses the build stage image).
+# Migrations run from the `migrate` stage above (docker build --target migrate) as a release Job
+# before the new pods start (infra/helm/digital-ekub/templates/migrate-job.yaml).

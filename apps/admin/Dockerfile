@@ -19,7 +19,11 @@ RUN pnpm --filter @digital-ekub/admin build
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3100 HOSTNAME=0.0.0.0
 WORKDIR /app
-RUN apk add --no-cache tini && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# apk upgrade: base-image packages with published fixes. npm and corepack are removed: the app
+# never runs them, and the bundled npm carries its own vulnerable dependencies (e.g. tar).
+RUN apk upgrade --no-cache && apk add --no-cache tini \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build --chown=app:app /repo/apps/admin/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/admin/.next/static ./apps/admin/.next/static
 USER 10001:10001
