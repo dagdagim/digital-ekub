@@ -63,7 +63,8 @@ export const configSchema = z
     NEW_DEVICE_PAYOUT_HOLD_HOURS: z.coerce.number().int().min(0).default(48),
 
     /** Allowed Ethiopian mobile prefixes after +251 (first digits of the national number). */
-    PHONE_ALLOWED_PREFIXES: csv.default('9,7'),
+    // prefault, not default: zod 4 returns a default as-is, so '9,7' must go through the csv transform.
+    PHONE_ALLOWED_PREFIXES: csv.prefault('9,7'),
 
     SMS_PROVIDER: z.enum(['sink', 'http']).default('sink'),
     /** Generic HTTP SMS aggregator (docs/12 §5.1). The API key is read from SECRETS_DIR. */

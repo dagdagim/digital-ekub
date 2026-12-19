@@ -19,6 +19,28 @@ const issuePaths = (env: Record<string, string>) => {
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
 };
 
+describe('config parsing', () => {
+  it('defaults go through their transforms (lists and flags are typed values, not strings)', () => {
+    const r = configSchema.parse(base);
+    expect(r.PHONE_ALLOWED_PREFIXES).toEqual(['9', '7']);
+    expect(r.CORS_ORIGINS).toEqual([]);
+    expect(r.CUSTODY_ENABLED).toBe(false);
+    expect(r.EKUB_MIN_CONTRIBUTION).toBe('10.00');
+  });
+
+  it('given values are parsed the same way', () => {
+    const r = configSchema.parse({
+      ...base,
+      PHONE_ALLOWED_PREFIXES: ' 9 ,',
+      S3_FORCE_PATH_STYLE: 'true',
+      PORT: '8080',
+    });
+    expect(r.PHONE_ALLOWED_PREFIXES).toEqual(['9']);
+    expect(r.S3_FORCE_PATH_STYLE).toBe(true);
+    expect(r.PORT).toBe(8080);
+  });
+});
+
 describe('SEC-08 boot guards', () => {
   it('the baseline test configuration is valid', () => {
     expect(issuePaths(base)).toEqual([]);

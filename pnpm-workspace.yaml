@@ -16,5 +16,11 @@ allowBuilds:
   cpu-features: false # optional native speed-up for ssh2 (testcontainers)
   ssh2: false
 
+# Patched versions of transitive dependencies with high-severity advisories (pnpm audit --prod).
+# Prisma 6 and 7 still pin the vulnerable ones through @prisma/config; drop these once it does not.
+overrides:
+  '@prisma/config>effect': ^3.22.1 # GHSA-7589-6fvf-x4pw
+  '@prisma/config>deepmerge-ts': ^8.0.2 # GHSA-ggr8-5vv4-36mx
+
 minimumReleaseAgeExclude:
   - argon2@0.45.3
