@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { nextPath } from '@digital-ekub/web-kit/next-path';
 import { useState } from 'react';
 import type { z } from 'zod';
 import { Icon, Wordmark } from '@digital-ekub/web-kit/ui';
@@ -52,12 +53,6 @@ function message(p: Problem): string {
   return (p.code && MESSAGES[p.code]) || p.detail || p.title || 'Something went wrong';
 }
 
-/** Only same-site paths after sign-in: never an absolute or protocol-relative URL. */
-function nextPath(): string {
-  const next = new URLSearchParams(window.location.search).get('next');
-  return next && /^\/(?![/\\])[^\\]*$/.test(next) ? next : '/';
-}
-
 /**
  * Sign-in (phone + PIN; a new browser also confirms an SMS code), registration (phone → SMS
  * code → PIN) and PIN reset (phone → SMS code → new PIN), docs/10 §2.
@@ -99,7 +94,8 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         const v = parse(loginForm);
         if (!v) return;
         const r = await step('login', v);
-        if (r.status === 200) return window.location.assign(nextPath());
+        if (r.status === 200)
+          return window.location.assign(nextPath(window.location.search, window.location.origin));
         if (r.status === 202) {
           setChallenge(String(r.data.challengeId));
           return setCurrent('otp');
@@ -130,7 +126,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
       const r = await step('verify', { challengeId: challenge, code: c.data });
       set('code', '');
       if (r.status !== 200) return fail(r.data);
-      if (r.data.ok) return window.location.assign(nextPath());
+      if (r.data.ok) return window.location.assign(nextPath(window.location.search, window.location.origin));
       setCurrent('pin');
     });
 

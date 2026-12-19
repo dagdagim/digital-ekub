@@ -1,5 +1,6 @@
 'use client';
 
+import { nextPath } from '@digital-ekub/web-kit/next-path';
 import { useState } from 'react';
 import { Icon, Wordmark } from '@digital-ekub/web-kit/ui';
 
@@ -33,9 +34,7 @@ export function LoginForm() {
         setTotp('');
         return;
       }
-      const next = new URLSearchParams(window.location.search).get('next');
-      // Only same-site paths: never follow an absolute or protocol-relative URL.
-      window.location.assign(next && /^\/(?![/\\])[^\\]*$/.test(next) ? next : '/');
+      window.location.assign(nextPath(window.location.search, window.location.origin));
     } catch {
       setError('The admin service is not reachable.');
     } finally {
