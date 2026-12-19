@@ -5,6 +5,7 @@ import { useMe } from '@/components/Providers';
 import { useApi } from '@/lib/api';
 import { VerificationForm } from '@/components/VerificationForm';
 import { formatDue } from '@/components/ekub';
+import { NotificationPrefs } from '@/components/NotificationPrefs';
 
 const LEVEL_TEXT: Record<string, { title: string; body: string }> = {
   L0_PHONE: {
@@ -102,7 +103,7 @@ export default function Profile() {
         </Card>
       </div>
       <Card title="Notification preferences">
-        <Async q={prefs}>{(p) => <Value value={p.data} />}</Async>
+        <Async q={prefs}>{(p) => <NotificationPrefs prefs={p.data} />}</Async>
         <div className="page-actions profile-actions">
           <Action opKey="PUT /api/v1/users/me/notification-preferences" label="Change preferences" />
         </div>

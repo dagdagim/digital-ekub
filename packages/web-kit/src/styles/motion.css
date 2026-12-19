@@ -167,6 +167,10 @@
 }
 
 /* ------------------------------------------------------------------ pages settle in */
+/* The settling tilt must never widen the page (no sideways scroll on phones). */
+.content {
+  overflow-x: clip;
+}
 @keyframes rise-3d {
   from {
     opacity: 0;

@@ -731,7 +731,7 @@ fieldset fieldset > legend {
   border-radius: var(--r-pill);
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -743,7 +743,7 @@ fieldset fieldset > legend {
   font-weight: 500;
 }
 .money .cur {
-  font-size: 0.78em;
+  font-size: max(0.78em, 0.75rem);
   font-weight: 500;
   color: var(--ink-3);
   margin-left: 0.3em;
@@ -765,7 +765,7 @@ fieldset fieldset > legend {
 }
 .money.xl .frac,
 .money.lg .frac {
-  font-size: 0.6em;
+  font-size: max(0.6em, 0.75rem);
   color: var(--ink-2);
 }
 .money.neg {
@@ -1387,6 +1387,7 @@ dl.fields.nested dd {
   color: var(--ink);
 }
 .empty-body {
+  text-wrap: pretty;
   font-size: var(--text-sm);
   color: var(--ink-3);
   max-width: 44ch;
@@ -1665,7 +1666,7 @@ dl.fields.nested dd {
 }
 .nav-group h2 {
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1821,9 +1822,9 @@ dl.fields.nested dd {
     position: absolute;
     top: 4px;
     right: 2px;
-    min-width: 18px;
-    height: 18px;
-    font-size: 0.625rem;
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.6875rem;
   }
   .rail {
     position: fixed;
@@ -2097,4 +2098,25 @@ dl.fields dd > dl.fields {
   --btn-bg: var(--rail-active-bg, var(--surface));
   --btn-ink: var(--rail-active-ink);
   --btn-line: var(--rail-line);
+}
+
+/* ------------------------------------------------------------------ touch screens */
+/* Fingers need 44px: small buttons, card-header links and back links grow their hit area on
+   touch screens and on any phone-width screen. */
+@media (pointer: coarse), (max-width: 560px) {
+  button.small,
+  .button.small {
+    min-height: 44px;
+  }
+  .segmented button {
+    min-height: 44px;
+  }
+  .panel-head a:not(.button),
+  .back-link,
+  .row-links a,
+  button.link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
