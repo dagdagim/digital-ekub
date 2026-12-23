@@ -19,6 +19,15 @@ const _identity = {
   'L2_VERIFIED': ['FAYDA_NATIONAL_ID', 'PASSPORT'],
 };
 
+/// Cards whose back is photographed too, for the full check.
+const _cards = {'FAYDA_NATIONAL_ID', 'KEBELE_ID', 'DRIVING_LICENSE'};
+
+/// The face photos of the full check, in the order they are taken: straight, left, right.
+const _faces = ['SELFIE', 'SELFIE_LEFT', 'SELFIE_RIGHT'];
+
+/// The Fayda FAN: 16 digits, however it is spaced.
+bool fanLooksRight(String v) => RegExp(r'^\d{16}$').hasMatch(v.replaceAll(RegExp(r'[\s-]'), ''));
+
 /// The ID check: the level reached, a check in progress, and the form to send a photo of an ID
 /// (and, for the full check, of the customer's face). Screenshots are blocked here.
 class VerificationScreen extends ConsumerWidget {
@@ -162,7 +171,8 @@ class _FormState extends ConsumerState<_Form> {
   late var _level = widget.current == 'L1_BASIC' ? 'L2_VERIFIED' : 'L1_BASIC';
   late var _doc = _identity[_level]!.first;
   final _number = TextEditingController();
-  String? _idFile, _selfie;
+  String? _idFile, _backFile;
+  final _faceFiles = <String, String>{};
   var _busy = false;
   String? _error;
 
@@ -172,10 +182,17 @@ class _FormState extends ConsumerState<_Form> {
     super.dispose();
   }
 
-  bool get _needsSelfie => _level == 'L2_VERIFIED';
-  bool get _needsNumber => _level == 'L2_VERIFIED';
+  bool get _full => _level == 'L2_VERIFIED';
+  bool get _needsSelfie => _full;
+  bool get _needsNumber => _full;
+  bool get _needsBack => _full && _cards.contains(_doc);
+  bool get _isFan => _doc == 'FAYDA_NATIONAL_ID';
+  bool get _numberOk => !_needsNumber ? true : (_isFan ? fanLooksRight(_number.text) : _number.text.trim().isNotEmpty);
   bool get _ready =>
-      _idFile != null && (!_needsSelfie || _selfie != null) && (!_needsNumber || _number.text.trim().isNotEmpty);
+      _idFile != null &&
+      (!_needsBack || _backFile != null) &&
+      (!_needsSelfie || _faces.every(_faceFiles.containsKey)) &&
+      _numberOk;
 
   Future<void> _submit() async {
     final l = context.l10n;
@@ -185,9 +202,12 @@ class _FormState extends ConsumerState<_Form> {
         VerificationDocumentDto(
           type: _doc,
           fileId: _idFile!,
-          documentNumber: _number.text.trim().isEmpty ? null : _number.text.trim(),
+          documentNumber: _number.text.trim().isEmpty ? null : _number.text.replaceAll(RegExp(r'[\s-]'), ''),
         ),
-        if (_needsSelfie && _selfie != null) VerificationDocumentDto(type: 'SELFIE', fileId: _selfie!),
+        if (_needsBack && _backFile != null) VerificationDocumentDto(type: 'ID_BACK', fileId: _backFile!),
+        if (_needsSelfie)
+          for (final f in _faces)
+            if (_faceFiles[f] != null) VerificationDocumentDto(type: f, fileId: _faceFiles[f]!),
       ],
     );
     setState(() {
@@ -244,28 +264,53 @@ class _FormState extends ConsumerState<_Form> {
         ),
         const SizedBox(height: Space.s4),
         TextField(
+          key: const Key('kyc.number'),
           controller: _number,
           maxLength: 40,
+          keyboardType: _isFan ? TextInputType.number : TextInputType.text,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: _needsNumber ? l.kycDocNumber : '${l.kycDocNumber} (${l.optional})'),
+          decoration: InputDecoration(
+            labelText: _isFan && _needsNumber
+                ? l.kycFanLabel
+                : (_needsNumber ? l.kycDocNumber : '${l.kycDocNumber} (${l.optional})'),
+            helperText: _isFan && _needsNumber ? l.kycFanHint : null,
+            errorText: _isFan && _needsNumber && _number.text.trim().isNotEmpty && !_numberOk ? l.errFan : null,
+          ),
         ),
         PhotoSlot(
           key: const Key('kyc.idPhoto'),
-          label: l.kycIdPhoto,
+          label: _needsBack ? l.kycIdFront : l.kycIdPhoto,
           hint: l.kycIdPhotoHint,
           purpose: 'KYC_DOCUMENT',
           onReady: (id) => setState(() => _idFile = id),
         ),
-        if (_needsSelfie) ...[
+        if (_needsBack) ...[
           const SizedBox(height: Space.s3),
           PhotoSlot(
-            key: const Key('kyc.selfie'),
-            label: l.kycSelfie,
-            hint: l.kycSelfieHint,
+            key: const Key('kyc.idBack'),
+            label: l.kycIdBack,
+            hint: l.kycIdBackHint,
             purpose: 'KYC_DOCUMENT',
-            selfie: true,
-            onReady: (id) => setState(() => _selfie = id),
+            onReady: (id) => setState(() => _backFile = id),
           ),
+        ],
+        if (_needsSelfie) ...[
+          const SizedBox(height: Space.s4),
+          Text(l.kycFaceTurnHint, style: t.bodySmall),
+          for (final (face, label) in [
+            ('SELFIE', l.kycFaceStraight),
+            ('SELFIE_LEFT', l.kycFaceLeft),
+            ('SELFIE_RIGHT', l.kycFaceRight),
+          ]) ...[
+            const SizedBox(height: Space.s3),
+            PhotoSlot(
+              key: Key('kyc.face.$face'),
+              label: label,
+              purpose: 'KYC_DOCUMENT',
+              selfie: true,
+              onReady: (id) => setState(() => id == null ? _faceFiles.remove(face) : _faceFiles[face] = id),
+            ),
+          ],
         ],
         if (_error != null) ...[const SizedBox(height: Space.s3), NoticeBox(text: _error!, tone: NoticeTone.bad)],
         const SizedBox(height: Space.s4),
@@ -277,7 +322,7 @@ class _FormState extends ConsumerState<_Form> {
         if (!_ready)
           Padding(
             padding: const EdgeInsets.only(top: Space.s2),
-            child: Text(_needsSelfie ? l.kycMissingBoth : l.kycMissing, style: t.bodySmall),
+            child: Text(_needsSelfie ? l.kycMissingFull : l.kycMissing, style: t.bodySmall),
           ),
       ],
     );

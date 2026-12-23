@@ -6,7 +6,8 @@ import { ApiError, call, newIdempotencyKey } from '@digital-ekub/web-kit/client'
 import { Money, Notice } from '@/components/ui';
 import { formatDay } from '@/components/ekub';
 import { RoundTrack } from '@/components/track';
-import { errorText } from '@/lib/api';
+import { errorText, useApi } from '@/lib/api';
+import { providerName } from '@/lib/form-copy';
 import {
   agreementText,
   apiErrors,
@@ -226,6 +227,14 @@ export function EkubForm({
               },
               { key: 'ORGANIZER', label: 'The organizer', body: 'You collect, then hand over the pot.' },
             ])}
+          {draft.operatingMode === 'TRACKING' && draft.collector === 'ORGANIZER' && (
+            <PayTo
+              current={draft.currentPayTo}
+              value={draft.payToAccountId}
+              error={errors.payToAccountId}
+              onPick={(id) => set('payToAccountId', id)}
+            />
+          )}
         </section>
 
         <details className="more">
@@ -424,5 +433,61 @@ function Field({
         )
       )}
     </div>
+  );
+}
+
+/**
+ * When the organizer collects, the account members pay into: one of the organizer's own active
+ * receiving accounts, never a number typed here.
+ */
+function PayTo({
+  current,
+  value,
+  error,
+  onPick,
+}: {
+  current: string;
+  value: string;
+  error?: string;
+  onPick: (id: string) => void;
+}) {
+  const q = useApi('/api/v1/users/me/payout-accounts');
+  const ready = (q.data ?? []).filter((a) => a.status === 'ACTIVE');
+  return (
+    <fieldset className="choice tall pay-to">
+      <legend>Where members pay you</legend>
+      <p className="hint">
+        {current && !value
+          ? `Now: ${current}. Pick another to change it.`
+          : 'Members see this account when they pay. Pick one of your receiving accounts.'}
+      </p>
+      {q.isLoading ? null : ready.length === 0 ? (
+        <Notice tone="warn">
+          You have no receiving account ready. <a href="/payout-accounts">Add one first</a>: it can be used
+          after its short waiting time.
+        </Notice>
+      ) : (
+        <div className="choice-row">
+          {ready.map((a) => (
+            <label key={a.id}>
+              <input
+                type="radio"
+                name="payToAccountId"
+                value={a.id}
+                checked={value === a.id}
+                onChange={() => onPick(a.id)}
+              />
+              <span>
+                <strong>
+                  {providerName(a.providerCode)} · {a.accountIdentifierMasked}
+                </strong>
+                <small>{a.accountHolderName}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+      {error && <span className="field-error">{error}</span>}
+    </fieldset>
   );
 }

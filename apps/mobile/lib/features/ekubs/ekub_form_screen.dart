@@ -111,6 +111,7 @@ class _FormState extends ConsumerState<_Form> {
       DraftField.payWithinDays => p.max == 0 ? l.errDailySameDay : l.errDaysRange('${p.max}'),
       DraftField.graceHours => l.errRange('0', '168'),
       DraftField.payoutAfterDays => l.errRange('0', '14'),
+      DraftField.payTo => l.errPayTo,
       DraftField.defaultAfterDays => l.errRange('1', '90'),
       DraftField.lateFeeAmount => l.errAmount,
       DraftField.lateFeePercent => l.errPercent,
@@ -412,6 +413,14 @@ class _FormState extends ConsumerState<_Form> {
                   ],
                   onChanged: (v) => rules ? _set(() => d.collector = v) : null,
                 ),
+                if (d.collector == 'ORGANIZER') ...[
+                  const SizedBox(height: Space.s3),
+                  _PayToPicker(
+                    draft: d,
+                    error: _err(l, DraftField.payTo),
+                    onChanged: (id) => rules ? _set(() => d.payToAccountId = id) : null,
+                  ),
+                ],
               ],
             ],
           ),
@@ -688,4 +697,74 @@ class _PickerField extends StatelessWidget {
       child: Text(value),
     ),
   );
+}
+
+/// When the organiser collects, the receiving account members pay into: one of the organiser's
+/// own active payout accounts, never a number typed here.
+class _PayToPicker extends ConsumerWidget {
+  const _PayToPicker({required this.draft, required this.onChanged, this.error});
+
+  final Draft draft;
+  final ValueChanged<String> onChanged;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final c = context.colors;
+    return Column(
+      key: const Key('ekubForm.payTo'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.payToTitle, style: t.titleSmall),
+        const SizedBox(height: Space.s1),
+        Text(
+          draft.currentPayTo != null && draft.payToAccountId == null ? l.payToNow(draft.currentPayTo!) : l.payToHint,
+          style: t.bodySmall,
+        ),
+        const SizedBox(height: Space.s2),
+        AsyncBody(
+          value: ref.watch(payoutAccountsProvider),
+          onRetry: () => ref.invalidate(payoutAccountsProvider),
+          data: (accounts) {
+            final ready = accounts.where((a) => a.status == 'ACTIVE').toList();
+            if (ready.isEmpty) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NoticeBox(text: l.payToNone, tone: NoticeTone.warn),
+                  const SizedBox(height: Space.s2),
+                  OutlinedButton(
+                    onPressed: () async {
+                      await context.push('/payout-accounts');
+                      ref.invalidate(payoutAccountsProvider);
+                    },
+                    child: Text(l.payToAdd),
+                  ),
+                ],
+              );
+            }
+            return ChoiceCards<String?>(
+              value: draft.payToAccountId,
+              options: [
+                for (final a in ready)
+                  (a.id, '${providerName(a.providerCode)} · ${a.accountIdentifierMasked}', a.accountHolderName),
+              ],
+              onChanged: (id) {
+                if (id != null) onChanged(id);
+              },
+            );
+          },
+        ),
+        if (error != null) ...[
+          const SizedBox(height: Space.s1),
+          Text(
+            error!,
+            style: t.bodySmall?.copyWith(color: c.bad, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ],
+    );
+  }
 }

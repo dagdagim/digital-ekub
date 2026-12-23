@@ -146,7 +146,11 @@ export const FORM_COPY: Record<string, FormCopy> = {
           ['DENY', 'No, it did not reach me'],
         ],
       },
-      note: { label: 'Note' },
+      reason: {
+        label: 'If it did not reach you: why?',
+        hint: 'Needed to say no. The payer reads it, so they can check their transfer or open a dispute.',
+      },
+      note: { hide: true },
     },
   },
   'POST /api/v1/users/me/payout-accounts': {

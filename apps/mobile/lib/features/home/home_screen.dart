@@ -308,7 +308,21 @@ class _ToConfirm extends ConsumerWidget {
   }
 
   Future<void> _attest(BuildContext context, WidgetRef ref, PendingAttestationResponse r, String decision) async {
-    final body = AttestDto(decision: decision);
+    // Saying "it did not reach me" always says why: the payer reads it and can fix it.
+    String? reason;
+    if (decision == 'DENY') {
+      final l = context.l10n;
+      reason = await askText(
+        context,
+        title: l.denyWhyTitle,
+        body: l.denyWhyHint,
+        label: l.reason,
+        minLength: 3,
+        action: l.denyReceived,
+      );
+      if (reason == null || !context.mounted) return;
+    }
+    final body = AttestDto(decision: decision, reason: reason);
     final ok = await runCommand(
       context,
       () => ref.read(commandsProvider).run('ContributionRecords_attest', {

@@ -2425,4 +2425,63 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get deckMembers => 'እስካሁን ያሉ አባላት';
+
+  @override
+  String get denyWhyTitle => 'ለምን አልደረሰዎትም?';
+
+  @override
+  String get denyWhyHint => 'ከፋዩ ይህን ያያል፤ ዝውውሩን እንዲያረጋግጥ ወይም ቅሬታ እንዲያቀርብ።';
+
+  @override
+  String get payToTitle => 'አባላት የሚከፍሉዎት የት ነው';
+
+  @override
+  String get payToHint => 'አባላት ሲከፍሉ ይህን ሂሳብ ያያሉ። ከተቀባይ ሂሳቦችዎ አንዱን ይምረጡ።';
+
+  @override
+  String get payToNone => 'ዝግጁ ተቀባይ ሂሳብ የለዎትም። መጀመሪያ ይጨምሩ፤ ከአጭር የጥበቃ ጊዜ በኋላ መጠቀም ይቻላል።';
+
+  @override
+  String get payToAdd => 'ተቀባይ ሂሳብ ይጨምሩ';
+
+  @override
+  String payToNow(String account) {
+    return 'አሁን፦ $account። ለመቀየር ሌላ ይምረጡ።';
+  }
+
+  @override
+  String get errPayTo => 'አባላት የሚከፍሉበትን ሂሳብ ይምረጡ።';
+
+  @override
+  String get kycIdFront => 'የመታወቂያው ፊት';
+
+  @override
+  String get kycIdBack => 'የመታወቂያው ጀርባ';
+
+  @override
+  String get kycIdBackHint => 'ካርዱን ይገልብጡ። ሙሉው በፎቶው ውስጥ ይሁን፣ ምንም አይሸፈን።';
+
+  @override
+  String get kycFaceStraight => 'ፊትዎ፣ ቀጥ ብለው ሲመለከቱ';
+
+  @override
+  String get kycFaceLeft => 'ፊትዎ፣ ወደ ግራ ዞሮ';
+
+  @override
+  String get kycFaceRight => 'ፊትዎ፣ ወደ ቀኝ ዞሮ';
+
+  @override
+  String get kycFaceTurnHint => 'ሦስት ፎቶዎች አሁን እርስዎ መሆንዎን ያሳያሉ። ጥሩ ብርሃን፣ ኮፍያ ወይም ጥቁር መነጽር አይኑር።';
+
+  @override
+  String get kycFanLabel => 'የፋይዳ ቁጥር (FAN)';
+
+  @override
+  String get kycFanHint => 'በፋይዳ ካርድዎ ላይ የታተሙት 16 አሃዞች።';
+
+  @override
+  String get errFan => 'FAN 16 አሃዞች አሉት።';
+
+  @override
+  String get kycMissingFull => 'ለመላክ ሁሉንም ፎቶዎች እና ቁጥሩን ያስገቡ።';
 }

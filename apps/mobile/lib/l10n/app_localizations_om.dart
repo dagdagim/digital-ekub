@@ -2525,4 +2525,66 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get deckMembers => 'Miseensota hanga ammaa';
+
+  @override
+  String get denyWhyTitle => 'Maaliif si hin geenye?';
+
+  @override
+  String get denyWhyHint => 'Kaffalaan kana ni arga; akka dabarsa isaa mirkaneeffatu ykn komii dhiyeessu.';
+
+  @override
+  String get payToTitle => 'Miseensonni eessatti siif kaffalu';
+
+  @override
+  String get payToHint =>
+      'Miseensonni yeroo kaffalan herrega kana ni argu. Herrega fudhannaa kee keessaa tokko filadhu.';
+
+  @override
+  String get payToNone =>
+      'Herregni fudhannaa qophaa\'e hin jiru. Dura dabali; yeroo eegumsaa gabaabaa booda fayyadamuu dandeessa.';
+
+  @override
+  String get payToAdd => 'Herrega fudhannaa dabali';
+
+  @override
+  String payToNow(String account) {
+    return 'Amma: $account. Jijjiiruuf kan biraa filadhu.';
+  }
+
+  @override
+  String get errPayTo => 'Herrega miseensonni itti kaffalan filadhu.';
+
+  @override
+  String get kycIdFront => 'Fuula duraa eenyummeessaa';
+
+  @override
+  String get kycIdBack => 'Fuula duubaa eenyummeessaa';
+
+  @override
+  String get kycIdBackHint => 'Kaardii garagalchi. Guutummaan suuraa keessa haa jiraatu, homtuu hin haguugamin.';
+
+  @override
+  String get kycFaceStraight => 'Fuula kee, kallattiin ilaaluu';
+
+  @override
+  String get kycFaceLeft => 'Fuula kee, gara bitaatti garagalfamee';
+
+  @override
+  String get kycFaceRight => 'Fuula kee, gara mirgaatti garagalfamee';
+
+  @override
+  String get kycFaceTurnHint =>
+      'Suuraaleen sadan amma dhugumaan ati ta\'uu kee agarsiisu. Ifa gaarii, koofiyaa ykn manaasira dukkanaa\'aa malee.';
+
+  @override
+  String get kycFanLabel => 'Lakkoofsa Faayidaa (FAN)';
+
+  @override
+  String get kycFanHint => 'Lakkoofsota 16 kaardii Faayidaa kee irratti maxxanfaman.';
+
+  @override
+  String get errFan => 'FAN lakkoofsota 16 qaba.';
+
+  @override
+  String get kycMissingFull => 'Erguuf suuraalee hunda fi lakkoofsa galchi.';
 }

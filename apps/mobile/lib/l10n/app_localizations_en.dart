@@ -2492,4 +2492,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckMembers => 'Members so far';
+
+  @override
+  String get denyWhyTitle => 'Why did it not reach you?';
+
+  @override
+  String get denyWhyHint => 'The payer sees this, so they can check their transfer or open a dispute.';
+
+  @override
+  String get payToTitle => 'Where members pay you';
+
+  @override
+  String get payToHint => 'Members see this account when they pay. Pick one of your receiving accounts.';
+
+  @override
+  String get payToNone =>
+      'You have no receiving account ready. Add one first: it can be used after its short waiting time.';
+
+  @override
+  String get payToAdd => 'Add a receiving account';
+
+  @override
+  String payToNow(String account) {
+    return 'Now: $account. Pick another to change it.';
+  }
+
+  @override
+  String get errPayTo => 'Choose the account members pay into.';
+
+  @override
+  String get kycIdFront => 'Front of the ID';
+
+  @override
+  String get kycIdBack => 'Back of the ID';
+
+  @override
+  String get kycIdBackHint => 'Turn the card over. All of it in the photo, nothing covered.';
+
+  @override
+  String get kycFaceStraight => 'Your face, looking straight';
+
+  @override
+  String get kycFaceLeft => 'Your face, turned to the left';
+
+  @override
+  String get kycFaceRight => 'Your face, turned to the right';
+
+  @override
+  String get kycFaceTurnHint => 'Three photos show it is really you, now. Good light, no hat or dark glasses.';
+
+  @override
+  String get kycFanLabel => 'Fayda number (FAN)';
+
+  @override
+  String get kycFanHint => 'The 16 digits printed on your Fayda card.';
+
+  @override
+  String get errFan => 'The FAN has 16 digits.';
+
+  @override
+  String get kycMissingFull => 'Add every photo and the number to send it.';
 }

@@ -104,4 +104,28 @@ void main() {
     expect(d.payWithinDays, '5');
     expect(d.graceHours, '48');
   });
+
+  test('an organiser who collects must say which account members pay into', () {
+    final d = filled(change: (d) => d.collector = 'ORGANIZER');
+    expect(check(d).map((p) => p.field), contains(DraftField.payTo));
+
+    d.payToAccountId = '0190f3f0-0000-7000-8000-000000000001';
+    expect(check(d), isEmpty);
+    expect(toRules(d, create: true).toJson()['payTo'], {'payoutAccountId': d.payToAccountId});
+
+    // Members paying the one whose turn it is need no account here, and none is sent.
+    d.collector = 'RECIPIENT_DIRECT';
+    expect(check(d), isEmpty);
+    expect(toRules(d, create: true).toJson().containsKey('payTo'), isFalse);
+  });
+
+  test('editing keeps the account already chosen unless another is picked', () {
+    final d = filled(
+      change: (d) => d
+        ..collector = 'ORGANIZER'
+        ..currentPayTo = 'Abebe Kebede · +2519****4567',
+    );
+    expect(check(d), isEmpty);
+    expect(toRules(d, create: false).toJson().containsKey('payTo'), isFalse);
+  });
 }

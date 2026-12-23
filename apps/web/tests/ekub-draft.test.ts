@@ -91,7 +91,7 @@ describe('the create form', () => {
   it('opens an existing Ekub with its own answers', () => {
     const d = filled({ lateFee: 'FIXED', lateFeeAmount: '50', description: 'Shop rent' });
     const { rules, ...about } = toBody(d);
-    const { contributionAmount, ...rest } = rules;
+    const { contributionAmount, payTo: _sent, ...rest } = rules;
     const back = fromGroup({
       ...about,
       description: about.description ?? null,
@@ -103,5 +103,19 @@ describe('the create form', () => {
       },
     });
     expect(toBody(back)).toEqual(toBody(d));
+  });
+
+  it('asks an organizer who collects which account members pay into', () => {
+    const d = filled({ collector: 'ORGANIZER' });
+    expect(check(d, NOW).payToAccountId).toBe('Choose the account members pay into');
+    const picked = { ...d, payToAccountId: '0190f3f0-0000-7000-8000-000000000001' };
+    expect(check(picked, NOW)).toEqual({});
+    expect(toBody(picked).rules.payTo).toEqual({ payoutAccountId: picked.payToAccountId });
+    // Paying whoever's turn it is needs no account, and none is sent.
+    expect(toBody({ ...picked, collector: 'RECIPIENT_DIRECT' }).rules.payTo).toBeUndefined();
+    // Editing keeps the account already chosen.
+    const editing = { ...d, currentPayTo: 'Abebe Kebede · +2519****4567' };
+    expect(check(editing, NOW)).toEqual({});
+    expect(toBody(editing).rules.payTo).toBeUndefined();
   });
 });

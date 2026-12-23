@@ -17,6 +17,12 @@ class Draft {
   String graceHours = timing['WEEKLY']!.grace;
   String payoutAfterDays = timing['WEEKLY']!.payoutAfter;
   String collector = 'RECIPIENT_DIRECT';
+
+  /// When the organiser collects: which of their receiving accounts members pay into.
+  String? payToAccountId;
+
+  /// Editing: the account members pay into now, in words (`telebirr ••4567`), kept unless changed.
+  String? currentPayTo;
   String order = 'PREDETERMINED_ROTATION';
   String defaultAfterDays = '14';
   String shortfall = 'BLOCK_UNTIL_SETTLED';
@@ -52,6 +58,7 @@ class Draft {
       ..payoutAfterDays = '${r.payoutOffsetDays}'
       ..defaultAfterDays = '${r.defaultAfterDays}'
       ..collector = r.contributionCollector == 'ORGANIZER' ? 'ORGANIZER' : 'RECIPIENT_DIRECT'
+      ..currentPayTo = r.payTo == null ? null : '${r.payTo!.accountName} · ${r.payTo!.accountMasked}'
       ..order = r.payoutAllocationMethod
       ..shortfall = r.shortfallPolicy
       ..lateFee = '${fee['type'] ?? 'NONE'}'
@@ -202,6 +209,7 @@ enum DraftField {
   payWithinDays,
   graceHours,
   payoutAfterDays,
+  payTo,
   defaultAfterDays,
   lateFeeAmount,
   lateFeePercent,
@@ -236,6 +244,12 @@ List<DraftProblem> check(Draft d, {DateTime? now}) {
   if (within == null || within > max) bad(DraftField.payWithinDays, max);
   if (!range(d.graceHours, 0, 168)) bad(DraftField.graceHours);
   if (!range(d.payoutAfterDays, 0, 14)) bad(DraftField.payoutAfterDays);
+  if (d.operatingMode == 'TRACKING' &&
+      d.collector == 'ORGANIZER' &&
+      d.payToAccountId == null &&
+      d.currentPayTo == null) {
+    bad(DraftField.payTo);
+  }
   if (!range(d.defaultAfterDays, 1, 90)) bad(DraftField.defaultAfterDays);
   if (d.lateFee == 'FIXED' && toAmount(d.lateFeeAmount) == null) bad(DraftField.lateFeeAmount);
   if (d.lateFee == 'BASIS_POINTS' && _feeBasisPoints(d.lateFeePercent) == null) bad(DraftField.lateFeePercent);
@@ -256,6 +270,10 @@ RulesInputDto toRules(Draft d, {required bool create}) => RulesInputDto(
   payoutOffsetDays: int.parse(d.payoutAfterDays.trim()),
   payoutAllocationMethod: d.order,
   contributionCollector: d.operatingMode == 'TRACKING' ? d.collector : 'PLATFORM',
+  // Left out, the API keeps the account already chosen; it drops it when nobody collects.
+  payTo: d.operatingMode == 'TRACKING' && d.collector == 'ORGANIZER' && d.payToAccountId != null
+      ? PayToDto(payoutAccountId: d.payToAccountId!)
+      : null,
   shortfallPolicy: d.shortfall,
   lateFee: switch (d.lateFee) {
     'FIXED' => LateFeeDto(type: 'FIXED', amount: toAmount(d.lateFeeAmount)),
@@ -283,6 +301,8 @@ const apiField = {
   'rules.gracePeriodHours': DraftField.graceHours,
   'rules.payoutOffsetDays': DraftField.payoutAfterDays,
   'rules.defaultAfterDays': DraftField.defaultAfterDays,
+  'rules.payTo': DraftField.payTo,
+  'rules.payTo.payoutAccountId': DraftField.payTo,
   'rules.lateFee.amount': DraftField.lateFeeAmount,
   'rules.lateFee.basisPoints': DraftField.lateFeePercent,
   'rules.membershipRequirements.minAge': DraftField.minAge,

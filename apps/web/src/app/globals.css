@@ -2027,3 +2027,70 @@ input.switch:focus-visible {
     display: none;
   }
 }
+
+/* ID photos taken on a phone (/k/<code>) and the QR that leads there. */
+.phone-handoff {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-4) var(--s-10);
+}
+.phone-camera {
+  display: grid;
+  gap: var(--s-4);
+}
+.phone-camera h1 {
+  font-size: 1.5rem;
+}
+.photo-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.photo-steps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.photo-steps li.done {
+  border-color: var(--good);
+}
+.photo-steps li span {
+  display: grid;
+  gap: 2px;
+}
+.photo-steps small {
+  color: var(--ink-3);
+}
+.photo-steps li.done small {
+  color: var(--good);
+}
+.photo-steps label.button {
+  flex: none;
+  cursor: pointer;
+}
+.handoff-box {
+  display: flex;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-4);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+}
+.handoff-box .qr {
+  flex: none;
+  border-radius: var(--r-sm);
+}
+@media (max-width: 560px) {
+  .handoff-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

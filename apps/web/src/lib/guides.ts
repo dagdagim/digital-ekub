@@ -178,6 +178,21 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: 'phone-camera',
+    path: '/k/*',
+    steps: [
+      {
+        title: 'Photos for your ID check',
+        body: 'This page was opened from the code on your computer. The photos you take here go straight to your ID check there.',
+      },
+      {
+        target: '.photo-steps',
+        title: 'One photo at a time',
+        body: 'Take each photo in good light. When all of them have a tick, press the button at the bottom and go back to the computer.',
+      },
+    ],
+  },
+  {
     id: 'discover',
     path: '/discover',
     steps: [

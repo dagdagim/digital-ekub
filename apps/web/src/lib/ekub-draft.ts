@@ -20,6 +20,10 @@ export interface Draft {
   payWithinDays: string;
   payByTime: string;
   collector: 'RECIPIENT_DIRECT' | 'ORGANIZER';
+  /** When the organizer collects: which of their receiving accounts members pay into. */
+  payToAccountId: string;
+  /** Editing: the account members pay into now, in words; kept unless another is picked. */
+  currentPayTo: string;
   order: 'PREDETERMINED_ROTATION' | 'ORGANIZER_MANAGED' | 'MEMBER_AGREED';
   graceHours: string;
   payoutAfterDays: string;
@@ -75,6 +79,8 @@ export function emptyDraft(now = Date.now()): Draft {
     graceHours: TIMING.WEEKLY.graceHours,
     payoutAfterDays: TIMING.WEEKLY.payoutAfterDays,
     collector: 'RECIPIENT_DIRECT',
+    payToAccountId: '',
+    currentPayTo: '',
     order: 'PREDETERMINED_ROTATION',
     defaultAfterDays: '14',
     shortfall: 'BLOCK_UNTIL_SETTLED',
@@ -183,6 +189,8 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
     e.payWithinDays = max === 0 ? 'A daily Ekub is paid the same day: enter 0' : `Enter 0 to ${max} days`;
   if (!range(d.graceHours, 0, 168)) e.graceHours = 'Enter 0 to 168 hours';
   if (!range(d.payoutAfterDays, 0, 14)) e.payoutAfterDays = 'Enter 0 to 14 days';
+  if (d.operatingMode === 'TRACKING' && d.collector === 'ORGANIZER' && !d.payToAccountId && !d.currentPayTo)
+    e.payToAccountId = 'Choose the account members pay into';
   if (!range(d.defaultAfterDays, 1, 90)) e.defaultAfterDays = 'Enter 1 to 90 days';
   if (d.lateFee === 'FIXED' && !toAmount(d.lateFeeAmount)) e.lateFeeAmount = 'Enter the fee in birr';
   if (d.lateFee === 'BASIS_POINTS' && !feePercent(d.lateFeePercent))
@@ -211,6 +219,11 @@ export function toBody(d: Draft) {
       payoutOffsetDays: Number(d.payoutAfterDays),
       payoutAllocationMethod: d.order,
       contributionCollector: d.operatingMode === 'TRACKING' ? d.collector : ('PLATFORM' as const),
+      // Left out, the API keeps the account already chosen; it drops it when nobody collects.
+      payTo:
+        d.operatingMode === 'TRACKING' && d.collector === 'ORGANIZER' && d.payToAccountId
+          ? { payoutAccountId: d.payToAccountId }
+          : undefined,
       shortfallPolicy: d.shortfall,
       lateFee:
         d.lateFee === 'FIXED'
@@ -253,6 +266,8 @@ const API_FIELD: Record<string, keyof Draft> = {
   'rules.payoutOffsetDays': 'payoutAfterDays',
   'rules.defaultAfterDays': 'defaultAfterDays',
   'rules.contributionCollector': 'collector',
+  'rules.payTo': 'payToAccountId',
+  'rules.payTo.payoutAccountId': 'payToAccountId',
   'rules.lateFee.amount': 'lateFeeAmount',
   'rules.lateFee.basisPoints': 'lateFeePercent',
   'rules.minKycLevel': 'minKyc',
@@ -295,6 +310,7 @@ interface GroupLike {
     payoutOffsetDays: number;
     payoutAllocationMethod: string;
     contributionCollector: string;
+    payTo?: { accountName: string; accountMasked: string } | null;
     shortfallPolicy: string;
     lateFee: unknown;
     minKycLevel: string;
@@ -327,6 +343,7 @@ export function fromGroup(g: GroupLike): Draft {
     payWithinDays: String(r.deadline.offsetDays ?? 0),
     payByTime: r.deadline.localTime ?? base.payByTime,
     collector: r.contributionCollector === 'ORGANIZER' ? 'ORGANIZER' : 'RECIPIENT_DIRECT',
+    currentPayTo: r.payTo ? `${r.payTo.accountName} · ${r.payTo.accountMasked}` : '',
     order: r.payoutAllocationMethod as Draft['order'],
     graceHours: String(r.gracePeriodHours),
     payoutAfterDays: String(r.payoutOffsetDays),

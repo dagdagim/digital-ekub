@@ -1,33 +1,23 @@
 'use client';
 
-import { useState } from 'react';
-import { Notice } from '@digital-ekub/web-kit/ui';
+import { useEffect, useRef, useState } from 'react';
+import { call, newIdempotencyKey } from '@digital-ekub/web-kit/client';
+import { Notice } from '@/components/ui';
 import { errorText, useCommand } from '@/lib/api';
 import { FilePicker } from './FilePicker';
-
-/** The document rules of the API (kyc/domain/requirements.ts); the API checks them again. */
-export const LEVELS = {
-  L1_BASIC: {
-    label: 'Basic: join and organise private Ekubs',
-    identity: ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'DRIVING_LICENSE'],
-    numberRequired: false,
-    selfie: false,
-  },
-  L2_VERIFIED: {
-    label: 'Full: every kind of Ekub',
-    identity: ['FAYDA_NATIONAL_ID', 'PASSPORT'],
-    numberRequired: true,
-    selfie: true,
-  },
-} as const;
-type Level = keyof typeof LEVELS;
-
-const DOC_LABELS: Record<string, string> = {
-  FAYDA_NATIONAL_ID: 'Fayda national ID',
-  KEBELE_ID: 'Kebele ID',
-  PASSPORT: 'Passport',
-  DRIVING_LICENSE: 'Driving licence',
-};
+import { Qr } from './Qr';
+import {
+  CARDS,
+  DOC_LABELS,
+  FACE_HINT,
+  FACES,
+  fanLooksRight,
+  LEVELS,
+  missingFor,
+  PHOTO_HINT,
+  photosFrom,
+  type Level,
+} from '@/lib/kyc-check';
 
 /** Submit identity documents for a verification level (docs/10 §4). */
 export function VerificationForm({ onDone }: { onDone?: () => void }) {
@@ -35,28 +25,33 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
   const rules = LEVELS[level];
   const [docType, setDocType] = useState<string>(rules.identity[0]);
   const [number, setNumber] = useState('');
-  const [idFile, setIdFile] = useState<string | null>(null);
-  const [selfie, setSelfie] = useState<string | null>(null);
+  const [files, setFiles] = useState<Record<string, string | null>>({});
   const submit = useCommand('post', '/api/v1/users/me/verification', { onSuccess: () => onDone?.() });
+  const file = (slot: string) => (id: string | null) => setFiles((f) => ({ ...f, [slot]: id }));
+  const isFan = docType === 'FAYDA_NATIONAL_ID';
+  const needsBack = rules.full && CARDS.has(docType);
+  const missing = missingFor(level, docType, number, files);
 
-  const missing =
-    !idFile || (rules.selfie && !selfie) || (rules.numberRequired && number.trim().length === 0);
   return (
     <form
       className="kyc-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (missing || !idFile) return;
+        if (missing.length || !files.FRONT) return;
+        const clean = number.replace(/[\s-]/g, '');
         submit.mutate({
           body: {
             targetLevel: level,
             documents: [
               {
                 type: docType as 'KEBELE_ID',
-                fileId: idFile,
-                ...(number.trim() ? { documentNumber: number.trim() } : {}),
+                fileId: files.FRONT,
+                ...(clean ? { documentNumber: clean } : {}),
               },
-              ...(rules.selfie && selfie ? [{ type: 'SELFIE' as const, fileId: selfie }] : []),
+              ...(needsBack && files.ID_BACK ? [{ type: 'ID_BACK' as const, fileId: files.ID_BACK }] : []),
+              ...(rules.full
+                ? FACES.flatMap(([f]) => (files[f] ? [{ type: f, fileId: files[f]! }] : []))
+                : []),
             ],
           },
         });
@@ -92,18 +87,57 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       </div>
       <div className="field">
         <div className="field-label">
-          <label htmlFor="kyc-doc-number">Document number</label>
+          <label htmlFor="kyc-doc-number">
+            {isFan && rules.numberRequired ? 'Fayda number (FAN)' : 'Document number'}
+          </label>
           {!rules.numberRequired && <span className="optional">Optional</span>}
         </div>
         <input
           id="kyc-doc-number"
           maxLength={40}
+          inputMode={isFan ? 'numeric' : undefined}
           value={number}
+          aria-describedby={isFan && rules.numberRequired ? 'kyc-fan-hint' : undefined}
           onChange={(e) => setNumber(e.target.value)}
         />
+        {isFan && rules.numberRequired && (
+          <span
+            id="kyc-fan-hint"
+            className={number.trim() && !fanLooksRight(number) ? 'field-error' : 'hint'}
+          >
+            {number.trim() && !fanLooksRight(number)
+              ? 'The FAN has 16 digits.'
+              : 'The 16 digits printed on your Fayda card.'}
+          </span>
+        )}
       </div>
-      <FilePicker id="kyc-doc-file" label="Photo or scan of the document" onReady={setIdFile} />
-      {rules.selfie && <FilePicker id="kyc-selfie" label="A photo of your face" onReady={setSelfie} />}
+      {rules.full && (
+        <PhoneHandoff
+          onPhotos={(got, front) => {
+            setFiles((f) => ({ ...f, ...got }));
+            if (front && (rules.identity as readonly string[]).includes(front)) setDocType(front);
+          }}
+        />
+      )}
+      <FilePicker
+        id="kyc-doc-file"
+        label={needsBack ? 'Front of the ID' : 'Photo of the document'}
+        onReady={file('FRONT')}
+        hint={PHOTO_HINT}
+      />
+      {needsBack && (
+        <FilePicker id="kyc-doc-back" label="Back of the ID" onReady={file('ID_BACK')} hint={PHOTO_HINT} />
+      )}
+      {rules.full &&
+        FACES.map(([f, label]) => (
+          <FilePicker
+            key={f}
+            id={`kyc-${f.toLowerCase()}`}
+            label={label}
+            onReady={file(f)}
+            hint={FACE_HINT}
+          />
+        ))}
       {submit.error && (
         <Notice tone="bad" role="alert">
           {errorText(submit.error)}
@@ -118,16 +152,112 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
         <button
           type="submit"
           className={`primary ${submit.isPending ? 'busy' : ''}`}
-          disabled={missing || submit.isPending}
+          disabled={missing.length > 0 || submit.isPending}
         >
           Submit for review
         </button>
-        {missing && (
-          <span className="hint">
-            Add the document{rules.selfie ? ' and a photo of your face' : ''} to continue.
-          </span>
-        )}
+        {missing.length > 0 && <span className="hint">Still needed: {missing.join(', ')}.</span>}
       </div>
     </form>
+  );
+}
+
+interface Handoff {
+  id: string;
+  status: string;
+  files: Record<string, string>;
+  missing: string[];
+  token?: string;
+}
+
+/**
+ * Take the photos with the phone instead: a QR opens /k/<code> on the phone, and the photos it
+ * takes arrive here while this page checks every few seconds.
+ */
+function PhoneHandoff({ onPhotos }: { onPhotos: (files: Record<string, string>, front?: string) => void }) {
+  const [h, setH] = useState<Handoff | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const report = useRef(onPhotos);
+  report.current = onPhotos;
+  const open = !!h && ['WAITING', 'CONNECTED'].includes(h.status);
+
+  const id = h?.id;
+  useEffect(() => {
+    if (!open || !id) return;
+    const t = setInterval(async () => {
+      try {
+        const next = await call<Handoff>('GET', `/api/v1/kyc/handoffs/${id}`);
+        setH((old) => ({ ...next, token: old?.token }));
+        const { files, front } = photosFrom(next.files);
+        if (Object.keys(files).length) report.current(files, front);
+      } catch {
+        // A missed check is retried on the next tick.
+      }
+    }, 3000);
+    return () => clearInterval(t);
+  }, [open, id]);
+
+  const start = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await call<Handoff>('POST', '/api/v1/kyc/handoffs', {
+        idempotencyKey: newIdempotencyKey(),
+      });
+      setH(res);
+      setLink(`${window.location.origin}/k/${res.token}`);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancel = async () => {
+    if (!h) return;
+    try {
+      setH(await call<Handoff>('POST', `/api/v1/kyc/handoffs/${h.id}/cancel`));
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  return (
+    <div className="handoff-box">
+      {link && h && open ? (
+        <>
+          <Qr text={link} label="Scan with your phone's camera to take the photos there" size={168} />
+          <div>
+            <strong>
+              {h.status === 'CONNECTED' ? 'Your phone is connected' : 'Scan this with your phone'}
+            </strong>
+            <p className="hint">
+              {h.status === 'CONNECTED'
+                ? `Take the photos on the phone. ${h.missing.length} still to take.`
+                : 'Open the camera and point it at the code. It works for 10 minutes.'}
+            </p>
+            <button type="button" onClick={() => void cancel()}>
+              Stop using the phone
+            </button>
+          </div>
+        </>
+      ) : h?.status === 'COMPLETED' ? (
+        <Notice tone="good" role="status">
+          The photos from your phone are in. Check the number, then submit.
+        </Notice>
+      ) : (
+        <div>
+          <strong>No camera here?</strong>
+          <p className="hint">Take the ID and face photos with your phone. Nothing to install.</p>
+          <button type="button" className={busy ? 'busy' : ''} onClick={() => void start()}>
+            Use my phone&apos;s camera
+          </button>
+          {h?.status === 'EXPIRED' && <p className="hint">That code has expired. Make a new one.</p>}
+          {error && <span className="field-error">{error}</span>}
+        </div>
+      )}
+    </div>
   );
 }

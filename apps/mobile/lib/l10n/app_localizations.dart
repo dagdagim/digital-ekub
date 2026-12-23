@@ -4721,6 +4721,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Members so far'**
   String get deckMembers;
+
+  /// No description provided for @denyWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did it not reach you?'**
+  String get denyWhyTitle;
+
+  /// No description provided for @denyWhyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The payer sees this, so they can check their transfer or open a dispute.'**
+  String get denyWhyHint;
+
+  /// No description provided for @payToTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where members pay you'**
+  String get payToTitle;
+
+  /// No description provided for @payToHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members see this account when they pay. Pick one of your receiving accounts.'**
+  String get payToHint;
+
+  /// No description provided for @payToNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no receiving account ready. Add one first: it can be used after its short waiting time.'**
+  String get payToNone;
+
+  /// No description provided for @payToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a receiving account'**
+  String get payToAdd;
+
+  /// No description provided for @payToNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {account}. Pick another to change it.'**
+  String payToNow(String account);
+
+  /// No description provided for @errPayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account members pay into.'**
+  String get errPayTo;
+
+  /// No description provided for @kycIdFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front of the ID'**
+  String get kycIdFront;
+
+  /// No description provided for @kycIdBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back of the ID'**
+  String get kycIdBack;
+
+  /// No description provided for @kycIdBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the card over. All of it in the photo, nothing covered.'**
+  String get kycIdBackHint;
+
+  /// No description provided for @kycFaceStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face, looking straight'**
+  String get kycFaceStraight;
+
+  /// No description provided for @kycFaceLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face, turned to the left'**
+  String get kycFaceLeft;
+
+  /// No description provided for @kycFaceRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face, turned to the right'**
+  String get kycFaceRight;
+
+  /// No description provided for @kycFaceTurnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Three photos show it is really you, now. Good light, no hat or dark glasses.'**
+  String get kycFaceTurnHint;
+
+  /// No description provided for @kycFanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda number (FAN)'**
+  String get kycFanLabel;
+
+  /// No description provided for @kycFanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The 16 digits printed on your Fayda card.'**
+  String get kycFanHint;
+
+  /// No description provided for @errFan.
+  ///
+  /// In en, this message translates to:
+  /// **'The FAN has 16 digits.'**
+  String get errFan;
+
+  /// No description provided for @kycMissingFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Add every photo and the number to send it.'**
+  String get kycMissingFull;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
