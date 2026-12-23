@@ -484,6 +484,12 @@ export class ApplyDto {
   message?: string;
 
   @ApiProperty() @Matches(HEX64) agreementHash!: string;
+
+  @ApiPropertyOptional({ description: "Referral code from a member's shared link (?ref=)", maxLength: 60 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  ref?: string;
 }
 
 export class ApplicationsQuery extends PageQuery {
@@ -809,6 +815,10 @@ export class InvitationResponse {
 
 export class CreatedInvitationResponse extends InvitationResponse {
   @ApiPropertyOptional({ description: 'LINK only; shown once' }) link?: string;
+  @ApiPropertyOptional({ description: 'LINK only: the link as a QR code (SVG) to show or print' })
+  qrSvg?: string;
+  @ApiPropertyOptional({ description: 'LINK only: opens Telegram to share the link' })
+  telegramShareUrl?: string;
   @ApiPropertyOptional({ description: 'CODE only; shown once' }) code?: string;
 }
 

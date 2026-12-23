@@ -24,6 +24,7 @@ const ROUTES: Array<{ prefix: string; queues: string[] }> = [
     'featured.',
     'manual_payment.',
     'agreement.',
+    'referral.',
   ].map((prefix) => ({ prefix, queues: [Queues.NOTIFICATIONS] as string[] })),
   // Discovery read model refresh (debounced by the maintenance worker).
   { prefix: 'group.', queues: [Queues.MAINTENANCE] },

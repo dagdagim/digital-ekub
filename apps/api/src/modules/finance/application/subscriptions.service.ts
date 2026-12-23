@@ -1,3 +1,4 @@
+import { CreditUse, ReferralsService } from '../../ekub/application/referrals.service';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import type {
   BillingInterval,
@@ -57,6 +58,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     private readonly entitlements: EntitlementsService,
     private readonly outbox: OutboxService,
     private readonly audit: AuditService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   onModuleInit(): void {
@@ -416,7 +418,9 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       if (busy) throw new AppError('PAYMENT_ALREADY_IN_PROGRESS', undefined, busy);
       await this.abandon(tx, pending.id, now);
     }
-    const subtotal = plan.price;
+    // Referral credit comes off the price first; VAT is on what is left to pay.
+    const credit = await this.referrals.spend(tx, userId, plan.price);
+    const subtotal = plan.price - credit.discount;
     const tax = (subtotal * BigInt(this.config.get('SUBSCRIPTION_VAT_BPS'))) / 10_000n;
     const seq = await tx.$queryRaw<Array<{ n: bigint }>>`SELECT nextval('invoice_number_seq') AS n`;
     const n = seq[0]!.n;
@@ -439,9 +443,20 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
           {
             description: `${plan.name} · ${plan.billingInterval.toLowerCase()}`,
             quantity: 1,
-            unitPrice: Money.ofSantim(subtotal).toDecimalString(),
-            amount: Money.ofSantim(subtotal).toDecimalString(),
+            unitPrice: Money.ofSantim(plan.price).toDecimalString(),
+            amount: Money.ofSantim(plan.price).toDecimalString(),
           },
+          ...(credit.discount > 0n
+            ? [
+                {
+                  description: 'Referral credit',
+                  quantity: 1,
+                  unitPrice: `-${Money.ofSantim(credit.discount).toDecimalString()}`,
+                  amount: `-${Money.ofSantim(credit.discount).toDecimalString()}`,
+                  referralCredits: credit.uses,
+                },
+              ]
+            : []),
         ] as Prisma.InputJsonValue,
       },
     });
@@ -559,7 +574,16 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       where: { id: subscriptionId },
       data: { status: 'CANCELLED', cancelledAt: now },
     });
+    const open = await tx.invoice.findMany({ where: { subscriptionId, status: 'OPEN' } });
     await tx.invoice.updateMany({ where: { subscriptionId, status: 'OPEN' }, data: { status: 'VOID' } });
+    // Referral credit on a dropped invoice can be used again.
+    for (const inv of open) {
+      const lines = (inv.lines ?? []) as Array<{ referralCredits?: CreditUse[] }>;
+      await this.referrals.giveBack(
+        tx,
+        lines.flatMap((l) => l.referralCredits ?? []),
+      );
+    }
   }
 
   private async expireEndedFor(tx: Tx, userId: string, now: Date): Promise<void> {

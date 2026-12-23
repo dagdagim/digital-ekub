@@ -17,6 +17,7 @@ import {
   RuleChangesController,
 } from './api/ekub.controllers';
 import { AdminCompanyEkubsController } from './api/company-ekubs.controllers';
+import { ReferralsController } from './api/referrals.controllers';
 import { SignaturesController } from './api/signatures.controllers';
 import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
 import { SignaturesService } from './application/signatures.service';
@@ -38,6 +39,7 @@ import { RoundsService } from './application/rounds.service';
 import { RuleChangesService } from './application/rule-changes.service';
 import { ReceivingAccounts } from './application/receiving-accounts';
 import { PlatformFeesReader } from './application/platform-fees.reader';
+import { ReferralsService } from './application/referrals.service';
 import { RulesPolicy } from './application/rules-policy';
 
 const SERVICES = [
@@ -45,6 +47,7 @@ const SERVICES = [
   GroupViews,
   ReceivingAccounts,
   PlatformFeesReader,
+  ReferralsService,
   RulesPolicy,
   MembershipEngine,
   GroupsService,
@@ -72,6 +75,7 @@ const CUSTOMER_CONTROLLERS = [
   RoundsController,
   SwapsController,
   SignaturesController,
+  ReferralsController,
 ];
 
 /** Signing needs the SMS code service, which only the API loads. */

@@ -13,6 +13,7 @@ import { computeSchedule, scheduleViolation } from '../domain/schedule';
 import { LIVE_MEMBERSHIP } from '../domain/state-machines';
 import { GroupAccess } from './group-access';
 import { GroupViews } from './group-view';
+import { ReferralsService } from './referrals.service';
 import { MembershipEngine } from './membership-engine';
 import { RulesPolicy } from './rules-policy';
 
@@ -40,6 +41,7 @@ export class ActivationService {
     private readonly engine: MembershipEngine,
     private readonly policy: RulesPolicy,
     private readonly audit: AuditService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   /**
@@ -203,6 +205,8 @@ export class ActivationService {
       data: { status: 'ACTIVE', activatedAt: now, version: { increment: 1 } },
     });
     for (const m of live) await this.engine.event(tx, m.id, 'ACTIVATED', 'CONFIRMED', 'ACTIVE', actor);
+    // People who joined through someone now count towards that person's referral reward.
+    await this.referrals.qualify(tx, groupId, now);
     await this.createLedgerAccounts(tx, current);
     await this.engine.setStatus(tx, current, 'ACTIVE');
     // Pending invitations and applications are moot once the group runs.

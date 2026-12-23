@@ -14,6 +14,7 @@ import type { Principal } from '../../auth/domain/principal';
 import type { MembershipRequirements } from '../domain/rules';
 import { LIVE_MEMBERSHIP, OPEN_APPLICATION } from '../domain/state-machines';
 import { displayNameOf, GroupAccess, isUuid } from './group-access';
+import { ReferralsService } from './referrals.service';
 import { MembershipEngine } from './membership-engine';
 
 export interface EligibilityCheck {
@@ -38,6 +39,7 @@ export class ApplicationsService {
     private readonly engine: MembershipEngine,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   /** A group strangers may apply to: public, verified, recruiting (or full: waitlist). */
@@ -108,7 +110,7 @@ export class ApplicationsService {
   async submit(
     principal: Principal,
     groupId: string,
-    input: { message?: string; agreementHash: string },
+    input: { message?: string; agreementHash: string; ref?: string },
     client: ClientInfo,
   ) {
     if (!isUuid(groupId)) throw new AppError('NOT_FOUND');
@@ -153,6 +155,15 @@ export class ApplicationsService {
           expiresAt: addDays(this.clock.now(), this.config.get('APPLICATION_TTL_DAYS')),
         },
       });
+      // A shared link carried someone's referral code: they brought this applicant in.
+      const referrer = this.referrals.userOf(input.ref);
+      if (referrer) {
+        await this.referrals.recordJoin(tx, {
+          referrerUserId: referrer,
+          referredUserId: principal.userId,
+          groupId,
+        });
+      }
       await this.outbox.add(tx, {
         aggregateType: 'membership_application',
         aggregateId: app.id,

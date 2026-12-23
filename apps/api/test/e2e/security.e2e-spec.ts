@@ -86,6 +86,7 @@ const EXPECTED: Record<string, RouteSpec> = {
   'POST /users/me/savings-certificates/:id/revoke': { access: 'authenticated' },
   'GET /certificates/:number/verify': { access: 'public' },
   'POST /proxies': { access: 'authenticated' },
+  'GET /users/me/referrals': { access: 'authenticated' },
   'POST /proxies/:id/confirm': { access: 'authenticated' },
   'GET /proxies': { access: 'authenticated' },
   'POST /proxies/:id/revoke': { access: 'authenticated' },

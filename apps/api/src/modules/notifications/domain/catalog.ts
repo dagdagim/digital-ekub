@@ -318,6 +318,17 @@ export const TEMPLATES = {
       om: 'Kaffaltiin nu ga’eera. {groupName} hanga {endsOn} tti Barbaadi irratti dursee mul’ata.',
     },
   },
+  REFERRAL_REWARD: {
+    category: 'PAYMENT',
+    channels: PUSH_INBOX,
+    vars: ['amount', 'count'],
+    title: { en: 'You earned a reward', am: 'ሽልማት አግኝተዋል', om: 'Badhaasa argattaniittu' },
+    body: {
+      en: '{count} people joined an Ekub through you. {amount} ETB comes off your next plan.',
+      am: '{count} ሰዎች በእርስዎ በኩል እቁብ ተቀላቅለዋል። {amount} ብር ከሚቀጥለው እቅድዎ ይቀነሳል።',
+      om: 'Namoonni {count} isin keessaan Ekub galaniiru. Qarshiin {amount} karoora keessan itti aanu irraa hir’ata.',
+    },
+  },
   AGREEMENT_SIGNED_COPY: {
     category: 'GROUP',
     channels: PUSH_INBOX,

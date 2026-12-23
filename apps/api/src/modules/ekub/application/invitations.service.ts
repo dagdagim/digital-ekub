@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Invitation, InvitationChannel, Locale, Prisma } from '@prisma/client';
 import { randomInt } from 'node:crypto';
+import * as QRCode from 'qrcode';
 import { kycAtLeast } from '../../../common/domain/kyc-level';
 import { AppError } from '../../../common/errors/app-error';
 import { ClientInfo, clientAudit } from '../../../common/http/client-info';
@@ -18,6 +19,7 @@ import { LIVE_MEMBERSHIP } from '../domain/state-machines';
 import { displayNameOf, GroupAccess } from './group-access';
 import { membershipView } from './memberships.service';
 import { MembershipEngine } from './membership-engine';
+import { ReferralsService } from './referrals.service';
 
 export interface CreateInvitationInput {
   channel: InvitationChannel;
@@ -46,6 +48,7 @@ export class InvitationsService {
     private readonly sms: CriticalSmsService,
     private readonly audit: AuditService,
     private readonly settings: SystemSettings,
+    private readonly referrals: ReferralsService,
   ) {}
 
   async create(principal: Principal, groupId: string, input: CreateInvitationInput, client: ClientInfo) {
@@ -141,11 +144,13 @@ export class InvitationsService {
           this.logger.error({ err, invitationId: result.invitation.id }, 'invite SMS enqueue failed'),
         );
     }
+    const shareable = result.invitation.channel === 'LINK' ? link : undefined;
     return {
       ...invitationView(result.invitation, now),
       // Shown once; DIRECT links go only to the invitee's phone.
-      link: result.invitation.channel === 'LINK' ? link : undefined,
+      link: shareable,
       code,
+      ...(shareable && (await shareExtras(shareable, result.groupName))),
     };
   }
 
@@ -258,6 +263,12 @@ export class InvitationsService {
         confirmedHash: rules.requiresJoinApproval || mustSign ? undefined : secret.agreementHash,
         actor: { type: 'CUSTOMER', id: user.id },
       });
+      // Whoever sent the invitation brought this member in.
+      await this.referrals.recordJoin(tx, {
+        referrerUserId: inv.invitedById,
+        referredUserId: user.id,
+        groupId: group.id,
+      });
       const uses = inv.useCount + 1;
       await tx.invitation.update({
         where: { id: inv.id },
@@ -361,3 +372,12 @@ function invitationView(inv: Invitation, now: Date) {
 
 export const isUniqueViolation = (e: unknown) =>
   e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
+
+/** A QR code to show or print, and a ready Telegram share link, for an invite link. */
+async function shareExtras(link: string, groupName: string) {
+  const text = `Join my Ekub "${groupName}" on Digital Ekub`;
+  return {
+    qrSvg: await QRCode.toString(link, { type: 'svg', margin: 4, errorCorrectionLevel: 'M' }),
+    telegramShareUrl: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`,
+  };
+}

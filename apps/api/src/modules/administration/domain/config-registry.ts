@@ -15,6 +15,20 @@ export interface ConfigKeyDef<T = unknown> {
 
 const pause = z.object({ paused: z.boolean(), reason: z.string().max(500).optional() });
 const bps = z.number().int().min(0).max(10_000);
+/** An ETB amount with two decimals, e.g. "50.00". */
+const etb = z.string().regex(/^\d{1,9}\.\d{2}$/);
+const referrals = z
+  .object({
+    /** The programme is off until an admin turns it on. */
+    enabled: z.boolean(),
+    /** A reward for every this many people who joined through the member and whose Ekub started. */
+    qualifiedPerReward: z.number().int().min(1).max(100),
+    /** Credit per reward, in ETB, taken off the member's next plan invoice. */
+    rewardAmount: etb,
+    /** At most this share of one invoice can be paid with credit (basis points). */
+    maxInvoiceShareBps: z.number().int().min(0).max(10_000),
+  })
+  .strict();
 const trusted = z
   .object({
     /** Trust levels that earn the "Trusted payer" badge. */
@@ -62,6 +76,13 @@ export const CONFIG_KEYS = {
     schema: trusted,
     defaultValue: { badgeLevels: ['EXCELLENT'], serviceFeeDiscountBps: { EXCELLENT: 0, GOOD: 0, FAIR: 0 } },
   } satisfies ConfigKeyDef<z.infer<typeof trusted>>,
+  'rewards.referrals': {
+    description:
+      'Referral rewards: members earn a credit off their next plan for every few people who join an Ekub through them and whose Ekub starts.',
+    sensitive: true,
+    schema: referrals,
+    defaultValue: { enabled: false, qualifiedPerReward: 3, rewardAmount: '50.00', maxInvoiceShareBps: 5000 },
+  } satisfies ConfigKeyDef<z.infer<typeof referrals>>,
   'agreements.signature_required': {
     description:
       'Members must sign the Ekub agreement (drawn signature confirmed by an SMS code) instead of only ticking "I agree". Turning it on is immediate; turning it off needs a second approver.',

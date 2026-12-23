@@ -140,6 +140,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     if (type === 'featured.activated') return this.featured(e);
     if (type === 'manual_payment.rejected') return this.transferRejected(e);
     if (type === 'agreement.signed') return this.agreementSigned(e);
+    if (type === 'referral.rewarded') return this.referralRewarded(e);
     return 0;
   }
 
@@ -556,6 +557,19 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
       template: 'FEATURED_LISTING_ACTIVE',
       vars: (locale) => ({ groupName, endsOn: formatDate(new Date(endsAt), locale) }),
       dedupeKey: `featured:${e.aggregateId}`,
+    });
+  }
+
+  private async referralRewarded(e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    const userId = str(p.userId);
+    const amount = (p.amount as { amount?: string } | undefined)?.amount;
+    if (!userId || !amount) return 0;
+    return this.notifications.notify({
+      userId,
+      template: 'REFERRAL_REWARD',
+      vars: () => ({ amount, count: String(p.milestone ?? '') }),
+      dedupeKey: `referral-reward:${userId}:${String(p.milestone)}`,
     });
   }
 
