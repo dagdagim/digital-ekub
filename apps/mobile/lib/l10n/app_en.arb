@@ -821,5 +821,19 @@
   "topicRefund": "I want money back",
   "topicAccess": "I cannot get into my account",
   "topicOther": "Something else",
-  "methodOther": "Another way"
+  "methodOther": "Another way",
+  "deckPosition": "{n} of {total}",
+  "@deckPosition": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "deckPrevious": "Previous Ekub",
+  "deckNext": "Next Ekub",
+  "deckMore": "Tap to see more",
+  "deckLess": "Show less",
+  "deckSwipe": "Swipe to see other Ekubs",
+  "deckFeatured": "Featured",
+  "deckOpen": "See details",
+  "deckOrganizerDone": "Finished Ekubs: {count}",
+  "@deckOrganizerDone": {"placeholders": {"count": {"type": "String"}}},
+  "deckGoal": "Saving for: {name}",
+  "@deckGoal": {"placeholders": {"name": {"type": "String"}}},
+  "deckMembers": "Members so far"
 }

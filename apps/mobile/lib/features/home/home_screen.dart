@@ -74,7 +74,9 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    data: (p) => Panel(children: [for (final g in p.data.take(5)) EkubTile(g)]),
+                    data: (p) => Panel(
+                      children: [for (final (i, g) in p.data.take(5).indexed) EnterUp(index: i, child: EkubTile(g))],
+                    ),
                   ),
                 ),
               ),
@@ -84,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _Shortcut(
-                        icon: Icons.payments_outlined,
+                        glyph: Glyph.pay,
                         label: l.contributionsTitle,
                         onTap: () => context.push('/contributions'),
                       ),
@@ -92,18 +94,14 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(width: Space.s2),
                     Expanded(
                       child: _Shortcut(
-                        icon: Icons.travel_explore,
+                        glyph: Glyph.discover,
                         label: l.discoverTitle,
                         onTap: () => context.push('/discover'),
                       ),
                     ),
                     const SizedBox(width: Space.s2),
                     Expanded(
-                      child: _Shortcut(
-                        icon: Icons.group_add_outlined,
-                        label: l.joinShort,
-                        onTap: () => context.push('/join'),
-                      ),
+                      child: _Shortcut(glyph: Glyph.code, label: l.joinShort, onTap: () => context.push('/join')),
                     ),
                   ],
                 ),
@@ -149,7 +147,10 @@ class _Now extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, 0), child: _NowCard(first)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, 0),
+          child: EnterUp(child: _NowCard(first)),
+        ),
         for (final (title, rows) in [(l.overdue, restLate), (l.dueNow, restNow)])
           if (rows.isNotEmpty)
             Section(
@@ -188,7 +189,7 @@ class _NowCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: MoneyText(o.totalDue, size: MoneySize.xl, color: ink),
+            child: CountUpMoney(o.totalDue, color: ink),
           ),
           const SizedBox(height: Space.s1),
           Text(
@@ -343,33 +344,27 @@ class EkubTile extends StatelessWidget {
 
 /// A big, plain button for something people do often.
 class _Shortcut extends StatelessWidget {
-  const _Shortcut({required this.icon, required this.label, required this.onTap});
+  const _Shortcut({required this.glyph, required this.label, required this.onTap});
 
-  final IconData icon;
+  final Glyph glyph;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
-        side: BorderSide(color: c.line),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.md),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.s3, horizontal: Space.s2),
-          child: Column(
-            children: [
-              Icon(icon, color: c.ink2),
-              const SizedBox(height: Space.s1),
-              Text(label, textAlign: TextAlign.center, maxLines: 2, style: Theme.of(context).textTheme.labelMedium),
-            ],
-          ),
+    return Pressable(
+      borderRadius: BorderRadius.circular(Radii.md),
+      shadow: true,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.s3, horizontal: Space.s2),
+        child: Column(
+          children: [
+            GlyphIcon(glyph, color: c.ink2),
+            const SizedBox(height: Space.s1),
+            Text(label, textAlign: TextAlign.center, maxLines: 2, style: Theme.of(context).textTheme.labelMedium),
+          ],
         ),
       ),
     );

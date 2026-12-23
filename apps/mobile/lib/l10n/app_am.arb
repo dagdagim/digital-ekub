@@ -775,5 +775,16 @@
   "topicRefund": "ገንዘቤ እንዲመለስ እፈልጋለሁ",
   "topicAccess": "ወደ መለያዬ መግባት አልችልም",
   "topicOther": "ሌላ ነገር",
-  "methodOther": "በሌላ መንገድ"
+  "methodOther": "በሌላ መንገድ",
+  "deckPosition": "{total} ውስጥ {n}ኛ",
+  "deckPrevious": "ያለፈው ዕቁብ",
+  "deckNext": "ቀጣዩ ዕቁብ",
+  "deckMore": "ተጨማሪ ለማየት ይንኩ",
+  "deckLess": "ያነሰ አሳይ",
+  "deckSwipe": "ሌሎች ዕቁቦችን ለማየት ያንሸራትቱ",
+  "deckFeatured": "ተመራጭ",
+  "deckOpen": "ዝርዝሩን ይመልከቱ",
+  "deckOrganizerDone": "የጨረሳቸው ዕቁቦች፦ {count}",
+  "deckGoal": "የሚቆጠብለት፦ {name}",
+  "deckMembers": "እስካሁን ያሉ አባላት"
 }

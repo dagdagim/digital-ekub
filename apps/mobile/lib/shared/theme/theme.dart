@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
+import '../motion.dart';
 import 'tokens.dart';
 
 /// Type: Archivo, as on the web, with the wide cut for names and amounts. It has no Ethiopic
@@ -91,6 +93,10 @@ ThemeData buildTheme(Brightness brightness) {
     extensions: [c],
     visualDensity: VisualDensity.standard,
     splashFactory: InkRipple.splashFactory,
+    // Android pages rise into place (shared/motion.dart); iOS keeps its own slide and swipe back.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: RiseTransitions(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()},
+    ),
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
       backgroundColor: c.canvas,

@@ -6,9 +6,12 @@ import '../app/providers.dart';
 import '../l10n/app_localizations.dart';
 import 'errors.dart';
 import 'upload.dart';
+export 'glyphs.dart';
 export 'guide.dart';
+export 'motion.dart';
 export 'pay_providers.dart';
 export 'ui.dart';
+import 'glyphs.dart';
 import 'ui.dart';
 
 extension L10nX on BuildContext {
@@ -324,10 +327,13 @@ String uploadProblemText(AppLocalizations l, Object e) => e is UploadException
 
 /// A small pill: an icon and a word, in a colour pair.
 class Pill extends StatelessWidget {
-  const Pill(this.text, {super.key, this.icon, this.tone});
+  const Pill(this.text, {super.key, this.icon, this.glyph, this.tone});
 
   final String text;
   final IconData? icon;
+
+  /// One of the app's own icons, in place of [icon].
+  final Glyph? glyph;
   final (Color, Color)? tone;
 
   @override
@@ -340,7 +346,13 @@ class Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
+          if (glyph != null) ...[
+            GlyphIcon(glyph!, size: 14, color: fg),
+            const SizedBox(width: 4),
+          ] else if (icon != null) ...[
+            Icon(icon, size: 13, color: fg),
+            const SizedBox(width: 4),
+          ],
           Flexible(
             child: Text(
               text,

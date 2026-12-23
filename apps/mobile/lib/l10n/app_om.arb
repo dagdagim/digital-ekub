@@ -775,5 +775,16 @@
   "topicRefund": "Maallaqni akka naaf deebi'u barbaada",
   "topicAccess": "Herrega kootti seenuu hin danda'u",
   "topicOther": "Kan biraa",
-  "methodOther": "Karaa biraa"
+  "methodOther": "Karaa biraa",
+  "deckPosition": "{total} keessaa {n}ffaa",
+  "deckPrevious": "Iqqubii duraa",
+  "deckNext": "Iqqubii itti aanu",
+  "deckMore": "Dabalata ilaaluuf tuqi",
+  "deckLess": "Xiqqeessi",
+  "deckSwipe": "Iqqubii biroo ilaaluuf harkaan dabarsi",
+  "deckFeatured": "Filatamaa",
+  "deckOpen": "Bal'ina isaa ilaali",
+  "deckOrganizerDone": "Iqqubii xumuraman: {count}",
+  "deckGoal": "Kan itti qusatamu: {name}",
+  "deckMembers": "Miseensota hanga ammaa"
 }

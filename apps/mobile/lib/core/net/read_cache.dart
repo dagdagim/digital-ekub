@@ -110,9 +110,7 @@ class ReadCacheInterceptor extends Interceptor {
         final entry = _decode(cached);
         final age = entry.savedAt == null ? null : now().millisecondsSinceEpoch - entry.savedAt!;
         if (age != null && age >= 0 && age < liteReuseFor.inMilliseconds) {
-          return handler.resolve(
-            Response<Object?>(requestOptions: options, statusCode: 200, data: entry.data),
-          );
+          return handler.resolve(Response<Object?>(requestOptions: options, statusCode: 200, data: entry.data));
         }
       }
     }

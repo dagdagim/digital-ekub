@@ -4655,6 +4655,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another way'**
   String get methodOther;
+
+  /// No description provided for @deckPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String deckPosition(String n, String total);
+
+  /// No description provided for @deckPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Ekub'**
+  String get deckPrevious;
+
+  /// No description provided for @deckNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Ekub'**
+  String get deckNext;
+
+  /// No description provided for @deckMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see more'**
+  String get deckMore;
+
+  /// No description provided for @deckLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get deckLess;
+
+  /// No description provided for @deckSwipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to see other Ekubs'**
+  String get deckSwipe;
+
+  /// No description provided for @deckFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get deckFeatured;
+
+  /// No description provided for @deckOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get deckOpen;
+
+  /// No description provided for @deckOrganizerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished Ekubs: {count}'**
+  String deckOrganizerDone(String count);
+
+  /// No description provided for @deckGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving for: {name}'**
+  String deckGoal(String name);
+
+  /// No description provided for @deckMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members so far'**
+  String get deckMembers;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

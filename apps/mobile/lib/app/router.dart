@@ -166,36 +166,58 @@ class _Shell extends StatelessWidget {
   final StatefulNavigationShell shell;
 
   @override
+  Widget build(BuildContext context) => Scaffold(
+    body: shell,
+    bottomNavigationBar: EkubNavBar(
+      index: shell.currentIndex,
+      onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+    ),
+  );
+}
+
+/// The four tabs, with the app's own icons.
+class EkubNavBar extends StatelessWidget {
+  const EkubNavBar({super.key, required this.index, required this.onSelect});
+
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.donut_large_outlined),
-            selectedIcon: const Icon(Icons.donut_large),
-            label: l.navEkubs,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.notifications_none),
-            selectedIcon: const Icon(Icons.notifications),
-            label: l.navInbox,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: l.navProfile,
-          ),
-        ],
-      ),
+    return NavigationBar(
+      selectedIndex: index,
+      onDestinationSelected: onSelect,
+      destinations: [
+        for (final (glyph, label) in [
+          (Glyph.home, l.navHome),
+          (Glyph.ekubs, l.navEkubs),
+          (Glyph.inbox, l.navInbox),
+          (Glyph.profile, l.navProfile),
+        ])
+          NavigationDestination(icon: _NavGlyph(glyph), selectedIcon: _NavGlyph(glyph, active: true), label: label),
+      ],
+    );
+  }
+}
+
+/// A tab's icon. The selected one is drawn solid and settles in with a small lift.
+class _NavGlyph extends StatelessWidget {
+  const _NavGlyph(this.glyph, {this.active = false});
+
+  final Glyph glyph;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = GlyphIcon(glyph, active: active);
+    if (!active || !Motion.on(context)) return icon;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.82, end: 1),
+      duration: Motion.slow,
+      curve: Motion.answer,
+      builder: (context, v, child) => Transform.scale(scale: v, child: child),
+      child: icon,
     );
   }
 }

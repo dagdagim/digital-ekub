@@ -2386,4 +2386,43 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get methodOther => 'በሌላ መንገድ';
+
+  @override
+  String deckPosition(String n, String total) {
+    return '$total ውስጥ $nኛ';
+  }
+
+  @override
+  String get deckPrevious => 'ያለፈው ዕቁብ';
+
+  @override
+  String get deckNext => 'ቀጣዩ ዕቁብ';
+
+  @override
+  String get deckMore => 'ተጨማሪ ለማየት ይንኩ';
+
+  @override
+  String get deckLess => 'ያነሰ አሳይ';
+
+  @override
+  String get deckSwipe => 'ሌሎች ዕቁቦችን ለማየት ያንሸራትቱ';
+
+  @override
+  String get deckFeatured => 'ተመራጭ';
+
+  @override
+  String get deckOpen => 'ዝርዝሩን ይመልከቱ';
+
+  @override
+  String deckOrganizerDone(String count) {
+    return 'የጨረሳቸው ዕቁቦች፦ $count';
+  }
+
+  @override
+  String deckGoal(String name) {
+    return 'የሚቆጠብለት፦ $name';
+  }
+
+  @override
+  String get deckMembers => 'እስካሁን ያሉ አባላት';
 }

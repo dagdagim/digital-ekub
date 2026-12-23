@@ -2453,4 +2453,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get methodOther => 'Another way';
+
+  @override
+  String deckPosition(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get deckPrevious => 'Previous Ekub';
+
+  @override
+  String get deckNext => 'Next Ekub';
+
+  @override
+  String get deckMore => 'Tap to see more';
+
+  @override
+  String get deckLess => 'Show less';
+
+  @override
+  String get deckSwipe => 'Swipe to see other Ekubs';
+
+  @override
+  String get deckFeatured => 'Featured';
+
+  @override
+  String get deckOpen => 'See details';
+
+  @override
+  String deckOrganizerDone(String count) {
+    return 'Finished Ekubs: $count';
+  }
+
+  @override
+  String deckGoal(String name) {
+    return 'Saving for: $name';
+  }
+
+  @override
+  String get deckMembers => 'Members so far';
 }

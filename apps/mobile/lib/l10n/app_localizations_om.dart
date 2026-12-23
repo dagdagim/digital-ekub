@@ -2486,4 +2486,43 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get methodOther => 'Karaa biraa';
+
+  @override
+  String deckPosition(String n, String total) {
+    return '$total keessaa ${n}ffaa';
+  }
+
+  @override
+  String get deckPrevious => 'Iqqubii duraa';
+
+  @override
+  String get deckNext => 'Iqqubii itti aanu';
+
+  @override
+  String get deckMore => 'Dabalata ilaaluuf tuqi';
+
+  @override
+  String get deckLess => 'Xiqqeessi';
+
+  @override
+  String get deckSwipe => 'Iqqubii biroo ilaaluuf harkaan dabarsi';
+
+  @override
+  String get deckFeatured => 'Filatamaa';
+
+  @override
+  String get deckOpen => 'Bal\'ina isaa ilaali';
+
+  @override
+  String deckOrganizerDone(String count) {
+    return 'Iqqubii xumuraman: $count';
+  }
+
+  @override
+  String deckGoal(String name) {
+    return 'Kan itti qusatamu: $name';
+  }
+
+  @override
+  String get deckMembers => 'Miseensota hanga ammaa';
 }

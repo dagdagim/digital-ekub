@@ -40,7 +40,7 @@ class EkubsScreen extends ConsumerWidget {
                       Expanded(
                         child: _Start(
                           key: const Key('ekubs.create'),
-                          icon: Icons.add_circle_outline,
+                          glyph: Glyph.create,
                           label: l.ekubCreate,
                           highlight: true,
                           onTap: () => context.push(canOrganize ? '/ekubs/new' : '/verification'),
@@ -50,7 +50,7 @@ class EkubsScreen extends ConsumerWidget {
                       Expanded(
                         child: _Start(
                           key: const Key('ekubs.join'),
-                          icon: Icons.qr_code_2,
+                          glyph: Glyph.code,
                           label: l.joinShort,
                           onTap: () => context.push('/join'),
                         ),
@@ -59,7 +59,7 @@ class EkubsScreen extends ConsumerWidget {
                       Expanded(
                         child: _Start(
                           key: const Key('ekubs.discover'),
-                          icon: Icons.travel_explore,
+                          glyph: Glyph.discover,
                           label: l.discoverTitle,
                           onTap: () => context.push('/discover'),
                         ),
@@ -84,7 +84,9 @@ class EkubsScreen extends ConsumerWidget {
                     empty: Panel(
                       children: [EmptyState(icon: Icons.groups_outlined, text: l.ekubsNone, body: l.ekubsNoneBody)],
                     ),
-                    data: (p) => Panel(children: [for (final g in p.data) EkubTile(g)]),
+                    data: (p) => Panel(
+                      children: [for (final (i, g) in p.data.indexed) EnterUp(index: i, child: EkubTile(g))],
+                    ),
                   ),
                 ),
               ),
@@ -97,9 +99,9 @@ class EkubsScreen extends ConsumerWidget {
 }
 
 class _Start extends StatelessWidget {
-  const _Start({super.key, required this.icon, required this.label, required this.onTap, this.highlight = false});
+  const _Start({super.key, required this.glyph, required this.label, required this.onTap, this.highlight = false});
 
-  final IconData icon;
+  final Glyph glyph;
   final String label;
   final VoidCallback onTap;
   final bool highlight;
@@ -108,29 +110,25 @@ class _Start extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final fg = highlight ? EkubColors.sunInk : c.ink;
-    return Material(
+    return Pressable(
       color: highlight ? c.gold : c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
-        side: BorderSide(color: highlight ? c.gold : c.line),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.md),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.s4, horizontal: Space.s2),
-          child: Column(
-            children: [
-              Icon(icon, color: fg, size: 26),
-              const SizedBox(height: Space.s2),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg),
-              ),
-            ],
-          ),
+      side: BorderSide(color: highlight ? c.gold : c.line),
+      borderRadius: BorderRadius.circular(Radii.md),
+      shadow: true,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.s4, horizontal: Space.s2),
+        child: Column(
+          children: [
+            GlyphIcon(glyph, color: fg, size: 26, active: highlight),
+            const SizedBox(height: Space.s2),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg),
+            ),
+          ],
         ),
       ),
     );

@@ -79,13 +79,20 @@ void main() {
             now: () => clock,
           ),
         );
-      api.on('GET /api/v1/ekubs', (_) => const Reply(200, {'data': [1]}));
+      api.on(
+        'GET /api/v1/ekubs',
+        (_) => const Reply(200, {
+          'data': [1],
+        }),
+      );
     });
 
     test('reuses data loaded within a minute instead of fetching it again', () async {
       await dio.get<Object?>('/api/v1/ekubs');
       clock = clock.add(const Duration(seconds: 59));
-      expect((await dio.get<Object?>('/api/v1/ekubs')).data, {'data': [1]});
+      expect((await dio.get<Object?>('/api/v1/ekubs')).data, {
+        'data': [1],
+      });
       expect(api.calls('GET', '/api/v1/ekubs'), hasLength(1));
 
       clock = clock.add(const Duration(seconds: 2)); // now older than a minute

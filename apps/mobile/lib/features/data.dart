@@ -22,7 +22,9 @@ final pendingAttestationsProvider = FutureProvider.autoDispose<List<PendingAttes
   (ref) => sessionApi(ref).contributionRecords.pending(),
 );
 
-final myEkubsProvider = FutureProvider.autoDispose<GroupPage>((ref) => sessionApi(ref).ekubs.list(limit: _page(ref, 50)));
+final myEkubsProvider = FutureProvider.autoDispose<GroupPage>(
+  (ref) => sessionApi(ref).ekubs.list(limit: _page(ref, 50)),
+);
 
 final ekubProvider = FutureProvider.autoDispose.family<GroupResponse, String>(
   (ref, id) => sessionApi(ref).ekubs.get(id: id),
@@ -129,7 +131,9 @@ final payoutEligibilityProvider = FutureProvider.autoDispose.family<PayoutEligib
 );
 
 /// Not typed in the contract: what disputes.service.ts returns, read as maps.
-final disputesProvider = FutureProvider.autoDispose<Object?>((ref) => sessionApi(ref).disputes.list(limit: _page(ref, 50)));
+final disputesProvider = FutureProvider.autoDispose<Object?>(
+  (ref) => sessionApi(ref).disputes.list(limit: _page(ref, 50)),
+);
 
 final disputeProvider = FutureProvider.autoDispose.family<Object?, String>(
   (ref, id) => sessionApi(ref).disputes.get(id: id),

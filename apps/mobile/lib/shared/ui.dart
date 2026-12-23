@@ -4,6 +4,7 @@ import 'package:api_client/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'format.dart';
+import 'motion.dart';
 import 'theme/theme.dart' show ethiopicFallback, sansFont, wideFont;
 import 'theme/tokens.dart';
 
@@ -66,6 +67,39 @@ class MoneyText extends StatelessWidget {
 
 enum MoneySize { sm, md, lg, xl }
 
+/// [MoneyText] that counts up to its amount when it first shows: for the one big figure on a
+/// screen, so the eye lands on it. Whole birr only while counting; the last frame is the exact
+/// amount, and screen readers hear only that.
+class CountUpMoney extends StatelessWidget {
+  const CountUpMoney(this.money, {super.key, this.size = MoneySize.xl, this.color});
+
+  final MoneyResponse money;
+  final MoneySize size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final whole = int.tryParse(money.amount.split('.').first);
+    if (!Motion.on(context) || whole == null || whole <= 0) return MoneyText(money, size: size, color: color);
+    final locale = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+    return Semantics(
+      label: formatMoney(money, locale),
+      child: ExcludeSemantics(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          builder: (context, t, _) => MoneyText(
+            t >= 1 ? money : MoneyResponse(amount: '${(whole * t).round()}', currency: money.currency),
+            size: size,
+            color: color,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A status word in its colour: `Active`, `Overdue`, `Recruiting`.
 class StatusChip extends StatelessWidget {
   const StatusChip(this.status, {super.key});
@@ -106,18 +140,22 @@ class Panel extends StatelessWidget {
   final bool divided;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (divided && i > 0) const Divider(indent: Space.s4),
-            children[i],
+  Widget build(BuildContext context) => DecoratedBox(
+    // A faint shadow lifts the panel off the paper; in the dark theme the border does it alone.
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(Radii.lg), boxShadow: Depth.rest(context)),
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (divided && i > 0) const Divider(indent: Space.s4),
+              children[i],
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

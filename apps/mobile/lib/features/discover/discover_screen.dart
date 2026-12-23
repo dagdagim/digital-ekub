@@ -11,6 +11,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
+import 'ekub_deck.dart';
 
 /// Public Ekubs to join: search, a few filters, and the customer's own join requests.
 class DiscoverScreen extends ConsumerStatefulWidget {
@@ -140,122 +141,32 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ],
                   ),
                 ),
-              Section(
-                title: l.discoverOpen,
-                child: GuideTarget(
-                  id: 'results',
-                  child: AsyncBody(
-                    value: results,
-                    onRetry: () => ref.invalidate(discoverProvider(_f)),
-                    isEmpty: (p) => p.data.isEmpty,
-                    empty: Panel(
+              // The deck runs edge to edge, so the next card peeks in from the side.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.s4, Space.s6, Space.s4, Space.s2),
+                child: Semantics(
+                  header: true,
+                  child: Text(l.discoverOpen, style: Theme.of(context).textTheme.titleMedium),
+                ),
+              ),
+              GuideTarget(
+                id: 'results',
+                child: AsyncBody(
+                  value: results,
+                  onRetry: () => ref.invalidate(discoverProvider(_f)),
+                  isEmpty: (p) => p.data.isEmpty,
+                  empty: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+                    child: Panel(
                       children: [
                         EmptyState(icon: Icons.travel_explore, text: l.discoverNone, body: l.discoverNoneBody),
                       ],
                     ),
-                    data: (p) => Column(children: [for (final g in p.data) _Card(g)]),
                   ),
+                  data: (p) => EkubDeck(items: p.data, onOpen: (g) => context.push('/discover/${g.id}')),
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Card extends StatelessWidget {
-  const _Card(this.g);
-
-  final DiscoveryItem g;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final t = Theme.of(context).textTheme;
-    final c = context.colors;
-    final locale = Localizations.localeOf(context).languageCode;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.s3),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push('/discover/${g.id}'),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Avatar(g.name, size: 40, square: true),
-                    const SizedBox(width: Space.s3),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(g.name, style: t.titleSmall),
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  l.organizedBy(g.organizer.displayName),
-                                  style: t.bodySmall,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (g.organizer.verified) ...[
-                                const SizedBox(width: 4),
-                                Icon(Icons.verified, size: 14, color: c.info),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.s3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l.youPay, style: t.bodySmall),
-                          MoneyText(g.contribution),
-                          Text(frequencyName(l, g.frequency), style: t.bodySmall),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(Space.s2),
-                        decoration: BoxDecoration(color: c.gold, borderRadius: BorderRadius.circular(Radii.md)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l.potLabel, style: t.bodySmall?.copyWith(color: EkubColors.sunInk)),
-                            FittedBox(child: MoneyText(g.payoutPerRound, color: EkubColors.sunInk)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.s3),
-                Wrap(
-                  spacing: Space.s2,
-                  runSpacing: Space.s1,
-                  children: [
-                    Pill(l.placesLeft('${g.availableSlots}', '${g.maxMembers}'), icon: Icons.event_seat_outlined),
-                    Pill(l.startsOn(formatDate(DateTime.parse(g.startDate), locale)), icon: Icons.event_outlined),
-                    Pill(levelName(l, g.minKycLevel), icon: Icons.badge_outlined),
-                  ],
-                ),
-              ],
-            ),
           ),
         ),
       ),

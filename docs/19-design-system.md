@@ -65,6 +65,32 @@ An Ekub answers two questions: *how much* and *when is it my turn*. The design i
   comes in. A first run then shows three welcome pages (`features/launch/`), once per install and
   never to someone already signed in.
 
+## The phone app's finish
+
+The colours stay exactly as above. What changed is how the app feels in the hand
+(`apps/mobile/lib/shared/motion.dart`, `glyphs.dart`, `features/discover/ekub_deck.dart`):
+
+- **Own icons.** The tabs, the start buttons, the shortcuts and the card details use a small set
+  drawn for the app on a 24-unit grid with one round stroke (`Glyph`). Several carry the brand:
+  Ekubs are the members' ring with one turn marked, the home has the pot's coin for a door, "create"
+  is the ring with room for one more. A selected tab draws its icon solid and settles in with a
+  small lift.
+- **Ekubs to join, one card at a time.** Find an Ekub is a deck: one card in front, lifted, with
+  the next ones peeking at the sides; swipe or use the arrows ("2 of 9" under it). A tap opens the
+  card in place: what the organiser wrote, the savings goal, how many Ekubs they finished, and the
+  way in. Moving on closes it.
+- **Touch answers.** Cards and big buttons sink a little while pressed, give a light haptic tick
+  and lift their shadow (`Pressable`).
+- **Quiet motion.** Pages rise a few pixels as they fade in (iOS keeps its own slide and swipe back);
+  list rows land one after the other; the amount due counts up once when Home opens.
+- **Depth.** Panels sit on a faint, wide shadow cast in the ink colour; in the dark theme lines and
+  surface steps carry depth instead.
+- **Still when asked.** Everything above stops when the phone asks for less motion or the member
+  turns on Lite mode. The deck then changes card and opens in place without animating.
+
+Screenshots: `docs/screenshots/mobile/`, made by `EKUB_SCREENSHOTS=1 flutter test test/screenshots`
+(the app's own fonts over fake data, no phone needed).
+
 ## Guides and logos
 
 - **On-screen guides.** Every screen has a short guide: a dimmed page with a ring round the part
