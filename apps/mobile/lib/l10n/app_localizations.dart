@@ -4943,6 +4943,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The signed copy is being made'**
   String get signedCopyPending;
+
+  /// No description provided for @certTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings certificate'**
+  String get certTitle;
+
+  /// No description provided for @certIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF of your Ekub record, with a QR code anyone can scan to check it is genuine. Banks and microfinance offices can use it.'**
+  String get certIntro;
+
+  /// No description provided for @certNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificate yet'**
+  String get certNone;
+
+  /// No description provided for @certMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make my certificate'**
+  String get certMake;
+
+  /// No description provided for @certMakeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new one with today\'s record'**
+  String get certMakeNew;
+
+  /// No description provided for @certMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Your certificate is ready.'**
+  String get certMade;
+
+  /// No description provided for @certTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'{ekubs} Ekubs · paid in {paid} · received {received}'**
+  String certTotals(String ekubs, String paid, String received);
+
+  /// No description provided for @certWithdrawnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn {date}'**
+  String certWithdrawnOn(String date);
+
+  /// No description provided for @certPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get certPdf;
+
+  /// No description provided for @certCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the check link'**
+  String get certCopyLink;
+
+  /// No description provided for @certLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get certLinkCopied;
+
+  /// No description provided for @certWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get certWithdraw;
+
+  /// No description provided for @certWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this certificate?'**
+  String get certWithdrawTitle;
+
+  /// No description provided for @certWithdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever scans it will see it was withdrawn. You can make a new one at any time.'**
+  String get certWithdrawBody;
+
+  /// No description provided for @certWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate withdrawn.'**
+  String get certWithdrawn;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -875,5 +875,22 @@
   "signedCopies": "Signed agreements",
   "signedOn": "Signed on {date} · tap for the PDF",
   "@signedOn": {"placeholders": {"date": {"type": "String"}}},
-  "signedCopyPending": "The signed copy is being made"
+  "signedCopyPending": "The signed copy is being made",
+  "certTitle": "Savings certificate",
+  "certIntro": "A PDF of your Ekub record, with a QR code anyone can scan to check it is genuine. Banks and microfinance offices can use it.",
+  "certNone": "No certificate yet",
+  "certMake": "Make my certificate",
+  "certMakeNew": "Make a new one with today's record",
+  "certMade": "Your certificate is ready.",
+  "certTotals": "{ekubs} Ekubs · paid in {paid} · received {received}",
+  "@certTotals": {"placeholders": {"ekubs": {"type": "String"}, "paid": {"type": "String"}, "received": {"type": "String"}}},
+  "certWithdrawnOn": "Withdrawn {date}",
+  "@certWithdrawnOn": {"placeholders": {"date": {"type": "String"}}},
+  "certPdf": "PDF",
+  "certCopyLink": "Copy the check link",
+  "certLinkCopied": "Link copied",
+  "certWithdraw": "Withdraw",
+  "certWithdrawTitle": "Withdraw this certificate?",
+  "certWithdrawBody": "Whoever scans it will see it was withdrawn. You can make a new one at any time.",
+  "certWithdrawn": "Certificate withdrawn."
 }

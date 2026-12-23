@@ -22,6 +22,7 @@ import '../features/profile/payout_accounts_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/security_screen.dart';
 import '../features/profile/subscription_screen.dart';
+import '../features/profile/certificates_screen.dart';
 import '../features/profile/verification_screen.dart';
 import '../shared/widgets.dart';
 import 'session.dart';
@@ -148,6 +149,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => DisputeScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/verification', builder: (_, _) => const VerificationScreen()),
+      GoRoute(path: '/certificates', builder: (_, _) => const CertificatesScreen()),
       GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationPrefsScreen()),
       GoRoute(path: '/subscription', builder: (_, _) => const SubscriptionScreen()),

@@ -823,5 +823,20 @@
   "signInstead": "Kanaa mannaa waliigaltee mallatteessi",
   "signedCopies": "Waliigaltee mallatteeffaman",
   "signedOn": "Guyyaa {date} mallatteeffame · PDF'f tuqi",
-  "signedCopyPending": "Garagalchi mallatteeffame qophaa'aa jira"
+  "signedCopyPending": "Garagalchi mallatteeffame qophaa'aa jira",
+  "certTitle": "Ragaa qusannaa",
+  "certIntro": "PDF seenaa Iqqub keetii, koodii QR namni kamiyyuu dhugaa ta'uu isaa mirkaneessuuf iskaanii godhu qabu. Baankonnii fi dhaabbileen maayikiroo faayinaansii itti fayyadamuu danda'u.",
+  "certNone": "Hanga ammaatti ragaan hin jiru",
+  "certMake": "Ragaa koo qopheessi",
+  "certMakeNew": "Seenaa har'aatiin haaraa qopheessi",
+  "certMade": "Ragaan kee qophaa'eera.",
+  "certTotals": "Iqqubota {ekubs} · kaffalame {paid} · fudhatame {received}",
+  "certWithdrawnOn": "{date} haqameera",
+  "certPdf": "PDF",
+  "certCopyLink": "Liinkii mirkaneessaa garagalchi",
+  "certLinkCopied": "Liinkiin garagalfameera",
+  "certWithdraw": "Haqi",
+  "certWithdrawTitle": "Ragaa kana haqxaa?",
+  "certWithdrawBody": "Namni iskaanii godhu haqamuu isaa ni arga. Yeroo kamiyyuu haaraa qopheessuu dandeessa.",
+  "certWithdrawn": "Ragaan haqameera."
 }

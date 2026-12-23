@@ -2611,4 +2611,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signedCopyPending => 'The signed copy is being made';
+
+  @override
+  String get certTitle => 'Savings certificate';
+
+  @override
+  String get certIntro =>
+      'A PDF of your Ekub record, with a QR code anyone can scan to check it is genuine. Banks and microfinance offices can use it.';
+
+  @override
+  String get certNone => 'No certificate yet';
+
+  @override
+  String get certMake => 'Make my certificate';
+
+  @override
+  String get certMakeNew => 'Make a new one with today\'s record';
+
+  @override
+  String get certMade => 'Your certificate is ready.';
+
+  @override
+  String certTotals(String ekubs, String paid, String received) {
+    return '$ekubs Ekubs · paid in $paid · received $received';
+  }
+
+  @override
+  String certWithdrawnOn(String date) {
+    return 'Withdrawn $date';
+  }
+
+  @override
+  String get certPdf => 'PDF';
+
+  @override
+  String get certCopyLink => 'Copy the check link';
+
+  @override
+  String get certLinkCopied => 'Link copied';
+
+  @override
+  String get certWithdraw => 'Withdraw';
+
+  @override
+  String get certWithdrawTitle => 'Withdraw this certificate?';
+
+  @override
+  String get certWithdrawBody => 'Whoever scans it will see it was withdrawn. You can make a new one at any time.';
+
+  @override
+  String get certWithdrawn => 'Certificate withdrawn.';
 }

@@ -7,6 +7,7 @@ import { useApi } from '@/lib/api';
 import { VerificationForm } from '@/components/VerificationForm';
 import { formatDay, formatDue } from '@/components/ekub';
 import { NotificationPrefs } from '@/components/NotificationPrefs';
+import { SavingsCertificates } from '@/components/SavingsCertificates';
 
 const LEVEL_TEXT: Record<string, { title: string; body: string }> = {
   L0_PHONE: {
@@ -69,6 +70,7 @@ export default function Profile() {
           <Card id="messages" title="Messages">
             <Async q={prefs}>{(d) => <NotificationPrefs prefs={d.data} />}</Async>
           </Card>
+          <SavingsCertificates />
         </div>
         <Card id="your-id" title="Your ID">
           <Async q={verification} lines={4}>

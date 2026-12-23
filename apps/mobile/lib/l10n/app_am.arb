@@ -823,5 +823,20 @@
   "signInstead": "በምትኩ ስምምነቱን ይፈርሙ",
   "signedCopies": "የተፈረሙ ስምምነቶች",
   "signedOn": "በ{date} ተፈርሟል · ለPDF ይንኩ",
-  "signedCopyPending": "የተፈረመው ቅጂ እየተዘጋጀ ነው"
+  "signedCopyPending": "የተፈረመው ቅጂ እየተዘጋጀ ነው",
+  "certTitle": "የቁጠባ ሰርተፊኬት",
+  "certIntro": "የእቁብ ታሪክዎ PDF፣ ማንም ሰው እውነተኛ መሆኑን ለማረጋገጥ የሚቃኘው QR ኮድ ያለው። ባንኮችና የአነስተኛ ፋይናንስ ተቋማት ሊጠቀሙበት ይችላሉ።",
+  "certNone": "እስካሁን ሰርተፊኬት የለም",
+  "certMake": "ሰርተፊኬቴን አዘጋጅ",
+  "certMakeNew": "በዛሬው ታሪክ አዲስ አዘጋጅ",
+  "certMade": "ሰርተፊኬትዎ ዝግጁ ነው።",
+  "certTotals": "{ekubs} እቁቦች · የተከፈለ {paid} · የተቀበሉት {received}",
+  "certWithdrawnOn": "{date} ተሰርዟል",
+  "certPdf": "PDF",
+  "certCopyLink": "የማረጋገጫ ማስፈንጠሪያውን ቅዳ",
+  "certLinkCopied": "ማስፈንጠሪያው ተቀድቷል",
+  "certWithdraw": "ሰርዝ",
+  "certWithdrawTitle": "ይህን ሰርተፊኬት ይሰርዙ?",
+  "certWithdrawBody": "የሚቃኘው ሁሉ መሰረዙን ያያል። በማንኛውም ጊዜ አዲስ ማዘጋጀት ይችላሉ።",
+  "certWithdrawn": "ሰርተፊኬቱ ተሰርዟል።"
 }

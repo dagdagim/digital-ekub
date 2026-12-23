@@ -2542,4 +2542,54 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get signedCopyPending => 'የተፈረመው ቅጂ እየተዘጋጀ ነው';
+
+  @override
+  String get certTitle => 'የቁጠባ ሰርተፊኬት';
+
+  @override
+  String get certIntro =>
+      'የእቁብ ታሪክዎ PDF፣ ማንም ሰው እውነተኛ መሆኑን ለማረጋገጥ የሚቃኘው QR ኮድ ያለው። ባንኮችና የአነስተኛ ፋይናንስ ተቋማት ሊጠቀሙበት ይችላሉ።';
+
+  @override
+  String get certNone => 'እስካሁን ሰርተፊኬት የለም';
+
+  @override
+  String get certMake => 'ሰርተፊኬቴን አዘጋጅ';
+
+  @override
+  String get certMakeNew => 'በዛሬው ታሪክ አዲስ አዘጋጅ';
+
+  @override
+  String get certMade => 'ሰርተፊኬትዎ ዝግጁ ነው።';
+
+  @override
+  String certTotals(String ekubs, String paid, String received) {
+    return '$ekubs እቁቦች · የተከፈለ $paid · የተቀበሉት $received';
+  }
+
+  @override
+  String certWithdrawnOn(String date) {
+    return '$date ተሰርዟል';
+  }
+
+  @override
+  String get certPdf => 'PDF';
+
+  @override
+  String get certCopyLink => 'የማረጋገጫ ማስፈንጠሪያውን ቅዳ';
+
+  @override
+  String get certLinkCopied => 'ማስፈንጠሪያው ተቀድቷል';
+
+  @override
+  String get certWithdraw => 'ሰርዝ';
+
+  @override
+  String get certWithdrawTitle => 'ይህን ሰርተፊኬት ይሰርዙ?';
+
+  @override
+  String get certWithdrawBody => 'የሚቃኘው ሁሉ መሰረዙን ያያል። በማንኛውም ጊዜ አዲስ ማዘጋጀት ይችላሉ።';
+
+  @override
+  String get certWithdrawn => 'ሰርተፊኬቱ ተሰርዟል።';
 }

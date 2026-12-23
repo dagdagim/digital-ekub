@@ -166,6 +166,12 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () => context.push('/contributions'),
               ),
               ListRow(
+                key: const Key('profile.certificate'),
+                leading: const LeadIcon(Icons.workspace_premium_outlined),
+                title: Text(l.certTitle),
+                onTap: () => context.push('/certificates'),
+              ),
+              ListRow(
                 leading: const LeadIcon(Icons.notifications_none),
                 title: Text(l.prefsTitle),
                 onTap: () => context.push('/notifications'),

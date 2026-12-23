@@ -2647,4 +2647,55 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get signedCopyPending => 'Garagalchi mallatteeffame qophaa\'aa jira';
+
+  @override
+  String get certTitle => 'Ragaa qusannaa';
+
+  @override
+  String get certIntro =>
+      'PDF seenaa Iqqub keetii, koodii QR namni kamiyyuu dhugaa ta\'uu isaa mirkaneessuuf iskaanii godhu qabu. Baankonnii fi dhaabbileen maayikiroo faayinaansii itti fayyadamuu danda\'u.';
+
+  @override
+  String get certNone => 'Hanga ammaatti ragaan hin jiru';
+
+  @override
+  String get certMake => 'Ragaa koo qopheessi';
+
+  @override
+  String get certMakeNew => 'Seenaa har\'aatiin haaraa qopheessi';
+
+  @override
+  String get certMade => 'Ragaan kee qophaa\'eera.';
+
+  @override
+  String certTotals(String ekubs, String paid, String received) {
+    return 'Iqqubota $ekubs · kaffalame $paid · fudhatame $received';
+  }
+
+  @override
+  String certWithdrawnOn(String date) {
+    return '$date haqameera';
+  }
+
+  @override
+  String get certPdf => 'PDF';
+
+  @override
+  String get certCopyLink => 'Liinkii mirkaneessaa garagalchi';
+
+  @override
+  String get certLinkCopied => 'Liinkiin garagalfameera';
+
+  @override
+  String get certWithdraw => 'Haqi';
+
+  @override
+  String get certWithdrawTitle => 'Ragaa kana haqxaa?';
+
+  @override
+  String get certWithdrawBody =>
+      'Namni iskaanii godhu haqamuu isaa ni arga. Yeroo kamiyyuu haaraa qopheessuu dandeessa.';
+
+  @override
+  String get certWithdrawn => 'Ragaan haqameera.';
 }

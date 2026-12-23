@@ -193,6 +193,22 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: 'certificate-check',
+    path: '/verify/*',
+    steps: [
+      {
+        target: '.cert-verdict',
+        title: 'Is it genuine?',
+        body: 'Green means Digital Ekub issued this certificate and its holder has not withdrawn it. Anything else: do not rely on the paper.',
+      },
+      {
+        target: '.cert-fingerprint',
+        title: 'Compare with the paper',
+        body: 'The fingerprint printed on a genuine certificate is the same as the one here.',
+      },
+    ],
+  },
+  {
     id: 'discover',
     path: '/discover',
     steps: [
