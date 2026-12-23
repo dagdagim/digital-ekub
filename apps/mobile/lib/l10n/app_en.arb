@@ -713,6 +713,8 @@
   "groupHelp": "Help",
   "tipsOn": "Show tips",
   "tipsOnBody": "A short tour the first time you open each screen",
+  "liteMode": "Lite mode",
+  "liteModeBody": "Uses less data: smaller lists, lighter photos, no animations or logos",
   "tipsReset": "Show all tips again",
   "tipsResetDone": "Tips will show again on each screen.",
   "signOutEverywhereHint": "You will be signed out on every phone and browser, including this one.",

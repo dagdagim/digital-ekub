@@ -4043,6 +4043,18 @@ abstract class AppLocalizations {
   /// **'A short tour the first time you open each screen'**
   String get tipsOnBody;
 
+  /// No description provided for @liteMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Lite mode'**
+  String get liteMode;
+
+  /// No description provided for @liteModeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses less data: smaller lists, lighter photos, no animations or logos'**
+  String get liteModeBody;
+
   /// No description provided for @tipsReset.
   ///
   /// In en, this message translates to:

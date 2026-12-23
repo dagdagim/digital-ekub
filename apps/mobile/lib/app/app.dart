@@ -11,6 +11,7 @@ import '../features/launch/splash.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/theme/theme.dart';
 import 'launch.dart';
+import 'lite_mode.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'session.dart';
@@ -60,8 +61,9 @@ class _EkubAppState extends ConsumerState<EkubApp> {
   /// Above the router: the start-up splash, and the welcome pages before the first sign-in.
   Widget _launch(BuildContext context, Widget? child) {
     final welcome = !ref.watch(onboardingProvider) && ref.watch(sessionProvider) == SessionStatus.signedOut;
+    final lite = ref.watch(liteModeProvider);
     Widget body = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 360),
+      duration: lite ? Duration.zero : const Duration(milliseconds: 360),
       switchInCurve: Curves.easeOutCubic,
       child: welcome
           ? OnboardingScreen(
@@ -72,8 +74,22 @@ class _EkubAppState extends ConsumerState<EkubApp> {
           : KeyedSubtree(key: const ValueKey('app'), child: child ?? const SizedBox.shrink()),
     );
     if (ref.read(showSplashProvider)) body = LaunchSplash(child: body);
+    // Lite mode: every widget that honours the system's "remove animations" setting goes still.
+    if (lite) body = MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: body);
     return body;
   }
+
+  /// Lite mode: pages switch without a transition.
+  ThemeData _lite(ThemeData theme) => ref.watch(liteModeProvider)
+      ? theme.copyWith(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: _InstantTransitions(),
+              TargetPlatform.iOS: _InstantTransitions(),
+            },
+          ),
+        )
+      : theme;
 
   @override
   Widget build(BuildContext context) {
@@ -89,8 +105,21 @@ class _EkubAppState extends ConsumerState<EkubApp> {
       localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       localeResolutionCallback: (locale, supported) =>
           supported.firstWhere((s) => s.languageCode == locale?.languageCode, orElse: () => const Locale('am')),
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: _lite(buildTheme(Brightness.light)),
+      darkTheme: _lite(buildTheme(Brightness.dark)),
     );
   }
+}
+
+class _InstantTransitions extends PageTransitionsBuilder {
+  const _InstantTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

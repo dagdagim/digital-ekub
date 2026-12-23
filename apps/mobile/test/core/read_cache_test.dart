@@ -60,4 +60,60 @@ void main() {
     api.on('GET /api/v1/me', (_) => const Reply.offline());
     await expectLater(dio.get<Object?>('/api/v1/me'), throwsA(isA<DioException>()));
   });
+
+  group('Lite mode', () {
+    late bool lite;
+    late DateTime clock;
+
+    setUp(() {
+      lite = true;
+      clock = DateTime(2026, 12, 24, 9);
+      dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = api
+        ..interceptors.add(
+          ReadCacheInterceptor(
+            store: cache,
+            onReachability: reachable.add,
+            isLite: () => lite,
+            liteReuseFor: const Duration(seconds: 60),
+            now: () => clock,
+          ),
+        );
+      api.on('GET /api/v1/ekubs', (_) => const Reply(200, {'data': [1]}));
+    });
+
+    test('reuses data loaded within a minute instead of fetching it again', () async {
+      await dio.get<Object?>('/api/v1/ekubs');
+      clock = clock.add(const Duration(seconds: 59));
+      expect((await dio.get<Object?>('/api/v1/ekubs')).data, {'data': [1]});
+      expect(api.calls('GET', '/api/v1/ekubs'), hasLength(1));
+
+      clock = clock.add(const Duration(seconds: 2)); // now older than a minute
+      await dio.get<Object?>('/api/v1/ekubs');
+      expect(api.calls('GET', '/api/v1/ekubs'), hasLength(2));
+    });
+
+    test('asks the API for lighter answers with Save-Data', () async {
+      await dio.get<Object?>('/api/v1/ekubs');
+      expect(api.calls('GET', '/api/v1/ekubs').single.options.headers['Save-Data'], 'on');
+      lite = false;
+      clock = clock.add(const Duration(seconds: 1));
+      await dio.get<Object?>('/api/v1/ekubs');
+      expect(api.calls('GET', '/api/v1/ekubs').last.options.headers.containsKey('Save-Data'), isFalse);
+    });
+
+    test('full mode always fetches, and copies kept before the update still work offline', () async {
+      lite = false;
+      await dio.get<Object?>('/api/v1/ekubs');
+      await dio.get<Object?>('/api/v1/ekubs');
+      expect(api.calls('GET', '/api/v1/ekubs'), hasLength(2));
+
+      cache.values['https://api.test/api/v1/me'] = '{"id":"u1"}'; // old format: the body alone
+      api.on('GET /api/v1/me', (_) => const Reply.offline());
+      lite = true;
+      final r = await dio.get<Object?>('/api/v1/me'); // no age: not reused, but served offline
+      expect(r.data, {'id': 'u1'});
+      expect(r.extra[fromCacheExtra], isTrue);
+    });
+  });
 }

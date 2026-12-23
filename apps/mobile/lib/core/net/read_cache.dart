@@ -67,23 +67,64 @@ const fromCacheExtra = 'ekub.fromCache';
 
 /// Read caching (docs/16 Phase 6): successful GET answers are kept; when the API cannot be
 /// reached, a GET is answered from the last kept copy and the app shows that it is offline.
-/// Commands are never cached or queued.
+/// In Lite mode a copy kept within [liteReuseFor] is used without asking the network at all,
+/// and requests carry `Save-Data: on`. Commands are never cached or queued.
 class ReadCacheInterceptor extends Interceptor {
-  ReadCacheInterceptor({required this.store, required this.onReachability});
+  ReadCacheInterceptor({
+    required this.store,
+    required this.onReachability,
+    this.isLite = _never,
+    this.liteReuseFor = const Duration(seconds: 60),
+    this.now = DateTime.now,
+  });
 
   final CacheStore store;
 
   /// `true` when the API answered, `false` when it could not be reached.
   final void Function(bool reachable) onReachability;
 
+  final bool Function() isLite;
+  final Duration liteReuseFor;
+  final DateTime Function() now;
+
+  static bool _never() => false;
+
   static String _key(RequestOptions o) => o.uri.toString();
+
+  /// Entries are `{"t": savedAtMillis, "d": body}`; older entries (the body alone) have no age.
+  static ({int? savedAt, Object? data}) _decode(String raw) {
+    final v = jsonDecode(raw);
+    if (v is Map<String, dynamic> && v.length == 2 && v['t'] is int && v.containsKey('d')) {
+      return (savedAt: v['t'] as int, data: v['d']);
+    }
+    return (savedAt: null, data: v);
+  }
+
+  @override
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    if (!isLite()) return handler.next(options);
+    options.headers['Save-Data'] = 'on';
+    if (options.method == 'GET') {
+      final cached = await store.get(_key(options));
+      if (cached != null) {
+        final entry = _decode(cached);
+        final age = entry.savedAt == null ? null : now().millisecondsSinceEpoch - entry.savedAt!;
+        if (age != null && age >= 0 && age < liteReuseFor.inMilliseconds) {
+          return handler.resolve(
+            Response<Object?>(requestOptions: options, statusCode: 200, data: entry.data),
+          );
+        }
+      }
+    }
+    handler.next(options);
+  }
 
   @override
   Future<void> onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) async {
     onReachability(true);
     final o = response.requestOptions;
     if (o.method == 'GET' && response.statusCode == 200 && response.data != null) {
-      await store.put(_key(o), jsonEncode(response.data));
+      await store.put(_key(o), jsonEncode({'t': now().millisecondsSinceEpoch, 'd': response.data}));
     }
     handler.next(response);
   }
@@ -104,7 +145,7 @@ class ReadCacheInterceptor extends Interceptor {
           Response<Object?>(
             requestOptions: o,
             statusCode: 200,
-            data: jsonDecode(cached),
+            data: _decode(cached).data,
             extra: {fromCacheExtra: true},
           ),
         );

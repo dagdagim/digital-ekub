@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/lite_mode.dart';
 import '../../app/session.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
@@ -196,6 +197,14 @@ class ProfileScreen extends ConsumerWidget {
                 subtitle: Text(l.tipsOnBody, style: t.bodySmall),
                 value: !tips.off,
                 onChanged: (on) => ref.read(guideMemoryProvider.notifier).setOff(!on),
+              ),
+              SwitchListTile(
+                key: const Key('profile.lite'),
+                secondary: const LeadIcon(Icons.data_saver_on_outlined),
+                title: Text(l.liteMode, style: t.titleSmall),
+                subtitle: Text(l.liteModeBody, style: t.bodySmall),
+                value: ref.watch(liteModeProvider),
+                onChanged: (on) => ref.read(liteModeProvider.notifier).set(on),
               ),
               ListRow(
                 leading: const LeadIcon(Icons.replay),

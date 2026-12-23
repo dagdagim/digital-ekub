@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/lite_mode.dart';
 import 'theme/tokens.dart';
 
 /// A wallet or bank the money can come from or go to. The same list and codes as the web
@@ -32,15 +34,16 @@ bool isBankCode(String code) => code.startsWith('BANK:');
 
 /// The provider's logo on a white tile, so each mark keeps its own colours in both themes. A
 /// provider without a bundled logo gets its initials.
-class ProviderLogo extends StatelessWidget {
+class ProviderLogo extends ConsumerWidget {
   const ProviderLogo(this.code, {super.key, this.size = 40});
 
   final String code;
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final p = payProvider(code);
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Lite mode shows initials instead of logos.
+    final p = ref.watch(liteModeProvider) ? null : payProvider(code);
     final c = context.colors;
     return ExcludeSemantics(
       child: Container(

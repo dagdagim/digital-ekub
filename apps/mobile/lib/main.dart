@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app.dart';
 import 'app/env.dart';
 import 'app/launch.dart';
+import 'app/lite_mode.dart';
 import 'app/providers.dart';
 import 'app/session.dart';
 import 'core/auth/device.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   final onboarded = signedIn || await secrets.read(OnboardingController.storageKey) != null;
   final cacheDir = await getApplicationSupportDirectory();
   final guides = await GuideMemory.load(secrets.read);
+  final lite = await secrets.read(LiteModeController.storageKey) != null;
 
   runApp(
     ProviderScope(
@@ -43,6 +45,7 @@ Future<void> main() async {
         initialOnboardedProvider.overrideWithValue(onboarded),
         guidesOnProvider.overrideWithValue(true),
         initialGuidesProvider.overrideWithValue(guides),
+        initialLiteModeProvider.overrideWithValue(lite),
       ],
       // Retry reads only when the network failed; an answer from the API is final.
       retry: (count, error) => count < 3 && ApiProblem.from(error).isTransport ? Duration(seconds: 1 << count) : null,

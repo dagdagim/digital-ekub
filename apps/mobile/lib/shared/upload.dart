@@ -6,6 +6,8 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../app/lite_mode.dart';
+
 /// What the API accepts (UploadIntentDto); the API checks again.
 const uploadTypes = {'image/jpeg', 'image/png', 'application/pdf'};
 const uploadMaxBytes = 10 * 1024 * 1024;
@@ -34,13 +36,15 @@ class PickedFile {
 }
 
 /// Takes a photo with the camera or picks one from the gallery, made small enough to send
-/// quickly (documents stay readable at 2400 px). Null when the customer cancels.
-Future<PickedFile?> pickPhoto({required bool camera, ImagePicker? picker}) async {
+/// quickly (documents stay readable at 2400 px; at 1600 px in Lite mode, about a third of the
+/// bytes). Null when the customer cancels.
+Future<PickedFile?> pickPhoto({required bool camera, bool lite = false, ImagePicker? picker}) async {
+  final side = lite ? LiteLimits.photoMaxSide : 2400.0;
   final x = await (picker ?? ImagePicker()).pickImage(
     source: camera ? ImageSource.camera : ImageSource.gallery,
-    maxWidth: 2400,
-    maxHeight: 2400,
-    imageQuality: 85,
+    maxWidth: side,
+    maxHeight: side,
+    imageQuality: lite ? LiteLimits.photoQuality : 85,
   );
   if (x == null) return null;
   final bytes = await x.readAsBytes();

@@ -2132,6 +2132,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipsOnBody => 'A short tour the first time you open each screen';
 
   @override
+  String get liteMode => 'Lite mode';
+
+  @override
+  String get liteModeBody => 'Uses less data: smaller lists, lighter photos, no animations or logos';
+
+  @override
   String get tipsReset => 'Show all tips again';
 
   @override

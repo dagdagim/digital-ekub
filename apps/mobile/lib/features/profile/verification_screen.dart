@@ -2,6 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/lite_mode.dart';
 import '../../app/providers.dart';
 import '../../core/auth/device.dart';
 import '../../core/security/secure_screen.dart';
@@ -315,7 +316,7 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
     final l = context.l10n;
     PickedFile? file;
     try {
-      file = await pickPhoto(camera: camera);
+      file = await pickPhoto(camera: camera, lite: ref.read(liteModeProvider));
     } on Object {
       if (mounted) setState(() => _error = l.photoUnavailable);
       return;

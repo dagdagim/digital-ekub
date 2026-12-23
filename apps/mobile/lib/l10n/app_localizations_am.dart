@@ -2068,6 +2068,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get tipsOnBody => 'እያንዳንዱን ገጽ ለመጀመሪያ ጊዜ ሲከፍቱ አጭር ጉብኝት';
 
   @override
+  String get liteMode => 'ቀላል ሁነታ';
+
+  @override
+  String get liteModeBody => 'ያነሰ ዳታ ይጠቀማል፦ አጭር ዝርዝሮች፣ ቀላል ፎቶዎች፣ እንቅስቃሴና አርማ የለም';
+
+  @override
   String get tipsReset => 'ሁሉንም ምክሮች ዳግም አሳይ';
 
   @override

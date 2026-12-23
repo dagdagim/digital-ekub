@@ -12,6 +12,7 @@ import '../core/push/push.dart';
 import '../core/security/pinning.dart';
 import '../core/storage/secret_store.dart';
 import 'env.dart';
+import 'lite_mode.dart';
 import 'session.dart';
 
 /// Set in main() (and in tests) before the app starts.
@@ -85,6 +86,8 @@ final apiStackProvider = Provider<ApiStack>((ref) {
     ReadCacheInterceptor(
       store: ref.watch(cacheStoreProvider),
       onReachability: (r) => ref.read(reachableProvider.notifier).report(r),
+      isLite: () => ref.read(liteModeProvider),
+      liteReuseFor: LiteLimits.reuseFor,
     ),
   ]);
   auth.client = dio;

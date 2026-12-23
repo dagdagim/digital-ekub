@@ -2,7 +2,11 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import '../app/lite_mode.dart';
 import '../app/providers.dart';
+
+/// Lite mode asks for smaller pages.
+int _page(Ref ref, int normal) => LiteLimits.page(ref.watch(liteModeProvider), normal);
 
 // Reads for the signed-in customer. Each is rebuilt when the session changes (sessionApi) and
 // dropped when no screen shows it; push messages invalidate them (app.dart).
@@ -11,14 +15,14 @@ final meProvider = FutureProvider.autoDispose<MeResponse>((ref) => sessionApi(re
 
 /// Contributions with a status: `DUE`, `OVERDUE`, … across all Ekubs.
 final contributionsByStatusProvider = FutureProvider.autoDispose.family<ObligationPage, String?>(
-  (ref, status) => sessionApi(ref).contributions.list(status: status, limit: 50),
+  (ref, status) => sessionApi(ref).contributions.list(status: status, limit: _page(ref, 50)),
 );
 
 final pendingAttestationsProvider = FutureProvider.autoDispose<List<PendingAttestationResponse>>(
   (ref) => sessionApi(ref).contributionRecords.pending(),
 );
 
-final myEkubsProvider = FutureProvider.autoDispose<GroupPage>((ref) => sessionApi(ref).ekubs.list(limit: 50));
+final myEkubsProvider = FutureProvider.autoDispose<GroupPage>((ref) => sessionApi(ref).ekubs.list(limit: _page(ref, 50)));
 
 final ekubProvider = FutureProvider.autoDispose.family<GroupResponse, String>(
   (ref, id) => sessionApi(ref).ekubs.get(id: id),
@@ -33,12 +37,12 @@ final membersProvider = FutureProvider.autoDispose.family<List<MemberResponse>, 
 );
 
 final announcementsProvider = FutureProvider.autoDispose.family<AnnouncementPage, String>(
-  (ref, id) => sessionApi(ref).ekubMembers.announcements(id: id, limit: 20),
+  (ref, id) => sessionApi(ref).ekubMembers.announcements(id: id, limit: _page(ref, 20)),
 );
 
 /// My contributions in one Ekub.
 final myGroupContributionsProvider = FutureProvider.autoDispose.family<ObligationPage, String>(
-  (ref, id) => sessionApi(ref).contributions.list(groupId: id, limit: 50),
+  (ref, id) => sessionApi(ref).contributions.list(groupId: id, limit: _page(ref, 50)),
 );
 
 final groupPayoutsProvider = FutureProvider.autoDispose.family<List<PayoutRequestResponse>, String>(
@@ -58,7 +62,7 @@ final payoutProvider = FutureProvider.autoDispose.family<PayoutRequestResponse, 
 );
 
 final inboxProvider = FutureProvider.autoDispose<InboxResponse>(
-  (ref) => sessionApi(ref).notifications.inbox(limit: 50),
+  (ref) => sessionApi(ref).notifications.inbox(limit: _page(ref, 50)),
 );
 
 final sessionsProvider = FutureProvider.autoDispose<List<SessionResponse>>(
@@ -82,7 +86,7 @@ typedef DiscoverFilter = ({String q, String? frequency, bool verifiedOnly, Strin
 
 final discoverProvider = FutureProvider.autoDispose.family<DiscoveryPage, DiscoverFilter>(
   (ref, f) => sessionApi(ref).discovery.search(
-    limit: 30,
+    limit: _page(ref, 30),
     q: f.q.trim().isEmpty ? null : f.q.trim(),
     frequency: f.frequency,
     verifiedOnly: f.verifiedOnly ? true : null,
@@ -100,12 +104,12 @@ final eligibilityProvider = FutureProvider.autoDispose.family<EligibilityRespons
 );
 
 final myApplicationsProvider = FutureProvider.autoDispose<ApplicationPage>(
-  (ref) => sessionApi(ref).myApplications.list(limit: 50),
+  (ref) => sessionApi(ref).myApplications.list(limit: _page(ref, 50)),
 );
 
 /// Join requests for one Ekub (organiser and group admins).
 final groupApplicationsProvider = FutureProvider.autoDispose.family<GroupApplicationPage, String>(
-  (ref, id) => sessionApi(ref).ekubMembers.applicationsList(id: id, limit: 50),
+  (ref, id) => sessionApi(ref).ekubMembers.applicationsList(id: id, limit: _page(ref, 50)),
 );
 
 final invitationsProvider = FutureProvider.autoDispose.family<List<InvitationResponse>, String>(
@@ -125,7 +129,7 @@ final payoutEligibilityProvider = FutureProvider.autoDispose.family<PayoutEligib
 );
 
 /// Not typed in the contract: what disputes.service.ts returns, read as maps.
-final disputesProvider = FutureProvider.autoDispose<Object?>((ref) => sessionApi(ref).disputes.list(limit: 50));
+final disputesProvider = FutureProvider.autoDispose<Object?>((ref) => sessionApi(ref).disputes.list(limit: _page(ref, 50)));
 
 final disputeProvider = FutureProvider.autoDispose.family<Object?, String>(
   (ref, id) => sessionApi(ref).disputes.get(id: id),
@@ -150,7 +154,7 @@ final organizerOutstandingProvider = FutureProvider.autoDispose.family<Object?, 
 );
 
 final organizerActivityProvider = FutureProvider.autoDispose.family<Object?, String>(
-  (ref, id) => sessionApi(ref).organizer.activity(id: id, limit: 50),
+  (ref, id) => sessionApi(ref).organizer.activity(id: id, limit: _page(ref, 50)),
 );
 
 /// The `data` list of an untyped page, as maps.
