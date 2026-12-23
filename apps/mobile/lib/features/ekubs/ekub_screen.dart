@@ -13,6 +13,7 @@ import '../discover/discover_screen.dart' show RulesPanel;
 import '../disputes/disputes_screen.dart' show OpenDisputeSheet;
 import '../home/home_screen.dart';
 import 'ekub_actions.dart';
+import 'sign_screen.dart' show SignedCopies;
 
 /// One Ekub: its state, rounds, my payments, payouts, members, announcements and rules. The
 /// buttons come from `allowedActions` (the API decides what is possible, docs/07).
@@ -194,6 +195,8 @@ class _Header extends ConsumerWidget {
           icon: const Icon(Icons.how_to_reg_outlined, size: 18),
           label: Text(l.actionConfirm),
         ),
+      if (actions.contains('CONFIRM'))
+        TextButton(key: const Key('ekub.sign'), onPressed: () => signAgreement(context, g), child: Text(l.signInstead)),
       if (actions.contains('ACTIVATE'))
         FilledButton.icon(
           key: const Key('ekub.activate'),
@@ -700,6 +703,7 @@ class _Rules extends ConsumerWidget {
           ],
           RulesPanel(g.rules),
           const SizedBox(height: Space.s3),
+          if (g.myMembership != null) ...[SignedCopies(id), const SizedBox(height: Space.s3)],
           Row(
             children: [
               Text(g.referenceCode, style: t.bodySmall),

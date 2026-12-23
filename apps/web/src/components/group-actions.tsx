@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { InviteResult } from '@/components/results';
+import { ConfirmPlace } from '@/components/SignAgreement';
 import { Action, Async, Avatar, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { GROUP_ACTIONS } from '@/lib/operations';
@@ -59,13 +60,7 @@ export function GroupAction({ g, action, primary }: { g: Group; action: string; 
         </Link>
       );
     case 'CONFIRM':
-      return (
-        <Action
-          {...common}
-          given={{ agreementHash: (g.rules.agreement as { hash?: string }).hash }}
-          doneText="Your place is confirmed."
-        />
-      );
+      return <ConfirmPlace g={g} primary={primary} label={label} />;
     case 'INVITE':
       return (
         <Action {...common} doneText="Invitation ready." renderResult={(r) => <InviteResult result={r} />} />

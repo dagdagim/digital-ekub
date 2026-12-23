@@ -2587,4 +2587,64 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get kycMissingFull => 'Erguuf suuraalee hunda fi lakkoofsa galchi.';
+
+  @override
+  String get signTitle => 'Waliigaltee mallatteessi';
+
+  @override
+  String get signHint =>
+      'Akkuma waraqaa irratti mallatteessitutti quba keetiin mallatteessi. Sana booda si ta\'uu kee mirkaneessuuf koodii bilbila keetti ni ergina.';
+
+  @override
+  String get signCodeHint =>
+      'Koodii lakkoofsa 6 bilbila keetti ergine galchi. Mallatteessuun bakka kee Iqqub kana keessatti mirkaneessa.';
+
+  @override
+  String get signPadEmpty => 'Saanduqa mallattoo duwwaa';
+
+  @override
+  String get signPadDone => 'Mallattoo kee';
+
+  @override
+  String get signLine => 'Saanduqa keessatti mallatteessi';
+
+  @override
+  String get clear => 'Haqi';
+
+  @override
+  String get signSendCode => 'Koodii naaf ergi';
+
+  @override
+  String get signCodeLabel => 'Koodii ergaa gabaabaa irraa';
+
+  @override
+  String get signSubmit => 'Mallatteessii bakka koo mirkaneessi';
+
+  @override
+  String get signResend => 'Koodii irra deebi\'ii ergi';
+
+  @override
+  String signResendIn(String seconds) {
+    return 'Sekondii $seconds booda irra deebi\'ii ergi';
+  }
+
+  @override
+  String get signDone => 'Mallatteeffameera. Bakki kee mirkanaa\'eera.';
+
+  @override
+  String get signRequired => 'Iqqubni kun bakka kee mirkaneessuuf mallattoo kee gaafata.';
+
+  @override
+  String get signInstead => 'Kanaa mannaa waliigaltee mallatteessi';
+
+  @override
+  String get signedCopies => 'Waliigaltee mallatteeffaman';
+
+  @override
+  String signedOn(String date) {
+    return 'Guyyaa $date mallatteeffame · PDF\'f tuqi';
+  }
+
+  @override
+  String get signedCopyPending => 'Garagalchi mallatteeffame qophaa\'aa jira';
 }

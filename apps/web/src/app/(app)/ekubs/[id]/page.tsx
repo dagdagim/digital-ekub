@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { ACTION_ORDER, FORWARD, GroupAction } from '@/components/group-actions';
+import { SignedCopies } from '@/components/SignAgreement';
 import { RoundTrack } from '@/components/track';
 import { useApi, type Data } from '@/lib/api';
 
@@ -103,9 +104,12 @@ export default function EkubPage() {
                   {active === 'Payouts' && <Payouts id={id} />}
                   {active === 'Announcements' && <Announcements id={id} />}
                   {active === 'Rules' && (
-                    <Card>
-                      <RulesSummary rules={g.rules} payoutPerRound={g.payoutPerRound} />
-                    </Card>
+                    <div className="stack">
+                      <Card>
+                        <RulesSummary rules={g.rules} payoutPerRound={g.payoutPerRound} />
+                      </Card>
+                      {member && <SignedCopies id={id} />}
+                    </div>
                   )}
                 </TabPanel>
               </div>

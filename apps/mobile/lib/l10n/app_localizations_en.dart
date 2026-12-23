@@ -2552,4 +2552,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kycMissingFull => 'Add every photo and the number to send it.';
+
+  @override
+  String get signTitle => 'Sign the agreement';
+
+  @override
+  String get signHint =>
+      'Sign with your finger, the way you sign on paper. Then we send a code to your phone to make sure it is you.';
+
+  @override
+  String get signCodeHint => 'Type the 6-digit code we sent to your phone. Signing confirms your place in this Ekub.';
+
+  @override
+  String get signPadEmpty => 'Empty signature box';
+
+  @override
+  String get signPadDone => 'Your signature';
+
+  @override
+  String get signLine => 'Sign inside the box';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get signSendCode => 'Send me the code';
+
+  @override
+  String get signCodeLabel => 'Code from the SMS';
+
+  @override
+  String get signSubmit => 'Sign and confirm my place';
+
+  @override
+  String get signResend => 'Send the code again';
+
+  @override
+  String signResendIn(String seconds) {
+    return 'Send again in $seconds s';
+  }
+
+  @override
+  String get signDone => 'Signed. Your place is confirmed.';
+
+  @override
+  String get signRequired => 'This Ekub asks for your signature to confirm your place.';
+
+  @override
+  String get signInstead => 'Sign the agreement instead';
+
+  @override
+  String get signedCopies => 'Signed agreements';
+
+  @override
+  String signedOn(String date) {
+    return 'Signed on $date · tap for the PDF';
+  }
+
+  @override
+  String get signedCopyPending => 'The signed copy is being made';
 }

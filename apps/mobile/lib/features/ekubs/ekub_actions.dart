@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/auth/device.dart';
+import '../../core/net/problem.dart';
 import '../../shared/errors.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
 import 'ekub_draft.dart' show toAmount;
+import 'sign_screen.dart';
 
 /// The commands behind the Ekub screen's buttons. Each asks what it needs, runs, says what
 /// happened and refreshes what it changed.
@@ -29,18 +31,37 @@ Future<void> confirmMembership(BuildContext context, WidgetRef ref, GroupRespons
   if (hash == null) return;
   final yes = await confirmDialog(context, l.actionConfirm, l.confirmMembershipHint);
   if (!yes || !context.mounted) return;
-  final ok = await runCommand(
-    context,
-    () => ref
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await ref
         .read(apiProvider)
         .ekubMembers
         .confirm(
           id: g.id,
           body: ConfirmMembershipDto(agreementHash: hash),
-        ),
-    done: l.confirmedPlace,
+        );
+    messenger.showSnackBar(SnackBar(content: Text(l.confirmedPlace)));
+    _refresh(ref, g.id);
+  } on Object catch (e) {
+    // When the platform asks for signatures, confirming happens by signing.
+    if (ApiProblem.from(e).code == 'SIGNATURE_REQUIRED' && context.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(l.signRequired)));
+      await signAgreement(context, g);
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(problemText(l, e))));
+  }
+}
+
+/// Opens the signing steps; signing confirms the member's place.
+Future<void> signAgreement(BuildContext context, GroupResponse g) async {
+  final hash = _hash(g.rules.agreement);
+  if (hash == null) return;
+  await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => SignScreen(groupId: g.id, name: g.name, agreementHash: hash),
+    ),
   );
-  if (ok) _refresh(ref, g.id);
 }
 
 Future<void> activateEkub(BuildContext context, WidgetRef ref, GroupResponse g) async {

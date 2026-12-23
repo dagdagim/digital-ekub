@@ -5,7 +5,7 @@ import type { Data } from './api';
 export const UPLOAD_TYPES = ['image/jpeg', 'image/png', 'application/pdf'] as const;
 export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 
-export type UploadPurpose = 'KYC_DOCUMENT' | 'DISPUTE_EVIDENCE' | 'ATTESTATION_EVIDENCE';
+export type UploadPurpose = 'KYC_DOCUMENT' | 'DISPUTE_EVIDENCE' | 'ATTESTATION_EVIDENCE' | 'SIGNATURE';
 export type UploadedFile = Data<'/api/v1/files/{id}'>;
 export type UploadStep = 'hashing' | 'uploading' | 'scanning' | 'ready';
 

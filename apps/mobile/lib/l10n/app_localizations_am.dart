@@ -2484,4 +2484,62 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get kycMissingFull => 'ለመላክ ሁሉንም ፎቶዎች እና ቁጥሩን ያስገቡ።';
+
+  @override
+  String get signTitle => 'ስምምነቱን ይፈርሙ';
+
+  @override
+  String get signHint => 'በወረቀት ላይ እንደሚፈርሙት በጣትዎ ይፈርሙ። ከዚያ እርስዎ መሆንዎን ለማረጋገጥ ወደ ስልክዎ ኮድ እንልካለን።';
+
+  @override
+  String get signCodeHint => 'ወደ ስልክዎ የላክነውን ባለ 6 አሃዝ ኮድ ያስገቡ። መፈረም በዚህ እቁብ ውስጥ ያለዎትን ቦታ ያረጋግጣል።';
+
+  @override
+  String get signPadEmpty => 'ባዶ የፊርማ ሳጥን';
+
+  @override
+  String get signPadDone => 'ፊርማዎ';
+
+  @override
+  String get signLine => 'በሳጥኑ ውስጥ ይፈርሙ';
+
+  @override
+  String get clear => 'አጥፋ';
+
+  @override
+  String get signSendCode => 'ኮዱን ላክልኝ';
+
+  @override
+  String get signCodeLabel => 'ከአጭር መልእክቱ የመጣ ኮድ';
+
+  @override
+  String get signSubmit => 'ፈርመህ ቦታዬን አረጋግጥ';
+
+  @override
+  String get signResend => 'ኮዱን እንደገና ላክ';
+
+  @override
+  String signResendIn(String seconds) {
+    return 'በ$seconds ሰከንድ ውስጥ እንደገና ላክ';
+  }
+
+  @override
+  String get signDone => 'ተፈርሟል። ቦታዎ ተረጋግጧል።';
+
+  @override
+  String get signRequired => 'ይህ እቁብ ቦታዎን ለማረጋገጥ ፊርማዎን ይጠይቃል።';
+
+  @override
+  String get signInstead => 'በምትኩ ስምምነቱን ይፈርሙ';
+
+  @override
+  String get signedCopies => 'የተፈረሙ ስምምነቶች';
+
+  @override
+  String signedOn(String date) {
+    return 'በ$date ተፈርሟል · ለPDF ይንኩ';
+  }
+
+  @override
+  String get signedCopyPending => 'የተፈረመው ቅጂ እየተዘጋጀ ነው';
 }

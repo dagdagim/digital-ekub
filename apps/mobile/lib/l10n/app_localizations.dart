@@ -4835,6 +4835,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add every photo and the number to send it.'**
   String get kycMissingFull;
+
+  /// No description provided for @signTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the agreement'**
+  String get signTitle;
+
+  /// No description provided for @signHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign with your finger, the way you sign on paper. Then we send a code to your phone to make sure it is you.'**
+  String get signHint;
+
+  /// No description provided for @signCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the 6-digit code we sent to your phone. Signing confirms your place in this Ekub.'**
+  String get signCodeHint;
+
+  /// No description provided for @signPadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty signature box'**
+  String get signPadEmpty;
+
+  /// No description provided for @signPadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signature'**
+  String get signPadDone;
+
+  /// No description provided for @signLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign inside the box'**
+  String get signLine;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @signSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me the code'**
+  String get signSendCode;
+
+  /// No description provided for @signCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the SMS'**
+  String get signCodeLabel;
+
+  /// No description provided for @signSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign and confirm my place'**
+  String get signSubmit;
+
+  /// No description provided for @signResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code again'**
+  String get signResend;
+
+  /// No description provided for @signResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds} s'**
+  String signResendIn(String seconds);
+
+  /// No description provided for @signDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed. Your place is confirmed.'**
+  String get signDone;
+
+  /// No description provided for @signRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This Ekub asks for your signature to confirm your place.'**
+  String get signRequired;
+
+  /// No description provided for @signInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the agreement instead'**
+  String get signInstead;
+
+  /// No description provided for @signedCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed agreements'**
+  String get signedCopies;
+
+  /// No description provided for @signedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed on {date} · tap for the PDF'**
+  String signedOn(String date);
+
+  /// No description provided for @signedCopyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The signed copy is being made'**
+  String get signedCopyPending;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

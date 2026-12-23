@@ -2094,3 +2094,46 @@ input.switch:focus-visible {
     align-items: stretch;
   }
 }
+
+/* Signing the agreement: a box to sign in, then the SMS code. */
+.sign-flow {
+  display: grid;
+  gap: var(--s-3);
+}
+.sign-flow h3 {
+  margin: 0;
+}
+.signature-pad {
+  display: grid;
+  gap: var(--s-2);
+}
+.signature-pad canvas {
+  display: block;
+  width: 100%;
+  height: 160px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  touch-action: none;
+  cursor: crosshair;
+}
+.signature-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.signed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.signed-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
