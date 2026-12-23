@@ -209,9 +209,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutPerRound => 'Payout per round';
 
   @override
-  String get myPosition => 'My turn';
-
-  @override
   String get rounds => 'Rounds';
 
   @override
@@ -254,18 +251,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCancel => 'Cancel the Ekub';
 
   @override
-  String get moreOnWeb => 'Rules, positions and other settings are managed in the web app.';
-
-  @override
   String get confirmMembershipHint => 'By confirming you agree to this Ekub\'s rules as shown.';
 
   @override
   String get exitHint => 'You can leave only while the Ekub has not started.';
-
-  @override
-  String invitationCreated(String code) {
-    return 'Share this invitation: $code';
-  }
 
   @override
   String get announcementTitle => 'Title';
@@ -359,9 +348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportPayoutMissing => 'I did not receive it';
 
   @override
-  String get receivedAmount => 'Amount received';
-
-  @override
   String get inboxTitle => 'Inbox';
 
   @override
@@ -381,9 +367,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agreementTitle => 'The agreement';
-
-  @override
-  String get capacityLeft => 'Places left';
 
   @override
   String get profileTitle => 'Profile';
@@ -416,9 +399,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outstanding => 'Outstanding payments';
-
-  @override
-  String get reportsOnWeb => 'Reports and detailed organiser tools are in the web app.';
 
   @override
   String get stepUpTitle => 'Confirm it\'s you';
@@ -588,4 +568,1883 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardPotBody => 'One member each round, in the order the group agreed. No draws and no surprises.';
+
+  @override
+  String get guideLoginTitle => 'Sign in with your phone';
+
+  @override
+  String get guideLoginBody => 'Enter the phone number you registered with and your 6-digit PIN.';
+
+  @override
+  String get guideLoginNewPhoneTitle => 'A new phone gets a code';
+
+  @override
+  String get guideLoginNewPhoneBody =>
+      'The first time you sign in on a phone, we send a code by SMS to make sure it is you.';
+
+  @override
+  String get guideLoginForgotTitle => 'Forgot your PIN?';
+
+  @override
+  String get guideLoginForgotBody => 'Use the link below the button. We send a code by SMS and you choose a new PIN.';
+
+  @override
+  String get guideRegisterTitle => 'Start with your phone number';
+
+  @override
+  String get guideRegisterBody => 'We send a code by SMS to check the number is yours. It takes three short steps.';
+
+  @override
+  String get guideRegisterPinTitle => 'Then choose a PIN';
+
+  @override
+  String get guideRegisterPinBody => 'Six digits that only you know. You use it to sign in and to confirm payments.';
+
+  @override
+  String get guideResetTitle => 'Choose a new PIN';
+
+  @override
+  String get guideResetBody =>
+      'Enter your phone number. After the SMS code you choose a new PIN; your Ekubs and money stay as they are.';
+
+  @override
+  String get guidePayTitle => 'What you owe';
+
+  @override
+  String get guidePayBody =>
+      'The amount for this round and when it is due. A late fee is added only after the extra time ends.';
+
+  @override
+  String get guidePayHowTitle => 'Pay your way';
+
+  @override
+  String get guidePayHowBody =>
+      'Choose your wallet by its logo and enter its phone number. Then approve the payment in that wallet\'s app.';
+
+  @override
+  String get guidePayReceiptTitle => 'Your receipt';
+
+  @override
+  String get guidePayReceiptBody =>
+      'Once the payment is confirmed, a receipt appears here. Trying again is safe: nothing is paid twice.';
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String get payWithWhich => 'Pay with';
+
+  @override
+  String feeNote(String fee) {
+    return 'A service fee of $fee is added.';
+  }
+
+  @override
+  String get openPaymentPage => 'Open the payment page';
+
+  @override
+  String get guidePaymentsTitle => 'All your payments';
+
+  @override
+  String get guidePaymentsBody => 'Choose what to see: due now, late, being processed or already paid.';
+
+  @override
+  String get guidePaymentsRowTitle => 'Open one to pay';
+
+  @override
+  String get guidePaymentsRowBody => 'Each row is one round of one Ekub. Tap it to pay or to see the receipt.';
+
+  @override
+  String get processing => 'Processing';
+
+  @override
+  String get paidWord => 'Paid';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get paymentsNone => 'Nothing here.';
+
+  @override
+  String get guideDiscoverTitle => 'Find an Ekub';
+
+  @override
+  String get guideDiscoverBody =>
+      'Search by name, or choose how often you want to pay. Verified organisers have a blue tick.';
+
+  @override
+  String get guideDiscoverCardTitle => 'Compare at a glance';
+
+  @override
+  String get guideDiscoverCardBody =>
+      'What you pay, the pot in yellow, places left and the start date. Tap one for the full rules.';
+
+  @override
+  String get discoverTitle => 'Find an Ekub';
+
+  @override
+  String get discoverSearch => 'Search by name';
+
+  @override
+  String get discoverVerified => 'Verified organiser';
+
+  @override
+  String get myRequests => 'Your requests';
+
+  @override
+  String get requestWaiting => 'Waiting for the organiser';
+
+  @override
+  String requestWaitlist(String number) {
+    return 'On the waiting list, number $number';
+  }
+
+  @override
+  String get requestWithdrawn => 'Request withdrawn.';
+
+  @override
+  String get requestWithdraw => 'Withdraw';
+
+  @override
+  String get discoverOpen => 'Open to join';
+
+  @override
+  String get discoverNone => 'No Ekub matches';
+
+  @override
+  String get discoverNoneBody => 'Try another name or remove a filter.';
+
+  @override
+  String get youPay => 'You pay';
+
+  @override
+  String get potLabel => 'The pot';
+
+  @override
+  String placesLeft(String left, String total) {
+    return '$left of $total places left';
+  }
+
+  @override
+  String startsOn(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get guideJoinPotTitle => 'What you get';
+
+  @override
+  String get guideJoinPotBody => 'The pot you receive on your turn, and what you pay each round.';
+
+  @override
+  String get guideJoinRulesTitle => 'The rules';
+
+  @override
+  String get guideJoinRulesBody => 'Read them, and the agreement. Asking to join means you accept them.';
+
+  @override
+  String get guideJoinCheckTitle => 'Can you join?';
+
+  @override
+  String get guideJoinCheckBody =>
+      'We check each requirement for you. If all are ticked, you can ask to join; the organiser answers.';
+
+  @override
+  String get canIJoin => 'Can you join?';
+
+  @override
+  String get askToJoin => 'Ask to join';
+
+  @override
+  String get verifyId => 'Check my ID';
+
+  @override
+  String get applyHint => 'The organiser sees your name, your ID level and how many Ekubs you have finished.';
+
+  @override
+  String get applyMessage => 'A note to the organiser';
+
+  @override
+  String get optional => 'optional';
+
+  @override
+  String get applySent => 'Request sent. The organiser will answer.';
+
+  @override
+  String get orderJoin => 'In the order members joined';
+
+  @override
+  String get orderMine => 'The organiser sets the order';
+
+  @override
+  String get orderAgreed => 'Agreed by the members';
+
+  @override
+  String get collectTurn => 'Paid straight to whoever\'s turn it is';
+
+  @override
+  String get collectOrganizer => 'Collected by the organiser';
+
+  @override
+  String get shortWait => 'The pot waits until everyone has paid';
+
+  @override
+  String get shortPart => 'What came in is paid, if members agree';
+
+  @override
+  String get shortCover => 'The organiser covers the gap';
+
+  @override
+  String get guideDisputesTitle => 'Problems, handled fairly';
+
+  @override
+  String get guideDisputesBody =>
+      'If a payment, a pot or an Ekub went wrong, report it here. Our team looks into every case.';
+
+  @override
+  String get guideDisputesNewTitle => 'Report a problem';
+
+  @override
+  String get guideDisputesNewBody => 'Say what happened and add a photo, like an SMS or a receipt. We reply here.';
+
+  @override
+  String get disputesTitle => 'Problems';
+
+  @override
+  String get disputeNew => 'Report a problem';
+
+  @override
+  String get disputesIntro => 'Something wrong with a payment, a pot or an Ekub? Tell us and we will look into it.';
+
+  @override
+  String get disputesNone => 'No problems reported';
+
+  @override
+  String get disputesNoneBody => 'If something goes wrong, report it here.';
+
+  @override
+  String get disputeByYou => 'Reported by you';
+
+  @override
+  String get disputeAboutYou => 'About you';
+
+  @override
+  String atLeastChars(int count) {
+    return 'Write at least $count characters.';
+  }
+
+  @override
+  String get disputeSent => 'Sent. We will reply here.';
+
+  @override
+  String get disputeWhat => 'What is it about?';
+
+  @override
+  String get disputeWhichEkub => 'Which Ekub?';
+
+  @override
+  String get disputeNoEkub => 'Not about one Ekub';
+
+  @override
+  String get disputeTell => 'What happened?';
+
+  @override
+  String get disputeTellHint => 'Dates, amounts and names help us most.';
+
+  @override
+  String get disputePhoto => 'A photo';
+
+  @override
+  String get disputePhotoHint => 'Like a payment SMS or a receipt.';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get guideDisputeTalkTitle => 'The conversation';
+
+  @override
+  String get guideDisputeTalkBody =>
+      'Your messages are on the right, ours on the left. Our decision shows at the top in green.';
+
+  @override
+  String get guideDisputeActTitle => 'Add to it';
+
+  @override
+  String get guideDisputeActBody => 'Write a message or add a file at any time until the case is closed.';
+
+  @override
+  String disputeAnswerBy(String date) {
+    return 'We aim to answer by $date';
+  }
+
+  @override
+  String get disputeDecision => 'Our decision';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get otherSide => 'Digital Ekub';
+
+  @override
+  String get disputeFiles => 'Files';
+
+  @override
+  String get fileYours => 'Added by you';
+
+  @override
+  String get fileTheirs => 'Added by others';
+
+  @override
+  String get disputeWrite => 'Write';
+
+  @override
+  String get disputeAddFile => 'Add a file';
+
+  @override
+  String get disputeWithdraw => 'Withdraw';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get sent => 'Sent.';
+
+  @override
+  String get disputeWithdrawHint => 'We close the case and stop looking into it. You can report it again later.';
+
+  @override
+  String get fileWhat => 'What is this file?';
+
+  @override
+  String get disputeAddToCase => 'Add to the case';
+
+  @override
+  String get confirmedPlace => 'Your place is confirmed.';
+
+  @override
+  String get activateHint =>
+      'The first round starts and members can pay. The rules can no longer be changed without a vote.';
+
+  @override
+  String get activated => 'The Ekub has started.';
+
+  @override
+  String get actionOpen => 'Open for joining';
+
+  @override
+  String get openHint => 'Members you invite can then join. You can still change the rules until it starts.';
+
+  @override
+  String get submitHint => 'It is listed for others to find and ask to join.';
+
+  @override
+  String get submitted => 'Done. Members can now join.';
+
+  @override
+  String get left => 'You left the Ekub.';
+
+  @override
+  String get cancelHint => 'The Ekub ends for everyone. Members are told why.';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get cancelled => 'The Ekub was cancelled.';
+
+  @override
+  String get announceHint => 'Every member gets it in their messages.';
+
+  @override
+  String get invitationReady => 'Invitation ready';
+
+  @override
+  String get invitationShare => 'Send this code or link to the people you invite.';
+
+  @override
+  String get copied => 'Copied.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get inviteCode => 'A code to share';
+
+  @override
+  String get inviteCodeBody => 'Anyone with the code can join, up to the number you choose.';
+
+  @override
+  String get invitePhone => 'One person by phone';
+
+  @override
+  String get invitePhoneBody => 'Only the person with this number can use it. They get an SMS.';
+
+  @override
+  String get inviteCreate => 'Create invitation';
+
+  @override
+  String get actionPositions => 'Set the payout order';
+
+  @override
+  String get positionsJoinHint => 'Members are given turns in the order they joined.';
+
+  @override
+  String get positionsJoin => 'Use the join order';
+
+  @override
+  String get positionsSet => 'Payout order saved.';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get positionsTwice => 'Each turn can go to only one member.';
+
+  @override
+  String get positionsSave => 'Save order';
+
+  @override
+  String get proposeNothing => 'Change at least one value.';
+
+  @override
+  String get proposeSent => 'Proposal sent. Members can now vote.';
+
+  @override
+  String get actionProposeRule => 'Propose a rule change';
+
+  @override
+  String get proposeHint => 'The change applies only if enough members accept it.';
+
+  @override
+  String get eachPays => 'Each member pays';
+
+  @override
+  String get birr => 'birr';
+
+  @override
+  String get extraTime => 'Extra time';
+
+  @override
+  String get hoursUnit => 'hours';
+
+  @override
+  String get potAfter => 'Pot paid after';
+
+  @override
+  String get daysUnit => 'days';
+
+  @override
+  String get whoMustAgree => 'Who must agree';
+
+  @override
+  String get consentAll => 'Every member';
+
+  @override
+  String get consentMost => 'Two thirds of members';
+
+  @override
+  String get proposeSend => 'Send for a vote';
+
+  @override
+  String roleChanged(String name, String role) {
+    return '$name is now $role.';
+  }
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get removeMemberHint => 'They leave the Ekub and are told by message.';
+
+  @override
+  String get removeMember => 'Remove';
+
+  @override
+  String get memberRemoved => 'Member removed.';
+
+  @override
+  String requestAccepted(String name) {
+    return '$name can now join.';
+  }
+
+  @override
+  String get declineRequest => 'Decline this request?';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get requestDeclined => 'Request declined.';
+
+  @override
+  String get guideFormPotTitle => 'See it add up';
+
+  @override
+  String get guideFormPotBody => 'As you answer, this shows the pot each round and when the first and last rounds are.';
+
+  @override
+  String get guideFormBasicsTitle => 'The main questions';
+
+  @override
+  String get guideFormBasicsBody =>
+      'A name, how much each member pays, how many members, and how often. That is most of it.';
+
+  @override
+  String get guideFormMoreTitle => 'More settings';
+
+  @override
+  String get guideFormMoreBody =>
+      'Deadlines, late fees and the payout order already have answers that suit most Ekubs. Open this to change them.';
+
+  @override
+  String get guideFormAgreementTitle => 'The agreement';
+
+  @override
+  String get guideFormAgreementBody =>
+      'Written for you from your answers. Every member reads and accepts exactly this text. You can change it.';
+
+  @override
+  String get ekubEditTitle => 'Edit Ekub';
+
+  @override
+  String get ekubNewTitle => 'New Ekub';
+
+  @override
+  String get errName => 'Give it a name of at least 3 letters.';
+
+  @override
+  String get errAmount => 'Enter an amount in birr, like 500.';
+
+  @override
+  String get errMembers => 'Enter a number from 2 to 500.';
+
+  @override
+  String get errStartDate => 'Choose a date from tomorrow on.';
+
+  @override
+  String get errTime => 'Choose a time.';
+
+  @override
+  String get errDailySameDay => 'For a daily Ekub, payment is due the same day.';
+
+  @override
+  String errDaysRange(String max) {
+    return 'Between 0 and $max days.';
+  }
+
+  @override
+  String errRange(String min, String max) {
+    return 'Between $min and $max.';
+  }
+
+  @override
+  String get errPercent => 'A percentage between 0 and 100.';
+
+  @override
+  String get errMinAge => 'An age between 18 and 100.';
+
+  @override
+  String get errAgreement => 'Write at least 50 characters, so everyone agrees to the same thing.';
+
+  @override
+  String get errCheckFields => 'Please check the fields marked in red.';
+
+  @override
+  String get saved => 'Saved.';
+
+  @override
+  String get ekubCreated => 'Your Ekub is ready. Now invite members.';
+
+  @override
+  String get errPlanLimit => 'Your plan does not allow this. Choose a bigger plan in your profile.';
+
+  @override
+  String get errOutOfRange => 'This value is outside what is allowed.';
+
+  @override
+  String get errCheckThis => 'Please check this.';
+
+  @override
+  String get firstPaymentDue => 'First payment due';
+
+  @override
+  String get lastRoundStarts => 'Last round starts';
+
+  @override
+  String get formBasics => 'The basics';
+
+  @override
+  String get ekubName => 'Name';
+
+  @override
+  String get ekubNameHint => 'Like \"Merkato traders\" or \"Family Ekub\"';
+
+  @override
+  String get ekubPurpose => 'What it is for';
+
+  @override
+  String get whoCanFind => 'Who can join';
+
+  @override
+  String get visPrivate => 'Only people I invite';
+
+  @override
+  String get visPrivateBody => 'Members join with your invitation code.';
+
+  @override
+  String get visPublic => 'Anyone can ask';
+
+  @override
+  String get visPublicBody => 'Listed in Find an Ekub. You accept each request. Needs a full ID check.';
+
+  @override
+  String get formMoney => 'Money and time';
+
+  @override
+  String get memberCount => 'Members';
+
+  @override
+  String get memberCountHint => 'Also the number of rounds';
+
+  @override
+  String get firstRoundStarts => 'First round starts';
+
+  @override
+  String get payBefore => 'Pay before';
+
+  @override
+  String get whoCollects => 'Where the money goes';
+
+  @override
+  String get collectTurnBody => 'Members pay the person whose turn it is. Nobody holds the money.';
+
+  @override
+  String get collectOrganizerBody => 'Members pay you, and you hand over the pot.';
+
+  @override
+  String get formMore => 'More settings';
+
+  @override
+  String get formMoreHint => 'Deadlines, late fees, payout order';
+
+  @override
+  String get daysToPay => 'Days to pay';
+
+  @override
+  String get unpaidAfter => 'Counted as unpaid after';
+
+  @override
+  String get orderJoinBody => 'First to join, first to receive.';
+
+  @override
+  String get orderMineBody => 'You choose who receives in which round.';
+
+  @override
+  String get orderAgreedBody => 'Members agree the order together.';
+
+  @override
+  String get ifUnpaid => 'If someone has not paid';
+
+  @override
+  String get shortWaitBody => 'The pot is paid only when everyone has paid. Safest.';
+
+  @override
+  String get shortPartBody => 'The receiver gets what came in, if members agree.';
+
+  @override
+  String get shortCoverBody => 'You pay the missing part and collect it later.';
+
+  @override
+  String get feeNone => 'None';
+
+  @override
+  String get feeFixed => 'Fixed';
+
+  @override
+  String get feePercent => 'Percent';
+
+  @override
+  String get feeAmount => 'Late fee';
+
+  @override
+  String get levelBasic => 'Basic ID check';
+
+  @override
+  String get levelFull => 'Full ID check';
+
+  @override
+  String get minAge => 'Minimum age';
+
+  @override
+  String get yearsUnit => 'years';
+
+  @override
+  String get approveEach => 'I approve each member before they join';
+
+  @override
+  String get whatAppDoes => 'What the app does';
+
+  @override
+  String get modeTracking => 'Keeps the record';
+
+  @override
+  String get modeTrackingBody => 'Money moves between you as usual. The app records who paid and who received.';
+
+  @override
+  String get modeCollect => 'Collects and pays out';
+
+  @override
+  String get modeCollectBody => 'Members pay through the app and the pot is sent to the receiver\'s account.';
+
+  @override
+  String get agreementEmpty => 'Fill in the amount and members, and the agreement is written for you.';
+
+  @override
+  String get agreementOwn => 'You wrote this yourself.';
+
+  @override
+  String get agreementAuto => 'Written from your answers. It updates as you change them.';
+
+  @override
+  String get agreementRewrite => 'Write it again from my answers';
+
+  @override
+  String get rulesLocked => 'The Ekub has started, so these rules change only by a members\' vote.';
+
+  @override
+  String get couldNotSave => 'Could not save';
+
+  @override
+  String get ekubCreateHint => 'You can change everything until the Ekub starts.';
+
+  @override
+  String get guideEkubPotTitle => 'The pot';
+
+  @override
+  String get guideEkubPotBody =>
+      'What one member receives each round. The boxes are the rounds: ticked ones are paid out, the white one is now, the ringed one is your turn.';
+
+  @override
+  String get guideEkubActionsTitle => 'Your next step';
+
+  @override
+  String get guideEkubActionsBody =>
+      'When something is waiting for you, like confirming your place or inviting members, its button shows here.';
+
+  @override
+  String get guideEkubTabsTitle => 'Everything about this Ekub';
+
+  @override
+  String get guideEkubTabsBody =>
+      'Swipe between rounds, your payments, members, announcements and the rules everyone agreed to.';
+
+  @override
+  String get guideEkubMoreTitle => 'More';
+
+  @override
+  String get guideEkubMoreBody =>
+      'Editing, the payout order, announcements, leaving and reporting a problem are in this menu.';
+
+  @override
+  String get actionEdit => 'Edit details';
+
+  @override
+  String get organizerTools => 'Reports and who owes';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get confirmNeeded => 'Read the agreement and confirm your place.';
+
+  @override
+  String get roundsNone => 'No rounds yet';
+
+  @override
+  String get roundsNoneBody => 'Rounds appear when the Ekub starts.';
+
+  @override
+  String get myPayments => 'My payments';
+
+  @override
+  String get payoutsTitle => 'Pots paid out';
+
+  @override
+  String get memberNotConfirmed => 'Not confirmed yet';
+
+  @override
+  String get makeMember => 'Make member';
+
+  @override
+  String get makeAdmin => 'Make helper';
+
+  @override
+  String get joinRequests => 'Join requests';
+
+  @override
+  String get joinRequestsNone => 'No requests waiting.';
+
+  @override
+  String ekubsFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ekubs finished',
+      one: '1 Ekub finished',
+      zero: 'No Ekubs finished',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get invitationsOpen => 'Open invitations';
+
+  @override
+  String get invitationCodeLabel => 'Code';
+
+  @override
+  String invitationUses(String used, String max) {
+    return 'Used $used of $max';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return 'ends $date';
+  }
+
+  @override
+  String get invitationRevoked => 'Invitation withdrawn.';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get announcementsNone => 'No announcements yet.';
+
+  @override
+  String get ruleChanges => 'Proposed changes';
+
+  @override
+  String get ruleChanged => 'Change';
+
+  @override
+  String get votes => 'Votes';
+
+  @override
+  String votesTally(String accepted, String rejected, String eligible) {
+    return '$accepted yes · $rejected no · of $eligible';
+  }
+
+  @override
+  String get expiresAt => 'Vote ends';
+
+  @override
+  String get yourVote => 'Your vote';
+
+  @override
+  String get voteSaved => 'Your vote is saved.';
+
+  @override
+  String get guideEkubsStartTitle => 'Three ways to start';
+
+  @override
+  String get guideEkubsStartBody =>
+      'Create your own Ekub, join one with an invitation code, or find a public Ekub to ask to join.';
+
+  @override
+  String get guideEkubsListTitle => 'Your Ekubs';
+
+  @override
+  String get guideEkubsListBody => 'Each one shows its state, its members and how much each member pays.';
+
+  @override
+  String get ekubCreate => 'Create';
+
+  @override
+  String get joinShort => 'Join';
+
+  @override
+  String get organizeLockedBody => 'To create an Ekub, first check your ID. It takes a few minutes.';
+
+  @override
+  String get ekubsNone => 'No Ekubs yet';
+
+  @override
+  String get ekubsNoneBody => 'Create one, join with a code or find one to ask to join.';
+
+  @override
+  String get guideRoundTitle => 'This round';
+
+  @override
+  String get guideRoundBody => 'Who receives the pot, how much has come in, and the deadline.';
+
+  @override
+  String get guideRoundPaidTitle => 'Who has paid';
+
+  @override
+  String get guideRoundPaidBody => 'A tick means paid; red means late.';
+
+  @override
+  String potGoesTo(String name) {
+    return 'The pot goes to $name';
+  }
+
+  @override
+  String collectedOf(String amount) {
+    return 'collected of $amount';
+  }
+
+  @override
+  String paidCount(String paid, String total) {
+    return '$paid of $total paid';
+  }
+
+  @override
+  String get payoutRequest => 'Pay out the pot';
+
+  @override
+  String get whoPaid => 'Who has paid';
+
+  @override
+  String paidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get lateWord => 'Late';
+
+  @override
+  String get notYet => 'Not yet';
+
+  @override
+  String get handedOverHow => 'How was it handed over?';
+
+  @override
+  String get handedOverHint => 'The receiver is asked to confirm they got it.';
+
+  @override
+  String get payoutRequestSend => 'Record the payout';
+
+  @override
+  String get guideHomeWelcomeTitle => 'Welcome to Digital Ekub';
+
+  @override
+  String get guideHomeWelcomeBody =>
+      'This short tour shows you around. You can skip it, and open it again any time with the ? button.';
+
+  @override
+  String get guideHomePayTitle => 'What to pay now';
+
+  @override
+  String get guideHomePayBody =>
+      'Your next payment shows here in yellow, with its amount and due date. Tap Pay to pay it.';
+
+  @override
+  String get guideHomeEkubsTitle => 'Your Ekubs';
+
+  @override
+  String get guideHomeEkubsBody => 'Every Ekub you belong to. Tap one to see its rounds, members and whose turn it is.';
+
+  @override
+  String get guideHomeNavTitle => 'Move around';
+
+  @override
+  String get guideHomeNavBody => 'Use the bar at the bottom: Home, your Ekubs, your messages and your profile.';
+
+  @override
+  String get guideInboxTitle => 'Your messages';
+
+  @override
+  String get guideInboxBody => 'Reminders, receipts and news from your Ekubs arrive here.';
+
+  @override
+  String get guideInboxReadTitle => 'Clear the list';
+
+  @override
+  String get guideInboxReadBody => 'Mark everything as read when you have seen it.';
+
+  @override
+  String get guideJoinCodeTitle => 'Your invitation';
+
+  @override
+  String get guideJoinCodeBody => 'Type the code the organiser sent you, or paste the link. Then tap Preview.';
+
+  @override
+  String get guideJoinReadTitle => 'Read before you join';
+
+  @override
+  String get guideJoinReadBody =>
+      'You see the amount, the pot and the agreement. Joining means you accept them as shown.';
+
+  @override
+  String get joinAgreeHint => 'By joining you accept the rules and the agreement above.';
+
+  @override
+  String get guideOrgTitle => 'Each Ekub you run';
+
+  @override
+  String get guideOrgBody =>
+      'How much has come in this round, and what needs you: late payments, join requests, payouts.';
+
+  @override
+  String get guideOrgNewTitle => 'Start another';
+
+  @override
+  String get guideOrgNewBody => 'Create a new Ekub here. Your plan decides how many you can run at once.';
+
+  @override
+  String get orgNone => 'You run no Ekubs yet';
+
+  @override
+  String get orgNoneBody => 'Create one and invite the people you save with.';
+
+  @override
+  String needsLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count late payments',
+      one: '1 late payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needsRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count join requests',
+      one: '1 join request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needsPayouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payouts to approve',
+      one: '1 payout to approve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needsDisputes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open problems',
+      one: '1 open problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noRoundRunning => 'No round running';
+
+  @override
+  String get nothingNeedsYou => 'Nothing needs you';
+
+  @override
+  String get guideOwesTitle => 'Who still owes';
+
+  @override
+  String get guideOwesBody => 'Members with money still due, the late ones first.';
+
+  @override
+  String get guideReportsTitle => 'Reports';
+
+  @override
+  String get guideReportsBody => 'A spreadsheet of payments, rounds or members, ready in a few seconds.';
+
+  @override
+  String get whoOwes => 'Who still owes';
+
+  @override
+  String get nobodyOwes => 'Everyone has paid.';
+
+  @override
+  String daysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days late', one: '1 day late');
+    return '$_temp0';
+  }
+
+  @override
+  String get saysPaid => 'Says they paid';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get whatHappened => 'What happened';
+
+  @override
+  String get evApplicationApproved => 'Join request accepted';
+
+  @override
+  String get evApplicationRejected => 'Join request declined';
+
+  @override
+  String get evApplicationSubmitted => 'New join request';
+
+  @override
+  String get evContributionConfirmed => 'Payment confirmed';
+
+  @override
+  String get evPaymentStarted => 'Payment started';
+
+  @override
+  String get evRecordedOffPlatform => 'Payment recorded by hand';
+
+  @override
+  String get evActivated => 'Ekub started';
+
+  @override
+  String get evAnnouncement => 'Announcement posted';
+
+  @override
+  String get evCreated => 'Ekub created';
+
+  @override
+  String get evPositions => 'Payout order set';
+
+  @override
+  String get evRuleApplied => 'Rule change applied';
+
+  @override
+  String get evRuleProposed => 'Rule change proposed';
+
+  @override
+  String get evSubmitted => 'Opened for joining';
+
+  @override
+  String get evUpdated => 'Details changed';
+
+  @override
+  String get evInvitationAccepted => 'Invitation used';
+
+  @override
+  String get evInvitationCreated => 'Invitation created';
+
+  @override
+  String get evInvitationRevoked => 'Invitation withdrawn';
+
+  @override
+  String get evMemberConfirmed => 'Member confirmed';
+
+  @override
+  String get evMemberLeft => 'Member left';
+
+  @override
+  String get evMemberRemoved => 'Member removed';
+
+  @override
+  String get evRoleChanged => 'Role changed';
+
+  @override
+  String get evDefaulted => 'Member defaulted';
+
+  @override
+  String get reportsHint => 'A spreadsheet file you can open in Excel or Google Sheets.';
+
+  @override
+  String get reportPayments => 'Payments';
+
+  @override
+  String get reportRounds => 'Rounds';
+
+  @override
+  String get reportMembers => 'Members';
+
+  @override
+  String get reportCreate => 'Make report';
+
+  @override
+  String get reportReady => 'Report ready';
+
+  @override
+  String get reportReadyHint => 'The download link works for a short time.';
+
+  @override
+  String get reportFailed => 'The report could not be made. Try again.';
+
+  @override
+  String get reportMaking => 'Making the report…';
+
+  @override
+  String get reportDownload => 'Download';
+
+  @override
+  String get guidePayoutTitle => 'The pot for this round';
+
+  @override
+  String get guidePayoutBody => 'How much is paid out, and to whom.';
+
+  @override
+  String get guidePayoutConfirmTitle => 'Did it arrive?';
+
+  @override
+  String get guidePayoutConfirmBody =>
+      'If the pot is yours, tell us when it reaches you, or that it did not. Either answer protects you.';
+
+  @override
+  String get approvals => 'Approvals';
+
+  @override
+  String payoutAttemptFailed(String number) {
+    return 'Sending attempt $number did not go through.';
+  }
+
+  @override
+  String get payoutCancel => 'Cancel this payout';
+
+  @override
+  String get payoutCancelHint => 'The request is withdrawn. You can make it again later.';
+
+  @override
+  String get guideDetailsNameTitle => 'Your name as on your ID';
+
+  @override
+  String get guideDetailsNameBody => 'The ID check compares these details with your document, so write them exactly.';
+
+  @override
+  String get guideDetailsPhoneTitle => 'Your phone number';
+
+  @override
+  String get guideDetailsPhoneBody => 'Change it here. The new number gets a code by SMS first.';
+
+  @override
+  String get guideDetailsCloseTitle => 'Closing your account';
+
+  @override
+  String get guideDetailsCloseBody => 'Your account is deleted after a waiting period. Until then you can keep it.';
+
+  @override
+  String get detailsTitle => 'Your details';
+
+  @override
+  String get detailsNameTitle => 'Your name';
+
+  @override
+  String get detailsNameHint => 'Write it as it is on your ID.';
+
+  @override
+  String get givenName => 'First name';
+
+  @override
+  String get nameNeeded => 'Please enter this.';
+
+  @override
+  String get fatherName => 'Father\'s name';
+
+  @override
+  String get grandfatherName => 'Grandfather\'s name';
+
+  @override
+  String get displayName => 'Name others see';
+
+  @override
+  String get displayNameHint => 'Like \"Abebe K.\" Leave empty to use your first name.';
+
+  @override
+  String get birthDate => 'Date of birth';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String get addressTitle => 'Address';
+
+  @override
+  String get addrRegion => 'Region';
+
+  @override
+  String get addrCity => 'City';
+
+  @override
+  String get addrSubCity => 'Sub-city';
+
+  @override
+  String get addrWoreda => 'Woreda';
+
+  @override
+  String get addrKebele => 'Kebele';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get phoneChanged => 'Your phone number is changed.';
+
+  @override
+  String get phoneChangeTitle => 'Change phone number';
+
+  @override
+  String get phoneChangeHint => 'We send a code to the new number. You sign in with it from then on.';
+
+  @override
+  String get newPhone => 'New phone number';
+
+  @override
+  String closeScheduled(String date) {
+    return 'Your account will be closed on $date.';
+  }
+
+  @override
+  String get closeKeepHint => 'Changed your mind? Keep your account and nothing is lost.';
+
+  @override
+  String get closeKept => 'Your account stays open.';
+
+  @override
+  String get closeKeep => 'Keep my account';
+
+  @override
+  String get closeAccount => 'Close my account';
+
+  @override
+  String get closeAccountHint => 'You need to have left all your Ekubs first.';
+
+  @override
+  String get closeAccountConfirm => 'Your account will be closed after a waiting period. Until then you can keep it.';
+
+  @override
+  String get guidePrefsTitle => 'Choose how we reach you';
+
+  @override
+  String get guidePrefsBody => 'For each kind of message, turn app alerts and SMS on or off.';
+
+  @override
+  String get guidePrefsLockedTitle => 'Some always arrive';
+
+  @override
+  String get guidePrefsLockedBody =>
+      'Messages with a lock protect your account and money, so they cannot be turned off.';
+
+  @override
+  String get prefsTitle => 'Notifications';
+
+  @override
+  String get prefsLockedNote => 'Messages with a lock always arrive, because they protect your account and money.';
+
+  @override
+  String get channelPush => 'App';
+
+  @override
+  String get channelSms => 'SMS';
+
+  @override
+  String get channelInbox => 'Messages';
+
+  @override
+  String get catSecurity => 'Security';
+
+  @override
+  String get catSecurityBody => 'Sign-ins, PIN and phone changes';
+
+  @override
+  String get catPayment => 'Payments';
+
+  @override
+  String get catPaymentBody => 'Receipts and pots paid to you';
+
+  @override
+  String get catRound => 'Reminders';
+
+  @override
+  String get catRoundBody => 'When a payment is due or late';
+
+  @override
+  String get catGroup => 'Your Ekubs';
+
+  @override
+  String get catGroupBody => 'Announcements, members and votes';
+
+  @override
+  String get catNews => 'News and offers';
+
+  @override
+  String get catNewsBody => 'Now and then, from Digital Ekub';
+
+  @override
+  String get guideAccountsListTitle => 'Where your pots go';
+
+  @override
+  String get guideAccountsListBody =>
+      'Your wallets and bank accounts, each with its logo. The one with a star receives your pots.';
+
+  @override
+  String get guideAccountsAddTitle => 'Add one';
+
+  @override
+  String get guideAccountsAddBody => 'Pick telebirr, CBE Birr, M-Pesa or your bank by its logo, then enter the number.';
+
+  @override
+  String get guideAccountsNameTitle => 'The name must match';
+
+  @override
+  String get guideAccountsNameBody =>
+      'We check that the name on the account matches your ID, so money only reaches you.';
+
+  @override
+  String get accountAdd => 'Add an account';
+
+  @override
+  String get accountsIntro => 'Where we send your pot when it is your turn.';
+
+  @override
+  String get accountsEmpty => 'No accounts yet';
+
+  @override
+  String get accountsEmptyBody => 'Add telebirr, CBE Birr, M-Pesa or a bank account to receive your pot.';
+
+  @override
+  String get accountDefault => 'Receives your pots';
+
+  @override
+  String get accountCooling => 'Usable soon';
+
+  @override
+  String get accountRemove => 'Remove account';
+
+  @override
+  String get accountNameMatched => 'Name checked';
+
+  @override
+  String get accountNameMismatch => 'Name does not match your ID';
+
+  @override
+  String get accountNameChecking => 'Checking the name';
+
+  @override
+  String get accountRemoveHint => 'Pots will no longer be sent here.';
+
+  @override
+  String get accountRemoved => 'Account removed.';
+
+  @override
+  String get accountPickProvider => 'Choose where the money goes.';
+
+  @override
+  String get accountCbeForWallet =>
+      'This looks like a CBE bank account number. CBE Birr uses your phone number; for a bank account choose Commercial Bank of Ethiopia.';
+
+  @override
+  String get accountPhoneForBank =>
+      'This looks like a phone number. Enter the bank account number, or choose a wallet.';
+
+  @override
+  String get accountBankNumber => 'Enter the account number, 8 to 20 digits.';
+
+  @override
+  String get accountWalletPhone => 'Enter the wallet\'s phone number, like 0911 234 567.';
+
+  @override
+  String get accountHolderInvalid => 'Enter the name on the account.';
+
+  @override
+  String get accountDuplicate => 'You have already added this account.';
+
+  @override
+  String get accountWallets => 'Mobile wallets';
+
+  @override
+  String get accountBanks => 'Banks';
+
+  @override
+  String get accountNumberLabel => 'Account number';
+
+  @override
+  String get accountWalletLabel => 'Wallet phone number';
+
+  @override
+  String get accountHolderLabel => 'Name on the account';
+
+  @override
+  String get accountHolderHint => 'As the wallet or bank shows it';
+
+  @override
+  String get accountMakeDefault => 'Send my pots here';
+
+  @override
+  String get accountSave => 'Add account';
+
+  @override
+  String get guideProfileIdTitle => 'You and your ID check';
+
+  @override
+  String get guideProfileIdBody => 'The label under your name shows your ID check. Tap it to send your ID.';
+
+  @override
+  String get guideProfileMoneyTitle => 'Your account';
+
+  @override
+  String get guideProfileMoneyBody => 'Your details, where your pots are sent, your payments, messages and security.';
+
+  @override
+  String get guideProfileHelpTitle => 'Help and tips';
+
+  @override
+  String get guideProfileHelpBody => 'Report a problem, turn these tips on or off, and change the language.';
+
+  @override
+  String get addYourName => 'Add your name';
+
+  @override
+  String get verifyFullCta => 'Get the full ID check to join any Ekub';
+
+  @override
+  String get verifyCta => 'Check your ID to join and create Ekubs';
+
+  @override
+  String get groupAccount => 'Account';
+
+  @override
+  String get kycTitle => 'ID check';
+
+  @override
+  String get groupOrganise => 'Organise';
+
+  @override
+  String get planTitle => 'Your plan';
+
+  @override
+  String get organizeLocked => 'Check your ID to organise Ekubs';
+
+  @override
+  String get groupHelp => 'Help';
+
+  @override
+  String get tipsOn => 'Show tips';
+
+  @override
+  String get tipsOnBody => 'A short tour the first time you open each screen';
+
+  @override
+  String get tipsReset => 'Show all tips again';
+
+  @override
+  String get tipsResetDone => 'Tips will show again on each screen.';
+
+  @override
+  String get signOutEverywhereHint => 'You will be signed out on every phone and browser, including this one.';
+
+  @override
+  String get guideSecurityTitle => 'Where you are signed in';
+
+  @override
+  String get guideSecurityBody => 'Every phone or browser signed in to your account. End any you do not recognise.';
+
+  @override
+  String get guideSecurityDevicesTitle => 'Trusted devices';
+
+  @override
+  String get guideSecurityDevicesBody =>
+      'Phones that do not need an SMS code to sign in. Forget one you no longer use.';
+
+  @override
+  String get guidePlanTitle => 'Your plan';
+
+  @override
+  String get guidePlanBody => 'How many Ekubs you can run at once, and how many members each can have.';
+
+  @override
+  String get guidePlansTitle => 'Need more?';
+
+  @override
+  String get guidePlansBody => 'Choose a bigger plan and pay with your wallet.';
+
+  @override
+  String get planYours => 'Your plan';
+
+  @override
+  String planAllows(String groups, String members) {
+    return 'Up to $groups Ekubs at once, $members members each';
+  }
+
+  @override
+  String planEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String planRenews(String date) {
+    return 'Renews $date';
+  }
+
+  @override
+  String get planCancel => 'Cancel plan';
+
+  @override
+  String get plansTitle => 'Plans';
+
+  @override
+  String get plansNone => 'No plans available right now.';
+
+  @override
+  String get invoicesTitle => 'Bills';
+
+  @override
+  String invoicePaid(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String invoiceDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get planCancelHint => 'Your plan stays until the end of the period you paid for.';
+
+  @override
+  String get perMonth => 'a month';
+
+  @override
+  String get perQuarter => 'every 3 months';
+
+  @override
+  String get perYear => 'a year';
+
+  @override
+  String get planCurrent => 'Current plan';
+
+  @override
+  String planChoose(String name) {
+    return 'Choose $name';
+  }
+
+  @override
+  String get paymentStartedTitle => 'Payment started';
+
+  @override
+  String get guideKycLevelTitle => 'Your level';
+
+  @override
+  String get guideKycLevelBody =>
+      'The basic check lets you join and run private Ekubs; the full check opens every kind of Ekub.';
+
+  @override
+  String get guideKycPhotoTitle => 'Send a photo of your ID';
+
+  @override
+  String get guideKycPhotoBody =>
+      'Take it in good light, flat, with all four corners showing. For the full check, add a photo of your face.';
+
+  @override
+  String get guideKycWaitTitle => 'Then we check';
+
+  @override
+  String get guideKycWaitBody => 'Usually within a day. We send you a message when it is done.';
+
+  @override
+  String get kycYourLevel => 'Your level';
+
+  @override
+  String get kycFullAllows => 'You can join and run every kind of Ekub.';
+
+  @override
+  String get kycBasicAllows => 'You can join and run private Ekubs. The full check also opens public ones.';
+
+  @override
+  String get kycPhoneAllows => 'Only your phone is checked. Send your ID to join an Ekub.';
+
+  @override
+  String get kycWaitingTitle => 'We are checking your ID';
+
+  @override
+  String get kycWaitingBody => 'Usually within a day. We send you a message when it is done.';
+
+  @override
+  String get kycRejectedTitle => 'We could not accept your ID';
+
+  @override
+  String get kycInfoTitle => 'We need a little more';
+
+  @override
+  String get kycRejectedBody => 'Read the note below and send it again.';
+
+  @override
+  String get kycHistory => 'Earlier checks';
+
+  @override
+  String get kycSent => 'Sent. We will let you know.';
+
+  @override
+  String get kycSendTitle => 'Send your ID';
+
+  @override
+  String get kycWhichDoc => 'Which document?';
+
+  @override
+  String get kycDocNumber => 'Document number';
+
+  @override
+  String get kycIdPhoto => 'Photo of your ID';
+
+  @override
+  String get kycIdPhotoHint => 'Flat, in good light, all four corners showing.';
+
+  @override
+  String get kycSelfie => 'Photo of your face';
+
+  @override
+  String get kycSelfieHint => 'Look at the camera, no hat or sunglasses.';
+
+  @override
+  String get kycSubmit => 'Send for checking';
+
+  @override
+  String get kycMissingBoth => 'Add a photo of your ID and of your face.';
+
+  @override
+  String get kycMissing => 'Add a photo of your ID.';
+
+  @override
+  String get photoUnavailable => 'The camera or photos could not be opened. Check the app\'s permissions.';
+
+  @override
+  String get uploadPreparing => 'Preparing…';
+
+  @override
+  String get uploadSending => 'Sending…';
+
+  @override
+  String get uploadChecking => 'Checking the file…';
+
+  @override
+  String get uploadReady => 'Ready';
+
+  @override
+  String get photoTake => 'Take photo';
+
+  @override
+  String get photoRetake => 'Take again';
+
+  @override
+  String get photoChoose => 'From gallery';
+
+  @override
+  String guideStep(String number, String total) {
+    return '$number of $total';
+  }
+
+  @override
+  String get guideClose => 'Close';
+
+  @override
+  String get guideSkip => 'Skip';
+
+  @override
+  String get guideBack => 'Back';
+
+  @override
+  String get guideDone => 'Got it';
+
+  @override
+  String get guideNext => 'Next';
+
+  @override
+  String get guideTurnOff => 'Don\'t show tips again';
+
+  @override
+  String get guideHelp => 'How this screen works';
+
+  @override
+  String get linkFailed => 'The link could not be opened.';
+
+  @override
+  String get uploadType => 'Use a photo (JPG or PNG) or a PDF.';
+
+  @override
+  String get uploadSize => 'The file is too big. The limit is 10 MB.';
+
+  @override
+  String get uploadTransfer => 'Sending failed. Check your connection and try again.';
+
+  @override
+  String get uploadSlow => 'The check is taking long. Try again in a minute.';
+
+  @override
+  String get uploadRejected => 'This file could not be accepted. Try another one.';
+
+  @override
+  String get levelPhone => 'Phone checked';
+
+  @override
+  String get docFayda => 'Fayda national ID';
+
+  @override
+  String get docKebele => 'Kebele ID';
+
+  @override
+  String get docPassport => 'Passport';
+
+  @override
+  String get docDriving => 'Driving licence';
+
+  @override
+  String get docSelfie => 'Face photo';
+
+  @override
+  String get freqDaily => 'Daily';
+
+  @override
+  String get freqWeekly => 'Weekly';
+
+  @override
+  String get freqBiweekly => 'Every 2 weeks';
+
+  @override
+  String get freqMonthly => 'Monthly';
+
+  @override
+  String get roleOrganizer => 'Organiser';
+
+  @override
+  String get roleAdmin => 'Helper';
+
+  @override
+  String get roleMember => 'Member';
+
+  @override
+  String get topicNotRecorded => 'My payment is not showing';
+
+  @override
+  String get topicAmount => 'Wrong amount';
+
+  @override
+  String get topicPayout => 'I did not get my pot';
+
+  @override
+  String get topicUnauthorised => 'A payment I did not make';
+
+  @override
+  String get topicOrganizer => 'A problem with the organiser';
+
+  @override
+  String get topicMemberDefault => 'A member is not paying';
+
+  @override
+  String get topicRefund => 'I want money back';
+
+  @override
+  String get topicAccess => 'I cannot get into my account';
+
+  @override
+  String get topicOther => 'Something else';
+
+  @override
+  String get methodOther => 'Another way';
 }

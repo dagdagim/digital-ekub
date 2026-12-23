@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { cellText, formatDate, humanizeCode, isIsoDate, isMoney, isUrl, tone } from './format';
+import { cellText, formatDate, isIsoDate, isMoney, isUrl, tone } from './format';
 import { createContext, useContext } from 'react';
-import { labelOf } from './forms';
 import { Icon } from './Icon';
-import { CodeText, Money, StatusBadge, useCodeStyle } from './kit';
+import { CodeText, Money, StatusBadge, useCodeStyle, useWords } from './kit';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,6 +27,7 @@ const CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
 export function Scalar({ name, value }: { name?: string; value: unknown }) {
   const linkFor = useContext(LinkContext);
   const codes = useCodeStyle();
+  const { code, label } = useWords();
   if (value === null || value === undefined) return <span className="muted">—</span>;
   if (isMoney(value)) return <Money value={value} />;
   if (isIsoDate(value))
@@ -46,8 +46,8 @@ export function Scalar({ name, value }: { name?: string; value: unknown }) {
   const href = name && typeof value === 'string' ? linkFor(name, value) : null;
   if (href && typeof value === 'string') {
     return (
-      <Link href={href} className="mono">
-        {value.slice(0, 8)}
+      <Link href={href} title={value}>
+        Open<span className="sr-only"> {label(name!)}</span>
       </Link>
     );
   }
@@ -58,7 +58,7 @@ export function Scalar({ name, value }: { name?: string; value: unknown }) {
       <span className="chips">
         {value.map((v: string) => (
           <span key={v} className="chip" title={v}>
-            {CODE.test(v) ? humanizeCode(v) : v}
+            {CODE.test(v) ? code(v) : v}
           </span>
         ))}
       </span>
@@ -105,13 +105,14 @@ export function Value({ name, value, depth = 0 }: { name?: string; value: unknow
 }
 
 export function Fields({ data, depth = 0 }: { data: Record<string, unknown>; depth?: number }) {
+  const { label } = useWords();
   const entries = Object.entries(data);
   if (entries.length === 0) return <span className="muted">empty</span>;
   return (
     <dl className={depth > 1 ? 'fields nested' : 'fields'}>
       {entries.map(([k, v]) => (
         <div key={k} className="field">
-          <dt>{labelOf(k)}</dt>
+          <dt>{label(k)}</dt>
           <dd>
             <Value name={k} value={v} depth={depth} />
           </dd>
@@ -122,6 +123,7 @@ export function Fields({ data, depth = 0 }: { data: Record<string, unknown>; dep
 }
 
 function ObjectTable({ rows, depth }: { rows: Record<string, unknown>[]; depth: number }) {
+  const { label } = useWords();
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].slice(0, 10);
   return (
     <div className="table-wrap">
@@ -130,7 +132,7 @@ function ObjectTable({ rows, depth }: { rows: Record<string, unknown>[]; depth: 
           <tr>
             {cols.map((c) => (
               <th key={c} className={cellClass(rows.find((r) => r[c] != null)?.[c])}>
-                {labelOf(c)}
+                {label(c)}
               </th>
             ))}
           </tr>

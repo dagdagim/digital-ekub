@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createContext, useContext, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { ApiError } from '../client/api';
 import { humanizeCode, initials, moneyParts, tone as statusTone, toneOf as avatarTone } from './format';
+import { labelOf } from './forms';
 import { Icon, type IconName } from './Icon';
 
 /* ------------------------------------------------------------------------------ display mode */
@@ -17,11 +18,26 @@ const CodeStyleContext = createContext<CodeStyle>('codes');
 export const CodeStyleProvider = CodeStyleContext.Provider;
 export const useCodeStyle = () => useContext(CodeStyleContext);
 
+/** An app's own words for the API's codes and field names; the rest is put in words by rule. */
+export interface Words {
+  codes?: Record<string, string>;
+  labels?: Record<string, string>;
+}
+const WordsContext = createContext<Words>({});
+export const WordsProvider = WordsContext.Provider;
+export function useWords() {
+  const w = useContext(WordsContext);
+  return {
+    code: (v: string) => w.codes?.[v] ?? humanizeCode(v),
+    label: (name: string) => w.labels?.[name] ?? labelOf(name),
+  };
+}
+
 /* ------------------------------------------------------------------------------ money & status */
 
 /**
- * An amount, never through a float. Staff see two decimals and the currency code; customers read
- * it the way they say it: "10,000 birr", with santim only when there are any.
+ * An amount, never through a float, read the way people say it: "10,000 birr". Staff always see
+ * the santim; customers only when there are any.
  */
 export function Money({
   value,
@@ -35,7 +51,7 @@ export function Money({
   const words = useCodeStyle() === 'words';
   if (!value) return <span className="muted">—</span>;
   const { neg, whole, frac } = moneyParts(value.amount);
-  const currency = words && value.currency === 'ETB' ? 'birr' : value.currency;
+  const currency = value.currency === 'ETB' ? 'birr' : value.currency;
   return (
     <span className={`money ${size ?? ''} ${neg ? 'neg' : ''} ${className ?? ''}`}>
       {neg && '−'}
@@ -49,20 +65,18 @@ export function Money({
 /** A status in words and its colour. Staff also get the code itself on hover, as the API writes it. */
 export function StatusBadge({ value }: { value: string }) {
   const codes = useCodeStyle() === 'codes';
+  const { code } = useWords();
   return (
     <span className={`badge dot ${statusTone(value) ?? ''}`} title={codes ? value : undefined}>
-      {humanizeCode(value)}
+      {code(value)}
     </span>
   );
 }
 
 /** A code in words; staff see the code itself on hover. */
 export function CodeText({ value }: { value: string }) {
-  return useCodeStyle() === 'codes' ? (
-    <span title={value}>{humanizeCode(value)}</span>
-  ) : (
-    <>{humanizeCode(value)}</>
-  );
+  const { code } = useWords();
+  return useCodeStyle() === 'codes' ? <span title={value}>{code(value)}</span> : <>{code(value)}</>;
 }
 
 export function Avatar({ name, size }: { name: string; size?: 'lg' }) {

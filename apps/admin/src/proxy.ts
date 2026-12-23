@@ -8,12 +8,16 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
+  // ID photos are shown straight from object storage, through links that live a few minutes.
+  const storage = (process.env.UPLOAD_ORIGINS ?? '')
+    .split(/[\s,]+/)
+    .filter((o) => /^https?:\/\/[^/\s;']+$/.test(o));
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     // The dev overlay sets inline style attributes; production pages use none.
     dev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
-    "img-src 'self' data: blob:",
+    ['img-src', "'self'", 'data:', 'blob:', ...storage].join(' '),
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

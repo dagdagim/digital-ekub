@@ -45,7 +45,7 @@ export default function Profile() {
       />
       <div className="grid-2">
         <div>
-          <Card title="About you">
+          <Card id="about" title="About you">
             <dl className="fields plain">
               <Line name="Full name">{fullName || <Missing />}</Line>
               <Line name="Born">{p?.dateOfBirth ? formatDay(p.dateOfBirth) : <Missing />}</Line>
@@ -66,11 +66,11 @@ export default function Profile() {
               <PhoneChange />
             </div>
           </Card>
-          <Card title="Messages">
+          <Card id="messages" title="Messages">
             <Async q={prefs}>{(d) => <NotificationPrefs prefs={d.data} />}</Async>
           </Card>
         </div>
-        <Card title="Your ID">
+        <Card id="your-id" title="Your ID">
           <Async q={verification} lines={4}>
             {(v) => {
               const level = LEVEL_TEXT[v.currentLevel] ?? { title: v.currentLevel, body: '' };

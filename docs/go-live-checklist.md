@@ -36,7 +36,7 @@ Last reviewed: 2026-12-18.
 | On-call rota, incident response plan, status page | ⛔ | Runbook 14 covers communication. Left: the people, the paging tool and the status page. |
 | Support procedures (Amharic and English) | ⛔ | Disputes have SLAs in the product. Left: support scripts and staffing. |
 | Data-protection notices published | ⛔ | Terms and privacy versions are tracked per user (`CURRENT_TERMS_VERSION`). Left: the texts, after D-06. |
-| Admin portal access | 🟡 | The chart refuses to render without `ingress.adminAllowCidrs`. Staff use password + TOTP, with step-up for sensitive actions. The admin API is a separate deployment reachable only from the portal (NetworkPolicy). Left: the office/VPN ranges and the first staff accounts via `create-staff`, with roles per least privilege. |
+| Admin portal access | 🟡 | The chart refuses to render without `ingress.adminAllowCidrs`. Staff use password + TOTP, with step-up for sensitive actions. The admin API is a separate deployment reachable only from the portal (NetworkPolicy). Left: the office/VPN ranges and the first staff accounts via `create-staff`, with roles per least privilege. Set `UPLOAD_ORIGINS` for the portal (`components.admin.env` in the chart) to the storage origin, or ID photos won't show to reviewers (CSP `img-src`). |
 
 ## Found and fixed while preparing Phase 7
 
@@ -49,3 +49,5 @@ The browser journey, the perf runs and the chart review turned up these defects.
 - **Images ran as a named user,** which Kubernetes can't verify for `runAsNonRoot`, so pods would have been refused. They now run as UID 10001.
 - **Webhook rate limit:** 10/s per IP was below the 200/s burst target. It's now configurable (`WEBHOOK_RATE_LIMIT_PER_MINUTE`).
 - **`APP_PUBLIC_URL` defaulted to a port where nothing runs,** which broke invite links locally.
+- **Admin: reviewers couldn't see a customer's ID photos,** because the portal's CSP didn't allow the storage origin. `img-src` now includes `UPLOAD_ORIGINS`.
+- **Web and mobile: a CBE account number entered under CBE Birr** came back as "Invalid phone number". Both apps now check the number first and explain the mix-up.

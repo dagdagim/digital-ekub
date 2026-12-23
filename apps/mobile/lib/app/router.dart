@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/auth_flow_screen.dart';
 import '../features/contributions/contribution_screen.dart';
+import '../features/contributions/contributions_screen.dart';
+import '../features/discover/discover_screen.dart';
+import '../features/disputes/disputes_screen.dart';
+import '../features/ekubs/ekub_form_screen.dart';
+import '../features/ekubs/round_screen.dart';
 import '../features/ekubs/ekub_screen.dart';
 import '../features/ekubs/ekubs_screen.dart';
 import '../features/home/home_screen.dart';
@@ -11,9 +16,13 @@ import '../features/inbox/inbox_screen.dart';
 import '../features/join/join_screen.dart';
 import '../features/organizer/organizer_screen.dart';
 import '../features/payouts/payout_screen.dart';
+import '../features/profile/edit_profile_screen.dart';
+import '../features/profile/notification_prefs_screen.dart';
 import '../features/profile/payout_accounts_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/security_screen.dart';
+import '../features/profile/subscription_screen.dart';
+import '../features/profile/verification_screen.dart';
 import '../shared/widgets.dart';
 import 'session.dart';
 
@@ -77,9 +86,24 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/ekubs',
                 builder: (_, _) => const EkubsScreen(),
                 routes: [
+                  // Before ':id', so "new" is never read as an Ekub id.
+                  GoRoute(path: 'new', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EkubFormScreen()),
                   GoRoute(
                     path: ':id',
                     builder: (_, s) => EkubScreen(id: s.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) => EkubFormScreen(id: s.pathParameters['id']),
+                      ),
+                      GoRoute(
+                        path: 'rounds/:roundId',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) =>
+                            RoundScreen(groupId: s.pathParameters['id']!, id: s.pathParameters['roundId']!),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -108,6 +132,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/security', builder: (_, _) => const SecurityScreen()),
       GoRoute(path: '/payout-accounts', builder: (_, _) => const PayoutAccountsScreen()),
       GoRoute(path: '/organizer', builder: (_, _) => const OrganizerScreen()),
+      GoRoute(
+        path: '/organizer/:id',
+        builder: (_, s) => OrganizerEkubScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/contributions', builder: (_, _) => const ContributionsScreen()),
+      GoRoute(path: '/discover', builder: (_, _) => const DiscoverScreen()),
+      GoRoute(
+        path: '/discover/:id',
+        builder: (_, s) => DiscoverDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/disputes', builder: (_, _) => const DisputesScreen()),
+      GoRoute(
+        path: '/disputes/:id',
+        builder: (_, s) => DisputeScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/verification', builder: (_, _) => const VerificationScreen()),
+      GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationPrefsScreen()),
+      GoRoute(path: '/subscription', builder: (_, _) => const SubscriptionScreen()),
     ],
   );
   ref.onDispose(() {

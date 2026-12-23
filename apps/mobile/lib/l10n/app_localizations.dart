@@ -455,12 +455,6 @@ abstract class AppLocalizations {
   /// **'Payout per round'**
   String get payoutPerRound;
 
-  /// No description provided for @myPosition.
-  ///
-  /// In en, this message translates to:
-  /// **'My turn'**
-  String get myPosition;
-
   /// No description provided for @rounds.
   ///
   /// In en, this message translates to:
@@ -545,12 +539,6 @@ abstract class AppLocalizations {
   /// **'Cancel the Ekub'**
   String get actionCancel;
 
-  /// No description provided for @moreOnWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Rules, positions and other settings are managed in the web app.'**
-  String get moreOnWeb;
-
   /// No description provided for @confirmMembershipHint.
   ///
   /// In en, this message translates to:
@@ -562,12 +550,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can leave only while the Ekub has not started.'**
   String get exitHint;
-
-  /// No description provided for @invitationCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Share this invitation: {code}'**
-  String invitationCreated(String code);
 
   /// No description provided for @announcementTitle.
   ///
@@ -737,12 +719,6 @@ abstract class AppLocalizations {
   /// **'I did not receive it'**
   String get reportPayoutMissing;
 
-  /// No description provided for @receivedAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount received'**
-  String get receivedAmount;
-
   /// No description provided for @inboxTitle.
   ///
   /// In en, this message translates to:
@@ -784,12 +760,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The agreement'**
   String get agreementTitle;
-
-  /// No description provided for @capacityLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Places left'**
-  String get capacityLeft;
 
   /// No description provided for @profileTitle.
   ///
@@ -850,12 +820,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outstanding payments'**
   String get outstanding;
-
-  /// No description provided for @reportsOnWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Reports and detailed organiser tools are in the web app.'**
-  String get reportsOnWeb;
 
   /// No description provided for @stepUpTitle.
   ///
@@ -1180,6 +1144,3504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One member each round, in the order the group agreed. No draws and no surprises.'**
   String get onboardPotBody;
+
+  /// No description provided for @guideLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your phone'**
+  String get guideLoginTitle;
+
+  /// No description provided for @guideLoginBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the phone number you registered with and your 6-digit PIN.'**
+  String get guideLoginBody;
+
+  /// No description provided for @guideLoginNewPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new phone gets a code'**
+  String get guideLoginNewPhoneTitle;
+
+  /// No description provided for @guideLoginNewPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The first time you sign in on a phone, we send a code by SMS to make sure it is you.'**
+  String get guideLoginNewPhoneBody;
+
+  /// No description provided for @guideLoginForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your PIN?'**
+  String get guideLoginForgotTitle;
+
+  /// No description provided for @guideLoginForgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the link below the button. We send a code by SMS and you choose a new PIN.'**
+  String get guideLoginForgotBody;
+
+  /// No description provided for @guideRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with your phone number'**
+  String get guideRegisterTitle;
+
+  /// No description provided for @guideRegisterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We send a code by SMS to check the number is yours. It takes three short steps.'**
+  String get guideRegisterBody;
+
+  /// No description provided for @guideRegisterPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Then choose a PIN'**
+  String get guideRegisterPinTitle;
+
+  /// No description provided for @guideRegisterPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Six digits that only you know. You use it to sign in and to confirm payments.'**
+  String get guideRegisterPinBody;
+
+  /// No description provided for @guideResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new PIN'**
+  String get guideResetTitle;
+
+  /// No description provided for @guideResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number. After the SMS code you choose a new PIN; your Ekubs and money stay as they are.'**
+  String get guideResetBody;
+
+  /// No description provided for @guidePayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe'**
+  String get guidePayTitle;
+
+  /// No description provided for @guidePayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount for this round and when it is due. A late fee is added only after the extra time ends.'**
+  String get guidePayBody;
+
+  /// No description provided for @guidePayHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay your way'**
+  String get guidePayHowTitle;
+
+  /// No description provided for @guidePayHowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your wallet by its logo and enter its phone number. Then approve the payment in that wallet\'s app.'**
+  String get guidePayHowBody;
+
+  /// No description provided for @guidePayReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your receipt'**
+  String get guidePayReceiptTitle;
+
+  /// No description provided for @guidePayReceiptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the payment is confirmed, a receipt appears here. Trying again is safe: nothing is paid twice.'**
+  String get guidePayReceiptBody;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get reportProblem;
+
+  /// No description provided for @payWithWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get payWithWhich;
+
+  /// No description provided for @feeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A service fee of {fee} is added.'**
+  String feeNote(String fee);
+
+  /// No description provided for @openPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the payment page'**
+  String get openPaymentPage;
+
+  /// No description provided for @guidePaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All your payments'**
+  String get guidePaymentsTitle;
+
+  /// No description provided for @guidePaymentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to see: due now, late, being processed or already paid.'**
+  String get guidePaymentsBody;
+
+  /// No description provided for @guidePaymentsRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open one to pay'**
+  String get guidePaymentsRowTitle;
+
+  /// No description provided for @guidePaymentsRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each row is one round of one Ekub. Tap it to pay or to see the receipt.'**
+  String get guidePaymentsRowBody;
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
+
+  /// No description provided for @paidWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidWord;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @paymentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here.'**
+  String get paymentsNone;
+
+  /// No description provided for @guideDiscoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an Ekub'**
+  String get guideDiscoverTitle;
+
+  /// No description provided for @guideDiscoverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, or choose how often you want to pay. Verified organisers have a blue tick.'**
+  String get guideDiscoverBody;
+
+  /// No description provided for @guideDiscoverCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare at a glance'**
+  String get guideDiscoverCardTitle;
+
+  /// No description provided for @guideDiscoverCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay, the pot in yellow, places left and the start date. Tap one for the full rules.'**
+  String get guideDiscoverCardBody;
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an Ekub'**
+  String get discoverTitle;
+
+  /// No description provided for @discoverSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get discoverSearch;
+
+  /// No description provided for @discoverVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified organiser'**
+  String get discoverVerified;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get myRequests;
+
+  /// No description provided for @requestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the organiser'**
+  String get requestWaiting;
+
+  /// No description provided for @requestWaitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'On the waiting list, number {number}'**
+  String requestWaitlist(String number);
+
+  /// No description provided for @requestWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Request withdrawn.'**
+  String get requestWithdrawn;
+
+  /// No description provided for @requestWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get requestWithdraw;
+
+  /// No description provided for @discoverOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to join'**
+  String get discoverOpen;
+
+  /// No description provided for @discoverNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ekub matches'**
+  String get discoverNone;
+
+  /// No description provided for @discoverNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or remove a filter.'**
+  String get discoverNoneBody;
+
+  /// No description provided for @youPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay'**
+  String get youPay;
+
+  /// No description provided for @potLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot'**
+  String get potLabel;
+
+  /// No description provided for @placesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} places left'**
+  String placesLeft(String left, String total);
+
+  /// No description provided for @startsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String startsOn(String date);
+
+  /// No description provided for @guideJoinPotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you get'**
+  String get guideJoinPotTitle;
+
+  /// No description provided for @guideJoinPotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot you receive on your turn, and what you pay each round.'**
+  String get guideJoinPotBody;
+
+  /// No description provided for @guideJoinRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules'**
+  String get guideJoinRulesTitle;
+
+  /// No description provided for @guideJoinRulesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read them, and the agreement. Asking to join means you accept them.'**
+  String get guideJoinRulesBody;
+
+  /// No description provided for @guideJoinCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you join?'**
+  String get guideJoinCheckTitle;
+
+  /// No description provided for @guideJoinCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We check each requirement for you. If all are ticked, you can ask to join; the organiser answers.'**
+  String get guideJoinCheckBody;
+
+  /// No description provided for @canIJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you join?'**
+  String get canIJoin;
+
+  /// No description provided for @askToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to join'**
+  String get askToJoin;
+
+  /// No description provided for @verifyId.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my ID'**
+  String get verifyId;
+
+  /// No description provided for @applyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser sees your name, your ID level and how many Ekubs you have finished.'**
+  String get applyHint;
+
+  /// No description provided for @applyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A note to the organiser'**
+  String get applyMessage;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get optional;
+
+  /// No description provided for @applySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. The organiser will answer.'**
+  String get applySent;
+
+  /// No description provided for @orderJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'In the order members joined'**
+  String get orderJoin;
+
+  /// No description provided for @orderMine.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser sets the order'**
+  String get orderMine;
+
+  /// No description provided for @orderAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed by the members'**
+  String get orderAgreed;
+
+  /// No description provided for @collectTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid straight to whoever\'s turn it is'**
+  String get collectTurn;
+
+  /// No description provided for @collectOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected by the organiser'**
+  String get collectOrganizer;
+
+  /// No description provided for @shortWait.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot waits until everyone has paid'**
+  String get shortWait;
+
+  /// No description provided for @shortPart.
+  ///
+  /// In en, this message translates to:
+  /// **'What came in is paid, if members agree'**
+  String get shortPart;
+
+  /// No description provided for @shortCover.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser covers the gap'**
+  String get shortCover;
+
+  /// No description provided for @guideDisputesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems, handled fairly'**
+  String get guideDisputesTitle;
+
+  /// No description provided for @guideDisputesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If a payment, a pot or an Ekub went wrong, report it here. Our team looks into every case.'**
+  String get guideDisputesBody;
+
+  /// No description provided for @guideDisputesNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get guideDisputesNewTitle;
+
+  /// No description provided for @guideDisputesNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what happened and add a photo, like an SMS or a receipt. We reply here.'**
+  String get guideDisputesNewBody;
+
+  /// No description provided for @disputesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get disputesTitle;
+
+  /// No description provided for @disputeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get disputeNew;
+
+  /// No description provided for @disputesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Something wrong with a payment, a pot or an Ekub? Tell us and we will look into it.'**
+  String get disputesIntro;
+
+  /// No description provided for @disputesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems reported'**
+  String get disputesNone;
+
+  /// No description provided for @disputesNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If something goes wrong, report it here.'**
+  String get disputesNoneBody;
+
+  /// No description provided for @disputeByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by you'**
+  String get disputeByYou;
+
+  /// No description provided for @disputeAboutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get disputeAboutYou;
+
+  /// No description provided for @atLeastChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least {count} characters.'**
+  String atLeastChars(int count);
+
+  /// No description provided for @disputeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. We will reply here.'**
+  String get disputeSent;
+
+  /// No description provided for @disputeWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get disputeWhat;
+
+  /// No description provided for @disputeWhichEkub.
+  ///
+  /// In en, this message translates to:
+  /// **'Which Ekub?'**
+  String get disputeWhichEkub;
+
+  /// No description provided for @disputeNoEkub.
+  ///
+  /// In en, this message translates to:
+  /// **'Not about one Ekub'**
+  String get disputeNoEkub;
+
+  /// No description provided for @disputeTell.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get disputeTell;
+
+  /// No description provided for @disputeTellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates, amounts and names help us most.'**
+  String get disputeTellHint;
+
+  /// No description provided for @disputePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo'**
+  String get disputePhoto;
+
+  /// No description provided for @disputePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like a payment SMS or a receipt.'**
+  String get disputePhotoHint;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// No description provided for @guideDisputeTalkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation'**
+  String get guideDisputeTalkTitle;
+
+  /// No description provided for @guideDisputeTalkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages are on the right, ours on the left. Our decision shows at the top in green.'**
+  String get guideDisputeTalkBody;
+
+  /// No description provided for @guideDisputeActTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to it'**
+  String get guideDisputeActTitle;
+
+  /// No description provided for @guideDisputeActBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message or add a file at any time until the case is closed.'**
+  String get guideDisputeActBody;
+
+  /// No description provided for @disputeAnswerBy.
+  ///
+  /// In en, this message translates to:
+  /// **'We aim to answer by {date}'**
+  String disputeAnswerBy(String date);
+
+  /// No description provided for @disputeDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Our decision'**
+  String get disputeDecision;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @otherSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub'**
+  String get otherSide;
+
+  /// No description provided for @disputeFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get disputeFiles;
+
+  /// No description provided for @fileYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get fileYours;
+
+  /// No description provided for @fileTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by others'**
+  String get fileTheirs;
+
+  /// No description provided for @disputeWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get disputeWrite;
+
+  /// No description provided for @disputeAddFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a file'**
+  String get disputeAddFile;
+
+  /// No description provided for @disputeWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get disputeWithdraw;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent.'**
+  String get sent;
+
+  /// No description provided for @disputeWithdrawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We close the case and stop looking into it. You can report it again later.'**
+  String get disputeWithdrawHint;
+
+  /// No description provided for @fileWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this file?'**
+  String get fileWhat;
+
+  /// No description provided for @disputeAddToCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the case'**
+  String get disputeAddToCase;
+
+  /// No description provided for @confirmedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is confirmed.'**
+  String get confirmedPlace;
+
+  /// No description provided for @activateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first round starts and members can pay. The rules can no longer be changed without a vote.'**
+  String get activateHint;
+
+  /// No description provided for @activated.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ekub has started.'**
+  String get activated;
+
+  /// No description provided for @actionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open for joining'**
+  String get actionOpen;
+
+  /// No description provided for @openHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members you invite can then join. You can still change the rules until it starts.'**
+  String get openHint;
+
+  /// No description provided for @submitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is listed for others to find and ask to join.'**
+  String get submitHint;
+
+  /// No description provided for @submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Members can now join.'**
+  String get submitted;
+
+  /// No description provided for @left.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the Ekub.'**
+  String get left;
+
+  /// No description provided for @cancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ekub ends for everyone. Members are told why.'**
+  String get cancelHint;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ekub was cancelled.'**
+  String get cancelled;
+
+  /// No description provided for @announceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member gets it in their messages.'**
+  String get announceHint;
+
+  /// No description provided for @invitationReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation ready'**
+  String get invitationReady;
+
+  /// No description provided for @invitationShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this code or link to the people you invite.'**
+  String get invitationShare;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get copied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @inviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'A code to share'**
+  String get inviteCode;
+
+  /// No description provided for @inviteCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the code can join, up to the number you choose.'**
+  String get inviteCodeBody;
+
+  /// No description provided for @invitePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'One person by phone'**
+  String get invitePhone;
+
+  /// No description provided for @invitePhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person with this number can use it. They get an SMS.'**
+  String get invitePhoneBody;
+
+  /// No description provided for @inviteCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invitation'**
+  String get inviteCreate;
+
+  /// No description provided for @actionPositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the payout order'**
+  String get actionPositions;
+
+  /// No description provided for @positionsJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members are given turns in the order they joined.'**
+  String get positionsJoinHint;
+
+  /// No description provided for @positionsJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the join order'**
+  String get positionsJoin;
+
+  /// No description provided for @positionsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout order saved.'**
+  String get positionsSet;
+
+  /// No description provided for @choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// No description provided for @positionsTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Each turn can go to only one member.'**
+  String get positionsTwice;
+
+  /// No description provided for @positionsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save order'**
+  String get positionsSave;
+
+  /// No description provided for @proposeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Change at least one value.'**
+  String get proposeNothing;
+
+  /// No description provided for @proposeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal sent. Members can now vote.'**
+  String get proposeSent;
+
+  /// No description provided for @actionProposeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose a rule change'**
+  String get actionProposeRule;
+
+  /// No description provided for @proposeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies only if enough members accept it.'**
+  String get proposeHint;
+
+  /// No description provided for @eachPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Each member pays'**
+  String get eachPays;
+
+  /// No description provided for @birr.
+  ///
+  /// In en, this message translates to:
+  /// **'birr'**
+  String get birr;
+
+  /// No description provided for @extraTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra time'**
+  String get extraTime;
+
+  /// No description provided for @hoursUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get hoursUnit;
+
+  /// No description provided for @potAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot paid after'**
+  String get potAfter;
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get daysUnit;
+
+  /// No description provided for @whoMustAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Who must agree'**
+  String get whoMustAgree;
+
+  /// No description provided for @consentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member'**
+  String get consentAll;
+
+  /// No description provided for @consentMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Two thirds of members'**
+  String get consentMost;
+
+  /// No description provided for @proposeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for a vote'**
+  String get proposeSend;
+
+  /// No description provided for @roleChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now {role}.'**
+  String roleChanged(String name, String role);
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeMemberTitle(String name);
+
+  /// No description provided for @removeMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They leave the Ekub and are told by message.'**
+  String get removeMemberHint;
+
+  /// No description provided for @removeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeMember;
+
+  /// No description provided for @memberRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Member removed.'**
+  String get memberRemoved;
+
+  /// No description provided for @requestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now join.'**
+  String requestAccepted(String name);
+
+  /// No description provided for @declineRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this request?'**
+  String get declineRequest;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @requestDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined.'**
+  String get requestDeclined;
+
+  /// No description provided for @guideFormPotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See it add up'**
+  String get guideFormPotTitle;
+
+  /// No description provided for @guideFormPotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'As you answer, this shows the pot each round and when the first and last rounds are.'**
+  String get guideFormPotBody;
+
+  /// No description provided for @guideFormBasicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The main questions'**
+  String get guideFormBasicsTitle;
+
+  /// No description provided for @guideFormBasicsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A name, how much each member pays, how many members, and how often. That is most of it.'**
+  String get guideFormBasicsBody;
+
+  /// No description provided for @guideFormMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get guideFormMoreTitle;
+
+  /// No description provided for @guideFormMoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines, late fees and the payout order already have answers that suit most Ekubs. Open this to change them.'**
+  String get guideFormMoreBody;
+
+  /// No description provided for @guideFormAgreementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The agreement'**
+  String get guideFormAgreementTitle;
+
+  /// No description provided for @guideFormAgreementBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Written for you from your answers. Every member reads and accepts exactly this text. You can change it.'**
+  String get guideFormAgreementBody;
+
+  /// No description provided for @ekubEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Ekub'**
+  String get ekubEditTitle;
+
+  /// No description provided for @ekubNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Ekub'**
+  String get ekubNewTitle;
+
+  /// No description provided for @errName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name of at least 3 letters.'**
+  String get errName;
+
+  /// No description provided for @errAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in birr, like 500.'**
+  String get errAmount;
+
+  /// No description provided for @errMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 2 to 500.'**
+  String get errMembers;
+
+  /// No description provided for @errStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date from tomorrow on.'**
+  String get errStartDate;
+
+  /// No description provided for @errTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time.'**
+  String get errTime;
+
+  /// No description provided for @errDailySameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'For a daily Ekub, payment is due the same day.'**
+  String get errDailySameDay;
+
+  /// No description provided for @errDaysRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 0 and {max} days.'**
+  String errDaysRange(String max);
+
+  /// No description provided for @errRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max}.'**
+  String errRange(String min, String max);
+
+  /// No description provided for @errPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'A percentage between 0 and 100.'**
+  String get errPercent;
+
+  /// No description provided for @errMinAge.
+  ///
+  /// In en, this message translates to:
+  /// **'An age between 18 and 100.'**
+  String get errMinAge;
+
+  /// No description provided for @errAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 50 characters, so everyone agrees to the same thing.'**
+  String get errAgreement;
+
+  /// No description provided for @errCheckFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the fields marked in red.'**
+  String get errCheckFields;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get saved;
+
+  /// No description provided for @ekubCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ekub is ready. Now invite members.'**
+  String get ekubCreated;
+
+  /// No description provided for @errPlanLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan does not allow this. Choose a bigger plan in your profile.'**
+  String get errPlanLimit;
+
+  /// No description provided for @errOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is outside what is allowed.'**
+  String get errOutOfRange;
+
+  /// No description provided for @errCheckThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check this.'**
+  String get errCheckThis;
+
+  /// No description provided for @firstPaymentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment due'**
+  String get firstPaymentDue;
+
+  /// No description provided for @lastRoundStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Last round starts'**
+  String get lastRoundStarts;
+
+  /// No description provided for @formBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'The basics'**
+  String get formBasics;
+
+  /// No description provided for @ekubName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ekubName;
+
+  /// No description provided for @ekubNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like \"Merkato traders\" or \"Family Ekub\"'**
+  String get ekubNameHint;
+
+  /// No description provided for @ekubPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is for'**
+  String get ekubPurpose;
+
+  /// No description provided for @whoCanFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can join'**
+  String get whoCanFind;
+
+  /// No description provided for @visPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people I invite'**
+  String get visPrivate;
+
+  /// No description provided for @visPrivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members join with your invitation code.'**
+  String get visPrivateBody;
+
+  /// No description provided for @visPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can ask'**
+  String get visPublic;
+
+  /// No description provided for @visPublicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed in Find an Ekub. You accept each request. Needs a full ID check.'**
+  String get visPublicBody;
+
+  /// No description provided for @formMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and time'**
+  String get formMoney;
+
+  /// No description provided for @memberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get memberCount;
+
+  /// No description provided for @memberCountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also the number of rounds'**
+  String get memberCountHint;
+
+  /// No description provided for @firstRoundStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'First round starts'**
+  String get firstRoundStarts;
+
+  /// No description provided for @payBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay before'**
+  String get payBefore;
+
+  /// No description provided for @whoCollects.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the money goes'**
+  String get whoCollects;
+
+  /// No description provided for @collectTurnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay the person whose turn it is. Nobody holds the money.'**
+  String get collectTurnBody;
+
+  /// No description provided for @collectOrganizerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay you, and you hand over the pot.'**
+  String get collectOrganizerBody;
+
+  /// No description provided for @formMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get formMore;
+
+  /// No description provided for @formMoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines, late fees, payout order'**
+  String get formMoreHint;
+
+  /// No description provided for @daysToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Days to pay'**
+  String get daysToPay;
+
+  /// No description provided for @unpaidAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as unpaid after'**
+  String get unpaidAfter;
+
+  /// No description provided for @orderJoinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'First to join, first to receive.'**
+  String get orderJoinBody;
+
+  /// No description provided for @orderMineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose who receives in which round.'**
+  String get orderMineBody;
+
+  /// No description provided for @orderAgreedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members agree the order together.'**
+  String get orderAgreedBody;
+
+  /// No description provided for @ifUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'If someone has not paid'**
+  String get ifUnpaid;
+
+  /// No description provided for @shortWaitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot is paid only when everyone has paid. Safest.'**
+  String get shortWaitBody;
+
+  /// No description provided for @shortPartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The receiver gets what came in, if members agree.'**
+  String get shortPartBody;
+
+  /// No description provided for @shortCoverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the missing part and collect it later.'**
+  String get shortCoverBody;
+
+  /// No description provided for @feeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get feeNone;
+
+  /// No description provided for @feeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get feeFixed;
+
+  /// No description provided for @feePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get feePercent;
+
+  /// No description provided for @feeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Late fee'**
+  String get feeAmount;
+
+  /// No description provided for @levelBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic ID check'**
+  String get levelBasic;
+
+  /// No description provided for @levelFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full ID check'**
+  String get levelFull;
+
+  /// No description provided for @minAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum age'**
+  String get minAge;
+
+  /// No description provided for @yearsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'years'**
+  String get yearsUnit;
+
+  /// No description provided for @approveEach.
+  ///
+  /// In en, this message translates to:
+  /// **'I approve each member before they join'**
+  String get approveEach;
+
+  /// No description provided for @whatAppDoes.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app does'**
+  String get whatAppDoes;
+
+  /// No description provided for @modeTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the record'**
+  String get modeTracking;
+
+  /// No description provided for @modeTrackingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money moves between you as usual. The app records who paid and who received.'**
+  String get modeTrackingBody;
+
+  /// No description provided for @modeCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collects and pays out'**
+  String get modeCollect;
+
+  /// No description provided for @modeCollectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay through the app and the pot is sent to the receiver\'s account.'**
+  String get modeCollectBody;
+
+  /// No description provided for @agreementEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the amount and members, and the agreement is written for you.'**
+  String get agreementEmpty;
+
+  /// No description provided for @agreementOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'You wrote this yourself.'**
+  String get agreementOwn;
+
+  /// No description provided for @agreementAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Written from your answers. It updates as you change them.'**
+  String get agreementAuto;
+
+  /// No description provided for @agreementRewrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it again from my answers'**
+  String get agreementRewrite;
+
+  /// No description provided for @rulesLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ekub has started, so these rules change only by a members\' vote.'**
+  String get rulesLocked;
+
+  /// No description provided for @couldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save'**
+  String get couldNotSave;
+
+  /// No description provided for @ekubCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change everything until the Ekub starts.'**
+  String get ekubCreateHint;
+
+  /// No description provided for @guideEkubPotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot'**
+  String get guideEkubPotTitle;
+
+  /// No description provided for @guideEkubPotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What one member receives each round. The boxes are the rounds: ticked ones are paid out, the white one is now, the ringed one is your turn.'**
+  String get guideEkubPotBody;
+
+  /// No description provided for @guideEkubActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next step'**
+  String get guideEkubActionsTitle;
+
+  /// No description provided for @guideEkubActionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When something is waiting for you, like confirming your place or inviting members, its button shows here.'**
+  String get guideEkubActionsBody;
+
+  /// No description provided for @guideEkubTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything about this Ekub'**
+  String get guideEkubTabsTitle;
+
+  /// No description provided for @guideEkubTabsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe between rounds, your payments, members, announcements and the rules everyone agreed to.'**
+  String get guideEkubTabsBody;
+
+  /// No description provided for @guideEkubMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get guideEkubMoreTitle;
+
+  /// No description provided for @guideEkubMoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing, the payout order, announcements, leaving and reporting a problem are in this menu.'**
+  String get guideEkubMoreBody;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get actionEdit;
+
+  /// No description provided for @organizerTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports and who owes'**
+  String get organizerTools;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @confirmNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the agreement and confirm your place.'**
+  String get confirmNeeded;
+
+  /// No description provided for @roundsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No rounds yet'**
+  String get roundsNone;
+
+  /// No description provided for @roundsNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds appear when the Ekub starts.'**
+  String get roundsNoneBody;
+
+  /// No description provided for @myPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'My payments'**
+  String get myPayments;
+
+  /// No description provided for @payoutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pots paid out'**
+  String get payoutsTitle;
+
+  /// No description provided for @memberNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet'**
+  String get memberNotConfirmed;
+
+  /// No description provided for @makeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Make member'**
+  String get makeMember;
+
+  /// No description provided for @makeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make helper'**
+  String get makeAdmin;
+
+  /// No description provided for @joinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get joinRequests;
+
+  /// No description provided for @joinRequestsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests waiting.'**
+  String get joinRequestsNone;
+
+  /// No description provided for @ekubsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No Ekubs finished} =1{1 Ekub finished} other{{count} Ekubs finished}}'**
+  String ekubsFinished(int count);
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @invitationsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invitations'**
+  String get invitationsOpen;
+
+  /// No description provided for @invitationCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get invitationCodeLabel;
+
+  /// No description provided for @invitationUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {used} of {max}'**
+  String invitationUses(String used, String max);
+
+  /// No description provided for @expiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'ends {date}'**
+  String expiresOn(String date);
+
+  /// No description provided for @invitationRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation withdrawn.'**
+  String get invitationRevoked;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdraw;
+
+  /// No description provided for @announcementsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements yet.'**
+  String get announcementsNone;
+
+  /// No description provided for @ruleChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed changes'**
+  String get ruleChanges;
+
+  /// No description provided for @ruleChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get ruleChanged;
+
+  /// No description provided for @votes.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get votes;
+
+  /// No description provided for @votesTally.
+  ///
+  /// In en, this message translates to:
+  /// **'{accepted} yes · {rejected} no · of {eligible}'**
+  String votesTally(String accepted, String rejected, String eligible);
+
+  /// No description provided for @expiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote ends'**
+  String get expiresAt;
+
+  /// No description provided for @yourVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote'**
+  String get yourVote;
+
+  /// No description provided for @voteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote is saved.'**
+  String get voteSaved;
+
+  /// No description provided for @guideEkubsStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three ways to start'**
+  String get guideEkubsStartTitle;
+
+  /// No description provided for @guideEkubsStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own Ekub, join one with an invitation code, or find a public Ekub to ask to join.'**
+  String get guideEkubsStartBody;
+
+  /// No description provided for @guideEkubsListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ekubs'**
+  String get guideEkubsListTitle;
+
+  /// No description provided for @guideEkubsListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one shows its state, its members and how much each member pays.'**
+  String get guideEkubsListBody;
+
+  /// No description provided for @ekubCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get ekubCreate;
+
+  /// No description provided for @joinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinShort;
+
+  /// No description provided for @organizeLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To create an Ekub, first check your ID. It takes a few minutes.'**
+  String get organizeLockedBody;
+
+  /// No description provided for @ekubsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ekubs yet'**
+  String get ekubsNone;
+
+  /// No description provided for @ekubsNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one, join with a code or find one to ask to join.'**
+  String get ekubsNoneBody;
+
+  /// No description provided for @guideRoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This round'**
+  String get guideRoundTitle;
+
+  /// No description provided for @guideRoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives the pot, how much has come in, and the deadline.'**
+  String get guideRoundBody;
+
+  /// No description provided for @guideRoundPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has paid'**
+  String get guideRoundPaidTitle;
+
+  /// No description provided for @guideRoundPaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A tick means paid; red means late.'**
+  String get guideRoundPaidBody;
+
+  /// No description provided for @potGoesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot goes to {name}'**
+  String potGoesTo(String name);
+
+  /// No description provided for @collectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'collected of {amount}'**
+  String collectedOf(String amount);
+
+  /// No description provided for @paidCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} paid'**
+  String paidCount(String paid, String total);
+
+  /// No description provided for @payoutRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay out the pot'**
+  String get payoutRequest;
+
+  /// No description provided for @whoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has paid'**
+  String get whoPaid;
+
+  /// No description provided for @paidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String paidOn(String date);
+
+  /// No description provided for @lateWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get lateWord;
+
+  /// No description provided for @notYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get notYet;
+
+  /// No description provided for @handedOverHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How was it handed over?'**
+  String get handedOverHow;
+
+  /// No description provided for @handedOverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The receiver is asked to confirm they got it.'**
+  String get handedOverHint;
+
+  /// No description provided for @payoutRequestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the payout'**
+  String get payoutRequestSend;
+
+  /// No description provided for @guideHomeWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Digital Ekub'**
+  String get guideHomeWelcomeTitle;
+
+  /// No description provided for @guideHomeWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This short tour shows you around. You can skip it, and open it again any time with the ? button.'**
+  String get guideHomeWelcomeBody;
+
+  /// No description provided for @guideHomePayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What to pay now'**
+  String get guideHomePayTitle;
+
+  /// No description provided for @guideHomePayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next payment shows here in yellow, with its amount and due date. Tap Pay to pay it.'**
+  String get guideHomePayBody;
+
+  /// No description provided for @guideHomeEkubsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ekubs'**
+  String get guideHomeEkubsTitle;
+
+  /// No description provided for @guideHomeEkubsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Ekub you belong to. Tap one to see its rounds, members and whose turn it is.'**
+  String get guideHomeEkubsBody;
+
+  /// No description provided for @guideHomeNavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move around'**
+  String get guideHomeNavTitle;
+
+  /// No description provided for @guideHomeNavBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the bar at the bottom: Home, your Ekubs, your messages and your profile.'**
+  String get guideHomeNavBody;
+
+  /// No description provided for @guideInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages'**
+  String get guideInboxTitle;
+
+  /// No description provided for @guideInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders, receipts and news from your Ekubs arrive here.'**
+  String get guideInboxBody;
+
+  /// No description provided for @guideInboxReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the list'**
+  String get guideInboxReadTitle;
+
+  /// No description provided for @guideInboxReadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark everything as read when you have seen it.'**
+  String get guideInboxReadBody;
+
+  /// No description provided for @guideJoinCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invitation'**
+  String get guideJoinCodeTitle;
+
+  /// No description provided for @guideJoinCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the code the organiser sent you, or paste the link. Then tap Preview.'**
+  String get guideJoinCodeBody;
+
+  /// No description provided for @guideJoinReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read before you join'**
+  String get guideJoinReadTitle;
+
+  /// No description provided for @guideJoinReadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You see the amount, the pot and the agreement. Joining means you accept them as shown.'**
+  String get guideJoinReadBody;
+
+  /// No description provided for @joinAgreeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'By joining you accept the rules and the agreement above.'**
+  String get joinAgreeHint;
+
+  /// No description provided for @guideOrgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each Ekub you run'**
+  String get guideOrgTitle;
+
+  /// No description provided for @guideOrgBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How much has come in this round, and what needs you: late payments, join requests, payouts.'**
+  String get guideOrgBody;
+
+  /// No description provided for @guideOrgNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start another'**
+  String get guideOrgNewTitle;
+
+  /// No description provided for @guideOrgNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new Ekub here. Your plan decides how many you can run at once.'**
+  String get guideOrgNewBody;
+
+  /// No description provided for @orgNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You run no Ekubs yet'**
+  String get orgNone;
+
+  /// No description provided for @orgNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one and invite the people you save with.'**
+  String get orgNoneBody;
+
+  /// No description provided for @needsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 late payment} other{{count} late payments}}'**
+  String needsLate(int count);
+
+  /// No description provided for @needsRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 join request} other{{count} join requests}}'**
+  String needsRequests(int count);
+
+  /// No description provided for @needsPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payout to approve} other{{count} payouts to approve}}'**
+  String needsPayouts(int count);
+
+  /// No description provided for @needsDisputes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open problem} other{{count} open problems}}'**
+  String needsDisputes(int count);
+
+  /// No description provided for @noRoundRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'No round running'**
+  String get noRoundRunning;
+
+  /// No description provided for @nothingNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs you'**
+  String get nothingNeedsYou;
+
+  /// No description provided for @guideOwesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who still owes'**
+  String get guideOwesTitle;
+
+  /// No description provided for @guideOwesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members with money still due, the late ones first.'**
+  String get guideOwesBody;
+
+  /// No description provided for @guideReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get guideReportsTitle;
+
+  /// No description provided for @guideReportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A spreadsheet of payments, rounds or members, ready in a few seconds.'**
+  String get guideReportsBody;
+
+  /// No description provided for @whoOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Who still owes'**
+  String get whoOwes;
+
+  /// No description provided for @nobodyOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has paid.'**
+  String get nobodyOwes;
+
+  /// No description provided for @daysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day late} other{{count} days late}}'**
+  String daysLate(int count);
+
+  /// No description provided for @saysPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Says they paid'**
+  String get saysPaid;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reportsTitle;
+
+  /// No description provided for @whatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get whatHappened;
+
+  /// No description provided for @evApplicationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Join request accepted'**
+  String get evApplicationApproved;
+
+  /// No description provided for @evApplicationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Join request declined'**
+  String get evApplicationRejected;
+
+  /// No description provided for @evApplicationSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'New join request'**
+  String get evApplicationSubmitted;
+
+  /// No description provided for @evContributionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get evContributionConfirmed;
+
+  /// No description provided for @evPaymentStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment started'**
+  String get evPaymentStarted;
+
+  /// No description provided for @evRecordedOffPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded by hand'**
+  String get evRecordedOffPlatform;
+
+  /// No description provided for @evActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ekub started'**
+  String get evActivated;
+
+  /// No description provided for @evAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement posted'**
+  String get evAnnouncement;
+
+  /// No description provided for @evCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ekub created'**
+  String get evCreated;
+
+  /// No description provided for @evPositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout order set'**
+  String get evPositions;
+
+  /// No description provided for @evRuleApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule change applied'**
+  String get evRuleApplied;
+
+  /// No description provided for @evRuleProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule change proposed'**
+  String get evRuleProposed;
+
+  /// No description provided for @evSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened for joining'**
+  String get evSubmitted;
+
+  /// No description provided for @evUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Details changed'**
+  String get evUpdated;
+
+  /// No description provided for @evInvitationAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation used'**
+  String get evInvitationAccepted;
+
+  /// No description provided for @evInvitationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation created'**
+  String get evInvitationCreated;
+
+  /// No description provided for @evInvitationRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation withdrawn'**
+  String get evInvitationRevoked;
+
+  /// No description provided for @evMemberConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Member confirmed'**
+  String get evMemberConfirmed;
+
+  /// No description provided for @evMemberLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Member left'**
+  String get evMemberLeft;
+
+  /// No description provided for @evMemberRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Member removed'**
+  String get evMemberRemoved;
+
+  /// No description provided for @evRoleChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Role changed'**
+  String get evRoleChanged;
+
+  /// No description provided for @evDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'Member defaulted'**
+  String get evDefaulted;
+
+  /// No description provided for @reportsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A spreadsheet file you can open in Excel or Google Sheets.'**
+  String get reportsHint;
+
+  /// No description provided for @reportPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get reportPayments;
+
+  /// No description provided for @reportRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get reportRounds;
+
+  /// No description provided for @reportMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get reportMembers;
+
+  /// No description provided for @reportCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make report'**
+  String get reportCreate;
+
+  /// No description provided for @reportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Report ready'**
+  String get reportReady;
+
+  /// No description provided for @reportReadyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The download link works for a short time.'**
+  String get reportReadyHint;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be made. Try again.'**
+  String get reportFailed;
+
+  /// No description provided for @reportMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the report…'**
+  String get reportMaking;
+
+  /// No description provided for @reportDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get reportDownload;
+
+  /// No description provided for @guidePayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot for this round'**
+  String get guidePayoutTitle;
+
+  /// No description provided for @guidePayoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is paid out, and to whom.'**
+  String get guidePayoutBody;
+
+  /// No description provided for @guidePayoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did it arrive?'**
+  String get guidePayoutConfirmTitle;
+
+  /// No description provided for @guidePayoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If the pot is yours, tell us when it reaches you, or that it did not. Either answer protects you.'**
+  String get guidePayoutConfirmBody;
+
+  /// No description provided for @approvals.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get approvals;
+
+  /// No description provided for @payoutAttemptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending attempt {number} did not go through.'**
+  String payoutAttemptFailed(String number);
+
+  /// No description provided for @payoutCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this payout'**
+  String get payoutCancel;
+
+  /// No description provided for @payoutCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The request is withdrawn. You can make it again later.'**
+  String get payoutCancelHint;
+
+  /// No description provided for @guideDetailsNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name as on your ID'**
+  String get guideDetailsNameTitle;
+
+  /// No description provided for @guideDetailsNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The ID check compares these details with your document, so write them exactly.'**
+  String get guideDetailsNameBody;
+
+  /// No description provided for @guideDetailsPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number'**
+  String get guideDetailsPhoneTitle;
+
+  /// No description provided for @guideDetailsPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change it here. The new number gets a code by SMS first.'**
+  String get guideDetailsPhoneBody;
+
+  /// No description provided for @guideDetailsCloseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing your account'**
+  String get guideDetailsCloseTitle;
+
+  /// No description provided for @guideDetailsCloseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted after a waiting period. Until then you can keep it.'**
+  String get guideDetailsCloseBody;
+
+  /// No description provided for @detailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get detailsTitle;
+
+  /// No description provided for @detailsNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get detailsNameTitle;
+
+  /// No description provided for @detailsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it as it is on your ID.'**
+  String get detailsNameHint;
+
+  /// No description provided for @givenName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get givenName;
+
+  /// No description provided for @nameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter this.'**
+  String get nameNeeded;
+
+  /// No description provided for @fatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s name'**
+  String get fatherName;
+
+  /// No description provided for @grandfatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather\'s name'**
+  String get grandfatherName;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name others see'**
+  String get displayName;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like \"Abebe K.\" Leave empty to use your first name.'**
+  String get displayNameHint;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get birthDate;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @addressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressTitle;
+
+  /// No description provided for @addrRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get addrRegion;
+
+  /// No description provided for @addrCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get addrCity;
+
+  /// No description provided for @addrSubCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-city'**
+  String get addrSubCity;
+
+  /// No description provided for @addrWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get addrWoreda;
+
+  /// No description provided for @addrKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get addrKebele;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @phoneChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number is changed.'**
+  String get phoneChanged;
+
+  /// No description provided for @phoneChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change phone number'**
+  String get phoneChangeTitle;
+
+  /// No description provided for @phoneChangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We send a code to the new number. You sign in with it from then on.'**
+  String get phoneChangeHint;
+
+  /// No description provided for @newPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'New phone number'**
+  String get newPhone;
+
+  /// No description provided for @closeScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be closed on {date}.'**
+  String closeScheduled(String date);
+
+  /// No description provided for @closeKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your mind? Keep your account and nothing is lost.'**
+  String get closeKeepHint;
+
+  /// No description provided for @closeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account stays open.'**
+  String get closeKept;
+
+  /// No description provided for @closeKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get closeKeep;
+
+  /// No description provided for @closeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Close my account'**
+  String get closeAccount;
+
+  /// No description provided for @closeAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to have left all your Ekubs first.'**
+  String get closeAccountHint;
+
+  /// No description provided for @closeAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be closed after a waiting period. Until then you can keep it.'**
+  String get closeAccountConfirm;
+
+  /// No description provided for @guidePrefsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how we reach you'**
+  String get guidePrefsTitle;
+
+  /// No description provided for @guidePrefsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For each kind of message, turn app alerts and SMS on or off.'**
+  String get guidePrefsBody;
+
+  /// No description provided for @guidePrefsLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some always arrive'**
+  String get guidePrefsLockedTitle;
+
+  /// No description provided for @guidePrefsLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages with a lock protect your account and money, so they cannot be turned off.'**
+  String get guidePrefsLockedBody;
+
+  /// No description provided for @prefsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get prefsTitle;
+
+  /// No description provided for @prefsLockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages with a lock always arrive, because they protect your account and money.'**
+  String get prefsLockedNote;
+
+  /// No description provided for @channelPush.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get channelPush;
+
+  /// No description provided for @channelSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get channelSms;
+
+  /// No description provided for @channelInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get channelInbox;
+
+  /// No description provided for @catSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get catSecurity;
+
+  /// No description provided for @catSecurityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins, PIN and phone changes'**
+  String get catSecurityBody;
+
+  /// No description provided for @catPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get catPayment;
+
+  /// No description provided for @catPaymentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts and pots paid to you'**
+  String get catPaymentBody;
+
+  /// No description provided for @catRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get catRound;
+
+  /// No description provided for @catRoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a payment is due or late'**
+  String get catRoundBody;
+
+  /// No description provided for @catGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ekubs'**
+  String get catGroup;
+
+  /// No description provided for @catGroupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements, members and votes'**
+  String get catGroupBody;
+
+  /// No description provided for @catNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News and offers'**
+  String get catNews;
+
+  /// No description provided for @catNewsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Now and then, from Digital Ekub'**
+  String get catNewsBody;
+
+  /// No description provided for @guideAccountsListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your pots go'**
+  String get guideAccountsListTitle;
+
+  /// No description provided for @guideAccountsListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallets and bank accounts, each with its logo. The one with a star receives your pots.'**
+  String get guideAccountsListBody;
+
+  /// No description provided for @guideAccountsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get guideAccountsAddTitle;
+
+  /// No description provided for @guideAccountsAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick telebirr, CBE Birr, M-Pesa or your bank by its logo, then enter the number.'**
+  String get guideAccountsAddBody;
+
+  /// No description provided for @guideAccountsNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The name must match'**
+  String get guideAccountsNameTitle;
+
+  /// No description provided for @guideAccountsNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We check that the name on the account matches your ID, so money only reaches you.'**
+  String get guideAccountsNameBody;
+
+  /// No description provided for @accountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account'**
+  String get accountAdd;
+
+  /// No description provided for @accountsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Where we send your pot when it is your turn.'**
+  String get accountsIntro;
+
+  /// No description provided for @accountsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get accountsEmpty;
+
+  /// No description provided for @accountsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add telebirr, CBE Birr, M-Pesa or a bank account to receive your pot.'**
+  String get accountsEmptyBody;
+
+  /// No description provided for @accountDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Receives your pots'**
+  String get accountDefault;
+
+  /// No description provided for @accountCooling.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable soon'**
+  String get accountCooling;
+
+  /// No description provided for @accountRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove account'**
+  String get accountRemove;
+
+  /// No description provided for @accountNameMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Name checked'**
+  String get accountNameMatched;
+
+  /// No description provided for @accountNameMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Name does not match your ID'**
+  String get accountNameMismatch;
+
+  /// No description provided for @accountNameChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the name'**
+  String get accountNameChecking;
+
+  /// No description provided for @accountRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pots will no longer be sent here.'**
+  String get accountRemoveHint;
+
+  /// No description provided for @accountRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Account removed.'**
+  String get accountRemoved;
+
+  /// No description provided for @accountPickProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the money goes.'**
+  String get accountPickProvider;
+
+  /// No description provided for @accountCbeForWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a CBE bank account number. CBE Birr uses your phone number; for a bank account choose Commercial Bank of Ethiopia.'**
+  String get accountCbeForWallet;
+
+  /// No description provided for @accountPhoneForBank.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a phone number. Enter the bank account number, or choose a wallet.'**
+  String get accountPhoneForBank;
+
+  /// No description provided for @accountBankNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the account number, 8 to 20 digits.'**
+  String get accountBankNumber;
+
+  /// No description provided for @accountWalletPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the wallet\'s phone number, like 0911 234 567.'**
+  String get accountWalletPhone;
+
+  /// No description provided for @accountHolderInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name on the account.'**
+  String get accountHolderInvalid;
+
+  /// No description provided for @accountDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already added this account.'**
+  String get accountDuplicate;
+
+  /// No description provided for @accountWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile wallets'**
+  String get accountWallets;
+
+  /// No description provided for @accountBanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Banks'**
+  String get accountBanks;
+
+  /// No description provided for @accountNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get accountNumberLabel;
+
+  /// No description provided for @accountWalletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet phone number'**
+  String get accountWalletLabel;
+
+  /// No description provided for @accountHolderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on the account'**
+  String get accountHolderLabel;
+
+  /// No description provided for @accountHolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As the wallet or bank shows it'**
+  String get accountHolderHint;
+
+  /// No description provided for @accountMakeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Send my pots here'**
+  String get accountMakeDefault;
+
+  /// No description provided for @accountSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get accountSave;
+
+  /// No description provided for @guideProfileIdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You and your ID check'**
+  String get guideProfileIdTitle;
+
+  /// No description provided for @guideProfileIdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The label under your name shows your ID check. Tap it to send your ID.'**
+  String get guideProfileIdBody;
+
+  /// No description provided for @guideProfileMoneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get guideProfileMoneyTitle;
+
+  /// No description provided for @guideProfileMoneyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details, where your pots are sent, your payments, messages and security.'**
+  String get guideProfileMoneyBody;
+
+  /// No description provided for @guideProfileHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and tips'**
+  String get guideProfileHelpTitle;
+
+  /// No description provided for @guideProfileHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem, turn these tips on or off, and change the language.'**
+  String get guideProfileHelpBody;
+
+  /// No description provided for @addYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name'**
+  String get addYourName;
+
+  /// No description provided for @verifyFullCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the full ID check to join any Ekub'**
+  String get verifyFullCta;
+
+  /// No description provided for @verifyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your ID to join and create Ekubs'**
+  String get verifyCta;
+
+  /// No description provided for @groupAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get groupAccount;
+
+  /// No description provided for @kycTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ID check'**
+  String get kycTitle;
+
+  /// No description provided for @groupOrganise.
+  ///
+  /// In en, this message translates to:
+  /// **'Organise'**
+  String get groupOrganise;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get planTitle;
+
+  /// No description provided for @organizeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your ID to organise Ekubs'**
+  String get organizeLocked;
+
+  /// No description provided for @groupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get groupHelp;
+
+  /// No description provided for @tipsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tips'**
+  String get tipsOn;
+
+  /// No description provided for @tipsOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A short tour the first time you open each screen'**
+  String get tipsOnBody;
+
+  /// No description provided for @tipsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all tips again'**
+  String get tipsReset;
+
+  /// No description provided for @tipsResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips will show again on each screen.'**
+  String get tipsResetDone;
+
+  /// No description provided for @signOutEverywhereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out on every phone and browser, including this one.'**
+  String get signOutEverywhereHint;
+
+  /// No description provided for @guideSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are signed in'**
+  String get guideSecurityTitle;
+
+  /// No description provided for @guideSecurityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every phone or browser signed in to your account. End any you do not recognise.'**
+  String get guideSecurityBody;
+
+  /// No description provided for @guideSecurityDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted devices'**
+  String get guideSecurityDevicesTitle;
+
+  /// No description provided for @guideSecurityDevicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones that do not need an SMS code to sign in. Forget one you no longer use.'**
+  String get guideSecurityDevicesBody;
+
+  /// No description provided for @guidePlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get guidePlanTitle;
+
+  /// No description provided for @guidePlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How many Ekubs you can run at once, and how many members each can have.'**
+  String get guidePlanBody;
+
+  /// No description provided for @guidePlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need more?'**
+  String get guidePlansTitle;
+
+  /// No description provided for @guidePlansBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a bigger plan and pay with your wallet.'**
+  String get guidePlansBody;
+
+  /// No description provided for @planYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get planYours;
+
+  /// No description provided for @planAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {groups} Ekubs at once, {members} members each'**
+  String planAllows(String groups, String members);
+
+  /// No description provided for @planEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String planEnds(String date);
+
+  /// No description provided for @planRenews.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews {date}'**
+  String planRenews(String date);
+
+  /// No description provided for @planCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel plan'**
+  String get planCancel;
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get plansTitle;
+
+  /// No description provided for @plansNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans available right now.'**
+  String get plansNone;
+
+  /// No description provided for @invoicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get invoicesTitle;
+
+  /// No description provided for @invoicePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String invoicePaid(String date);
+
+  /// No description provided for @invoiceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String invoiceDue(String date);
+
+  /// No description provided for @planCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan stays until the end of the period you paid for.'**
+  String get planCancelHint;
+
+  /// No description provided for @perMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'a month'**
+  String get perMonth;
+
+  /// No description provided for @perQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'every 3 months'**
+  String get perQuarter;
+
+  /// No description provided for @perYear.
+  ///
+  /// In en, this message translates to:
+  /// **'a year'**
+  String get perYear;
+
+  /// No description provided for @planCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get planCurrent;
+
+  /// No description provided for @planChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {name}'**
+  String planChoose(String name);
+
+  /// No description provided for @paymentStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment started'**
+  String get paymentStartedTitle;
+
+  /// No description provided for @guideKycLevelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level'**
+  String get guideKycLevelTitle;
+
+  /// No description provided for @guideKycLevelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The basic check lets you join and run private Ekubs; the full check opens every kind of Ekub.'**
+  String get guideKycLevelBody;
+
+  /// No description provided for @guideKycPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a photo of your ID'**
+  String get guideKycPhotoTitle;
+
+  /// No description provided for @guideKycPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it in good light, flat, with all four corners showing. For the full check, add a photo of your face.'**
+  String get guideKycPhotoBody;
+
+  /// No description provided for @guideKycWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Then we check'**
+  String get guideKycWaitTitle;
+
+  /// No description provided for @guideKycWaitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually within a day. We send you a message when it is done.'**
+  String get guideKycWaitBody;
+
+  /// No description provided for @kycYourLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level'**
+  String get kycYourLevel;
+
+  /// No description provided for @kycFullAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join and run every kind of Ekub.'**
+  String get kycFullAllows;
+
+  /// No description provided for @kycBasicAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join and run private Ekubs. The full check also opens public ones.'**
+  String get kycBasicAllows;
+
+  /// No description provided for @kycPhoneAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your phone is checked. Send your ID to join an Ekub.'**
+  String get kycPhoneAllows;
+
+  /// No description provided for @kycWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your ID'**
+  String get kycWaitingTitle;
+
+  /// No description provided for @kycWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually within a day. We send you a message when it is done.'**
+  String get kycWaitingBody;
+
+  /// No description provided for @kycRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not accept your ID'**
+  String get kycRejectedTitle;
+
+  /// No description provided for @kycInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We need a little more'**
+  String get kycInfoTitle;
+
+  /// No description provided for @kycRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the note below and send it again.'**
+  String get kycRejectedBody;
+
+  /// No description provided for @kycHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier checks'**
+  String get kycHistory;
+
+  /// No description provided for @kycSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. We will let you know.'**
+  String get kycSent;
+
+  /// No description provided for @kycSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your ID'**
+  String get kycSendTitle;
+
+  /// No description provided for @kycWhichDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Which document?'**
+  String get kycWhichDoc;
+
+  /// No description provided for @kycDocNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Document number'**
+  String get kycDocNumber;
+
+  /// No description provided for @kycIdPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your ID'**
+  String get kycIdPhoto;
+
+  /// No description provided for @kycIdPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat, in good light, all four corners showing.'**
+  String get kycIdPhotoHint;
+
+  /// No description provided for @kycSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your face'**
+  String get kycSelfie;
+
+  /// No description provided for @kycSelfieHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the camera, no hat or sunglasses.'**
+  String get kycSelfieHint;
+
+  /// No description provided for @kycSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for checking'**
+  String get kycSubmit;
+
+  /// No description provided for @kycMissingBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of your ID and of your face.'**
+  String get kycMissingBoth;
+
+  /// No description provided for @kycMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of your ID.'**
+  String get kycMissing;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera or photos could not be opened. Check the app\'s permissions.'**
+  String get photoUnavailable;
+
+  /// No description provided for @uploadPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get uploadPreparing;
+
+  /// No description provided for @uploadSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get uploadSending;
+
+  /// No description provided for @uploadChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file…'**
+  String get uploadChecking;
+
+  /// No description provided for @uploadReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get uploadReady;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get photoTake;
+
+  /// No description provided for @photoRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take again'**
+  String get photoRetake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'From gallery'**
+  String get photoChoose;
+
+  /// No description provided for @guideStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} of {total}'**
+  String guideStep(String number, String total);
+
+  /// No description provided for @guideClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get guideClose;
+
+  /// No description provided for @guideSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get guideSkip;
+
+  /// No description provided for @guideBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get guideBack;
+
+  /// No description provided for @guideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get guideDone;
+
+  /// No description provided for @guideNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get guideNext;
+
+  /// No description provided for @guideTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show tips again'**
+  String get guideTurnOff;
+
+  /// No description provided for @guideHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How this screen works'**
+  String get guideHelp;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened.'**
+  String get linkFailed;
+
+  /// No description provided for @uploadType.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a photo (JPG or PNG) or a PDF.'**
+  String get uploadType;
+
+  /// No description provided for @uploadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too big. The limit is 10 MB.'**
+  String get uploadSize;
+
+  /// No description provided for @uploadTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending failed. Check your connection and try again.'**
+  String get uploadTransfer;
+
+  /// No description provided for @uploadSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'The check is taking long. Try again in a minute.'**
+  String get uploadSlow;
+
+  /// No description provided for @uploadRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be accepted. Try another one.'**
+  String get uploadRejected;
+
+  /// No description provided for @levelPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone checked'**
+  String get levelPhone;
+
+  /// No description provided for @docFayda.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda national ID'**
+  String get docFayda;
+
+  /// No description provided for @docKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele ID'**
+  String get docKebele;
+
+  /// No description provided for @docPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get docPassport;
+
+  /// No description provided for @docDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence'**
+  String get docDriving;
+
+  /// No description provided for @docSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'Face photo'**
+  String get docSelfie;
+
+  /// No description provided for @freqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get freqDaily;
+
+  /// No description provided for @freqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get freqWeekly;
+
+  /// No description provided for @freqBiweekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get freqBiweekly;
+
+  /// No description provided for @freqMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get freqMonthly;
+
+  /// No description provided for @roleOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organiser'**
+  String get roleOrganizer;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Helper'**
+  String get roleAdmin;
+
+  /// No description provided for @roleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get roleMember;
+
+  /// No description provided for @topicNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'My payment is not showing'**
+  String get topicNotRecorded;
+
+  /// No description provided for @topicAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong amount'**
+  String get topicAmount;
+
+  /// No description provided for @topicPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not get my pot'**
+  String get topicPayout;
+
+  /// No description provided for @topicUnauthorised.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment I did not make'**
+  String get topicUnauthorised;
+
+  /// No description provided for @topicOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'A problem with the organiser'**
+  String get topicOrganizer;
+
+  /// No description provided for @topicMemberDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'A member is not paying'**
+  String get topicMemberDefault;
+
+  /// No description provided for @topicRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'I want money back'**
+  String get topicRefund;
+
+  /// No description provided for @topicAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot get into my account'**
+  String get topicAccess;
+
+  /// No description provided for @topicOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get topicOther;
+
+  /// No description provided for @methodOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another way'**
+  String get methodOther;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

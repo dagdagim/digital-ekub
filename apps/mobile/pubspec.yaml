@@ -20,9 +20,11 @@ dependencies:
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   go_router: ^18.2.1
+  image_picker: ^1.2.4
   intl: ^0.20.3
   material_ui: ^1.1.0
   path_provider: ^2.1.7
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -33,6 +35,9 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  # Wallet and bank logos, each the provider's own mark (shown so people find theirs at a glance).
+  assets:
+    - assets/providers/
   # Archivo (SIL Open Font License, assets/fonts/OFL.txt): static cuts of the web's variable font.
   fonts:
     - family: Archivo

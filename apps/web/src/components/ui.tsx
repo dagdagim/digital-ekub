@@ -42,15 +42,17 @@ export function Card({
   actions,
   description,
   className,
+  id,
 }: {
   title?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
   description?: ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
-    <Panel title={title} actions={actions} description={description} className={className}>
+    <Panel title={title} actions={actions} description={description} className={className} id={id}>
       {children}
     </Panel>
   );

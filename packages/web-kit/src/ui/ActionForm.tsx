@@ -18,7 +18,7 @@ import {
   type FormValues,
 } from './forms';
 import { Icon } from './Icon';
-import { useCodeStyle } from './kit';
+import { useCodeStyle, useWords } from './kit';
 import { actionLabel, fillPath, type Operation } from './operations';
 import { Value } from './Value';
 
@@ -47,6 +47,8 @@ interface Props {
   copy?: FormCopy;
   /** Parts of the body the page already knows; sent with the form and never asked. */
   given?: Record<string, unknown>;
+  /** Runs on the first press: for harmless actions that ask nothing. */
+  instant?: boolean;
   /** Shows the API's response in the page's own way instead of as raw fields. */
   renderResult?: (result: unknown) => ReactNode;
 }
@@ -100,9 +102,11 @@ export function ActionForm({
   showResult = true,
   copy,
   given,
+  instant,
   renderResult,
 }: Props) {
   const words = useCodeStyle() === 'words';
+  const { code } = useWords();
   const qc = useQueryClient();
   const formId = useId();
   const fields = useMemo(
@@ -155,8 +159,8 @@ export function ActionForm({
     });
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setError(null);
     setResult(undefined);
     const errs: Errors = {};
@@ -213,7 +217,10 @@ export function ActionForm({
     return (
       <button
         className={`action-trigger ${danger ? 'danger' : primary ? 'primary' : ''}`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          if (instant) void submit();
+        }}
         title={op.stepUp ? 'Asks you to confirm it is you' : undefined}
       >
         {label}
@@ -238,15 +245,6 @@ export function ActionForm({
             <Icon name="lock" /> Asks you to confirm it is you
           </span>
         )}
-        {/* Technical detail only staff need: hidden where codes are shown as words (customers). */}
-        {!words && op.idempotent && op.permissions.length > 0 && (
-          <span className="badge code">idempotent</span>
-        )}
-        {(words ? [] : op.permissions).map((p) => (
-          <span key={p} className="badge code">
-            {p}
-          </span>
-        ))}
       </div>
       <div className="form-fields">
         {missing.map((p) => {
@@ -290,9 +288,7 @@ export function ActionForm({
       </div>
       {error && (
         <div className="error" role="alert">
-          <strong>
-            {error.details?.code ? humanizeCode(error.details.code) : 'Could not complete this'}
-          </strong>
+          <strong>{error.details?.code ? code(error.details.code) : 'Could not complete this'}</strong>
           {': '}
           {error.message}
           {unplaced.length > 0 && (
@@ -359,7 +355,7 @@ function FieldList({
   /** Changing a record: every field has its current value, so "optional" would say nothing. */
   editing: boolean;
 }) {
-  const words = useCodeStyle() === 'words';
+  const { code } = useWords();
   return (
     <>
       {fields.map((f) => {
@@ -438,7 +434,7 @@ function FieldList({
                 <option value="">{f.required ? 'Choose…' : '—'}</option>
                 {f.options?.map((o) => (
                   <option key={o} value={o}>
-                    {f.optionLabels?.[o] ?? (words ? humanizeCode(o) : o)}
+                    {f.optionLabels?.[o] ?? code(o)}
                   </option>
                 ))}
               </select>

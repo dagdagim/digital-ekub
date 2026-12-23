@@ -37,7 +37,7 @@ export default function OrganizerEkub() {
       />
       <div className="split">
         <div>
-          <Card title="Who still owes">
+          <Card id="owes" title="Who still owes">
             <Async
               q={outstanding}
               empty={(d) => rowsOf<Owed>(d).length === 0}
@@ -69,7 +69,7 @@ export default function OrganizerEkub() {
               )}
             </Async>
           </Card>
-          <Card title="What happened">
+          <Card id="activity" title="What happened">
             <Async
               q={activity}
               empty={(d) => rowsOf<Event>(d).length === 0}
@@ -88,7 +88,7 @@ export default function OrganizerEkub() {
             </Async>
           </Card>
         </div>
-        <Card title="Reports">
+        <Card id="reports" title="Reports">
           <Reports id={id} />
         </Card>
       </div>

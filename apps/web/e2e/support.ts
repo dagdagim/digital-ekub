@@ -125,6 +125,8 @@ export function rules() {
 export const cspViolations: string[] = [];
 
 export function watchCsp(page: Page): Page {
+  // The screen guides would cover what the test clicks; they have a test of their own.
+  void page.addInitScript(() => localStorage.setItem('ekub-guide', JSON.stringify({ off: true })));
   page.on('console', (m) => {
     if (/Content Security Policy|Refused to (execute|load|connect|apply)/i.test(m.text())) {
       cspViolations.push(`${page.url()}: ${m.text().slice(0, 200)}`);

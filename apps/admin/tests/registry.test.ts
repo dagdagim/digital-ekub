@@ -4,6 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { readContract, render } from '@digital-ekub/web-kit/gen-operations';
 import { actionLabel, detailOperations, fillPath, OPERATIONS, operation } from '@/lib/operations';
 import { ID_LINKS, SECTIONS, section } from '@/lib/sections';
+import { withNested } from '@/components/common';
+import { GUIDES } from '@/lib/guides';
+import { QUEUES } from '@/lib/queues';
+import { layoutRecord } from '@/lib/record';
+import { ACTIONS, since } from '@/lib/words';
+import { birthDate } from '@/components/IdCheck';
+import { guideFor } from '@digital-ekub/web-kit/guide';
 
 describe('operation registry', () => {
   it('is up to date with the API contract', () => {
@@ -65,10 +72,23 @@ describe('sections', () => {
       const props = Object.keys(schema?.properties ?? {});
       if (props.length === 0) continue; // untyped rows: nothing to check against
       expect(
-        s.columns.filter((c) => !props.includes(c)),
+        s.columns.filter((c) => !props.includes(c) && !s.nested?.[c]),
         s.key,
       ).toEqual([]);
+      for (const path of Object.values(s.nested ?? {})) {
+        let at = schema;
+        for (const key of path.split('.')) at = deref(at?.properties?.[key]);
+        expect(at, `${s.key}: ${path}`).toBeDefined();
+      }
     }
+  });
+
+  it('show who sent each identity check, so a reviewer can find one', () => {
+    const kyc = section('kyc')!;
+    const row = withNested(kyc, { id: '1', applicant: { phoneMasked: '+2519****0020' } });
+    expect(row.phoneMasked).toBe('+2519****0020');
+    expect(withNested(kyc, { id: '2', applicant: null }).phoneMasked).toBeUndefined();
+    expect(kyc.columns?.[0]).toBe('phoneMasked');
   });
 
   it('reference only operations that exist', () => {
@@ -114,6 +134,99 @@ describe('sections', () => {
     ];
     const missing = Object.keys(OPERATIONS).filter((k) => !reached.has(k) && !own.includes(k));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('plain words', () => {
+  /** A filter the API would ignore or refuse must not be offered as a button. */
+  const accepts = (op: string, query: Record<string, string>) =>
+    Object.entries(query).filter(([name, value]) => {
+      const param = operation(op).query.find((q) => q.name === name);
+      return !param || (param.schema.enum && !param.schema.enum.includes(value));
+    });
+
+  it('offer only filters the API knows', () => {
+    for (const s of SECTIONS) {
+      for (const q of s.quick ?? []) expect(accepts(s.read!, q.query), `${s.key}: ${q.label}`).toEqual([]);
+      if (s.search) expect(accepts(s.read!, { [s.search.param]: 'x' }), s.key).toEqual([]);
+    }
+    for (const q of QUEUES) {
+      expect(accepts(q.op, q.query), q.many).toEqual([]);
+      expect(section(q.section)?.read, q.many).toBe(q.op);
+    }
+  });
+
+  it('name and explain every staff action, with fields that exist', () => {
+    const actions = Object.keys(OPERATIONS).filter((k) => !k.startsWith('GET') && !k.includes('/auth/'));
+    expect(actions.filter((k) => !ACTIONS[k])).toEqual([]);
+    for (const [key, copy] of Object.entries(ACTIONS)) {
+      const props = operation(key).body?.properties ?? {};
+      for (const [field, c] of Object.entries(copy.fields ?? {})) {
+        expect(props[field], `${key}: ${field}`).toBeDefined();
+        const known = props[field]?.enum;
+        if (known && c.options)
+          expect(c.options.map(([v]) => v).filter((v) => !known.includes(v))).toEqual([]);
+        if (known && c.options) expect(c.options).toHaveLength(known.length);
+      }
+      if (copy.instant) expect(operation(key).body, `${key} asks nothing`).toBeNull();
+    }
+  });
+
+  it('give every page a guide', () => {
+    for (const s of SECTIONS) {
+      expect(guideFor(GUIDES, `/${s.key}`)?.id, s.key).toBe(s.key);
+      if (s.detail) expect(guideFor(GUIDES, `/${s.key}/some-id`)?.id).toBe(`${s.key}-one`);
+    }
+    for (const path of ['/', '/login']) expect(guideFor(GUIDES, path)).not.toBeNull();
+  });
+
+  it('tell how long something has waited', () => {
+    const now = Date.parse('2026-12-21T12:00:00Z');
+    expect(since('2026-12-21T11:59:40Z', now)).toBe('just now');
+    expect(since('2026-12-21T11:59:00Z', now)).toBe('1 minute');
+    expect(since('2026-12-21T07:00:00Z', now)).toBe('5 hours');
+    expect(since('2026-12-18T11:00:00Z', now)).toBe('3 days');
+  });
+
+  it('write a birth date with the age on that day', () => {
+    expect(birthDate('1990-12-22', new Date('2026-12-21T12:00:00Z'))).toBe('22 December 1990 (35 years old)');
+    expect(birthDate('1990-12-21', new Date('2026-12-21T12:00:00Z'))).toBe('21 December 1990 (36 years old)');
+  });
+});
+
+describe('a record', () => {
+  const id = '01a28fbc-2d3c-7162-8e54-bbedacf87343';
+
+  it('offers an action only when it works', () => {
+    const kyc = section('kyc')!;
+    expect(kyc.when!.claim!({ status: 'SUBMITTED' })).toBe(true);
+    expect(kyc.when!.approve!({ status: 'SUBMITTED' })).toBe(false);
+    expect(kyc.when!.approve!({ status: 'IN_REVIEW' })).toBe(true);
+    const groups = section('groups')!;
+    expect(groups.when!['revoke-verification']!({ status: 'ACTIVE', verificationStatus: 'VERIFIED' })).toBe(
+      true,
+    );
+    expect(groups.when!['revoke-verification']!({ status: 'ACTIVE', verificationStatus: 'UNVERIFIED' })).toBe(
+      false,
+    );
+  });
+
+  it('shows facts first, links other records, and keeps every field somewhere', () => {
+    const record = {
+      id,
+      status: 'FAILED',
+      amount: { amount: '100.00', currency: 'ETB' },
+      roundNumber: 2,
+      groupId: id,
+      decisionNote: null,
+      attempts: [{ attemptNumber: 1 }],
+      approvals: [],
+    };
+    const out = layoutRecord(section('payouts')!, record);
+    expect(out.facts).toEqual({ roundNumber: 2 });
+    expect(out.links).toEqual([{ field: 'groupId', href: `/groups/${id}` }]);
+    expect(out.parts.map(([name]) => name)).toEqual(['attempts']);
+    expect(Object.keys(out.technical)).toEqual(['id', 'decisionNote', 'approvals']);
   });
 });
 

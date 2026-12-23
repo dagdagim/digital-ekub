@@ -987,6 +987,7 @@ button.menu-out:hover:not(:disabled) {
   max-width: 250px;
 }
 .auth-main {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1902,5 +1903,127 @@ input.switch:focus-visible {
   .list-row .list-end {
     flex-wrap: wrap;
     justify-content: flex-end;
+  }
+}
+
+/* ---------------------------------------------------------------- wallets and banks */
+.provider-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #51545d;
+}
+.provider-logo.lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.provider-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.account-form {
+  padding: var(--s-6);
+}
+.account-form h2 {
+  margin: 0 0 var(--s-5);
+  font-size: 1.25rem;
+}
+.provider-pick {
+  margin: 0 0 var(--s-5);
+  padding: 0;
+  border: 0;
+}
+.provider-pick legend {
+  margin-bottom: var(--s-2);
+  padding: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: var(--s-2);
+}
+.provider-grid label {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+.provider-grid input {
+  position: absolute;
+  opacity: 0;
+}
+.provider-grid label > span:last-child {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  height: 100%;
+  padding: var(--s-4) var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.provider-grid label:hover > span:last-child {
+  border-color: var(--ink-3);
+}
+.provider-grid input:checked + span {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.provider-grid input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.provider-grid .picked {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+}
+.provider-grid input:checked + span .picked {
+  display: block;
+}
+
+/* The guide button: beside the bell when signed in, in the corner of the sign-in pages. */
+.auth-main > .guide-button {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+}
+.guide-button {
+  min-height: 44px;
+  background: none;
+  border-color: transparent;
+}
+.guide-button:hover {
+  background: var(--sunken);
+}
+@media (max-width: 960px) {
+  .bar .guide-button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.125rem;
+  }
+  .bar .guide-button span {
+    display: none;
   }
 }

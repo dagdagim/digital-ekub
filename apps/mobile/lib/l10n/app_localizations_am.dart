@@ -208,9 +208,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get payoutPerRound => 'በየዙሩ የሚከፈለው';
 
   @override
-  String get myPosition => 'የእኔ ተራ';
-
-  @override
   String get rounds => 'ዙሮች';
 
   @override
@@ -253,18 +250,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get actionCancel => 'ዕቁቡን ሰርዝ';
 
   @override
-  String get moreOnWeb => 'ደንቦች፣ ተራዎች እና ሌሎች ቅንብሮች በድር መተግበሪያው ይስተናገዳሉ።';
-
-  @override
   String get confirmMembershipHint => 'በማረጋገጥዎ በተገለጹት የዚህ ዕቁብ ደንቦች ይስማማሉ።';
 
   @override
   String get exitHint => 'መውጣት የሚቻለው ዕቁቡ ከመጀመሩ በፊት ብቻ ነው።';
-
-  @override
-  String invitationCreated(String code) {
-    return 'ይህንን ግብዣ ያጋሩ፦ $code';
-  }
 
   @override
   String get announcementTitle => 'ርዕስ';
@@ -358,9 +347,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get reportPayoutMissing => 'አልደረሰኝም';
 
   @override
-  String get receivedAmount => 'የደረሰው መጠን';
-
-  @override
   String get inboxTitle => 'መልእክቶች';
 
   @override
@@ -380,9 +366,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get agreementTitle => 'ስምምነቱ';
-
-  @override
-  String get capacityLeft => 'የቀሩ ቦታዎች';
 
   @override
   String get profileTitle => 'መገለጫ';
@@ -415,9 +398,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get outstanding => 'ያልተከፈሉ ክፍያዎች';
-
-  @override
-  String get reportsOnWeb => 'ሪፖርቶችና ዝርዝር የአዘጋጅ መሳሪያዎች በድር መተግበሪያው ውስጥ ይገኛሉ።';
 
   @override
   String get stepUpTitle => 'እርስዎ መሆንዎን ያረጋግጡ';
@@ -584,4 +564,1820 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get onboardPotBody => 'በየዙሩ አንድ አባል፣ ቡድኑ በተስማማበት ቅደም ተከተል። ዕጣ የለም፤ ድንገተኛ ነገርም የለም።';
+
+  @override
+  String get guideLoginTitle => 'በስልክዎ ይግቡ';
+
+  @override
+  String get guideLoginBody => 'የተመዘገቡበትን ስልክ ቁጥርና ባለ 6 አሃዝ ፒንዎን ያስገቡ።';
+
+  @override
+  String get guideLoginNewPhoneTitle => 'አዲስ ስልክ ኮድ ይደርሰዋል';
+
+  @override
+  String get guideLoginNewPhoneBody => 'በአንድ ስልክ ለመጀመሪያ ጊዜ ሲገቡ እርስዎ መሆንዎን ለማረጋገጥ ኮድ በኤስኤምኤስ እንልካለን።';
+
+  @override
+  String get guideLoginForgotTitle => 'ፒንዎን ረሱት?';
+
+  @override
+  String get guideLoginForgotBody => 'ከቁልፉ በታች ያለውን ማስፈንጠሪያ ይጫኑ። ኮድ በኤስኤምኤስ እንልካለን፤ አዲስ ፒን ይመርጣሉ።';
+
+  @override
+  String get guideRegisterTitle => 'በስልክ ቁጥርዎ ይጀምሩ';
+
+  @override
+  String get guideRegisterBody => 'ቁጥሩ የእርስዎ መሆኑን ለማረጋገጥ ኮድ በኤስኤምኤስ እንልካለን። ሦስት አጭር ደረጃዎች ብቻ ናቸው።';
+
+  @override
+  String get guideRegisterPinTitle => 'ከዚያ ፒን ይምረጡ';
+
+  @override
+  String get guideRegisterPinBody => 'እርስዎ ብቻ የሚያውቁት ስድስት አሃዝ። ለመግባትና ክፍያዎችን ለማረጋገጥ ይጠቀሙበታል።';
+
+  @override
+  String get guideResetTitle => 'አዲስ ፒን ይምረጡ';
+
+  @override
+  String get guideResetBody => 'ስልክ ቁጥርዎን ያስገቡ። ከኤስኤምኤስ ኮዱ በኋላ አዲስ ፒን ይመርጣሉ፤ ዕቁቦችዎና ገንዘብዎ እንዳሉ ይቆያሉ።';
+
+  @override
+  String get guidePayTitle => 'የሚከፍሉት';
+
+  @override
+  String get guidePayBody => 'የዚህ ዙር መጠንና የሚከፈልበት ቀን። የመዘግየት ቅጣት የሚጨመረው ተጨማሪው ጊዜ ካለቀ በኋላ ብቻ ነው።';
+
+  @override
+  String get guidePayHowTitle => 'በመረጡት መንገድ ይክፈሉ';
+
+  @override
+  String get guidePayHowBody => 'የኪስ ቦርሳዎን በአርማው ይምረጡና ስልክ ቁጥሩን ያስገቡ። ከዚያ ክፍያውን በዚያ መተግበሪያ ያጽድቁ።';
+
+  @override
+  String get guidePayReceiptTitle => 'ደረሰኝዎ';
+
+  @override
+  String get guidePayReceiptBody => 'ክፍያው ሲረጋገጥ ደረሰኝ እዚህ ይታያል። ዳግም መሞከር አስተማማኝ ነው፤ ምንም ሁለት ጊዜ አይከፈልም።';
+
+  @override
+  String get reportProblem => 'ችግር ያሳውቁ';
+
+  @override
+  String get payWithWhich => 'በምን ይከፍላሉ';
+
+  @override
+  String feeNote(String fee) {
+    return 'የ$fee የአገልግሎት ክፍያ ይጨመራል።';
+  }
+
+  @override
+  String get openPaymentPage => 'የክፍያ ገጹን ይክፈቱ';
+
+  @override
+  String get guidePaymentsTitle => 'ሁሉም ክፍያዎችዎ';
+
+  @override
+  String get guidePaymentsBody => 'ማየት የሚፈልጉትን ይምረጡ፦ አሁን የሚከፈል፣ የዘገየ፣ በሂደት ላይ ያለ ወይም የተከፈለ።';
+
+  @override
+  String get guidePaymentsRowTitle => 'ለመክፈል አንዱን ይክፈቱ';
+
+  @override
+  String get guidePaymentsRowBody => 'እያንዳንዱ ረድፍ የአንድ ዕቁብ አንድ ዙር ነው። ለመክፈል ወይም ደረሰኙን ለማየት ይጫኑት።';
+
+  @override
+  String get processing => 'በሂደት ላይ';
+
+  @override
+  String get paidWord => 'ተከፍሏል';
+
+  @override
+  String get all => 'ሁሉም';
+
+  @override
+  String get paymentsNone => 'እዚህ ምንም የለም።';
+
+  @override
+  String get guideDiscoverTitle => 'ዕቁብ ይፈልጉ';
+
+  @override
+  String get guideDiscoverBody => 'በስም ይፈልጉ ወይም በምን ያህል ጊዜ መክፈል እንደሚፈልጉ ይምረጡ። የተረጋገጡ አደራጆች ሰማያዊ ምልክት አላቸው።';
+
+  @override
+  String get guideDiscoverCardTitle => 'በአንድ እይታ ያወዳድሩ';
+
+  @override
+  String get guideDiscoverCardBody => 'የሚከፍሉት፣ ገንዘቡ በቢጫ፣ የቀሩ ቦታዎችና የሚጀምርበት ቀን። ሙሉ ደንቡን ለማየት አንዱን ይጫኑ።';
+
+  @override
+  String get discoverTitle => 'ዕቁብ ይፈልጉ';
+
+  @override
+  String get discoverSearch => 'በስም ይፈልጉ';
+
+  @override
+  String get discoverVerified => 'የተረጋገጠ አደራጅ';
+
+  @override
+  String get myRequests => 'ጥያቄዎችዎ';
+
+  @override
+  String get requestWaiting => 'አደራጁን በመጠበቅ ላይ';
+
+  @override
+  String requestWaitlist(String number) {
+    return 'በተጠባባቂ ዝርዝር ላይ፣ ቁጥር $number';
+  }
+
+  @override
+  String get requestWithdrawn => 'ጥያቄው ተነስቷል።';
+
+  @override
+  String get requestWithdraw => 'አንሳ';
+
+  @override
+  String get discoverOpen => 'ለመቀላቀል ክፍት';
+
+  @override
+  String get discoverNone => 'የሚመሳሰል ዕቁብ የለም';
+
+  @override
+  String get discoverNoneBody => 'ሌላ ስም ይሞክሩ ወይም ማጣሪያ ያስወግዱ።';
+
+  @override
+  String get youPay => 'የሚከፍሉት';
+
+  @override
+  String get potLabel => 'የዕቁብ ገንዘብ';
+
+  @override
+  String placesLeft(String left, String total) {
+    return 'ከ$total ቦታዎች $left ቀርተዋል';
+  }
+
+  @override
+  String startsOn(String date) {
+    return '$date ይጀምራል';
+  }
+
+  @override
+  String get guideJoinPotTitle => 'የሚያገኙት';
+
+  @override
+  String get guideJoinPotBody => 'በተራዎ የሚወስዱት ገንዘብና በየዙሩ የሚከፍሉት።';
+
+  @override
+  String get guideJoinRulesTitle => 'ደንቦቹ';
+
+  @override
+  String get guideJoinRulesBody => 'ደንቦቹንና ስምምነቱን ያንብቡ። ለመቀላቀል መጠየቅ እነሱን መቀበል ማለት ነው።';
+
+  @override
+  String get guideJoinCheckTitle => 'መቀላቀል ይችላሉ?';
+
+  @override
+  String get guideJoinCheckBody => 'እያንዳንዱን መስፈርት እናረጋግጥልዎታለን። ሁሉም ምልክት ካላቸው መጠየቅ ይችላሉ፤ አደራጁ ይመልሳል።';
+
+  @override
+  String get canIJoin => 'መቀላቀል ይችላሉ?';
+
+  @override
+  String get askToJoin => 'ለመቀላቀል ይጠይቁ';
+
+  @override
+  String get verifyId => 'መታወቂያዬን አረጋግጥ';
+
+  @override
+  String get applyHint => 'አደራጁ ስምዎን፣ የመታወቂያ ደረጃዎንና ስንት ዕቁብ እንደጨረሱ ያያል።';
+
+  @override
+  String get applyMessage => 'ለአደራጁ ማስታወሻ';
+
+  @override
+  String get optional => 'አማራጭ';
+
+  @override
+  String get applySent => 'ጥያቄው ተልኳል። አደራጁ ይመልሳል።';
+
+  @override
+  String get orderJoin => 'አባላት በተቀላቀሉበት ቅደም ተከተል';
+
+  @override
+  String get orderMine => 'አደራጁ ቅደም ተከተሉን ይወስናል';
+
+  @override
+  String get orderAgreed => 'በአባላቱ ስምምነት';
+
+  @override
+  String get collectTurn => 'በቀጥታ ተራው ለደረሰው ይከፈላል';
+
+  @override
+  String get collectOrganizer => 'በአደራጁ ይሰበሰባል';
+
+  @override
+  String get shortWait => 'ሁሉም እስኪከፍል ድረስ ገንዘቡ ይጠብቃል';
+
+  @override
+  String get shortPart => 'አባላት ከተስማሙ የተሰበሰበው ይከፈላል';
+
+  @override
+  String get shortCover => 'ጉድለቱን አደራጁ ይሸፍናል';
+
+  @override
+  String get guideDisputesTitle => 'ችግሮች በፍትሐዊነት ይታያሉ';
+
+  @override
+  String get guideDisputesBody => 'ክፍያ፣ ገንዘብ ወይም ዕቁብ ላይ ችግር ከተፈጠረ እዚህ ያሳውቁ። ቡድናችን እያንዳንዱን ጉዳይ ይመረምራል።';
+
+  @override
+  String get guideDisputesNewTitle => 'ችግር ያሳውቁ';
+
+  @override
+  String get guideDisputesNewBody => 'የሆነውን ይግለጹና እንደ ኤስኤምኤስ ወይም ደረሰኝ ያለ ፎቶ ያያይዙ። እዚህ እንመልሳለን።';
+
+  @override
+  String get disputesTitle => 'ችግሮች';
+
+  @override
+  String get disputeNew => 'ችግር ያሳውቁ';
+
+  @override
+  String get disputesIntro => 'በክፍያ፣ በገንዘብ ወይም በዕቁብ ላይ ችግር አለ? ይንገሩን፤ እንመረምራለን።';
+
+  @override
+  String get disputesNone => 'ምንም ችግር አልተገለጸም';
+
+  @override
+  String get disputesNoneBody => 'ችግር ከተፈጠረ እዚህ ያሳውቁ።';
+
+  @override
+  String get disputeByYou => 'በእርስዎ የተገለጸ';
+
+  @override
+  String get disputeAboutYou => 'ስለ እርስዎ';
+
+  @override
+  String atLeastChars(int count) {
+    return 'ቢያንስ $count ፊደላት ይጻፉ።';
+  }
+
+  @override
+  String get disputeSent => 'ተልኳል። እዚህ እንመልሳለን።';
+
+  @override
+  String get disputeWhat => 'ስለ ምንድን ነው?';
+
+  @override
+  String get disputeWhichEkub => 'የትኛው ዕቁብ?';
+
+  @override
+  String get disputeNoEkub => 'ስለ አንድ ዕቁብ አይደለም';
+
+  @override
+  String get disputeTell => 'ምን ሆነ?';
+
+  @override
+  String get disputeTellHint => 'ቀኖች፣ መጠኖችና ስሞች በጣም ይረዱናል።';
+
+  @override
+  String get disputePhoto => 'ፎቶ';
+
+  @override
+  String get disputePhotoHint => 'እንደ የክፍያ ኤስኤምኤስ ወይም ደረሰኝ።';
+
+  @override
+  String get saving => 'በማስቀመጥ ላይ…';
+
+  @override
+  String get guideDisputeTalkTitle => 'ውይይቱ';
+
+  @override
+  String get guideDisputeTalkBody => 'የእርስዎ መልእክቶች በቀኝ፣ የእኛ በግራ ናቸው። ውሳኔያችን ከላይ በአረንጓዴ ይታያል።';
+
+  @override
+  String get guideDisputeActTitle => 'ይጨምሩበት';
+
+  @override
+  String get guideDisputeActBody => 'ጉዳዩ እስኪዘጋ ድረስ በማንኛውም ጊዜ መልእክት ይጻፉ ወይም ፋይል ያያይዙ።';
+
+  @override
+  String disputeAnswerBy(String date) {
+    return 'እስከ $date ለመመለስ እንሞክራለን';
+  }
+
+  @override
+  String get disputeDecision => 'ውሳኔያችን';
+
+  @override
+  String get you => 'እርስዎ';
+
+  @override
+  String get otherSide => 'ዲጂታል ዕቁብ';
+
+  @override
+  String get disputeFiles => 'ፋይሎች';
+
+  @override
+  String get fileYours => 'በእርስዎ የታከለ';
+
+  @override
+  String get fileTheirs => 'በሌሎች የታከለ';
+
+  @override
+  String get disputeWrite => 'ይጻፉ';
+
+  @override
+  String get disputeAddFile => 'ፋይል ያያይዙ';
+
+  @override
+  String get disputeWithdraw => 'አንሳ';
+
+  @override
+  String get message => 'መልእክት';
+
+  @override
+  String get sent => 'ተልኳል።';
+
+  @override
+  String get disputeWithdrawHint => 'ጉዳዩን እንዘጋለን፤ መመርመርም እናቆማለን። በኋላ ዳግም ማሳወቅ ይችላሉ።';
+
+  @override
+  String get fileWhat => 'ይህ ፋይል ምንድን ነው?';
+
+  @override
+  String get disputeAddToCase => 'ወደ ጉዳዩ ጨምር';
+
+  @override
+  String get confirmedPlace => 'ቦታዎ ተረጋግጧል።';
+
+  @override
+  String get activateHint => 'የመጀመሪያው ዙር ይጀምራል፤ አባላት መክፈል ይችላሉ። ደንቦቹ ያለ ድምጽ መቀየር አይችሉም።';
+
+  @override
+  String get activated => 'ዕቁቡ ተጀምሯል።';
+
+  @override
+  String get actionOpen => 'ለመቀላቀል ክፈት';
+
+  @override
+  String get openHint => 'የሚጋብዟቸው አባላት ከዚያ መቀላቀል ይችላሉ። እስኪጀመር ድረስ ደንቦቹን መቀየር ይችላሉ።';
+
+  @override
+  String get submitHint => 'ሌሎች እንዲያገኙትና ለመቀላቀል እንዲጠይቁ ይዘረዘራል።';
+
+  @override
+  String get submitted => 'ተጠናቋል። አባላት አሁን መቀላቀል ይችላሉ።';
+
+  @override
+  String get left => 'ከዕቁቡ ወጥተዋል።';
+
+  @override
+  String get cancelHint => 'ዕቁቡ ለሁሉም ያበቃል። አባላት ምክንያቱ ይነገራቸዋል።';
+
+  @override
+  String get reason => 'ምክንያት';
+
+  @override
+  String get cancelled => 'ዕቁቡ ተሰርዟል።';
+
+  @override
+  String get announceHint => 'እያንዳንዱ አባል በመልእክቶቹ ይደርሰዋል።';
+
+  @override
+  String get invitationReady => 'ግብዣው ዝግጁ ነው';
+
+  @override
+  String get invitationShare => 'ይህን ኮድ ወይም ማስፈንጠሪያ ለሚጋብዟቸው ሰዎች ይላኩ።';
+
+  @override
+  String get copied => 'ተቀድቷል።';
+
+  @override
+  String get copy => 'ቅዳ';
+
+  @override
+  String get inviteCode => 'የሚጋራ ኮድ';
+
+  @override
+  String get inviteCodeBody => 'ኮዱ ያለው ማንኛውም ሰው እስከመረጡት ቁጥር ድረስ መቀላቀል ይችላል።';
+
+  @override
+  String get invitePhone => 'አንድ ሰው በስልክ';
+
+  @override
+  String get invitePhoneBody => 'ይህ ቁጥር ያለው ሰው ብቻ ሊጠቀምበት ይችላል። ኤስኤምኤስ ይደርሰዋል።';
+
+  @override
+  String get inviteCreate => 'ግብዣ ፍጠር';
+
+  @override
+  String get actionPositions => 'የክፍያ ቅደም ተከተል ያስቀምጡ';
+
+  @override
+  String get positionsJoinHint => 'አባላት በተቀላቀሉበት ቅደም ተከተል ተራ ይሰጣቸዋል።';
+
+  @override
+  String get positionsJoin => 'የመቀላቀል ቅደም ተከተሉን ተጠቀም';
+
+  @override
+  String get positionsSet => 'የክፍያ ቅደም ተከተል ተቀምጧል።';
+
+  @override
+  String get choose => 'ይምረጡ';
+
+  @override
+  String get positionsTwice => 'እያንዳንዱ ተራ ለአንድ አባል ብቻ ሊሰጥ ይችላል።';
+
+  @override
+  String get positionsSave => 'ቅደም ተከተሉን አስቀምጥ';
+
+  @override
+  String get proposeNothing => 'ቢያንስ አንድ እሴት ይቀይሩ።';
+
+  @override
+  String get proposeSent => 'ሐሳቡ ተልኳል። አባላት አሁን ድምጽ መስጠት ይችላሉ።';
+
+  @override
+  String get actionProposeRule => 'የደንብ ለውጥ ያቅርቡ';
+
+  @override
+  String get proposeHint => 'ለውጡ የሚተገበረው በቂ አባላት ሲቀበሉት ብቻ ነው።';
+
+  @override
+  String get eachPays => 'እያንዳንዱ አባል የሚከፍለው';
+
+  @override
+  String get birr => 'ብር';
+
+  @override
+  String get extraTime => 'ተጨማሪ ጊዜ';
+
+  @override
+  String get hoursUnit => 'ሰዓት';
+
+  @override
+  String get potAfter => 'ገንዘቡ የሚከፈለው ከ';
+
+  @override
+  String get daysUnit => 'ቀናት';
+
+  @override
+  String get whoMustAgree => 'መስማማት ያለባቸው';
+
+  @override
+  String get consentAll => 'ሁሉም አባላት';
+
+  @override
+  String get consentMost => 'ከአባላት ሁለት ሦስተኛ';
+
+  @override
+  String get proposeSend => 'ለድምጽ ላክ';
+
+  @override
+  String roleChanged(String name, String role) {
+    return '$name አሁን $role ነው።';
+  }
+
+  @override
+  String removeMemberTitle(String name) {
+    return '$name ይወገድ?';
+  }
+
+  @override
+  String get removeMemberHint => 'ከዕቁቡ ይወጣሉ፤ በመልእክት ይነገራቸዋል።';
+
+  @override
+  String get removeMember => 'አስወግድ';
+
+  @override
+  String get memberRemoved => 'አባሉ ተወግዷል።';
+
+  @override
+  String requestAccepted(String name) {
+    return '$name አሁን መቀላቀል ይችላል።';
+  }
+
+  @override
+  String get declineRequest => 'ይህ ጥያቄ ውድቅ ይደረግ?';
+
+  @override
+  String get decline => 'ውድቅ አድርግ';
+
+  @override
+  String get requestDeclined => 'ጥያቄው ውድቅ ተደርጓል።';
+
+  @override
+  String get guideFormPotTitle => 'ሲደመር ይመልከቱ';
+
+  @override
+  String get guideFormPotBody => 'ሲመልሱ፣ ይህ በየዙሩ ያለውን ገንዘብና የመጀመሪያውና የመጨረሻው ዙር መቼ እንደሆኑ ያሳያል።';
+
+  @override
+  String get guideFormBasicsTitle => 'ዋና ጥያቄዎቹ';
+
+  @override
+  String get guideFormBasicsBody => 'ስም፣ እያንዳንዱ አባል የሚከፍለው፣ የአባላት ብዛትና በምን ያህል ጊዜ። ዋናው ይህ ነው።';
+
+  @override
+  String get guideFormMoreTitle => 'ተጨማሪ ማስተካከያዎች';
+
+  @override
+  String get guideFormMoreBody => 'የጊዜ ገደቦች፣ የመዘግየት ቅጣትና የክፍያ ቅደም ተከተል ለብዙ ዕቁቦች የሚስማሙ መልሶች አሏቸው። ለመቀየር ይህን ይክፈቱ።';
+
+  @override
+  String get guideFormAgreementTitle => 'ስምምነቱ';
+
+  @override
+  String get guideFormAgreementBody => 'ከመልሶችዎ ተጽፏል። እያንዳንዱ አባል ይህንኑ ጽሑፍ አንብቦ ይቀበላል። መቀየር ይችላሉ።';
+
+  @override
+  String get ekubEditTitle => 'ዕቁብ አስተካክል';
+
+  @override
+  String get ekubNewTitle => 'አዲስ ዕቁብ';
+
+  @override
+  String get errName => 'ቢያንስ 3 ፊደላት ያለው ስም ይስጡት።';
+
+  @override
+  String get errAmount => 'መጠኑን በብር ያስገቡ፤ ለምሳሌ 500።';
+
+  @override
+  String get errMembers => 'ከ2 እስከ 500 ያለ ቁጥር ያስገቡ።';
+
+  @override
+  String get errStartDate => 'ከነገ ጀምሮ ያለ ቀን ይምረጡ።';
+
+  @override
+  String get errTime => 'ሰዓት ይምረጡ።';
+
+  @override
+  String get errDailySameDay => 'ለዕለታዊ ዕቁብ ክፍያው በዚያው ቀን ነው።';
+
+  @override
+  String errDaysRange(String max) {
+    return 'ከ0 እስከ $max ቀናት።';
+  }
+
+  @override
+  String errRange(String min, String max) {
+    return 'ከ$min እስከ $max።';
+  }
+
+  @override
+  String get errPercent => 'ከ0 እስከ 100 ያለ መቶኛ።';
+
+  @override
+  String get errMinAge => 'ከ18 እስከ 100 ያለ ዕድሜ።';
+
+  @override
+  String get errAgreement => 'ሁሉም በአንድ ነገር እንዲስማሙ ቢያንስ 50 ፊደላት ይጻፉ።';
+
+  @override
+  String get errCheckFields => 'እባክዎ በቀይ የተመለከቱትን ይፈትሹ።';
+
+  @override
+  String get saved => 'ተቀምጧል።';
+
+  @override
+  String get ekubCreated => 'ዕቁብዎ ዝግጁ ነው። አሁን አባላትን ይጋብዙ።';
+
+  @override
+  String get errPlanLimit => 'ዕቅድዎ ይህን አይፈቅድም። በመገለጫዎ ትልቅ ዕቅድ ይምረጡ።';
+
+  @override
+  String get errOutOfRange => 'ይህ እሴት ከተፈቀደው ውጪ ነው።';
+
+  @override
+  String get errCheckThis => 'እባክዎ ይህን ይፈትሹ።';
+
+  @override
+  String get firstPaymentDue => 'የመጀመሪያ ክፍያ';
+
+  @override
+  String get lastRoundStarts => 'የመጨረሻው ዙር የሚጀምርበት';
+
+  @override
+  String get formBasics => 'መሠረታዊ';
+
+  @override
+  String get ekubName => 'ስም';
+
+  @override
+  String get ekubNameHint => 'ለምሳሌ «የመርካቶ ነጋዴዎች» ወይም «የቤተሰብ ዕቁብ»';
+
+  @override
+  String get ekubPurpose => 'ለምን እንደሆነ';
+
+  @override
+  String get whoCanFind => 'ማን መቀላቀል ይችላል';
+
+  @override
+  String get visPrivate => 'የምጋብዛቸው ብቻ';
+
+  @override
+  String get visPrivateBody => 'አባላት በግብዣ ኮድዎ ይቀላቀላሉ።';
+
+  @override
+  String get visPublic => 'ማንም መጠየቅ ይችላል';
+
+  @override
+  String get visPublicBody => 'በ«ዕቁብ ይፈልጉ» ይዘረዘራል። እያንዳንዱን ጥያቄ ይቀበላሉ። ሙሉ የመታወቂያ ማረጋገጫ ያስፈልጋል።';
+
+  @override
+  String get formMoney => 'ገንዘብና ጊዜ';
+
+  @override
+  String get memberCount => 'አባላት';
+
+  @override
+  String get memberCountHint => 'የዙሮቹም ብዛት ነው';
+
+  @override
+  String get firstRoundStarts => 'የመጀመሪያው ዙር የሚጀምርበት';
+
+  @override
+  String get payBefore => 'ከዚህ ሰዓት በፊት ይክፈሉ';
+
+  @override
+  String get whoCollects => 'ገንዘቡ የሚሄድበት';
+
+  @override
+  String get collectTurnBody => 'አባላት ተራው ለደረሰው ሰው ይከፍላሉ። ገንዘቡን ማንም አይይዝም።';
+
+  @override
+  String get collectOrganizerBody => 'አባላት ለእርስዎ ይከፍላሉ፤ እርስዎ ገንዘቡን ያስረክባሉ።';
+
+  @override
+  String get formMore => 'ተጨማሪ ማስተካከያዎች';
+
+  @override
+  String get formMoreHint => 'የጊዜ ገደቦች፣ የመዘግየት ቅጣት፣ የክፍያ ቅደም ተከተል';
+
+  @override
+  String get daysToPay => 'ለመክፈል ቀናት';
+
+  @override
+  String get unpaidAfter => 'እንዳልተከፈለ የሚቆጠረው ከ';
+
+  @override
+  String get orderJoinBody => 'ቀድሞ የተቀላቀለ ቀድሞ ይወስዳል።';
+
+  @override
+  String get orderMineBody => 'በየትኛው ዙር ማን እንደሚወስድ ይመርጣሉ።';
+
+  @override
+  String get orderAgreedBody => 'አባላት ቅደም ተከተሉን በጋራ ይስማማሉ።';
+
+  @override
+  String get ifUnpaid => 'አንድ ሰው ካልከፈለ';
+
+  @override
+  String get shortWaitBody => 'ገንዘቡ የሚከፈለው ሁሉም ሲከፍል ብቻ ነው። በጣም አስተማማኝ።';
+
+  @override
+  String get shortPartBody => 'አባላት ከተስማሙ ተቀባዩ የተሰበሰበውን ይወስዳል።';
+
+  @override
+  String get shortCoverBody => 'የጎደለውን ይከፍላሉ፤ በኋላ ይሰበስባሉ።';
+
+  @override
+  String get feeNone => 'የለም';
+
+  @override
+  String get feeFixed => 'ቋሚ';
+
+  @override
+  String get feePercent => 'መቶኛ';
+
+  @override
+  String get feeAmount => 'የመዘግየት ቅጣት';
+
+  @override
+  String get levelBasic => 'መሠረታዊ ማረጋገጫ';
+
+  @override
+  String get levelFull => 'ሙሉ ማረጋገጫ';
+
+  @override
+  String get minAge => 'ዝቅተኛ ዕድሜ';
+
+  @override
+  String get yearsUnit => 'ዓመት';
+
+  @override
+  String get approveEach => 'እያንዳንዱን አባል ከመቀላቀሉ በፊት አጸድቃለሁ';
+
+  @override
+  String get whatAppDoes => 'መተግበሪያው የሚሠራው';
+
+  @override
+  String get modeTracking => 'መዝገብ ይይዛል';
+
+  @override
+  String get modeTrackingBody => 'ገንዘቡ እንደተለመደው በመካከላችሁ ይንቀሳቀሳል። መተግበሪያው ማን እንደከፈለና ማን እንደወሰደ ይመዘግባል።';
+
+  @override
+  String get modeCollect => 'ይሰበስባል ይከፍላልም';
+
+  @override
+  String get modeCollectBody => 'አባላት በመተግበሪያው ይከፍላሉ፤ ገንዘቡ ወደ ተቀባዩ ሂሳብ ይላካል።';
+
+  @override
+  String get agreementEmpty => 'መጠኑንና አባላቱን ይሙሉ፤ ስምምነቱ ይጻፍልዎታል።';
+
+  @override
+  String get agreementOwn => 'ይህን እርስዎ ራስዎ ጽፈውታል።';
+
+  @override
+  String get agreementAuto => 'ከመልሶችዎ ተጽፏል። ሲቀይሯቸው ይታደሳል።';
+
+  @override
+  String get agreementRewrite => 'ከመልሶቼ እንደገና ጻፈው';
+
+  @override
+  String get rulesLocked => 'ዕቁቡ ስለተጀመረ እነዚህ ደንቦች የሚቀየሩት በአባላት ድምጽ ብቻ ነው።';
+
+  @override
+  String get couldNotSave => 'ማስቀመጥ አልተቻለም';
+
+  @override
+  String get ekubCreateHint => 'ዕቁቡ እስኪጀመር ድረስ ሁሉንም መቀየር ይችላሉ።';
+
+  @override
+  String get guideEkubPotTitle => 'የዕቁብ ገንዘቡ';
+
+  @override
+  String get guideEkubPotBody =>
+      'አንድ አባል በየዙሩ የሚወስደው ገንዘብ። ሳጥኖቹ ዙሮቹ ናቸው፤ ምልክት ያላቸው ተከፍለዋል፣ ነጩ የአሁኑ ነው፣ የተከበበው የእርስዎ ተራ ነው።';
+
+  @override
+  String get guideEkubActionsTitle => 'ቀጣዩ እርምጃዎ';
+
+  @override
+  String get guideEkubActionsBody => 'የሚጠብቅዎ ነገር ሲኖር፣ ለምሳሌ ቦታዎን ማረጋገጥ ወይም አባላትን መጋበዝ፣ ቁልፉ እዚህ ይታያል።';
+
+  @override
+  String get guideEkubTabsTitle => 'ስለዚህ ዕቁብ ሁሉም ነገር';
+
+  @override
+  String get guideEkubTabsBody => 'በዙሮች፣ በክፍያዎችዎ፣ በአባላት፣ በማስታወቂያዎችና ሁሉም በተስማሙበት ደንብ መካከል ያንሸራቱ።';
+
+  @override
+  String get guideEkubMoreTitle => 'ተጨማሪ';
+
+  @override
+  String get guideEkubMoreBody => 'ማስተካከል፣ የክፍያ ቅደም ተከተል፣ ማስታወቂያዎች፣ መውጣትና ችግር ማሳወቅ በዚህ ዝርዝር ውስጥ ናቸው።';
+
+  @override
+  String get actionEdit => 'ዝርዝር አስተካክል';
+
+  @override
+  String get organizerTools => 'ሪፖርቶችና ያልከፈሉ';
+
+  @override
+  String get more => 'ተጨማሪ';
+
+  @override
+  String get confirmNeeded => 'ስምምነቱን ያንብቡና ቦታዎን ያረጋግጡ።';
+
+  @override
+  String get roundsNone => 'እስካሁን ዙር የለም';
+
+  @override
+  String get roundsNoneBody => 'ዕቁቡ ሲጀመር ዙሮች ይታያሉ።';
+
+  @override
+  String get myPayments => 'ክፍያዎቼ';
+
+  @override
+  String get payoutsTitle => 'የተከፈሉ ገንዘቦች';
+
+  @override
+  String get memberNotConfirmed => 'ገና አላረጋገጠም';
+
+  @override
+  String get makeMember => 'አባል አድርግ';
+
+  @override
+  String get makeAdmin => 'ረዳት አድርግ';
+
+  @override
+  String get joinRequests => 'የመቀላቀል ጥያቄዎች';
+
+  @override
+  String get joinRequestsNone => 'የሚጠብቅ ጥያቄ የለም።';
+
+  @override
+  String ekubsFinished(int count) {
+    return '$count ዕቁቦች ጨርሷል';
+  }
+
+  @override
+  String get accept => 'ተቀበል';
+
+  @override
+  String get invitationsOpen => 'ክፍት ግብዣዎች';
+
+  @override
+  String get invitationCodeLabel => 'ኮድ';
+
+  @override
+  String invitationUses(String used, String max) {
+    return 'ከ$max $used ጥቅም ላይ ውሏል';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return '$date ያበቃል';
+  }
+
+  @override
+  String get invitationRevoked => 'ግብዣው ተነስቷል።';
+
+  @override
+  String get withdraw => 'አንሳ';
+
+  @override
+  String get announcementsNone => 'እስካሁን ማስታወቂያ የለም።';
+
+  @override
+  String get ruleChanges => 'የቀረቡ ለውጦች';
+
+  @override
+  String get ruleChanged => 'ለውጥ';
+
+  @override
+  String get votes => 'ድምጾች';
+
+  @override
+  String votesTally(String accepted, String rejected, String eligible) {
+    return '$accepted አዎ · $rejected አይ · ከ$eligible';
+  }
+
+  @override
+  String get expiresAt => 'ድምጽ የሚያበቃው';
+
+  @override
+  String get yourVote => 'ድምጽዎ';
+
+  @override
+  String get voteSaved => 'ድምጽዎ ተቀምጧል።';
+
+  @override
+  String get guideEkubsStartTitle => 'ለመጀመር ሦስት መንገዶች';
+
+  @override
+  String get guideEkubsStartBody => 'የራስዎን ዕቁብ ይፍጠሩ፣ በግብዣ ኮድ ይቀላቀሉ፣ ወይም ለመቀላቀል የሚጠይቁት ክፍት ዕቁብ ይፈልጉ።';
+
+  @override
+  String get guideEkubsListTitle => 'ዕቁቦችዎ';
+
+  @override
+  String get guideEkubsListBody => 'እያንዳንዱ ሁኔታውን፣ አባላቱንና እያንዳንዱ አባል የሚከፍለውን ያሳያል።';
+
+  @override
+  String get ekubCreate => 'ፍጠር';
+
+  @override
+  String get joinShort => 'ተቀላቀል';
+
+  @override
+  String get organizeLockedBody => 'ዕቁብ ለመፍጠር መጀመሪያ መታወቂያዎን ያረጋግጡ። ጥቂት ደቂቃዎች ብቻ ይወስዳል።';
+
+  @override
+  String get ekubsNone => 'እስካሁን ዕቁብ የለም';
+
+  @override
+  String get ekubsNoneBody => 'አንድ ይፍጠሩ፣ በኮድ ይቀላቀሉ ወይም ለመቀላቀል የሚጠይቁት ይፈልጉ።';
+
+  @override
+  String get guideRoundTitle => 'ይህ ዙር';
+
+  @override
+  String get guideRoundBody => 'ገንዘቡን ማን እንደሚወስድ፣ ምን ያህል እንደተሰበሰበና የመጨረሻው ቀን።';
+
+  @override
+  String get guideRoundPaidTitle => 'ማን ከፍሏል';
+
+  @override
+  String get guideRoundPaidBody => 'ምልክት ማለት ተከፍሏል፤ ቀይ ማለት ዘግይቷል።';
+
+  @override
+  String potGoesTo(String name) {
+    return 'ገንዘቡ ለ$name ይሰጣል';
+  }
+
+  @override
+  String collectedOf(String amount) {
+    return 'ከ$amount ተሰብስቧል';
+  }
+
+  @override
+  String paidCount(String paid, String total) {
+    return 'ከ$total $paid ከፍለዋል';
+  }
+
+  @override
+  String get payoutRequest => 'ገንዘቡን ክፈል';
+
+  @override
+  String get whoPaid => 'ማን ከፍሏል';
+
+  @override
+  String paidOn(String date) {
+    return '$date ተከፍሏል';
+  }
+
+  @override
+  String get lateWord => 'ዘግይቷል';
+
+  @override
+  String get notYet => 'ገና';
+
+  @override
+  String get handedOverHow => 'እንዴት ተሰጠ?';
+
+  @override
+  String get handedOverHint => 'ተቀባዩ እንደደረሰው እንዲያረጋግጥ ይጠየቃል።';
+
+  @override
+  String get payoutRequestSend => 'ክፍያውን መዝግብ';
+
+  @override
+  String get guideHomeWelcomeTitle => 'እንኳን ወደ ዲጂታል ዕቁብ በደህና መጡ';
+
+  @override
+  String get guideHomeWelcomeBody => 'ይህ አጭር ጉብኝት ዙሪያውን ያሳይዎታል። መዝለል ይችላሉ፤ በፈለጉ ጊዜ በ ? ቁልፍ ዳግም ይክፈቱት።';
+
+  @override
+  String get guideHomePayTitle => 'አሁን የሚከፈለው';
+
+  @override
+  String get guideHomePayBody => 'ቀጣዩ ክፍያዎ ከመጠኑና ከማብቂያ ቀኑ ጋር በቢጫ እዚህ ይታያል። ለመክፈል \"ክፈል\"ን ይጫኑ።';
+
+  @override
+  String get guideHomeEkubsTitle => 'ዕቁቦችዎ';
+
+  @override
+  String get guideHomeEkubsBody => 'የሚሳተፉባቸው ዕቁቦች ሁሉ። ዙሮቹን፣ አባላቱንና ተራው የማን እንደሆነ ለማየት አንዱን ይጫኑ።';
+
+  @override
+  String get guideHomeNavTitle => 'በመተግበሪያው ይንቀሳቀሱ';
+
+  @override
+  String get guideHomeNavBody => 'ከታች ያለውን አሞሌ ይጠቀሙ፦ መነሻ፣ ዕቁቦችዎ፣ መልእክቶችዎና መገለጫዎ።';
+
+  @override
+  String get guideInboxTitle => 'መልእክቶችዎ';
+
+  @override
+  String get guideInboxBody => 'ማስታወሻዎች፣ ደረሰኞችና ከዕቁቦችዎ የሚመጡ ዜናዎች እዚህ ይደርሳሉ።';
+
+  @override
+  String get guideInboxReadTitle => 'ዝርዝሩን ያጽዱ';
+
+  @override
+  String get guideInboxReadBody => 'ካዩት በኋላ ሁሉንም እንደተነበበ ምልክት ያድርጉ።';
+
+  @override
+  String get guideJoinCodeTitle => 'ግብዣዎ';
+
+  @override
+  String get guideJoinCodeBody => 'አደራጁ የላከልዎትን ኮድ ይጻፉ ወይም ማስፈንጠሪያውን ይለጥፉ። ከዚያ \"ቅድመ እይታ\"ን ይጫኑ።';
+
+  @override
+  String get guideJoinReadTitle => 'ከመቀላቀልዎ በፊት ያንብቡ';
+
+  @override
+  String get guideJoinReadBody => 'መጠኑን፣ ገንዘቡንና ስምምነቱን ያያሉ። መቀላቀል እንደሚታየው መቀበል ማለት ነው።';
+
+  @override
+  String get joinAgreeHint => 'በመቀላቀልዎ ከላይ ያሉትን ደንቦችና ስምምነት ይቀበላሉ።';
+
+  @override
+  String get guideOrgTitle => 'የሚያደራጁት እያንዳንዱ ዕቁብ';
+
+  @override
+  String get guideOrgBody => 'በዚህ ዙር ምን ያህል እንደገባና የሚጠብቅዎ ነገር፦ የዘገዩ ክፍያዎች፣ የመቀላቀል ጥያቄዎች፣ ክፍያዎች።';
+
+  @override
+  String get guideOrgNewTitle => 'ሌላ ይጀምሩ';
+
+  @override
+  String get guideOrgNewBody => 'አዲስ ዕቁብ እዚህ ይፍጠሩ። በአንድ ጊዜ ስንት ማካሄድ እንደሚችሉ ዕቅድዎ ይወስናል።';
+
+  @override
+  String get orgNone => 'እስካሁን የሚያደራጁት ዕቁብ የለም';
+
+  @override
+  String get orgNoneBody => 'አንድ ይፍጠሩና አብረዋቸው የሚቆጥቡትን ይጋብዙ።';
+
+  @override
+  String needsLate(int count) {
+    return '$count የዘገዩ ክፍያዎች';
+  }
+
+  @override
+  String needsRequests(int count) {
+    return '$count የመቀላቀል ጥያቄዎች';
+  }
+
+  @override
+  String needsPayouts(int count) {
+    return '$count የሚጸድቁ ክፍያዎች';
+  }
+
+  @override
+  String needsDisputes(int count) {
+    return '$count ክፍት ችግሮች';
+  }
+
+  @override
+  String get noRoundRunning => 'የሚካሄድ ዙር የለም';
+
+  @override
+  String get nothingNeedsYou => 'የሚጠብቅዎ ነገር የለም';
+
+  @override
+  String get guideOwesTitle => 'ገና ያልከፈሉ';
+
+  @override
+  String get guideOwesBody => 'ገና የሚከፍሉ አባላት፣ የዘገዩት ቀድመው።';
+
+  @override
+  String get guideReportsTitle => 'ሪፖርቶች';
+
+  @override
+  String get guideReportsBody => 'የክፍያዎች፣ የዙሮች ወይም የአባላት ሰንጠረዥ በጥቂት ሰከንዶች ይዘጋጃል።';
+
+  @override
+  String get whoOwes => 'ገና ያልከፈሉ';
+
+  @override
+  String get nobodyOwes => 'ሁሉም ከፍለዋል።';
+
+  @override
+  String daysLate(int count) {
+    return '$count ቀን ዘግይቷል';
+  }
+
+  @override
+  String get saysPaid => 'ከፍያለሁ ብሏል';
+
+  @override
+  String get reportsTitle => 'ሪፖርቶች';
+
+  @override
+  String get whatHappened => 'የሆነው';
+
+  @override
+  String get evApplicationApproved => 'የመቀላቀል ጥያቄ ተቀባይነት አገኘ';
+
+  @override
+  String get evApplicationRejected => 'የመቀላቀል ጥያቄ ውድቅ ተደረገ';
+
+  @override
+  String get evApplicationSubmitted => 'አዲስ የመቀላቀል ጥያቄ';
+
+  @override
+  String get evContributionConfirmed => 'ክፍያ ተረጋገጠ';
+
+  @override
+  String get evPaymentStarted => 'ክፍያ ተጀመረ';
+
+  @override
+  String get evRecordedOffPlatform => 'ክፍያ በእጅ ተመዘገበ';
+
+  @override
+  String get evActivated => 'ዕቁቡ ተጀመረ';
+
+  @override
+  String get evAnnouncement => 'ማስታወቂያ ተለጠፈ';
+
+  @override
+  String get evCreated => 'ዕቁቡ ተፈጠረ';
+
+  @override
+  String get evPositions => 'የክፍያ ቅደም ተከተል ተቀመጠ';
+
+  @override
+  String get evRuleApplied => 'የደንብ ለውጥ ተተገበረ';
+
+  @override
+  String get evRuleProposed => 'የደንብ ለውጥ ቀረበ';
+
+  @override
+  String get evSubmitted => 'ለመቀላቀል ተከፈተ';
+
+  @override
+  String get evUpdated => 'ዝርዝሮች ተቀየሩ';
+
+  @override
+  String get evInvitationAccepted => 'ግብዣ ጥቅም ላይ ዋለ';
+
+  @override
+  String get evInvitationCreated => 'ግብዣ ተፈጠረ';
+
+  @override
+  String get evInvitationRevoked => 'ግብዣ ተነሳ';
+
+  @override
+  String get evMemberConfirmed => 'አባል አረጋገጠ';
+
+  @override
+  String get evMemberLeft => 'አባል ወጣ';
+
+  @override
+  String get evMemberRemoved => 'አባል ተወገደ';
+
+  @override
+  String get evRoleChanged => 'ሚና ተቀየረ';
+
+  @override
+  String get evDefaulted => 'አባል ሳይከፍል ቀረ';
+
+  @override
+  String get reportsHint => 'በኤክሴል ወይም በጉግል ሺትስ የሚከፈት የሰንጠረዥ ፋይል።';
+
+  @override
+  String get reportPayments => 'ክፍያዎች';
+
+  @override
+  String get reportRounds => 'ዙሮች';
+
+  @override
+  String get reportMembers => 'አባላት';
+
+  @override
+  String get reportCreate => 'ሪፖርት አዘጋጅ';
+
+  @override
+  String get reportReady => 'ሪፖርቱ ዝግጁ ነው';
+
+  @override
+  String get reportReadyHint => 'የማውረጃ ማስፈንጠሪያው ለአጭር ጊዜ ይሠራል።';
+
+  @override
+  String get reportFailed => 'ሪፖርቱ ሊዘጋጅ አልቻለም። ዳግም ይሞክሩ።';
+
+  @override
+  String get reportMaking => 'ሪፖርቱን በማዘጋጀት ላይ…';
+
+  @override
+  String get reportDownload => 'አውርድ';
+
+  @override
+  String get guidePayoutTitle => 'የዚህ ዙር ገንዘብ';
+
+  @override
+  String get guidePayoutBody => 'ምን ያህል እንደሚከፈልና ለማን።';
+
+  @override
+  String get guidePayoutConfirmTitle => 'ደርሷል?';
+
+  @override
+  String get guidePayoutConfirmBody => 'ገንዘቡ የእርስዎ ከሆነ ሲደርስዎ ወይም እንዳልደረሰ ይንገሩን። ሁለቱም መልስ ይጠብቅዎታል።';
+
+  @override
+  String get approvals => 'ማጽደቂያዎች';
+
+  @override
+  String payoutAttemptFailed(String number) {
+    return 'የመላክ ሙከራ $number አልተሳካም።';
+  }
+
+  @override
+  String get payoutCancel => 'ይህን ክፍያ ሰርዝ';
+
+  @override
+  String get payoutCancelHint => 'ጥያቄው ይነሳል። በኋላ ዳግም ማቅረብ ይችላሉ።';
+
+  @override
+  String get guideDetailsNameTitle => 'ስምዎ በመታወቂያዎ እንዳለው';
+
+  @override
+  String get guideDetailsNameBody => 'የመታወቂያ ማረጋገጫው እነዚህን ዝርዝሮች ከሰነድዎ ጋር ያነጻጽራል፤ በትክክል ይጻፏቸው።';
+
+  @override
+  String get guideDetailsPhoneTitle => 'ስልክ ቁጥርዎ';
+
+  @override
+  String get guideDetailsPhoneBody => 'እዚህ ይቀይሩት። አዲሱ ቁጥር መጀመሪያ ኮድ በኤስኤምኤስ ይደርሰዋል።';
+
+  @override
+  String get guideDetailsCloseTitle => 'መለያዎን መዝጋት';
+
+  @override
+  String get guideDetailsCloseBody => 'መለያዎ ከተወሰነ የጥበቃ ጊዜ በኋላ ይሰረዛል። እስከዚያ ድረስ ማቆየት ይችላሉ።';
+
+  @override
+  String get detailsTitle => 'ዝርዝሮችዎ';
+
+  @override
+  String get detailsNameTitle => 'ስምዎ';
+
+  @override
+  String get detailsNameHint => 'በመታወቂያዎ ላይ እንዳለው ይጻፉት።';
+
+  @override
+  String get givenName => 'ስም';
+
+  @override
+  String get nameNeeded => 'እባክዎ ይህን ያስገቡ።';
+
+  @override
+  String get fatherName => 'የአባት ስም';
+
+  @override
+  String get grandfatherName => 'የአያት ስም';
+
+  @override
+  String get displayName => 'ሌሎች የሚያዩት ስም';
+
+  @override
+  String get displayNameHint => 'ለምሳሌ «አበበ ከ.»። ስምዎን ለመጠቀም ባዶ ይተዉት።';
+
+  @override
+  String get birthDate => 'የትውልድ ቀን';
+
+  @override
+  String get notSet => 'አልተሞላም';
+
+  @override
+  String get addressTitle => 'አድራሻ';
+
+  @override
+  String get addrRegion => 'ክልል';
+
+  @override
+  String get addrCity => 'ከተማ';
+
+  @override
+  String get addrSubCity => 'ክፍለ ከተማ';
+
+  @override
+  String get addrWoreda => 'ወረዳ';
+
+  @override
+  String get addrKebele => 'ቀበሌ';
+
+  @override
+  String get change => 'ቀይር';
+
+  @override
+  String get phoneChanged => 'ስልክ ቁጥርዎ ተቀይሯል።';
+
+  @override
+  String get phoneChangeTitle => 'ስልክ ቁጥር ይቀይሩ';
+
+  @override
+  String get phoneChangeHint => 'ወደ አዲሱ ቁጥር ኮድ እንልካለን። ከዚያ በኋላ በእሱ ይገባሉ።';
+
+  @override
+  String get newPhone => 'አዲስ ስልክ ቁጥር';
+
+  @override
+  String closeScheduled(String date) {
+    return 'መለያዎ $date ይዘጋል።';
+  }
+
+  @override
+  String get closeKeepHint => 'ሐሳብዎን ቀይረዋል? መለያዎን ያቆዩ፤ ምንም አይጠፋም።';
+
+  @override
+  String get closeKept => 'መለያዎ ክፍት ይቆያል።';
+
+  @override
+  String get closeKeep => 'መለያዬን አቆይ';
+
+  @override
+  String get closeAccount => 'መለያዬን ዝጋ';
+
+  @override
+  String get closeAccountHint => 'መጀመሪያ ከሁሉም ዕቁቦችዎ መውጣት አለብዎት።';
+
+  @override
+  String get closeAccountConfirm => 'መለያዎ ከጥበቃ ጊዜ በኋላ ይዘጋል። እስከዚያ ድረስ ማቆየት ይችላሉ።';
+
+  @override
+  String get guidePrefsTitle => 'እንዴት እንደምናገኝዎ ይምረጡ';
+
+  @override
+  String get guidePrefsBody => 'ለእያንዳንዱ የመልእክት ዓይነት የመተግበሪያ ማሳወቂያና ኤስኤምኤስ ያብሩ ወይም ያጥፉ።';
+
+  @override
+  String get guidePrefsLockedTitle => 'አንዳንዶቹ ሁልጊዜ ይደርሳሉ';
+
+  @override
+  String get guidePrefsLockedBody => 'መቆለፊያ ያላቸው መልእክቶች መለያዎንና ገንዘብዎን ይጠብቃሉ፤ ስለዚህ ሊጠፉ አይችሉም።';
+
+  @override
+  String get prefsTitle => 'ማሳወቂያዎች';
+
+  @override
+  String get prefsLockedNote => 'መቆለፊያ ያላቸው መልእክቶች መለያዎንና ገንዘብዎን ስለሚጠብቁ ሁልጊዜ ይደርሳሉ።';
+
+  @override
+  String get channelPush => 'መተግበሪያ';
+
+  @override
+  String get channelSms => 'ኤስኤምኤስ';
+
+  @override
+  String get channelInbox => 'መልእክቶች';
+
+  @override
+  String get catSecurity => 'ደህንነት';
+
+  @override
+  String get catSecurityBody => 'መግቢያዎች፣ የፒንና የስልክ ለውጦች';
+
+  @override
+  String get catPayment => 'ክፍያዎች';
+
+  @override
+  String get catPaymentBody => 'ደረሰኞችና ለእርስዎ የተከፈሉ ገንዘቦች';
+
+  @override
+  String get catRound => 'ማስታወሻዎች';
+
+  @override
+  String get catRoundBody => 'ክፍያ ሲደርስ ወይም ሲዘገይ';
+
+  @override
+  String get catGroup => 'ዕቁቦችዎ';
+
+  @override
+  String get catGroupBody => 'ማስታወቂያዎች፣ አባላትና ድምጾች';
+
+  @override
+  String get catNews => 'ዜናና ቅናሾች';
+
+  @override
+  String get catNewsBody => 'አልፎ አልፎ፣ ከዲጂታል ዕቁብ';
+
+  @override
+  String get guideAccountsListTitle => 'ገንዘብዎ የሚላክበት';
+
+  @override
+  String get guideAccountsListBody => 'የኪስ ቦርሳዎችዎና የባንክ ሂሳቦችዎ፣ እያንዳንዱ ከአርማው ጋር። ኮከብ ያለው ገንዘብዎን ይቀበላል።';
+
+  @override
+  String get guideAccountsAddTitle => 'አንድ ይጨምሩ';
+
+  @override
+  String get guideAccountsAddBody => 'ቴሌብር፣ ሲቢኢ ብር፣ ኤም-ፔሳ ወይም ባንክዎን በአርማው ይምረጡ፤ ከዚያ ቁጥሩን ያስገቡ።';
+
+  @override
+  String get guideAccountsNameTitle => 'ስሙ መመሳሰል አለበት';
+
+  @override
+  String get guideAccountsNameBody => 'ገንዘቡ ለእርስዎ ብቻ እንዲደርስ በሂሳቡ ላይ ያለው ስም ከመታወቂያዎ ጋር መመሳሰሉን እናረጋግጣለን።';
+
+  @override
+  String get accountAdd => 'ሂሳብ ያክሉ';
+
+  @override
+  String get accountsIntro => 'ተራዎ ሲደርስ ገንዘብዎን የምንልክበት።';
+
+  @override
+  String get accountsEmpty => 'እስካሁን ሂሳብ የለም';
+
+  @override
+  String get accountsEmptyBody => 'ገንዘብዎን ለመቀበል ቴሌብር፣ ሲቢኢ ብር፣ ኤም-ፔሳ ወይም የባንክ ሂሳብ ያክሉ።';
+
+  @override
+  String get accountDefault => 'ገንዘብዎን ይቀበላል';
+
+  @override
+  String get accountCooling => 'በቅርቡ ይሠራል';
+
+  @override
+  String get accountRemove => 'ሂሳቡን አስወግድ';
+
+  @override
+  String get accountNameMatched => 'ስሙ ተረጋግጧል';
+
+  @override
+  String get accountNameMismatch => 'ስሙ ከመታወቂያዎ ጋር አይመሳሰልም';
+
+  @override
+  String get accountNameChecking => 'ስሙን በማረጋገጥ ላይ';
+
+  @override
+  String get accountRemoveHint => 'ከዚህ በኋላ ገንዘብ ወደዚህ አይላክም።';
+
+  @override
+  String get accountRemoved => 'ሂሳቡ ተወግዷል።';
+
+  @override
+  String get accountPickProvider => 'ገንዘቡ የሚሄድበትን ይምረጡ።';
+
+  @override
+  String get accountCbeForWallet => 'ይህ የንግድ ባንክ ሂሳብ ቁጥር ይመስላል። ሲቢኢ ብር ስልክ ቁጥርዎን ይጠቀማል፤ ለባንክ ሂሳብ የኢትዮጵያ ንግድ ባንክን ይምረጡ።';
+
+  @override
+  String get accountPhoneForBank => 'ይህ ስልክ ቁጥር ይመስላል። የባንክ ሂሳብ ቁጥሩን ያስገቡ ወይም የኪስ ቦርሳ ይምረጡ።';
+
+  @override
+  String get accountBankNumber => 'የሂሳብ ቁጥሩን ያስገቡ፤ ከ8 እስከ 20 አሃዝ።';
+
+  @override
+  String get accountWalletPhone => 'የኪስ ቦርሳውን ስልክ ቁጥር ያስገቡ፤ ለምሳሌ 0911 234 567።';
+
+  @override
+  String get accountHolderInvalid => 'በሂሳቡ ላይ ያለውን ስም ያስገቡ።';
+
+  @override
+  String get accountDuplicate => 'ይህን ሂሳብ አስቀድመው አክለዋል።';
+
+  @override
+  String get accountWallets => 'የሞባይል ኪስ ቦርሳዎች';
+
+  @override
+  String get accountBanks => 'ባንኮች';
+
+  @override
+  String get accountNumberLabel => 'የሂሳብ ቁጥር';
+
+  @override
+  String get accountWalletLabel => 'የኪስ ቦርሳ ስልክ ቁጥር';
+
+  @override
+  String get accountHolderLabel => 'በሂሳቡ ላይ ያለው ስም';
+
+  @override
+  String get accountHolderHint => 'የኪስ ቦርሳው ወይም ባንኩ እንደሚያሳየው';
+
+  @override
+  String get accountMakeDefault => 'ገንዘቤን ወደዚህ ላክ';
+
+  @override
+  String get accountSave => 'ሂሳብ አክል';
+
+  @override
+  String get guideProfileIdTitle => 'እርስዎና የመታወቂያ ማረጋገጫዎ';
+
+  @override
+  String get guideProfileIdBody => 'ከስምዎ በታች ያለው መለያ የመታወቂያ ማረጋገጫዎን ያሳያል። መታወቂያዎን ለመላክ ይጫኑት።';
+
+  @override
+  String get guideProfileMoneyTitle => 'መለያዎ';
+
+  @override
+  String get guideProfileMoneyBody => 'ዝርዝሮችዎ፣ ገንዘብዎ የሚላክበት፣ ክፍያዎችዎ፣ መልእክቶችና ደህንነት።';
+
+  @override
+  String get guideProfileHelpTitle => 'እገዛና ምክሮች';
+
+  @override
+  String get guideProfileHelpBody => 'ችግር ያሳውቁ፣ እነዚህን ምክሮች ያብሩ ወይም ያጥፉ፣ ቋንቋ ይቀይሩ።';
+
+  @override
+  String get addYourName => 'ስምዎን ያክሉ';
+
+  @override
+  String get verifyFullCta => 'ማንኛውንም ዕቁብ ለመቀላቀል ሙሉ ማረጋገጫ ያግኙ';
+
+  @override
+  String get verifyCta => 'ዕቁብ ለመቀላቀልና ለመፍጠር መታወቂያዎን ያረጋግጡ';
+
+  @override
+  String get groupAccount => 'መለያ';
+
+  @override
+  String get kycTitle => 'የመታወቂያ ማረጋገጫ';
+
+  @override
+  String get groupOrganise => 'ያደራጁ';
+
+  @override
+  String get planTitle => 'ዕቅድዎ';
+
+  @override
+  String get organizeLocked => 'ዕቁብ ለማደራጀት መታወቂያዎን ያረጋግጡ';
+
+  @override
+  String get groupHelp => 'እገዛ';
+
+  @override
+  String get tipsOn => 'ምክሮችን አሳይ';
+
+  @override
+  String get tipsOnBody => 'እያንዳንዱን ገጽ ለመጀመሪያ ጊዜ ሲከፍቱ አጭር ጉብኝት';
+
+  @override
+  String get tipsReset => 'ሁሉንም ምክሮች ዳግም አሳይ';
+
+  @override
+  String get tipsResetDone => 'ምክሮቹ በእያንዳንዱ ገጽ ዳግም ይታያሉ።';
+
+  @override
+  String get signOutEverywhereHint => 'ይህንን ጨምሮ ከሁሉም ስልኮችና አሳሾች ይወጣሉ።';
+
+  @override
+  String get guideSecurityTitle => 'የገቡባቸው ቦታዎች';
+
+  @override
+  String get guideSecurityBody => 'ወደ መለያዎ የገቡ ስልኮችና አሳሾች ሁሉ። የማያውቁትን ያቋርጡ።';
+
+  @override
+  String get guideSecurityDevicesTitle => 'የታመኑ መሣሪያዎች';
+
+  @override
+  String get guideSecurityDevicesBody => 'ለመግባት የኤስኤምኤስ ኮድ የማያስፈልጋቸው ስልኮች። የማይጠቀሙበትን ይርሱት።';
+
+  @override
+  String get guidePlanTitle => 'ዕቅድዎ';
+
+  @override
+  String get guidePlanBody => 'በአንድ ጊዜ ስንት ዕቁብ ማካሄድ እንደሚችሉና እያንዳንዱ ስንት አባል ሊኖረው እንደሚችል።';
+
+  @override
+  String get guidePlansTitle => 'ተጨማሪ ይፈልጋሉ?';
+
+  @override
+  String get guidePlansBody => 'ትልቅ ዕቅድ ይምረጡና በኪስ ቦርሳዎ ይክፈሉ።';
+
+  @override
+  String get planYours => 'ዕቅድዎ';
+
+  @override
+  String planAllows(String groups, String members) {
+    return 'በአንድ ጊዜ እስከ $groups ዕቁቦች፣ እያንዳንዳቸው $members አባላት';
+  }
+
+  @override
+  String planEnds(String date) {
+    return '$date ያበቃል';
+  }
+
+  @override
+  String planRenews(String date) {
+    return '$date ይታደሳል';
+  }
+
+  @override
+  String get planCancel => 'ዕቅዱን ሰርዝ';
+
+  @override
+  String get plansTitle => 'ዕቅዶች';
+
+  @override
+  String get plansNone => 'አሁን የሚገኝ ዕቅድ የለም።';
+
+  @override
+  String get invoicesTitle => 'ደረሰኞች';
+
+  @override
+  String invoicePaid(String date) {
+    return '$date ተከፍሏል';
+  }
+
+  @override
+  String invoiceDue(String date) {
+    return 'እስከ $date';
+  }
+
+  @override
+  String get planCancelHint => 'ዕቅድዎ እስከከፈሉበት ጊዜ መጨረሻ ይቆያል።';
+
+  @override
+  String get perMonth => 'በወር';
+
+  @override
+  String get perQuarter => 'በየ3 ወሩ';
+
+  @override
+  String get perYear => 'በዓመት';
+
+  @override
+  String get planCurrent => 'የአሁኑ ዕቅድ';
+
+  @override
+  String planChoose(String name) {
+    return '$name ምረጥ';
+  }
+
+  @override
+  String get paymentStartedTitle => 'ክፍያው ተጀምሯል';
+
+  @override
+  String get guideKycLevelTitle => 'ደረጃዎ';
+
+  @override
+  String get guideKycLevelBody => 'መሠረታዊው ማረጋገጫ የግል ዕቁቦችን ለመቀላቀልና ለማደራጀት ያስችላል፤ ሙሉው ማረጋገጫ ሁሉንም ዓይነት ዕቁብ ይከፍታል።';
+
+  @override
+  String get guideKycPhotoTitle => 'የመታወቂያዎን ፎቶ ይላኩ';
+
+  @override
+  String get guideKycPhotoBody => 'በጥሩ ብርሃን፣ ተዘርግቶ፣ አራቱም ጠርዞች እንዲታዩ ያንሱት። ለሙሉ ማረጋገጫ የፊትዎን ፎቶ ይጨምሩ።';
+
+  @override
+  String get guideKycWaitTitle => 'ከዚያ እናረጋግጣለን';
+
+  @override
+  String get guideKycWaitBody => 'አብዛኛውን ጊዜ በአንድ ቀን ውስጥ። ሲጠናቀቅ መልእክት እንልክልዎታለን።';
+
+  @override
+  String get kycYourLevel => 'ደረጃዎ';
+
+  @override
+  String get kycFullAllows => 'ሁሉንም ዓይነት ዕቁብ መቀላቀልና ማደራጀት ይችላሉ።';
+
+  @override
+  String get kycBasicAllows => 'የግል ዕቁቦችን መቀላቀልና ማደራጀት ይችላሉ። ሙሉ ማረጋገጫው ክፍት ዕቁቦችንም ይከፍታል።';
+
+  @override
+  String get kycPhoneAllows => 'የተረጋገጠው ስልክዎ ብቻ ነው። ዕቁብ ለመቀላቀል መታወቂያዎን ይላኩ።';
+
+  @override
+  String get kycWaitingTitle => 'መታወቂያዎን እያረጋገጥን ነው';
+
+  @override
+  String get kycWaitingBody => 'አብዛኛውን ጊዜ በአንድ ቀን ውስጥ። ሲጠናቀቅ መልእክት እንልክልዎታለን።';
+
+  @override
+  String get kycRejectedTitle => 'መታወቂያዎን መቀበል አልቻልንም';
+
+  @override
+  String get kycInfoTitle => 'ትንሽ ተጨማሪ ያስፈልገናል';
+
+  @override
+  String get kycRejectedBody => 'ከታች ያለውን ማስታወሻ ያንብቡና ዳግም ይላኩ።';
+
+  @override
+  String get kycHistory => 'የቀደሙ ማረጋገጫዎች';
+
+  @override
+  String get kycSent => 'ተልኳል። እናሳውቅዎታለን።';
+
+  @override
+  String get kycSendTitle => 'መታወቂያዎን ይላኩ';
+
+  @override
+  String get kycWhichDoc => 'የትኛው ሰነድ?';
+
+  @override
+  String get kycDocNumber => 'የሰነድ ቁጥር';
+
+  @override
+  String get kycIdPhoto => 'የመታወቂያዎ ፎቶ';
+
+  @override
+  String get kycIdPhotoHint => 'ተዘርግቶ፣ በጥሩ ብርሃን፣ አራቱም ጠርዞች እየታዩ።';
+
+  @override
+  String get kycSelfie => 'የፊትዎ ፎቶ';
+
+  @override
+  String get kycSelfieHint => 'ካሜራውን ይመልከቱ፤ ኮፍያ ወይም የፀሐይ መነጽር አይጠቀሙ።';
+
+  @override
+  String get kycSubmit => 'ለማረጋገጫ ላክ';
+
+  @override
+  String get kycMissingBoth => 'የመታወቂያዎንና የፊትዎን ፎቶ ያክሉ።';
+
+  @override
+  String get kycMissing => 'የመታወቂያዎን ፎቶ ያክሉ።';
+
+  @override
+  String get photoUnavailable => 'ካሜራው ወይም ፎቶዎቹ ሊከፈቱ አልቻሉም። የመተግበሪያውን ፈቃዶች ይፈትሹ።';
+
+  @override
+  String get uploadPreparing => 'በማዘጋጀት ላይ…';
+
+  @override
+  String get uploadSending => 'በመላክ ላይ…';
+
+  @override
+  String get uploadChecking => 'ፋይሉን በማረጋገጥ ላይ…';
+
+  @override
+  String get uploadReady => 'ዝግጁ';
+
+  @override
+  String get photoTake => 'ፎቶ አንሳ';
+
+  @override
+  String get photoRetake => 'ዳግም አንሳ';
+
+  @override
+  String get photoChoose => 'ከማዕከለ ስዕላት';
+
+  @override
+  String guideStep(String number, String total) {
+    return '$number ከ $total';
+  }
+
+  @override
+  String get guideClose => 'ዝጋ';
+
+  @override
+  String get guideSkip => 'ዝለል';
+
+  @override
+  String get guideBack => 'ተመለስ';
+
+  @override
+  String get guideDone => 'ገባኝ';
+
+  @override
+  String get guideNext => 'ቀጣይ';
+
+  @override
+  String get guideTurnOff => 'ምክሮችን ዳግም አታሳይ';
+
+  @override
+  String get guideHelp => 'ይህ ገጽ እንዴት ይሠራል';
+
+  @override
+  String get linkFailed => 'ማስፈንጠሪያው ሊከፈት አልቻለም።';
+
+  @override
+  String get uploadType => 'ፎቶ (JPG ወይም PNG) ወይም PDF ይጠቀሙ።';
+
+  @override
+  String get uploadSize => 'ፋይሉ በጣም ትልቅ ነው። ገደቡ 10 ሜባ ነው።';
+
+  @override
+  String get uploadTransfer => 'መላክ አልተሳካም። ግንኙነትዎን ይፈትሹና ዳግም ይሞክሩ።';
+
+  @override
+  String get uploadSlow => 'ማረጋገጫው ረጅም ጊዜ እየወሰደ ነው። ከአንድ ደቂቃ በኋላ ዳግም ይሞክሩ።';
+
+  @override
+  String get uploadRejected => 'ይህ ፋይል ተቀባይነት አላገኘም። ሌላ ይሞክሩ።';
+
+  @override
+  String get levelPhone => 'ስልክ ተረጋግጧል';
+
+  @override
+  String get docFayda => 'ፋይዳ ብሔራዊ መታወቂያ';
+
+  @override
+  String get docKebele => 'የቀበሌ መታወቂያ';
+
+  @override
+  String get docPassport => 'ፓስፖርት';
+
+  @override
+  String get docDriving => 'መንጃ ፈቃድ';
+
+  @override
+  String get docSelfie => 'የፊት ፎቶ';
+
+  @override
+  String get freqDaily => 'ዕለታዊ';
+
+  @override
+  String get freqWeekly => 'ሳምንታዊ';
+
+  @override
+  String get freqBiweekly => 'በየ2 ሳምንቱ';
+
+  @override
+  String get freqMonthly => 'ወርሃዊ';
+
+  @override
+  String get roleOrganizer => 'አደራጅ';
+
+  @override
+  String get roleAdmin => 'ረዳት';
+
+  @override
+  String get roleMember => 'አባል';
+
+  @override
+  String get topicNotRecorded => 'ክፍያዬ አይታይም';
+
+  @override
+  String get topicAmount => 'የተሳሳተ መጠን';
+
+  @override
+  String get topicPayout => 'ገንዘቤ አልደረሰኝም';
+
+  @override
+  String get topicUnauthorised => 'ያልፈጸምኩት ክፍያ';
+
+  @override
+  String get topicOrganizer => 'ከአደራጁ ጋር ችግር';
+
+  @override
+  String get topicMemberDefault => 'አንድ አባል አይከፍልም';
+
+  @override
+  String get topicRefund => 'ገንዘቤ እንዲመለስ እፈልጋለሁ';
+
+  @override
+  String get topicAccess => 'ወደ መለያዬ መግባት አልችልም';
+
+  @override
+  String get topicOther => 'ሌላ ነገር';
+
+  @override
+  String get methodOther => 'በሌላ መንገድ';
 }

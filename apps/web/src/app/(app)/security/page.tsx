@@ -29,6 +29,7 @@ export default function Security() {
         </p>
       )}
       <Card
+        id="sessions"
         title="Signed-in sessions"
         actions={
           <button className="danger small" onClick={() => everywhere.mutate({})}>
@@ -71,6 +72,7 @@ export default function Security() {
         </Async>
       </Card>
       <Card
+        id="devices"
         title="Trusted devices"
         description="A trusted device signs in with the PIN only. Forget a device you no longer use."
       >

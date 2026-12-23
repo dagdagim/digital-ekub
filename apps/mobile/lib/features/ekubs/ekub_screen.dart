@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
-import '../../core/auth/device.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
+import '../../shared/words.dart';
 import '../data.dart';
+import '../discover/discover_screen.dart' show RulesPanel;
+import '../disputes/disputes_screen.dart' show OpenDisputeSheet;
 import '../home/home_screen.dart';
+import 'ekub_actions.dart';
 
 /// One Ekub: its state, rounds, my payments, payouts, members, announcements and rules. The
 /// buttons come from `allowedActions` (the API decides what is possible, docs/07).
@@ -22,37 +25,121 @@ class EkubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final group = ref.watch(ekubProvider(id));
-    return DefaultTabController(
-      length: 5,
-      child: Scaffold(
-        appBar: AppBar(title: Text(group.value?.name ?? '')),
-        // The pot scrolls away; the tabs stay, so long lists get the whole screen.
-        body: NestedScrollView(
-          headerSliverBuilder: (context, _) => [
-            const SliverToBoxAdapter(child: OfflineBanner()),
-            SliverToBoxAdapter(
-              child: AsyncBody(value: group, onRetry: () => ref.invalidate(ekubProvider(id)), data: (g) => _Header(g)),
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _PinnedTabs(
-                color: context.colors.canvas,
-                tabs: TabBar(
-                  isScrollable: true,
-                  tabs: [
-                    Tab(text: l.rounds),
-                    Tab(text: l.payments),
-                    Tab(text: l.members),
-                    Tab(text: l.announcements),
-                    Tab(text: l.rules),
-                  ],
+    final g = group.value;
+    return ScreenGuide(
+      id: 'ekub',
+      ready: group.hasValue,
+      steps: (l) => [
+        GuideStep(l.guideEkubPotTitle, l.guideEkubPotBody, target: 'pot'),
+        GuideStep(l.guideEkubActionsTitle, l.guideEkubActionsBody, target: 'actions'),
+        GuideStep(l.guideEkubTabsTitle, l.guideEkubTabsBody, target: 'tabs'),
+        GuideStep(l.guideEkubMoreTitle, l.guideEkubMoreBody, target: 'more'),
+      ],
+      child: DefaultTabController(
+        length: 5,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(g?.name ?? ''),
+            actions: [
+              const GuideButton(),
+              if (g != null) GuideTarget(id: 'more', child: _MoreMenu(g)),
+            ],
+          ),
+          // The pot scrolls away; the tabs stay, so long lists get the whole screen.
+          body: NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              const SliverToBoxAdapter(child: OfflineBanner()),
+              SliverToBoxAdapter(
+                child: AsyncBody(
+                  value: group,
+                  onRetry: () => ref.invalidate(ekubProvider(id)),
+                  data: (g) => _Header(g),
                 ),
               ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _PinnedTabs(
+                  color: context.colors.canvas,
+                  tabs: TabBar(
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: [
+                      Tab(text: l.rounds),
+                      Tab(text: l.payments),
+                      Tab(text: l.members),
+                      Tab(text: l.announcements),
+                      Tab(text: l.rules),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            body: GuideTarget(
+              id: 'tabs',
+              child: TabBarView(children: [_Rounds(id), _Payments(id), _Members(id), _Announcements(id), _Rules(id)]),
             ),
-          ],
-          body: TabBarView(children: [_Rounds(id), _Payments(id), _Members(id), _Announcements(id), _Rules(group)]),
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Everything that is not a next step: editing, the order, announcements, rule changes, leaving,
+/// cancelling, reporting a problem and the organiser's reports.
+class _MoreMenu extends ConsumerWidget {
+  const _MoreMenu(this.g);
+
+  final GroupResponse g;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final a = g.allowedActions.toSet();
+    final organizer = g.myMembership?.role == 'ORGANIZER';
+    final items = <(String, IconData, String, bool)>[
+      if (a.contains('EDIT_DETAILS') || a.contains('EDIT_RULES')) ('edit', Icons.edit_outlined, l.actionEdit, false),
+      if (a.contains('ASSIGN_POSITIONS')) ('positions', Icons.format_list_numbered, l.actionPositions, false),
+      if (a.contains('POST_ANNOUNCEMENT')) ('announce', Icons.campaign_outlined, l.actionPostAnnouncement, false),
+      if (a.contains('PROPOSE_RULE_CHANGE')) ('propose', Icons.rule, l.actionProposeRule, false),
+      if (organizer) ('reports', Icons.insights_outlined, l.organizerTools, false),
+      ('dispute', Icons.report_outlined, l.reportProblem, false),
+      if (a.contains('EXIT')) ('exit', Icons.logout, l.actionExit, true),
+      if (a.contains('CANCEL')) ('cancel', Icons.cancel_outlined, l.actionCancel, true),
+    ];
+    return PopupMenuButton<String>(
+      key: const Key('ekub.more'),
+      tooltip: l.more,
+      icon: const Icon(Icons.more_vert),
+      onSelected: (v) => switch (v) {
+        'edit' => context.push('/ekubs/${g.id}/edit'),
+        'positions' => assignPositions(context, ref, g),
+        'announce' => postAnnouncement(context, ref, g),
+        'propose' => proposeRuleChange(context, ref, g),
+        'reports' => context.push('/organizer/${g.id}'),
+        'dispute' => showModalBottomSheet<String>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (_) => OpenDisputeSheet(groupId: g.id),
+        ),
+        'exit' => leaveEkub(context, ref, g),
+        'cancel' => cancelEkub(context, ref, g),
+        _ => null,
+      },
+      itemBuilder: (_) => [
+        for (final (key, icon, label, danger) in items)
+          PopupMenuItem(
+            value: key,
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: danger ? context.colors.bad : null),
+                const SizedBox(width: Space.s3),
+                Text(label, style: danger ? TextStyle(color: context.colors.bad) : null),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -99,6 +186,36 @@ class _Header extends ConsumerWidget {
     final (:done, :current) = _progress(rounds);
     final where = current == null ? l.trackRounds('$total') : l.trackNow('$current', '$total');
     final mine = position == null ? null : l.trackMine('$position');
+    final next = <Widget>[
+      if (actions.contains('CONFIRM'))
+        FilledButton.icon(
+          key: const Key('ekub.confirm'),
+          onPressed: () => confirmMembership(context, ref, g),
+          icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+          label: Text(l.actionConfirm),
+        ),
+      if (actions.contains('ACTIVATE'))
+        FilledButton.icon(
+          key: const Key('ekub.activate'),
+          onPressed: () => activateEkub(context, ref, g),
+          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+          label: Text(l.actionActivate),
+        ),
+      if (actions.contains('SUBMIT'))
+        FilledButton.tonalIcon(
+          key: const Key('ekub.submit'),
+          onPressed: () => submitEkub(context, ref, g),
+          icon: const Icon(Icons.lock_open_outlined, size: 18),
+          label: Text(g.visibility == 'PRIVATE' ? l.actionOpen : l.actionSubmit),
+        ),
+      if (actions.contains('INVITE'))
+        OutlinedButton.icon(
+          key: const Key('ekub.invite'),
+          onPressed: () => inviteMembers(context, ref, g),
+          icon: const Icon(Icons.person_add_alt_outlined, size: 18),
+          label: Text(l.actionInvite),
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s1, Space.s4, Space.s3),
       child: Column(
@@ -114,199 +231,51 @@ class _Header extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Space.s3),
-          SunPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l.payoutPerRound, style: t.titleSmall?.copyWith(color: ink)),
-                const SizedBox(height: Space.s1),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: MoneyText(g.payoutPerRound, size: MoneySize.xl, color: ink),
-                ),
-                if (total > 0) ...[
-                  const SizedBox(height: Space.s4),
-                  RoundTrack(
-                    total: total,
-                    done: done,
-                    current: current,
-                    mine: position?.toInt(),
-                    label: [where, ?mine].join('. '),
+          GuideTarget(
+            id: 'pot',
+            child: SunPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l.payoutPerRound, style: t.titleSmall?.copyWith(color: ink)),
+                  const SizedBox(height: Space.s1),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: MoneyText(g.payoutPerRound, size: MoneySize.xl, color: ink),
                   ),
-                  const SizedBox(height: Space.s2),
-                  Text([where, ?mine].join(' · '), style: t.bodySmall?.copyWith(color: ink)),
+                  if (total > 0) ...[
+                    const SizedBox(height: Space.s4),
+                    RoundTrack(
+                      total: total,
+                      done: done,
+                      current: current,
+                      mine: position?.toInt(),
+                      label: [where, ?mine].join('. '),
+                    ),
+                    const SizedBox(height: Space.s2),
+                    Text([where, ?mine].join(' · '), style: t.bodySmall?.copyWith(color: ink)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(height: Space.s3),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (actions.contains('CONFIRM_MEMBERSHIP'))
-                FilledButton(onPressed: () => _confirm(context, ref), child: Text(l.actionConfirm)),
-              if (actions.contains('INVITE'))
-                OutlinedButton(onPressed: () => _invite(context, ref), child: Text(l.actionInvite)),
-              if (actions.contains('SUBMIT'))
-                OutlinedButton(
-                  onPressed: () => _refreshAfter(context, ref, () => ref.read(apiProvider).ekubs.submit(id: g.id)),
-                  child: Text(l.actionSubmit),
-                ),
-              if (actions.contains('ACTIVATE'))
-                FilledButton(
-                  onPressed: () => _refreshAfter(
-                    context,
-                    ref,
-                    () => ref.read(commandsProvider).run('Ekubs_activate', {
-                      'id': g.id,
-                      'etag': g.etag,
-                    }, (key) => ref.read(apiProvider).ekubs.activate(id: g.id, idempotencyKey: key)),
-                  ),
-                  child: Text(l.actionActivate),
-                ),
-              if (actions.contains('POST_ANNOUNCEMENT'))
-                OutlinedButton(onPressed: () => _announce(context, ref), child: Text(l.actionPostAnnouncement)),
-              if (actions.contains('EXIT')) TextButton(onPressed: () => _exit(context, ref), child: Text(l.actionExit)),
-            ],
-          ),
-          if (g.access == 'ORGANIZER' || g.myMembership?.role == 'ORGANIZER')
+          if (g.myMembership?.status == 'PENDING_CONFIRMATION' && actions.contains('CONFIRM'))
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(l.moreOnWeb, style: t.bodySmall),
+              padding: const EdgeInsets.only(bottom: Space.s3),
+              child: NoticeBox(text: l.confirmNeeded, tone: NoticeTone.warn),
             ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _refreshAfter(BuildContext context, WidgetRef ref, Future<Object?> Function() action) async {
-    final ok = await runCommand(context, action);
-    if (ok) {
-      ref
-        ..invalidate(ekubProvider(g.id))
-        ..invalidate(myEkubsProvider);
-    }
-  }
-
-  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final hash = _agreementHash(g.rules);
-    if (hash == null) return;
-    final yes = await _ask(context, l.actionConfirm, l.confirmMembershipHint);
-    if (!yes || !context.mounted) return;
-    await _refreshAfter(
-      context,
-      ref,
-      () => ref
-          .read(apiProvider)
-          .ekubMembers
-          .confirm(
-            id: g.id,
-            body: ConfirmMembershipDto(agreementHash: hash),
+          GuideTarget(
+            id: 'actions',
+            child: next.isEmpty
+                ? const SizedBox(width: double.infinity)
+                : Wrap(spacing: Space.s2, runSpacing: Space.s2, children: next),
           ),
-    );
-  }
-
-  Future<void> _exit(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final yes = await _ask(context, l.actionExit, l.exitHint);
-    if (!yes || !context.mounted) return;
-    await _refreshAfter(
-      context,
-      ref,
-      () => ref.read(commandsProvider).run('EkubMembers_exit', {
-        'id': g.id,
-      }, (key) => ref.read(apiProvider).ekubMembers.exit(id: g.id, idempotencyKey: key)),
-    );
-  }
-
-  Future<void> _invite(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final body = CreateInvitationDto(channel: 'CODE', maxUses: 1, expiresInHours: 72);
-    CreatedInvitationResponse? created;
-    final ok = await runCommand(context, () async {
-      // A fresh key per tap: each tap is meant to make a new invitation.
-      created = await ref.read(apiProvider).ekubMembers.invite(id: g.id, body: body, idempotencyKey: newUuid());
-    });
-    final share = created?.code ?? created?.link;
-    if (!ok || share == null || !context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        content: SelectableText(l.invitationCreated(share)),
-        actions: [
-          TextButton(
-            onPressed: () => Clipboard.setData(ClipboardData(text: share)),
-            child: const Icon(Icons.copy),
-          ),
-          TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(l.close)),
         ],
       ),
     );
   }
-
-  Future<void> _announce(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final title = TextEditingController();
-    final body = TextEditingController();
-    final send = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.actionPostAnnouncement),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: title,
-              decoration: InputDecoration(labelText: l.announcementTitle),
-              maxLength: 120,
-            ),
-            TextField(
-              controller: body,
-              decoration: InputDecoration(labelText: l.announcementBody),
-              maxLines: 4,
-              maxLength: 2000,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.of(c).pop(true), child: Text(l.send)),
-        ],
-      ),
-    );
-    final dto = AnnouncementDto(title: title.text.trim(), body: body.text.trim());
-    title.dispose();
-    body.dispose();
-    if (send != true || dto.title.isEmpty || dto.body.isEmpty || !context.mounted) return;
-    final ok = await runCommand(context, () => ref.read(apiProvider).ekubMembers.postAnnouncement(id: g.id, body: dto));
-    if (ok) ref.invalidate(announcementsProvider(g.id));
-  }
-}
-
-/// The hash the customer agrees to, from the rules' agreement block.
-String? _agreementHash(RulesResponse? rules) {
-  final agreement = rules?.agreement;
-  if (agreement is Map && agreement['hash'] is String) return agreement['hash'] as String;
-  return null;
-}
-
-Future<bool> _ask(BuildContext context, String title, String body) async {
-  final l = context.l10n;
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      title: Text(title),
-      content: Text(body),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.cancel)),
-        FilledButton(onPressed: () => Navigator.of(c).pop(true), child: Text(l.confirm)),
-      ],
-    ),
-  );
-  return yes ?? false;
 }
 
 /// A tab's scrolling body with the page's side padding.
@@ -336,10 +305,12 @@ class _Rounds extends ConsumerWidget {
         value: ref.watch(roundsProvider(id)),
         onRetry: () => ref.invalidate(roundsProvider(id)),
         isEmpty: (r) => r.isEmpty,
+        empty: EmptyState(icon: Icons.donut_large_outlined, text: l.roundsNone, body: l.roundsNoneBody),
         data: (rounds) => Panel(
           children: [
             for (final r in rounds)
               ListRow(
+                onTap: () => context.push('/ekubs/$id/rounds/${r.id}'),
                 leading: Container(
                   width: 40,
                   height: 40,
@@ -360,13 +331,8 @@ class _Rounds extends ConsumerWidget {
                               ?.copyWith(color: r.roundNumber.toInt() == current ? EkubColors.sunInk : null),
                         ),
                 ),
-                title: Text(l.roundNumber('${r.roundNumber}')),
-                subtitle: Text(
-                  [
-                    '${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}',
-                    if (r.recipient != null) '${l.recipient}: ${r.recipient!.displayName}',
-                  ].join('\n'),
-                ),
+                title: Text(r.recipient?.displayName ?? l.roundNumber('${r.roundNumber}')),
+                subtitle: Text('${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}'),
                 below: StatusChip(r.status),
                 trailing: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -396,10 +362,15 @@ class _Payments extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(l.myPayments, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: Space.s2),
           AsyncBody(
             value: ref.watch(myGroupContributionsProvider(id)),
             onRetry: () => ref.invalidate(myGroupContributionsProvider(id)),
             isEmpty: (p) => p.data.isEmpty,
+            empty: Panel(
+              children: [EmptyState(icon: Icons.payments_outlined, text: l.paymentsNone)],
+            ),
             data: (p) => Panel(children: [for (final o in p.data) ObligationTile(o)]),
           ),
           AsyncBody(
@@ -408,19 +379,25 @@ class _Payments extends ConsumerWidget {
             data: (payouts) => payouts.isEmpty
                 ? const SizedBox.shrink()
                 : Padding(
-                    padding: const EdgeInsets.only(top: Space.s4),
-                    child: Panel(
+                    padding: const EdgeInsets.only(top: Space.s5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final p in payouts)
-                          ListRow(
-                            leading: const LeadIcon(Icons.account_balance_wallet_outlined),
-                            title: Text(l.payoutTitle('${p.roundNumber}')),
-                            subtitle: Text(
-                              '${p.recipient.displayName} · ${humanize(p.status)} · ${formatDate(p.createdAt, locale)}',
-                            ),
-                            trailing: MoneyText(p.amount),
-                            onTap: () => context.push('/payouts/${p.id}'),
-                          ),
+                        Text(l.payoutsTitle, style: Theme.of(context).textTheme.titleSmall),
+                        const SizedBox(height: Space.s2),
+                        Panel(
+                          children: [
+                            for (final p in payouts)
+                              ListRow(
+                                leading: const LeadIcon(Icons.account_balance_wallet_outlined),
+                                title: Text('${l.roundNumber('${p.roundNumber}')} · ${p.recipient.displayName}'),
+                                subtitle: Text(formatDate(p.createdAt, locale)),
+                                below: StatusChip(p.status),
+                                trailing: MoneyText(p.amount),
+                                onTap: () => context.push('/payouts/${p.id}'),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -438,32 +415,208 @@ class _Members extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final c = context.colors;
+    final g = ref.watch(ekubProvider(id)).value;
+    final a = g?.allowedActions.toSet() ?? const <String>{};
+    final manager = const {'ORGANIZER', 'GROUP_ADMIN'}.contains(g?.myMembership?.role);
     return _Tab(
-      child: AsyncBody(
-        value: ref.watch(membersProvider(id)),
-        onRetry: () => ref.invalidate(membersProvider(id)),
-        isEmpty: (m) => m.isEmpty,
-        data: (members) => Panel(
-          children: [
-            for (final m in members)
-              ListRow(
-                leading: Avatar(m.displayName),
-                title: Text(m.displayName),
-                subtitle: Text('${humanize(m.role)} · ${humanize(m.status)} · ${humanize(m.standing)}'),
-                trailing: m.position == null
-                    ? null
-                    : Container(
-                        padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 2),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: c.lineStrong),
-                          borderRadius: BorderRadius.circular(99),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (a.contains('REVIEW_APPLICATIONS')) _Requests(id),
+          if (manager && g != null && const {'DRAFT', 'RECRUITING', 'READY'}.contains(g.status)) _Invitations(g),
+          AsyncBody(
+            value: ref.watch(membersProvider(id)),
+            onRetry: () => ref.invalidate(membersProvider(id)),
+            isEmpty: (m) => m.isEmpty,
+            data: (members) => Panel(
+              children: [
+                for (final m in members)
+                  ListRow(
+                    leading: Avatar(m.displayName),
+                    title: Text(m.displayName),
+                    subtitle: Text(
+                      [
+                        roleName(l, m.role),
+                        if (m.status == 'PENDING_CONFIRMATION') l.memberNotConfirmed,
+                        if (m.standing != 'GOOD' && m.standing.isNotEmpty) humanize(m.standing),
+                        ?m.phoneMasked,
+                      ].join(' · '),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (m.position != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 2),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.lineStrong),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text('#${m.position}', style: Theme.of(context).textTheme.labelMedium),
+                          ),
+                        if (g != null &&
+                            m.role != 'ORGANIZER' &&
+                            (a.contains('CHANGE_ROLES') || a.contains('REMOVE_MEMBER')))
+                          PopupMenuButton<String>(
+                            tooltip: l.more,
+                            onSelected: (v) =>
+                                v == 'role' ? changeRole(context, ref, g, m) : removeMember(context, ref, g, m),
+                            itemBuilder: (_) => [
+                              if (a.contains('CHANGE_ROLES'))
+                                PopupMenuItem(
+                                  value: 'role',
+                                  child: Text(m.role == 'GROUP_ADMIN' ? l.makeMember : l.makeAdmin),
+                                ),
+                              if (a.contains('REMOVE_MEMBER'))
+                                PopupMenuItem(
+                                  value: 'remove',
+                                  child: Text(l.removeMember, style: TextStyle(color: c.bad)),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Join requests for a public Ekub, answered by the organiser or a group admin.
+class _Requests extends ConsumerWidget {
+  const _Requests(this.id);
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final value = ref.watch(groupApplicationsProvider(id));
+    final rows = (value.value?.data ?? const <GroupApplicationItem>[])
+        .where((r) => const {'SUBMITTED', 'UNDER_REVIEW', 'WAITLISTED'}.contains(r.status))
+        .toList();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.joinRequests, style: t.titleSmall),
+          const SizedBox(height: Space.s2),
+          if (rows.isEmpty)
+            Text(value.isLoading ? '…' : l.joinRequestsNone, style: t.bodySmall)
+          else
+            Panel(
+              children: [
+                for (final r in rows)
+                  Padding(
+                    padding: const EdgeInsets.all(Space.s4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Avatar(r.applicant.displayName),
+                            const SizedBox(width: Space.s3),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(r.applicant.displayName, style: t.titleSmall),
+                                  Text(
+                                    '${levelName(l, r.applicant.kycLevel)} · ${l.ekubsFinished(r.applicant.groupsCompleted.toInt())}',
+                                    style: t.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Text('#${m.position}', style: Theme.of(context).textTheme.labelMedium),
-                      ),
-              ),
-          ],
-        ),
+                        if (r.message != null) ...[
+                          const SizedBox(height: Space.s2),
+                          Text('“${r.message}”', style: t.bodyMedium),
+                        ],
+                        const SizedBox(height: Space.s3),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => decideApplication(context, ref, id, r, approve: false),
+                                child: Text(l.decline),
+                              ),
+                            ),
+                            const SizedBox(width: Space.s2),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () => decideApplication(context, ref, id, r, approve: true),
+                                child: Text(l.accept),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Invitations sent for this Ekub: the code to share again, uses, and withdrawing one.
+class _Invitations extends ConsumerWidget {
+  const _Invitations(this.g);
+
+  final GroupResponse g;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    final rows = (ref.watch(invitationsProvider(g.id)).value ?? const <InvitationResponse>[])
+        .where((i) => i.status == 'PENDING')
+        .toList();
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.invitationsOpen, style: t.titleSmall),
+          const SizedBox(height: Space.s2),
+          Panel(
+            children: [
+              for (final i in rows)
+                ListRow(
+                  leading: const LeadIcon(Icons.mail_outline),
+                  title: Text(i.inviteePhoneMasked ?? l.invitationCodeLabel),
+                  subtitle: Text(
+                    '${l.invitationUses('${i.useCount}', '${i.maxUses}')} · ${l.expiresOn(formatDate(i.expiresAt, locale))}',
+                  ),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      final ok = await runCommand(
+                        context,
+                        () => ref.read(apiProvider).invitations.revoke(id: i.id),
+                        done: l.invitationRevoked,
+                      );
+                      if (ok) ref.invalidate(invitationsProvider(g.id));
+                    },
+                    child: Text(l.withdraw),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -478,65 +631,160 @@ class _Announcements extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = Localizations.localeOf(context).languageCode;
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
+    final g = ref.watch(ekubProvider(id)).value;
     return _Tab(
-      child: AsyncBody(
-        value: ref.watch(announcementsProvider(id)),
-        onRetry: () => ref.invalidate(announcementsProvider(id)),
-        isEmpty: (p) => p.data.isEmpty,
-        empty: EmptyState(icon: Icons.campaign_outlined, text: context.l10n.emptyList),
-        data: (p) => Panel(
-          children: [
-            for (final a in p.data)
-              Padding(
-                padding: const EdgeInsets.all(Space.s4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(a.title, style: t.titleSmall),
-                    const SizedBox(height: Space.s1),
-                    Text(a.body, style: t.bodyMedium),
-                    const SizedBox(height: Space.s2),
-                    Text(formatDateTime(a.publishedAt, locale), style: t.bodySmall),
-                  ],
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (g != null && g.allowedActions.contains('POST_ANNOUNCEMENT'))
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s3),
+              child: OutlinedButton.icon(
+                onPressed: () => postAnnouncement(context, ref, g),
+                icon: const Icon(Icons.campaign_outlined, size: 18),
+                label: Text(l.actionPostAnnouncement),
               ),
-          ],
-        ),
+            ),
+          AsyncBody(
+            value: ref.watch(announcementsProvider(id)),
+            onRetry: () => ref.invalidate(announcementsProvider(id)),
+            isEmpty: (p) => p.data.isEmpty,
+            empty: EmptyState(icon: Icons.campaign_outlined, text: l.announcementsNone),
+            data: (p) => Panel(
+              children: [
+                for (final a in p.data)
+                  Padding(
+                    padding: const EdgeInsets.all(Space.s4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(a.title, style: t.titleSmall),
+                        const SizedBox(height: Space.s1),
+                        Text(a.body, style: t.bodyMedium),
+                        const SizedBox(height: Space.s2),
+                        Text(formatDateTime(a.publishedAt, locale), style: t.bodySmall),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _Rules extends StatelessWidget {
-  const _Rules(this.group);
+class _Rules extends ConsumerWidget {
+  const _Rules(this.id);
 
-  final AsyncValue<GroupResponse> group;
+  final String id;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final locale = Localizations.localeOf(context).languageCode;
-    final r = group.value?.rules;
-    if (r == null) return const SizedBox.shrink();
+    final t = Theme.of(context).textTheme;
+    final g = ref.watch(ekubProvider(id)).value;
+    if (g == null) return const SizedBox.shrink();
+    final changes = ref.watch(ruleChangesProvider(id)).value ?? const <RuleChangeResponse>[];
     return _Tab(
-      child: Panel(
-        padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
-        divided: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Facts([
-            (l.amountDue, formatMoney(r.contribution, locale)),
-            (l.ruleFrequency, humanize(r.frequency)),
-            (l.ruleMaxMembers, '${r.maxMembers}'),
-            (l.rounds, '${r.numberOfRounds}'),
-            (l.ruleStart, r.startDate),
-            (l.ruleGrace, l.ruleGraceHours('${r.gracePeriodHours}')),
-            (l.rulePayoutOrder, humanize(r.payoutAllocationMethod)),
-            (l.ruleCollector, humanize(r.contributionCollector)),
-            (l.ruleShortfall, humanize(r.shortfallPolicy)),
-            (l.ruleMinKyc, humanize(r.minKycLevel)),
-          ]),
+          if (changes.isNotEmpty) ...[
+            Text(l.ruleChanges, style: t.titleSmall),
+            const SizedBox(height: Space.s2),
+            for (final rc in changes) _RuleChange(g, rc),
+            const SizedBox(height: Space.s3),
+          ],
+          RulesPanel(g.rules),
+          const SizedBox(height: Space.s3),
+          Row(
+            children: [
+              Text(g.referenceCode, style: t.bodySmall),
+              IconButton(
+                tooltip: l.copy,
+                icon: const Icon(Icons.copy, size: 16),
+                onPressed: () => Clipboard.setData(ClipboardData(text: g.referenceCode)),
+              ),
+            ],
+          ),
         ],
       ),
     );
+  }
+}
+
+class _RuleChange extends ConsumerWidget {
+  const _RuleChange(this.g, this.rc);
+
+  final GroupResponse g;
+  final RuleChangeResponse rc;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    final open = rc.status == 'OPEN';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s3),
+      child: Panel(
+        padding: const EdgeInsets.all(Space.s4),
+        divided: false,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(rc.reason, style: t.titleSmall)),
+              StatusChip(rc.status),
+            ],
+          ),
+          const SizedBox(height: Space.s2),
+          Facts([
+            (l.ruleChanged, rc.changedFields.map(humanize).join(', ')),
+            if (rc.changedFields.contains('contributionAmount'))
+              (l.amountDue, formatMoney(rc.proposedRules.contribution, locale)),
+            (l.votes, l.votesTally('${rc.tally.accepted}', '${rc.tally.rejected}', '${rc.tally.eligible}')),
+            (l.expiresAt, formatDate(rc.expiresAt, locale)),
+            if (rc.myDecision != null) (l.yourVote, rc.myDecision == 'ACCEPT' ? l.accept : l.decline),
+          ]),
+          if (open && rc.myDecision == null) ...[
+            const SizedBox(height: Space.s3),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: () => _vote(context, ref, 'REJECT'), child: Text(l.decline)),
+                ),
+                const SizedBox(width: Space.s2),
+                Expanded(
+                  child: FilledButton(onPressed: () => _vote(context, ref, 'ACCEPT'), child: Text(l.accept)),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _vote(BuildContext context, WidgetRef ref, String decision) async {
+    final agreement = rc.proposedRules.agreement;
+    final hash = agreement is Map ? agreement['hash'] : null;
+    if (hash is! String) return;
+    final body = ConsentDto(decision: decision, agreementHash: hash);
+    final ok = await runCommand(
+      context,
+      () => ref.read(commandsProvider).run('RuleChanges_consent', {
+        'id': rc.id,
+        'body': body.toJson(),
+      }, (key) => ref.read(apiProvider).ruleChanges.consent(id: rc.id, body: body, idempotencyKey: key)),
+      done: context.l10n.voteSaved,
+    );
+    if (ok) {
+      ref
+        ..invalidate(ruleChangesProvider(g.id))
+        ..invalidate(ekubProvider(g.id));
+    }
   }
 }

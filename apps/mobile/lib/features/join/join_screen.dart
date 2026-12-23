@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../shared/errors.dart';
-import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
+import '../discover/discover_screen.dart' show RulesPanel;
 
 /// Joins an Ekub from an invitation code or link: preview the Ekub and its rules, then accept
 /// the agreement exactly as shown (its hash goes with the acceptance).
@@ -87,85 +87,90 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     final p = _preview;
     final t = Theme.of(context).textTheme;
     final c = context.colors;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.joinTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, Space.s8),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('join.input'),
-                  controller: _input,
-                  textCapitalization: TextCapitalization.characters,
-                  autocorrect: false,
-                  style: const TextStyle(fontSize: 18, letterSpacing: 2, fontWeight: FontWeight.w500),
-                  decoration: InputDecoration(labelText: l.invitationCode, errorText: _error, errorMaxLines: 3),
-                  onSubmitted: (_) => _load(),
-                ),
+    return ScreenGuide(
+      id: 'join',
+      steps: (l) => [
+        GuideStep(l.guideJoinCodeTitle, l.guideJoinCodeBody, target: 'code'),
+        GuideStep(l.guideJoinReadTitle, l.guideJoinReadBody),
+      ],
+      child: Scaffold(
+        appBar: AppBar(title: Text(l.joinTitle), actions: const [GuideButton()]),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, Space.s8),
+          children: [
+            GuideTarget(
+              id: 'code',
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('join.input'),
+                      controller: _input,
+                      textCapitalization: TextCapitalization.characters,
+                      autocorrect: false,
+                      style: const TextStyle(fontSize: 18, letterSpacing: 2, fontWeight: FontWeight.w500),
+                      decoration: InputDecoration(labelText: l.invitationCode, errorText: _error, errorMaxLines: 3),
+                      onSubmitted: (_) => _load(),
+                    ),
+                  ),
+                  const SizedBox(width: Space.s2),
+                  SizedBox(
+                    height: 54,
+                    child: FilledButton(
+                      onPressed: _busy ? null : _load,
+                      child: _busy
+                          ? SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: c.accentInk),
+                            )
+                          : Text(l.preview),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: Space.s2),
-              SizedBox(
-                height: 54,
-                child: FilledButton(
-                  onPressed: _busy ? null : _load,
-                  child: _busy
-                      ? SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: c.accentInk),
-                        )
-                      : Text(l.preview),
-                ),
+            ),
+            if (p != null) ...[
+              const SizedBox(height: Space.s8),
+              Text(p.referenceCode, style: t.labelSmall),
+              const SizedBox(height: Space.s1),
+              Semantics(header: true, child: Text(p.name, style: t.headlineSmall)),
+              const SizedBox(height: Space.s1),
+              Text(l.organizedBy(p.organizer.displayName), style: t.bodyMedium),
+              if (p.description != null) ...[
+                const SizedBox(height: Space.s3),
+                Text(p.description!, style: t.bodyMedium),
+              ],
+              const SizedBox(height: Space.s4),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      label: l.amountDue,
+                      value: MoneyText(p.rules.contribution, size: MoneySize.lg),
+                    ),
+                  ),
+                  const SizedBox(width: Space.s2),
+                  Expanded(
+                    child: StatTile(
+                      label: l.payoutPerRound,
+                      value: MoneyText(p.payoutPerRound, size: MoneySize.lg, color: EkubColors.sunInk),
+                      highlight: true,
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: Space.s4),
+              Text(l.agreementTitle, style: t.titleMedium),
+              const SizedBox(height: Space.s2),
+              RulesPanel(p.rules),
+              const SizedBox(height: Space.s2),
+              Text(l.joinAgreeHint, style: t.bodySmall),
+              const SizedBox(height: Space.s6),
+              FilledButton(key: const Key('join.accept'), onPressed: _accept, child: Text(l.acceptAndJoin)),
             ],
-          ),
-          if (p != null) ...[
-            const SizedBox(height: Space.s8),
-            Text(p.referenceCode, style: t.labelSmall),
-            const SizedBox(height: Space.s1),
-            Semantics(header: true, child: Text(p.name, style: t.headlineSmall)),
-            const SizedBox(height: Space.s1),
-            Text(l.organizedBy(p.organizer.displayName), style: t.bodyMedium),
-            if (p.description != null) ...[const SizedBox(height: Space.s3), Text(p.description!, style: t.bodyMedium)],
-            const SizedBox(height: Space.s4),
-            Row(
-              children: [
-                Expanded(
-                  child: StatTile(
-                    label: l.amountDue,
-                    value: MoneyText(p.rules.contribution, size: MoneySize.lg),
-                  ),
-                ),
-                const SizedBox(width: Space.s2),
-                Expanded(
-                  child: StatTile(
-                    label: l.payoutPerRound,
-                    value: MoneyText(p.payoutPerRound, size: MoneySize.lg, color: EkubColors.sunInk),
-                    highlight: true,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.s4),
-            Panel(
-              padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
-              divided: false,
-              children: [
-                Facts([
-                  (l.ruleFrequency, humanize(p.rules.frequency)),
-                  (l.rounds, '${p.rules.numberOfRounds}'),
-                  (l.ruleStart, p.rules.startDate),
-                  (l.capacityLeft, '${p.capacityLeft}'),
-                  (l.ruleMinKyc, humanize(p.rules.minKycLevel)),
-                ]),
-              ],
-            ),
-            const SizedBox(height: Space.s6),
-            FilledButton(key: const Key('join.accept'), onPressed: _accept, child: Text(l.acceptAndJoin)),
           ],
-        ],
+        ),
       ),
     );
   }
