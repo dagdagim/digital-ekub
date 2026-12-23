@@ -83,3 +83,6 @@ export const UNSETTLED_OBLIGATION: ObligationStatus[] = [
   'OVERDUE',
   'DEFAULTED',
 ];
+
+/** Group statuses after which nothing about the group can change. */
+export const TERMINAL_GROUP: readonly GroupStatus[] = ['CANCELLED', 'COMPLETED', 'CLOSED', 'TERMINATED'];

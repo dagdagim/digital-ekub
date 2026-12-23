@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -19,6 +20,7 @@ import {
   ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
@@ -91,6 +93,8 @@ import {
   RoundResponse,
   RuleChangeResponse,
   UpdateGroupDto,
+  GoalDto,
+  GoalProgressResponse,
 } from './dto';
 
 /** Service views are structurally typed to the response DTOs. */
@@ -269,6 +273,32 @@ export class EkubMembersController {
     @Req() req: Request,
   ): R<MembershipResponse> {
     return this.memberships.confirm(p, id, dto.agreementHash, clientInfo(req));
+  }
+
+  @Put('members/me/goal')
+  @Authenticated()
+  @ApiOperation({ summary: "Set the caller's own goal for this Ekub (Goal Ekub)" })
+  @ApiOkResponse({ type: GoalProgressResponse })
+  setMyGoal(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: GoalDto,
+    @Req() req: Request,
+  ): R<GoalProgressResponse> {
+    return as(this.memberships.setMyGoal(p, id, dto, clientInfo(req)));
+  }
+
+  @Delete('members/me/goal')
+  @Authenticated()
+  @HttpCode(204)
+  @ApiOperation({ summary: "Clear the caller's own goal; progress falls back to the group's goal" })
+  @ApiNoContentResponse()
+  async clearMyGoal(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+  ): Promise<void> {
+    await this.memberships.setMyGoal(p, id, null, clientInfo(req));
   }
 
   @Patch('members/:membershipId')

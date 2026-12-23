@@ -33,13 +33,14 @@ import {
   rulesToColumns,
   validateRules,
 } from '../domain/rules';
-import { LIVE_MEMBERSHIP, PRE_ACTIVATION } from '../domain/state-machines';
+import { LIVE_MEMBERSHIP, PRE_ACTIVATION, TERMINAL_GROUP } from '../domain/state-machines';
 import { GroupAccess, isUuid, VISIBLE_MEMBERSHIP } from './group-access';
 import { GroupViews } from './group-view';
 import { Actor, MembershipEngine } from './membership-engine';
 import { PlatformFeesReader } from './platform-fees.reader';
 import { ReceivingAccounts } from './receiving-accounts';
 import { RulesPolicy } from './rules-policy';
+import { goalColumns } from '../domain/goal';
 
 /** The most members a company-run Ekub may have (no plan applies to it). */
 export const MANAGED_MAX_MEMBERS = 500;
@@ -50,12 +51,20 @@ export interface CreateGroupInput {
   visibility: GroupVisibility;
   operatingMode: OperatingMode;
   rules: RulesApiInput;
+  goal?: GoalInput;
+}
+
+export interface GoalInput {
+  name: string;
+  amount: string;
 }
 
 export interface UpdateGroupInput {
   name?: string;
   description?: string | null;
   rules?: RulesApiInput;
+  /** Organizer only; null removes the goal. */
+  goal?: GoalInput | null;
 }
 
 export interface PositionsInput {
@@ -64,7 +73,7 @@ export interface PositionsInput {
 }
 
 const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const TERMINAL: GroupStatus[] = ['CANCELLED', 'COMPLETED', 'CLOSED', 'TERMINATED'];
+const TERMINAL = TERMINAL_GROUP;
 
 @Injectable()
 export class GroupsService {
@@ -111,6 +120,7 @@ export class GroupsService {
       throw new AppError('OPERATING_MODE_NOT_AVAILABLE');
     }
     const actor: Actor = { type: 'CUSTOMER', id: principal.userId };
+    const goal = input.goal ? goalColumns(input.goal) : null;
     return this.prisma.inTransaction(async (tx) => {
       // Serialises this organizer's creations so the plan limit cannot be raced.
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${principal.userId}::uuid FOR UPDATE`;
@@ -158,6 +168,7 @@ export class GroupsService {
           visibility: input.visibility,
           operatingMode: input.operatingMode,
           organizerId: user.id,
+          ...(goal ?? {}),
         },
       });
       const rules = await tx.ekubRuleVersion.create({
@@ -310,7 +321,10 @@ export class GroupsService {
       });
       const { group, membership } = ctx;
       assertVersion(expectedVersion, group.version);
-      if (membership.role === 'GROUP_ADMIN' && (input.name !== undefined || input.rules)) {
+      if (
+        membership.role === 'GROUP_ADMIN' &&
+        (input.name !== undefined || input.rules || input.goal !== undefined)
+      ) {
         throw new AppError('FORBIDDEN', 'Group admins may edit the description only');
       }
       if (TERMINAL.includes(group.status)) throw new AppError('INVALID_GROUP_STATE');
@@ -360,6 +374,11 @@ export class GroupsService {
         }
       }
       if (input.name !== undefined && input.name.trim() !== group.name) changed.push('name');
+      // The goal is informational (no money moves on it), so it may change at any live stage.
+      const goal = input.goal === undefined ? undefined : goalColumns(input.goal);
+      if (goal && (goal.goalName !== group.goalName || goal.goalAmount !== group.goalAmount)) {
+        changed.push('goal');
+      }
       if (input.description !== undefined && (input.description?.trim() || null) !== group.description) {
         changed.push('description');
       }
@@ -368,6 +387,7 @@ export class GroupsService {
         data: {
           ...(input.name !== undefined && { name: input.name.trim() }),
           ...(input.description !== undefined && { description: input.description?.trim() || null }),
+          ...(goal ?? {}),
           version: { increment: 1 },
         },
       });

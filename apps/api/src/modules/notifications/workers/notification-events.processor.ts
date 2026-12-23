@@ -1,5 +1,6 @@
 import { InjectQueue, Processor } from '@nestjs/bullmq';
 import { displayNameOf } from '../../ekub/application/group-access';
+import { effectiveGoal } from '../../ekub/domain/goal';
 import { Logger, OnModuleInit } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
 import { PrismaService } from '../../../common/persistence/prisma.service';
@@ -373,6 +374,39 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     return n;
   }
 
+  /**
+   * Goal Ekub: tells the member once their settled contributions reach their goal (their own, or
+   * the group's). The dedupe key names the goal, so a new or raised goal can be celebrated again.
+   */
+  private async goalReached(contributionId: string, groupName: string): Promise<number> {
+    const c = await this.prisma.contribution.findUnique({
+      where: { id: contributionId },
+      select: {
+        obligation: {
+          select: {
+            membership: { select: { id: true, userId: true, goalName: true, goalAmount: true } },
+            group: { select: { goalName: true, goalAmount: true } },
+          },
+        },
+      },
+    });
+    if (!c) return 0;
+    const { membership, group } = c.obligation;
+    const goal = effectiveGoal(membership, group);
+    if (!goal) return 0;
+    const saved = await this.prisma.contributionObligation.aggregate({
+      where: { membershipId: membership.id, status: 'SETTLED' },
+      _sum: { amountDue: true },
+    });
+    if ((saved._sum.amountDue ?? 0n) < goal.amount) return 0;
+    return this.notifications.notify({
+      userId: membership.userId,
+      template: 'GOAL_REACHED',
+      vars: () => ({ groupName, goalName: goal.name, amount: formatAmount(goal.amount) }),
+      dedupeKey: `goal-reached:${membership.id}:${goal.source}:${goal.amount}:${goal.name}`.slice(0, 200),
+    });
+  }
+
   private async contribution(type: string, e: OutboxJob): Promise<number> {
     const p = e.payload;
     if (type === 'contribution.payment_failed') {
@@ -398,12 +432,14 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     const vars = () => ({ groupName, amount: formatAmount(c.amount) });
     switch (type) {
       case 'contribution.confirmed':
-        return this.notifications.notify({
-          userId: c.payerUserId,
-          template: 'PAYMENT_CONFIRMED',
-          vars,
-          dedupeKey: `contribution-confirmed:${e.aggregateId}`,
-        });
+        return (
+          (await this.notifications.notify({
+            userId: c.payerUserId,
+            template: 'PAYMENT_CONFIRMED',
+            vars,
+            dedupeKey: `contribution-confirmed:${e.aggregateId}`,
+          })) + (await this.goalReached(e.aggregateId, groupName))
+        );
       case 'contribution.denied':
         return this.notifications.notify({
           userId: c.payerUserId,

@@ -5,6 +5,7 @@ import { decodeCursor, encodeCursor, Page } from '../../../common/http/paginatio
 import { Money } from '../../../common/money/money';
 import { PrismaService } from '../../../common/persistence/prisma.service';
 import { AppConfigService } from '../../../config/config.service';
+import { goalView } from '../domain/goal';
 import { rulesFromRow, rulesView } from '../domain/rules';
 import { ApplicationsService } from './applications.service';
 import { isUuid } from './group-access';
@@ -31,6 +32,8 @@ interface ViewRow {
   name: string;
   description: string | null;
   created_at: Date;
+  goal_name: string | null;
+  goal_amount: bigint | null;
   contribution_amount: bigint;
   currency: string;
   frequency: ContributionFrequency;
@@ -218,6 +221,10 @@ function item(r: ViewRow) {
     },
     verificationStatus: r.verification_status,
     minKycLevel: r.min_kyc_level,
+    goal: goalView(
+      { goalName: r.goal_name, goalAmount: r.goal_amount === null ? null : BigInt(r.goal_amount) },
+      amount.multiply(r.number_of_rounds),
+    ),
   };
 }
 

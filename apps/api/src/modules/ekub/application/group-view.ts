@@ -3,6 +3,7 @@ import { EkubGroup, EkubRuleVersion, Membership, RoundStatus } from '@prisma/cli
 import { kycAtLeast } from '../../../common/domain/kyc-level';
 import { etagOf } from '../../../common/http/etag';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
+import { effectiveGoal, goalProgress, goalView } from '../domain/goal';
 import { payoutPerRound, rulesFromRow, rulesView } from '../domain/rules';
 import { LIVE_MEMBERSHIP, PRE_ACTIVATION } from '../domain/state-machines';
 import { displayNameOf } from './group-access';
@@ -31,6 +32,9 @@ export function allowedActions(group: EkubGroup, m: Membership): string[] {
   if (pre && m.status === 'PENDING_CONFIRMATION' && group.status !== 'PENDING_REVIEW') a.push('CONFIRM');
   if (pre && !organizer) a.push('EXIT');
   if (manager && group.status !== 'CANCELLED') a.push('EDIT_DETAILS', 'POST_ANNOUNCEMENT');
+  // Goals are informational: any live member sets their own; the organizer sets the group's.
+  if (pre || running) a.push('SET_MY_GOAL');
+  if (organizer && (pre || running)) a.push('EDIT_GOAL');
   if (manager && (group.status === 'DRAFT' || group.status === 'RECRUITING')) a.push('INVITE');
   if (
     manager &&
@@ -51,6 +55,15 @@ export function allowedActions(group: EkubGroup, m: Membership): string[] {
   return a;
 }
 
+/** What a member has saved in a group: their settled contributions. */
+export async function savedBy(db: Db, membershipId: string): Promise<bigint> {
+  const sum = await db.contributionObligation.aggregate({
+    where: { membershipId, status: 'SETTLED' },
+    _sum: { amountDue: true },
+  });
+  return sum._sum.amountDue ?? 0n;
+}
+
 @Injectable()
 export class GroupViews {
   constructor(private readonly prisma: PrismaService) {}
@@ -69,6 +82,8 @@ export class GroupViews {
       }),
       db.round.count({ where: { groupId: group.id, status: 'COMPLETED' } }),
     ]);
+    const myGoal = effectiveGoal(m, group);
+    const saved = myGoal ? await savedBy(db, m.id) : 0n;
     return {
       access: 'MEMBER' as const,
       id: group.id,
@@ -88,6 +103,8 @@ export class GroupViews {
       memberCount: group.memberCount,
       myMembership: { id: m.id, role: m.role, status: m.status, position: position?.position ?? null },
       progress: { currentRound: current?.roundNumber ?? null, roundsCompleted: completed },
+      goal: goalView(group, payoutPerRound(spec)),
+      myGoalProgress: myGoal ? goalProgress(myGoal, saved) : null,
       activatedAt: group.activatedAt,
       allowedActions: allowedActions(group, m),
       etag: etagOf(group.version),
@@ -120,6 +137,8 @@ export class GroupViews {
       memberCount: group.memberCount,
       myMembership: null,
       progress: null,
+      goal: goalView(group, payoutPerRound(spec)),
+      myGoalProgress: null,
       activatedAt: group.activatedAt,
       allowedActions: [] as string[],
       etag: etagOf(group.version),

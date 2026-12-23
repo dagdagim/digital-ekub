@@ -274,6 +274,17 @@ export const TEMPLATES = {
       om: '{groupName}: carraan baheera. Marsaa {position}ffaa irratti maallaqa fudhattu. Carraa appii keessatti mirkaneessuu dandeessu.',
     },
   },
+  GOAL_REACHED: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'goalName', 'amount'],
+    title: { en: 'Goal reached', am: 'ግብዎ ደርሷል', om: "Galmi keessan galma ga'eera" },
+    body: {
+      en: '{groupName}: you have saved {amount} for "{goalName}". Well done!',
+      am: '{groupName}፦ ለ"{goalName}" {amount} ቆጥበዋል። እንኳን ደስ አለዎት!',
+      om: '{groupName}: "{goalName}"f {amount} qusattaniittu. Baga gammaddan!',
+    },
+  },
   SWAP_REQUESTED: {
     category: 'GROUP',
     channels: PUSH_INBOX,

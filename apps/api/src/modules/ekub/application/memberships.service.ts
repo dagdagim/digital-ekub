@@ -11,8 +11,10 @@ import { maskPhone } from '../../../common/phone/phone-number';
 import { addHours, Clock } from '../../../common/time/clock';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
-import { LIVE_MEMBERSHIP, PRE_ACTIVATION } from '../domain/state-machines';
+import { effectiveGoal, goalColumns, goalProgress } from '../domain/goal';
+import { LIVE_MEMBERSHIP, PRE_ACTIVATION, TERMINAL_GROUP } from '../domain/state-machines';
 import { displayNameOf, GroupAccess } from './group-access';
+import { savedBy } from './group-view';
 import { Actor, MembershipEngine } from './membership-engine';
 
 const ANNOUNCEMENTS_PER_DAY = 10;
@@ -42,6 +44,40 @@ export class MembershipsService {
     private readonly outbox: OutboxService,
     private readonly settings: SystemSettings,
   ) {}
+
+  /**
+   * Goal Ekub: the member's own goal for their place in this Ekub (null clears it). Their
+   * progress is then measured against it instead of the group's goal.
+   */
+  async setMyGoal(
+    principal: Principal,
+    groupId: string,
+    input: { name: string; amount: string } | null,
+    client: ClientInfo,
+  ) {
+    const goal = goalColumns(input);
+    return this.prisma.inTransaction(async (tx) => {
+      const { group, membership } = await this.access.member(groupId, principal.userId, {
+        statuses: LIVE_MEMBERSHIP,
+        lock: tx,
+      });
+      if (TERMINAL_GROUP.includes(group.status)) throw new AppError('INVALID_GROUP_STATE');
+      const updated = await tx.membership.update({ where: { id: membership.id }, data: goal });
+      await this.audit.record(tx, {
+        actorType: 'CUSTOMER',
+        actorId: principal.onBehalf?.proxyUserId ?? principal.userId,
+        action: input ? 'membership.goal_set' : 'membership.goal_cleared',
+        resourceType: 'membership',
+        resourceId: membership.id,
+        groupId,
+        outcome: 'SUCCESS',
+        changes: input ? { goalName: goal.goalName, goalAmount: input.amount } : {},
+        ...clientAudit(client),
+      });
+      const target = effectiveGoal(updated, group);
+      return target ? goalProgress(target, await savedBy(tx, membership.id)) : null;
+    });
+  }
 
   async confirm(principal: Principal, groupId: string, hash: string, client: ClientInfo) {
     const actor: Actor = { type: 'CUSTOMER', id: principal.userId };

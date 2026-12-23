@@ -119,6 +119,7 @@ export async function createGroup(
     visibility?: 'PRIVATE' | 'PUBLIC';
     name?: string;
     operatingMode?: 'TRACKING' | 'PROVIDER_COLLECTED';
+    goal?: { name: string; amount: string };
   } = {},
 ): Promise<Group> {
   const res = await t.http
@@ -130,6 +131,7 @@ export async function createGroup(
       visibility: opts.visibility ?? 'PRIVATE',
       operatingMode: opts.operatingMode ?? 'TRACKING',
       rules: rulesInput(opts.rules),
+      ...(opts.goal && { goal: opts.goal }),
     });
   if (res.status !== 201) throw new Error(`create group failed: ${res.status} ${JSON.stringify(res.body)}`);
   return { id: res.body.id, hash: res.body.rules.agreement.hash, organizer, body: res.body };

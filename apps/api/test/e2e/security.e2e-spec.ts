@@ -131,6 +131,8 @@ const EXPECTED: Record<string, RouteSpec> = {
   'POST /ekubs/:id/cancel': { access: 'authenticated' },
   'GET /ekubs/:id/members': { access: 'authenticated' },
   'POST /ekubs/:id/members/me/confirm': { access: 'authenticated' },
+  'PUT /ekubs/:id/members/me/goal': { access: 'authenticated' },
+  'DELETE /ekubs/:id/members/me/goal': { access: 'authenticated' },
   'POST /ekubs/:id/members/me/signature-code': { access: 'authenticated' },
   'POST /ekubs/:id/members/me/sign': { access: 'authenticated' },
   'GET /ekubs/:id/signatures': { access: 'authenticated' },

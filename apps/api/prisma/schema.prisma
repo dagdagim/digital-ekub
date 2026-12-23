@@ -1172,6 +1172,8 @@ model Membership {
   agreedAt            DateTime?        @map("agreed_at") @db.Timestamptz(6)
   agreementHash       String?          @map("agreement_hash") @db.Char(64) // exact text+rules the member accepted
   activatedAt         DateTime?        @map("activated_at") @db.Timestamptz(6)
+  goalName            String?          @map("goal_name") @db.VarChar(120) // the member's own goal; overrides the group's
+  goalAmount          BigInt?          @map("goal_amount") // santim
   endedAt             DateTime?        @map("ended_at") @db.Timestamptz(6)
   endReason           String?          @map("end_reason") @db.VarChar(500)
   replacedById        String?          @unique @map("replaced_by_id") @db.Uuid

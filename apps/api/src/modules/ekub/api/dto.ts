@@ -272,6 +272,19 @@ export class RulesInputDto {
 
 // ------------------------------------------------------------------ groups
 
+/** Goal Ekub: what each member is saving for, and how much each wants to reach. */
+export class GoalDto {
+  @ApiProperty({ minLength: 3, maxLength: 120, example: 'School fees for September' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(120)
+  name!: string;
+
+  @ApiProperty({ example: '12000.00', description: 'Target per member, ETB' })
+  @Matches(MONEY)
+  amount!: string;
+}
+
 export class CreateGroupDto {
   @ApiProperty({ minLength: 3, maxLength: 120 })
   @IsString()
@@ -297,6 +310,12 @@ export class CreateGroupDto {
   @ValidateNested()
   @Type(() => RulesInputDto)
   rules!: RulesInputDto;
+
+  @ApiPropertyOptional({ type: GoalDto, description: 'Makes this a goal Ekub' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => GoalDto)
+  goal?: GoalDto;
 }
 
 export class UpdateGroupDto {
@@ -318,6 +337,16 @@ export class UpdateGroupDto {
   @ValidateNested()
   @Type(() => RulesInputDto)
   rules?: RulesInputDto;
+
+  @ApiPropertyOptional({
+    type: GoalDto,
+    nullable: true,
+    description: 'Organizer only; null removes the goal',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => GoalDto)
+  goal?: GoalDto | null;
 }
 
 export class ListGroupsQuery extends PageQuery {
@@ -675,6 +704,24 @@ export class GroupProgress {
   @ApiProperty() roundsCompleted!: number;
 }
 
+export class GoalResponse {
+  @ApiProperty() name!: string;
+  @ApiProperty({ type: MoneyResponse, description: 'Target per member' }) amount!: MoneyResponse;
+  @ApiProperty({ description: 'One payout reaches the target' }) payoutCoversGoal!: boolean;
+}
+
+export class GoalProgressResponse {
+  @ApiProperty({ description: "The goal's name" }) name!: string;
+  @ApiProperty({ enum: ['MINE', 'GROUP'], description: "The member's own goal, or the group's" })
+  source!: 'MINE' | 'GROUP';
+  @ApiProperty({ type: MoneyResponse }) target!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse, description: 'Settled contributions so far' }) saved!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse, description: 'Still to save to reach the target (never negative)' })
+  left!: MoneyResponse;
+  @ApiProperty({ minimum: 0, maximum: 100 }) percent!: number;
+  @ApiProperty() reached!: boolean;
+}
+
 export class GroupResponse {
   @ApiProperty({ enum: ['MEMBER', 'PREVIEW'] }) access!: 'MEMBER' | 'PREVIEW';
   @ApiProperty() id!: string;
@@ -691,6 +738,13 @@ export class GroupResponse {
   @ApiProperty() memberCount!: number;
   @ApiProperty({ type: MyMembershipSummary, nullable: true }) myMembership!: MyMembershipSummary | null;
   @ApiProperty({ type: GroupProgress, nullable: true }) progress!: GroupProgress | null;
+  @ApiProperty({ type: GoalResponse, nullable: true }) goal!: GoalResponse | null;
+  @ApiProperty({
+    type: GoalProgressResponse,
+    nullable: true,
+    description: "The caller's progress, when they or the group set a goal",
+  })
+  myGoalProgress!: GoalProgressResponse | null;
   @ApiProperty({ nullable: true, type: Date }) activatedAt!: Date | null;
   @ApiProperty({ type: [String] }) allowedActions!: string[];
   @ApiProperty({ example: 'W/"4"' }) etag!: string;
@@ -854,6 +908,8 @@ export class DiscoveryItem {
   @ApiProperty() verificationStatus!: string;
   @ApiProperty() minKycLevel!: string;
   @ApiProperty({ description: 'A paid featured listing is running' }) featured!: boolean;
+  @ApiProperty({ type: GoalResponse, nullable: true, description: 'Goal Ekubs: what members save for' })
+  goal!: GoalResponse | null;
 }
 
 export class DiscoveryPage {
