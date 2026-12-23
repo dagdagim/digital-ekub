@@ -416,7 +416,7 @@ describe('company-managed Ekub (members transfer to a company account; staff app
       group: { id: g.id },
       amount: { amount: '1000.00' },
       expected: { amount: '1000.00' },
-      payer: { kycLevel: 'L1_BASIC', trust: { level: 'NEW' } },
+      payer: { kycLevel: 'L1_BASIC', trust: { level: 'NEW', trustedPayer: false } },
     });
     expect(item.payer.phoneMasked).toMatch(/\*{4}/);
 

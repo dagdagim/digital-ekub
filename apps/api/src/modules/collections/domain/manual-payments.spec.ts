@@ -120,7 +120,14 @@ describe('company accounts', () => {
 
 describe('trust score', () => {
   it('is new until something comes due', () => {
-    expect(trustOf(0, 0, 0)).toEqual({ score: null, level: 'NEW', onTime: 0, late: 0, missed: 0 });
+    expect(trustOf(0, 0, 0)).toEqual({
+      score: null,
+      level: 'NEW',
+      onTime: 0,
+      late: 0,
+      missed: 0,
+      trustedPayer: false,
+    });
   });
 
   it('counts on time fully, late half and missed not at all', () => {
@@ -131,6 +138,13 @@ describe('trust score', () => {
     expect(trustOf(1, 2, 0)).toMatchObject({ score: 67, level: 'FAIR' });
     expect(trustOf(1, 0, 1).score).toBe(50);
     expect(trustOf(0, 0, 3).level).toBe('LOW');
+  });
+
+  it('shows the trusted payer badge for the levels an admin chose', () => {
+    expect(trustOf(9, 1, 0).trustedPayer).toBe(true); // EXCELLENT, the default
+    expect(trustOf(3, 1, 0).trustedPayer).toBe(false); // GOOD
+    expect(trustOf(3, 1, 0, ['EXCELLENT', 'GOOD']).trustedPayer).toBe(true);
+    expect(trustOf(0, 0, 0, ['EXCELLENT', 'GOOD', 'FAIR']).trustedPayer).toBe(false); // NEW never
   });
 });
 

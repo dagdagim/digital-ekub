@@ -133,6 +133,8 @@ export class TrustResponse {
   @ApiProperty({ description: 'Contributions paid on time' }) onTime!: number;
   @ApiProperty({ description: 'Paid after the grace period, or overdue now' }) late!: number;
   @ApiProperty({ description: 'Defaulted contributions' }) missed!: number;
+  @ApiProperty({ description: 'Shows the "Trusted payer" badge (levels set by an admin)' })
+  trustedPayer!: boolean;
 }
 
 export class MeResponse {
