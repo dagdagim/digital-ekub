@@ -1,13 +1,22 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type {
   AttestationDecision,
+  AttesterRole,
   Contribution,
+  ContributionCollector,
   ContributionObligation,
   EkubGroup,
   ObligationStatus,
   OffPlatformMethod,
-  Prisma,
 } from '@prisma/client';
+import {
+  isKnownProvider,
+  isWallet,
+  PayTo,
+  ReceivingAccount,
+  referenceKey,
+} from '../../../common/domain/pay-to';
 import type Redis from 'ioredis';
 import { AppConfigService } from '../../../config/config.service';
 import { AppError } from '../../../common/errors/app-error';
@@ -23,6 +32,7 @@ import { formatEthiopian } from '../../../common/time/ethiopian-date';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 import { displayNameOf, isUuid, lockGroupRow, VISIBLE_MEMBERSHIP } from '../../ekub/application/group-access';
+import { ReceivingAccounts } from '../../ekub/application/receiving-accounts';
 import { FilesService } from '../../files/application/files.service';
 import { LedgerService } from '../../ledger/application/ledger.service';
 import { offplatformContribution } from '../../ledger/domain/templates';
@@ -34,10 +44,17 @@ import { ObligationSettlement, PAYABLE } from './obligations';
 
 const BATCH = 200;
 const MAX_BACKDATE_DAYS = 60;
+/** Statuses in which a transaction ID or screenshot is "used" (a rejected record frees it). */
+const LIVE_RECORD: Array<'PENDING_ATTESTATION' | 'CONFIRMED'> = ['PENDING_ATTESTATION', 'CONFIRMED'];
+
+type Actor = { type: 'CUSTOMER' | 'STAFF'; id: string };
 
 type ObligationRow = ContributionObligation & {
   group: Pick<EkubGroup, 'id' | 'name' | 'operatingMode' | 'status' | 'organizerId'>;
-  round: { roundNumber: number };
+  round: {
+    roundNumber: number;
+    ruleVersion: { contributionCollector: ContributionCollector; payTo: unknown };
+  };
   membership: { userId: string; user: { profile: Parameters<typeof displayNameOf>[0] } };
   contributions: Array<
     Contribution & { attestations: Array<{ role: string; decision: AttestationDecision }> }
@@ -47,7 +64,9 @@ type ObligationRow = ContributionObligation & {
 
 const OBLIGATION_INCLUDE = {
   group: { select: { id: true, name: true, operatingMode: true, status: true, organizerId: true } },
-  round: { select: { roundNumber: true } },
+  round: {
+    select: { roundNumber: true, ruleVersion: { select: { contributionCollector: true, payTo: true } } },
+  },
   membership: { select: { userId: true, user: { select: { profile: true } } } },
   contributions: { orderBy: { createdAt: 'desc' }, take: 1, include: { attestations: true } },
   payments: {
@@ -65,7 +84,12 @@ export interface PayInput {
 }
 
 export interface OffPlatformInput {
-  method: OffPlatformMethod;
+  /** CASH (organizer-collected only) or derived from providerCode when that is given. */
+  method?: OffPlatformMethod;
+  /** The wallet or bank used: TELEBIRR, CBE_BIRR, MPESA_ET or BANK:<code>. */
+  providerCode?: string;
+  /** What the payer says they sent; must equal the amount due. */
+  amount?: string;
   paidAt: Date;
   externalReference?: string;
   evidenceFileId?: string;
@@ -88,6 +112,7 @@ export class ContributionsService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     @Inject(REDIS_CACHE) private readonly redis: Redis,
+    private readonly receiving: ReceivingAccounts,
   ) {}
 
   // ---------------------------------------------------------------- reads
@@ -117,17 +142,43 @@ export class ContributionsService {
       take: q.limit + 1,
     });
     const options = await this.registry.collectionOptions();
+    const accounts = await this.accountsFor(rows.slice(0, q.limit), principal.userId);
     return toPage(
       rows,
       q.limit,
-      (r) => this.view(r, principal.userId, options),
+      (r) => this.view(r, principal.userId, options, accounts.get(r.id) ?? []),
       (r) => ({ k: r.dueAt.toISOString(), id: r.id }),
     );
   }
 
   async get(principal: Principal, obligationId: string) {
     const row = await this.readable(principal.userId, obligationId);
-    return this.view(row, principal.userId, await this.registry.collectionOptions());
+    const accounts = await this.accountsFor([row], principal.userId);
+    return this.view(
+      row,
+      principal.userId,
+      await this.registry.collectionOptions(),
+      accounts.get(row.id) ?? [],
+    );
+  }
+
+  /** Receiving accounts (full numbers) only on the caller's own obligations that can be paid now. */
+  private async accountsFor(
+    rows: ObligationRow[],
+    viewerId: string,
+  ): Promise<Map<string, ReceivingAccount[]>> {
+    const out = new Map<string, ReceivingAccount[]>();
+    const byKey = new Map<string, ReceivingAccount[]>();
+    for (const r of rows) {
+      const payable = r.group.status === 'ACTIVE' && PAYABLE.includes(r.status);
+      if (r.membership.userId !== viewerId || !payable || r.group.operatingMode !== 'TRACKING') continue;
+      const collector = r.round.ruleVersion.contributionCollector;
+      const payTo = (r.round.ruleVersion.payTo ?? null) as PayTo | null;
+      const key = `${collector}:${payTo?.payoutAccountId ?? ''}`;
+      if (!byKey.has(key)) byKey.set(key, await this.receiving.forCollector(collector, payTo));
+      out.set(r.id, byKey.get(key)!);
+    }
+    return out;
   }
 
   /** Organizer / group admin view of a group's obligations. */
@@ -189,7 +240,10 @@ export class ContributionsService {
         payer: displayNameOf(c.payer.profile),
         amount: Money.ofSantim(c.amount).toJSON(),
         method: c.offPlatformMethod,
+        providerCode: c.providerCode,
         externalReference: c.externalReference,
+        hasEvidence: Boolean(c.evidenceFileId),
+        riskFlags: c.riskFlags,
         paidAt: c.paidAt,
         recordedAt: c.createdAt,
         attestAs: role,
@@ -281,72 +335,223 @@ export class ContributionsService {
         { field: 'paidAt', code: 'OUT_OF_RANGE' },
       ]);
     }
-    const contributionId = await this.prisma.inTransaction(async (tx) => {
-      const { ob, group } = await this.ownForUpdate(tx, principal.userId, obligationId);
-      if (group.operatingMode !== 'TRACKING') throw new AppError('OPERATING_MODE_CUSTODIAL');
-      this.assertPayable(ob, group);
-      if (ob.status === 'PROCESSING') throw new AppError('SETTLEMENT_ALREADY_PENDING');
-      if (!PAYABLE.includes(ob.status)) throw new AppError('OBLIGATION_NOT_PAYABLE');
-      if (input.evidenceFileId) {
-        await this.files.requireClean(tx, principal.userId, [input.evidenceFileId], 'ATTESTATION_EVIDENCE');
-      }
-      const contribution = await tx.contribution.create({
-        data: {
-          obligationId: ob.id,
+    const providerCode = input.providerCode?.trim().toUpperCase() || null;
+    if (providerCode && !isKnownProvider(providerCode)) {
+      throw new AppError('VALIDATION_FAILED', undefined, {}, [{ field: 'providerCode', code: 'INVALID' }]);
+    }
+    const method: OffPlatformMethod = providerCode
+      ? isWallet(providerCode)
+        ? 'MOBILE_MONEY_P2P'
+        : 'BANK_TRANSFER'
+      : (input.method ?? 'OTHER');
+    const reference = input.externalReference?.trim() || null;
+    try {
+      const contributionId = await this.prisma.inTransaction(async (tx) => {
+        const { ob, group } = await this.ownForUpdate(tx, principal.userId, obligationId);
+        if (group.operatingMode !== 'TRACKING') throw new AppError('OPERATING_MODE_CUSTODIAL');
+        this.assertPayable(ob, group);
+        if (ob.status === 'PROCESSING') throw new AppError('SETTLEMENT_ALREADY_PENDING');
+        if (!PAYABLE.includes(ob.status)) throw new AppError('OBLIGATION_NOT_PAYABLE');
+        const round = await tx.round.findUniqueOrThrow({
+          where: { id: ob.roundId },
+          include: { ruleVersion: { select: { contributionCollector: true, payTo: true } } },
+        });
+        const collector = round.ruleVersion.contributionCollector;
+        const total = ob.amountDue + ob.lateFeeDue;
+
+        // A transfer to a company account must say which wallet or bank it came from; cash is
+        // something only a person (organizer or recipient) can receive.
+        if (collector === 'COMPANY' && (!providerCode || method === 'CASH')) {
+          throw new AppError('VALIDATION_FAILED', 'Choose how you sent the money', {}, [
+            { field: 'providerCode', code: 'REQUIRED' },
+          ]);
+        }
+        if (input.amount !== undefined) {
+          const sent = Money.parse(input.amount, 'ETB', 'amount').santim;
+          if (sent !== total) {
+            throw new AppError('AMOUNT_MISMATCH', undefined, { expected: Money.ofSantim(total).toJSON() });
+          }
+        } else if (providerCode) {
+          throw new AppError('VALIDATION_FAILED', 'Enter the amount you sent', {}, [
+            { field: 'amount', code: 'REQUIRED' },
+          ]);
+        }
+        if (method !== 'CASH' && !reference && !input.evidenceFileId) throw new AppError('PROOF_REQUIRED');
+
+        let evidenceSha256: string | null = null;
+        if (input.evidenceFileId) {
+          await this.files.requireClean(tx, principal.userId, [input.evidenceFileId], 'ATTESTATION_EVIDENCE');
+          evidenceSha256 = (await tx.fileObject.findUniqueOrThrow({ where: { id: input.evidenceFileId } }))
+            .sha256;
+        }
+        const refKey = referenceKey(providerCode ?? method, reference);
+        await this.assertUnused(tx, refKey, evidenceSha256);
+        const flags = await this.riskFlags(tx, {
           payerUserId: principal.userId,
-          amount: ob.amountDue + ob.lateFeeDue,
-          evidenceClass: 'MUTUAL_ATTESTATION',
-          status: 'PENDING_ATTESTATION',
-          offPlatformMethod: input.method,
-          externalReference: input.externalReference ?? null,
-          evidenceFileId: input.evidenceFileId ?? null,
+          refKey,
+          evidenceSha256,
           paidAt: input.paidAt,
-        },
-      });
-      await tx.contributionAttestation.create({
-        data: {
-          contributionId: contribution.id,
-          attesterUserId: principal.userId,
-          role: 'PAYER',
-          decision: 'CONFIRM',
-        },
-      });
-      await this.obligations.toProcessing(tx, ob);
-      const ctx = await this.attestationContext(tx, { ...contribution, obligation: ob });
-      const cp = counterpartyFor(ctx);
-      await this.outbox.add(tx, {
-        aggregateType: 'contribution',
-        aggregateId: contribution.id,
-        eventType: 'contribution.attestation_requested',
-        payload: {
+          roundStartsAt: round.startsAt,
+          providerCode,
+          collector,
+          payTo: (round.ruleVersion.payTo ?? null) as PayTo | null,
+        });
+
+        const contribution = await tx.contribution.create({
+          data: {
+            obligationId: ob.id,
+            payerUserId: principal.userId,
+            amount: total,
+            evidenceClass: 'MUTUAL_ATTESTATION',
+            status: 'PENDING_ATTESTATION',
+            offPlatformMethod: method,
+            providerCode,
+            externalReference: reference,
+            referenceKey: refKey,
+            evidenceFileId: input.evidenceFileId ?? null,
+            evidenceSha256,
+            riskFlags: flags,
+            paidAt: input.paidAt,
+          },
+        });
+        await tx.contributionAttestation.create({
+          data: {
+            contributionId: contribution.id,
+            attesterUserId: principal.userId,
+            role: 'PAYER',
+            decision: 'CONFIRM',
+          },
+        });
+        await this.obligations.toProcessing(tx, ob);
+        if (flags.length) {
+          await tx.riskEvent.create({
+            data: {
+              type: 'SUSPICIOUS_MANUAL_PAYMENT',
+              severity: 'MEDIUM',
+              subjectUserId: principal.userId,
+              groupId: group.id,
+              details: { contributionId: contribution.id, flags },
+            },
+          });
+        }
+        const ctx = await this.attestationContext(tx, { ...contribution, obligation: ob });
+        const cp = counterpartyFor(ctx);
+        await this.outbox.add(tx, {
+          aggregateType: 'contribution',
+          aggregateId: contribution.id,
+          eventType: 'contribution.attestation_requested',
+          payload: {
+            groupId: group.id,
+            obligationId: ob.id,
+            payerUserId: principal.userId,
+            attesterUserId: cp.userId,
+            attesterRole: cp.role,
+            amount: Money.ofSantim(contribution.amount).toJSON(),
+          },
+        });
+        await this.audit.record(tx, {
+          actorType: 'CUSTOMER',
+          actorId: principal.userId,
+          action: 'contribution.recorded_offplatform',
+          resourceType: 'contribution',
+          resourceId: contribution.id,
           groupId: group.id,
-          obligationId: ob.id,
-          payerUserId: principal.userId,
-          attesterUserId: cp.userId,
-          attesterRole: cp.role,
-          amount: Money.ofSantim(contribution.amount).toJSON(),
-        },
+          outcome: 'SUCCESS',
+          changes: {
+            method,
+            providerCode,
+            amount: Money.ofSantim(total).toDecimalString(),
+            hasReference: Boolean(reference),
+            hasEvidence: Boolean(input.evidenceFileId),
+            riskFlags: flags,
+          },
+          ...clientAudit(client),
+        });
+        return contribution.id;
       });
-      await this.audit.record(tx, {
-        actorType: 'CUSTOMER',
-        actorId: principal.userId,
-        action: 'contribution.recorded_offplatform',
-        resourceType: 'contribution',
-        resourceId: contribution.id,
-        groupId: group.id,
-        outcome: 'SUCCESS',
-        changes: { method: input.method, hasEvidence: Boolean(input.evidenceFileId) },
-        ...clientAudit(client),
-      });
-      return contribution.id;
+      return this.recordView(contributionId);
+    } catch (err) {
+      throw duplicateError(err) ?? err;
+    }
+  }
+
+  /** The same transaction ID (per wallet or bank) or the same screenshot cannot back two payments. */
+  private async assertUnused(tx: Tx, refKey: string | null, evidenceSha256: string | null): Promise<void> {
+    if (refKey) {
+      const used =
+        (await tx.contribution.count({ where: { referenceKey: refKey, status: { in: LIVE_RECORD } } })) +
+        (await tx.manualPayment.count({
+          where: { referenceKey: refKey, status: { in: ['PENDING', 'APPROVED'] } },
+        }));
+      if (used) throw new AppError('TRANSACTION_ID_ALREADY_USED');
+    }
+    if (evidenceSha256) {
+      const used =
+        (await tx.contribution.count({ where: { evidenceSha256, status: { in: LIVE_RECORD } } })) +
+        (await tx.manualPayment.count({
+          where: { evidenceSha256, status: { in: ['PENDING', 'APPROVED'] } },
+        }));
+      if (used) throw new AppError('SCREENSHOT_ALREADY_USED');
+    }
+  }
+
+  /** Reasons a reviewer should look twice. They never block the record; they are shown to the approver. */
+  private async riskFlags(
+    tx: Tx,
+    p: {
+      payerUserId: string;
+      refKey: string | null;
+      evidenceSha256: string | null;
+      paidAt: Date;
+      roundStartsAt: Date;
+      providerCode: string | null;
+      collector: ContributionCollector;
+      payTo: PayTo | null;
+    },
+  ): Promise<string[]> {
+    const flags: string[] = [];
+    if (
+      p.refKey &&
+      (await tx.contribution.count({ where: { referenceKey: p.refKey, status: 'REJECTED' } }))
+    ) {
+      flags.push('REFERENCE_REJECTED_BEFORE');
+    }
+    if (
+      p.evidenceSha256 &&
+      (await tx.contribution.count({ where: { evidenceSha256: p.evidenceSha256, status: 'REJECTED' } }))
+    ) {
+      flags.push('SCREENSHOT_REJECTED_BEFORE');
+    }
+    if (p.paidAt < addDays(p.roundStartsAt, -1)) flags.push('PAID_BEFORE_ROUND_OPENED');
+    const recentRejections = await tx.contribution.count({
+      where: {
+        payerUserId: p.payerUserId,
+        status: 'REJECTED',
+        updatedAt: { gte: addDays(this.clock.now(), -30) },
+      },
     });
-    return this.recordView(contributionId);
+    if (recentRejections >= 2) flags.push('RECENT_REJECTIONS');
+    if (p.providerCode && (p.collector === 'ORGANIZER' || p.collector === 'COMPANY')) {
+      const accounts =
+        p.collector === 'ORGANIZER'
+          ? p.payTo
+            ? [p.payTo.providerCode]
+            : []
+          : (
+              await tx.companyAccount.findMany({
+                where: { status: 'ACTIVE' },
+                select: { providerCode: true },
+              })
+            ).map((a) => a.providerCode);
+      if (accounts.length && !accounts.includes(p.providerCode)) flags.push('NOT_A_RECEIVING_ACCOUNT');
+    }
+    return flags;
   }
 
   async attest(
     principal: Principal,
     contributionId: string,
-    input: { decision: AttestationDecision; note?: string },
+    input: { decision: AttestationDecision; note?: string; reason?: string },
     client: ClientInfo,
   ) {
     await this.prisma.inTransaction(async (tx) => {
@@ -370,68 +575,170 @@ export class ContributionsService {
       });
       const role = attesterRole(await this.attestationContext(tx, c), principal.userId);
       if (!role) throw new AppError('ATTESTATION_NOT_ALLOWED');
-      if (c.status !== 'PENDING_ATTESTATION') throw new AppError('ATTESTATION_CLOSED');
-
-      await tx.contributionAttestation.create({
-        data: {
-          contributionId: c.id,
-          attesterUserId: principal.userId,
-          role,
-          decision: input.decision,
-          note: input.note ?? null,
-        },
-      });
-      const ob = await this.obligations.lock(tx, c.obligationId);
-
-      if (input.decision === 'CONFIRM') {
-        await this.ledger.ensureGroupAccounts(tx, groupId, false);
-        const posted = await this.ledger.post(
-          tx,
-          offplatformContribution({ contributionId: c.id, groupId, amount: Money.ofSantim(c.amount) }),
-          { type: 'CUSTOMER', id: principal.userId },
-        );
-        await tx.contribution.update({
-          where: { id: c.id },
-          data: { status: 'CONFIRMED', confirmedAt: this.clock.now(), ledgerTransactionId: posted.id },
-        });
-        await this.obligations.settle(tx, ob, c.paidAt);
-      } else {
-        await tx.contribution.update({ where: { id: c.id }, data: { status: 'REJECTED' } });
-        await this.obligations.release(tx, ob, 'ATTESTATION_DENIED');
-      }
-      await this.outbox.add(tx, {
-        aggregateType: 'contribution',
-        aggregateId: c.id,
-        eventType: input.decision === 'CONFIRM' ? 'contribution.confirmed' : 'contribution.denied',
-        payload: {
-          groupId,
-          obligationId: c.obligationId,
-          payerUserId: c.payerUserId,
-          attesterUserId: principal.userId,
-          // DENY: both parties are prompted to open a dispute (docs/05 §8).
-          promptDispute: input.decision === 'DENY',
-        },
-      });
-      await this.audit.record(tx, {
-        actorType: 'CUSTOMER',
-        actorId: principal.userId,
-        action: input.decision === 'CONFIRM' ? 'contribution.attested' : 'contribution.denied',
-        resourceType: 'contribution',
-        resourceId: c.id,
-        groupId,
-        outcome: 'SUCCESS',
-        changes: { role, decision: input.decision },
-        ...clientAudit(client),
-      });
+      await this.decideInTx(tx, c, { type: 'CUSTOMER', id: principal.userId }, role, input, client);
     });
     return this.recordView(contributionId);
+  }
+
+  /** Staff confirm or reject a transfer to a company account (company-managed Ekubs). */
+  async staffDecide(
+    staff: Principal,
+    contributionId: string,
+    input: { decision: AttestationDecision; reason?: string },
+    client: ClientInfo,
+  ) {
+    await this.prisma.inTransaction(async (tx) => {
+      const found = await tx.contribution.findUnique({
+        where: { id: contributionId },
+        include: { obligation: true },
+      });
+      if (!found) throw new AppError('NOT_FOUND');
+      await lockGroupRow(tx, found.obligation.groupId);
+      await tx.$queryRaw`SELECT id FROM contributions WHERE id = ${contributionId}::uuid FOR UPDATE`;
+      const c = await tx.contribution.findUniqueOrThrow({
+        where: { id: contributionId },
+        include: { obligation: true },
+      });
+      const cp = counterpartyFor(await this.attestationContext(tx, c));
+      if (cp.role !== 'PLATFORM')
+        throw new AppError('ATTESTATION_NOT_ALLOWED', 'Only company-managed payments');
+      if (c.payerUserId === staff.userId) throw new AppError('MAKER_CHECKER_VIOLATION');
+      await this.decideInTx(tx, c, { type: 'STAFF', id: staff.userId }, 'PLATFORM', input, client);
+    });
+    return this.recordView(contributionId);
+  }
+
+  private async decideInTx(
+    tx: Tx,
+    c: Contribution & { obligation: ContributionObligation },
+    actor: Actor,
+    role: AttesterRole,
+    input: { decision: AttestationDecision; note?: string; reason?: string },
+    client: ClientInfo,
+  ): Promise<void> {
+    const groupId = c.obligation.groupId;
+    if (c.status !== 'PENDING_ATTESTATION') throw new AppError('ATTESTATION_CLOSED');
+    // A rejection always says why: the payer sees the reason and can fix it or open a dispute.
+    const reason = (input.reason ?? input.note ?? '').trim();
+    if (input.decision === 'DENY' && reason.length < 3) throw new AppError('REJECTION_REASON_REQUIRED');
+
+    await tx.contributionAttestation.create({
+      data: {
+        contributionId: c.id,
+        attesterUserId: actor.id,
+        role,
+        decision: input.decision,
+        note: (input.decision === 'DENY' ? reason : input.note?.trim()) || null,
+      },
+    });
+    const ob = await this.obligations.lock(tx, c.obligationId);
+
+    if (input.decision === 'CONFIRM') {
+      await this.ledger.ensureGroupAccounts(tx, groupId, false);
+      const posted = await this.ledger.post(
+        tx,
+        offplatformContribution({ contributionId: c.id, groupId, amount: Money.ofSantim(c.amount) }),
+        actor,
+      );
+      await tx.contribution.update({
+        where: { id: c.id },
+        data: { status: 'CONFIRMED', confirmedAt: this.clock.now(), ledgerTransactionId: posted.id },
+      });
+      await this.obligations.settle(tx, ob, c.paidAt);
+    } else {
+      await tx.contribution.update({
+        where: { id: c.id },
+        data: { status: 'REJECTED', rejectionReason: reason.slice(0, 500) },
+      });
+      await this.obligations.release(tx, ob, 'ATTESTATION_DENIED');
+    }
+    await this.outbox.add(tx, {
+      aggregateType: 'contribution',
+      aggregateId: c.id,
+      eventType: input.decision === 'CONFIRM' ? 'contribution.confirmed' : 'contribution.denied',
+      payload: {
+        groupId,
+        obligationId: c.obligationId,
+        payerUserId: c.payerUserId,
+        attesterUserId: actor.id,
+        ...(input.decision === 'DENY' ? { reason: reason.slice(0, 200) } : {}),
+        // DENY: both parties are prompted to open a dispute (docs/05 §8).
+        promptDispute: input.decision === 'DENY',
+      },
+    });
+    await this.audit.record(tx, {
+      actorType: actor.type,
+      actorId: actor.id,
+      action: input.decision === 'CONFIRM' ? 'contribution.attested' : 'contribution.denied',
+      resourceType: 'contribution',
+      resourceId: c.id,
+      groupId,
+      outcome: 'SUCCESS',
+      reason: input.decision === 'DENY' ? reason : undefined,
+      changes: {
+        role,
+        decision: input.decision,
+        amount: Money.ofSantim(c.amount).toDecimalString(),
+        riskFlags: c.riskFlags,
+      },
+      ...clientAudit(client),
+    });
+  }
+
+  /** A 60-second link to the payment screenshot, for whoever must confirm the payment; audited. */
+  async evidenceUrl(principal: Principal, contributionId: string, client: ClientInfo) {
+    const c = await this.prisma.contribution.findUnique({
+      where: { id: contributionId },
+      include: { obligation: true, evidenceFile: true },
+    });
+    if (!c || !c.evidenceFile) throw new AppError('NOT_FOUND');
+    const isPayer = c.payerUserId === principal.userId;
+    const role = isPayer
+      ? 'PAYER'
+      : attesterRole(await this.attestationContext(this.prisma, c), principal.userId);
+    if (!role) throw new AppError('NOT_FOUND');
+    const issued = await this.files.downloadUrl(c.evidenceFile, evidenceFilename(c.evidenceFile.contentType));
+    await this.audit.recordStandalone({
+      actorType: 'CUSTOMER',
+      actorId: principal.userId,
+      action: 'file.view_url_issued',
+      resourceType: 'file',
+      resourceId: c.evidenceFile.id,
+      groupId: c.obligation.groupId,
+      outcome: 'SUCCESS',
+      reason: `contribution-evidence:${c.id}:${role}`,
+      ...clientAudit(client),
+    });
+    return issued;
+  }
+
+  /** Staff view of a company-collected payment's screenshot; audited. */
+  async staffEvidenceUrl(staff: Principal, contributionId: string, client: ClientInfo) {
+    const c = await this.prisma.contribution.findUnique({
+      where: { id: contributionId },
+      include: { evidenceFile: true },
+    });
+    if (!c || !c.evidenceFile) throw new AppError('NOT_FOUND');
+    const issued = await this.files.downloadUrl(c.evidenceFile, evidenceFilename(c.evidenceFile.contentType));
+    await this.files.auditStaffDownload(
+      staff.userId,
+      c.evidenceFile,
+      client,
+      `contribution-evidence:${c.id}`,
+    );
+    return issued;
   }
 
   /** contributions.escalate: records unanswered past the window notify the organizer once. */
   async escalateStaleAttestations(): Promise<number> {
     const days = this.config.get('ATTESTATION_ESCALATION_DAYS');
     const stale = await this.prisma.contribution.findMany({
-      where: { status: 'PENDING_ATTESTATION', createdAt: { lte: addDays(this.clock.now(), -days) } },
+      where: {
+        status: 'PENDING_ATTESTATION',
+        createdAt: { lte: addDays(this.clock.now(), -days) },
+        // Company-collected payments wait for staff, not the organizer.
+        obligation: { round: { ruleVersion: { contributionCollector: { not: 'COMPANY' } } } },
+      },
       include: { obligation: { include: { group: true } } },
       take: BATCH,
     });
@@ -618,7 +925,10 @@ export class ContributionsService {
       evidenceClass: c.evidenceClass,
       amount: Money.ofSantim(c.amount).toJSON(),
       method: c.offPlatformMethod,
+      providerCode: c.providerCode,
       externalReference: c.externalReference,
+      hasEvidence: Boolean(c.evidenceFileId),
+      rejectionReason: c.rejectionReason,
       paidAt: c.paidAt,
       confirmedAt: c.confirmedAt,
       awaiting: c.status === 'PENDING_ATTESTATION' ? [cp.role] : [],
@@ -634,6 +944,7 @@ export class ContributionsService {
     r: ObligationRow,
     viewerId: string,
     options: Array<{ providerCode: string; displayName: string }>,
+    receivingAccounts: ReceivingAccount[] = [],
   ) {
     const owner = r.membership.userId === viewerId;
     const custodial = r.group.operatingMode !== 'TRACKING';
@@ -656,6 +967,8 @@ export class ContributionsService {
       isLate: r.isLate,
       settledAt: r.settledAt,
       operatingMode: r.group.operatingMode,
+      collector: r.round.ruleVersion.contributionCollector,
+      receivingAccounts,
       settlement: latest
         ? {
             contributionId: latest.id,
@@ -663,6 +976,8 @@ export class ContributionsService {
             evidenceClass: latest.evidenceClass,
             paidAt: latest.paidAt,
             confirmedAt: latest.confirmedAt,
+            // Only the payer and group managers can read an obligation, so the reason is theirs.
+            rejectionReason: latest.status === 'REJECTED' ? latest.rejectionReason : null,
           }
         : null,
       payment: payment ? { id: payment.id, status: payment.status, expiresAt: payment.expiresAt } : null,
@@ -697,4 +1012,21 @@ export function receiptNumber(contributionId: string): string {
 function maskRef(v: string | null | undefined): string | null {
   if (!v) return null;
   return v.length <= 4 ? '****' : `****${v.slice(-4)}`;
+}
+
+function evidenceFilename(contentType: string): string {
+  return contentType === 'image/png'
+    ? 'payment.png'
+    : contentType === 'application/pdf'
+      ? 'payment.pdf'
+      : 'payment.jpg';
+}
+
+/** The partial unique indexes catch a race the checks above cannot. */
+function duplicateError(err: unknown): AppError | null {
+  if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== 'P2002') return null;
+  const target = JSON.stringify(err.meta ?? {});
+  if (target.includes('evidence')) return new AppError('SCREENSHOT_ALREADY_USED');
+  if (target.includes('reference')) return new AppError('TRANSACTION_ID_ALREADY_USED');
+  return null;
 }

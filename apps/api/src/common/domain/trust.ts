@@ -1,0 +1,46 @@
+import { Prisma } from '@prisma/client';
+import type { PrismaService, Tx } from '../persistence/prisma.service';
+
+export type TrustLevel = 'NEW' | 'EXCELLENT' | 'GOOD' | 'FAIR' | 'LOW';
+
+export interface Trust {
+  /** 0–100, or null before the first contribution has come due. */
+  score: number | null;
+  level: TrustLevel;
+  onTime: number;
+  late: number;
+  missed: number;
+}
+
+/**
+ * The trust score: on-time contributions count fully, late ones (paid after the grace period, or
+ * overdue now) half, missed ones (defaulted) nothing. It is a plain share, so anyone can follow
+ * it: 9 on time and 1 late give 95.
+ */
+export function trustOf(onTime: number, late: number, missed: number): Trust {
+  const total = onTime + late + missed;
+  if (total === 0) return { score: null, level: 'NEW', onTime, late, missed };
+  const score = Math.round((onTime * 100 + late * 50) / total);
+  const level: TrustLevel = score >= 90 ? 'EXCELLENT' : score >= 75 ? 'GOOD' : score >= 50 ? 'FAIR' : 'LOW';
+  return { score, level, onTime, late, missed };
+}
+
+/** Trust of each user, from every contribution that has come due in any of their Ekubs. */
+export async function trustForUsers(db: PrismaService | Tx, userIds: string[]): Promise<Map<string, Trust>> {
+  const out = new Map<string, Trust>();
+  if (!userIds.length) return out;
+  const rows = await db.$queryRaw<Array<{ user_id: string; on_time: bigint; late: bigint; missed: bigint }>>(
+    Prisma.sql`
+      SELECT m.user_id,
+             count(*) FILTER (WHERE o.status = 'SETTLED' AND NOT o.is_late) AS on_time,
+             count(*) FILTER (WHERE (o.status = 'SETTLED' AND o.is_late) OR o.status = 'OVERDUE') AS late,
+             count(*) FILTER (WHERE o.status = 'DEFAULTED') AS missed
+        FROM contribution_obligations o
+        JOIN memberships m ON m.id = o.membership_id
+       WHERE m.user_id IN (${Prisma.join(userIds.map((id) => Prisma.sql`${id}::uuid`))})
+       GROUP BY m.user_id`,
+  );
+  for (const id of userIds) out.set(id, trustOf(0, 0, 0));
+  for (const r of rows) out.set(r.user_id, trustOf(Number(r.on_time), Number(r.late), Number(r.missed)));
+  return out;
+}

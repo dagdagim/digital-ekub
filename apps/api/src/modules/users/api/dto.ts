@@ -119,6 +119,22 @@ export class CapabilitiesResponse {
   @ApiProperty() maxActiveGroups!: number;
 }
 
+/** How reliably someone pays (common/domain/trust.ts). */
+export class TrustResponse {
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    minimum: 0,
+    maximum: 100,
+    description: 'null: nothing has come due yet',
+  })
+  score!: number | null;
+  @ApiProperty({ enum: ['NEW', 'EXCELLENT', 'GOOD', 'FAIR', 'LOW'] }) level!: string;
+  @ApiProperty({ description: 'Contributions paid on time' }) onTime!: number;
+  @ApiProperty({ description: 'Paid after the grace period, or overdue now' }) late!: number;
+  @ApiProperty({ description: 'Defaulted contributions' }) missed!: number;
+}
+
 export class MeResponse {
   @ApiProperty() id!: string;
   @ApiProperty({ nullable: true, type: String, example: '+2519****4567' }) phoneMasked!: string | null;
@@ -128,6 +144,7 @@ export class MeResponse {
   @ApiProperty({ type: ProfileResponse, nullable: true }) profile!: ProfileResponse | null;
   @ApiProperty({ type: [String] }) roles!: string[];
   @ApiProperty({ type: CapabilitiesResponse }) capabilities!: CapabilitiesResponse;
+  @ApiProperty({ type: TrustResponse }) trust!: TrustResponse;
   @ApiProperty({ nullable: true, type: Date }) deletionScheduledFor!: Date | null;
   @ApiProperty() createdAt!: Date;
   @ApiProperty({ example: 'W/"3"' }) etag!: string;

@@ -1,3 +1,4 @@
+import { PAYMENT_STATES, PaymentState } from '../domain/payment-state';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -17,6 +18,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PageInfo, PageQuery } from '../../../common/http/pagination';
+import { TrustResponse } from '../../users/api/dto';
 
 const MONEY = /^\d{1,13}\.\d{2}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,8 +29,8 @@ const CODE = /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/;
 const REASON_CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
 
 const FREQUENCIES = ['DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] as const;
-const ALLOCATION = ['PREDETERMINED_ROTATION', 'ORGANIZER_MANAGED', 'MEMBER_AGREED'] as const;
-const COLLECTORS = ['RECIPIENT_DIRECT', 'ORGANIZER', 'PLATFORM'] as const;
+const ALLOCATION = ['PREDETERMINED_ROTATION', 'ORGANIZER_MANAGED', 'MEMBER_AGREED', 'RANDOM_DRAW'] as const;
+const COLLECTORS = ['RECIPIENT_DIRECT', 'ORGANIZER', 'PLATFORM', 'COMPANY'] as const;
 const SHORTFALL = ['BLOCK_UNTIL_SETTLED', 'PAY_PRO_RATA_WITH_CONSENT', 'ORGANIZER_GUARANTEE'] as const;
 const KYC = ['L0_PHONE', 'L1_BASIC', 'L2_VERIFIED'] as const;
 const LOCALES = ['am', 'en'] as const;
@@ -132,6 +134,23 @@ export class AgreementDto {
   @MinLength(20)
   @MaxLength(20000)
   text?: string;
+}
+
+/** ORGANIZER collector: which of the organizer's own active payout accounts members pay into. */
+export class PayToDto {
+  @ApiProperty({
+    format: 'uuid',
+    description: 'One of your payout accounts (active, after its waiting period)',
+  })
+  @IsUUID()
+  payoutAccountId!: string;
+}
+
+/** The receiving account as everyone sees it in the rules: the number is masked. */
+export class PayToResponse {
+  @ApiProperty({ example: 'TELEBIRR' }) providerCode!: string;
+  @ApiProperty({ example: '+2519****4567' }) accountMasked!: string;
+  @ApiProperty() accountName!: string;
 }
 
 /** All fields optional here; required fields are enforced when rules are assembled. */
@@ -239,6 +258,16 @@ export class RulesInputDto {
   @ValidateNested()
   @Type(() => AgreementDto)
   agreement?: AgreementDto;
+
+  @ApiPropertyOptional({
+    type: PayToDto,
+    nullable: true,
+    description: 'ORGANIZER collector: the payout account members send the money to. null removes it.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PayToDto)
+  payTo?: PayToDto | null;
 }
 
 // ------------------------------------------------------------------ groups
@@ -575,6 +604,7 @@ export class RulesResponse {
     text: string;
     hash: string;
   };
+  @ApiProperty({ type: PayToResponse, nullable: true }) payTo!: PayToResponse | null;
 }
 
 export class MyMembershipSummary {
@@ -668,8 +698,38 @@ export class MemberResponse {
   @ApiProperty({ nullable: true, type: Number }) position!: number | null;
   @ApiProperty() joinedAt!: Date;
   @ApiProperty({ enum: ['GOOD', 'LATE', 'DEFAULTED'] }) standing!: string;
+  @ApiProperty({ type: TrustResponse, description: 'Across all their Ekubs' }) trust!: TrustResponse;
   @ApiProperty({ nullable: true, type: String, description: 'Organizer and group admins only' })
   phoneMasked!: string | null;
+}
+
+export class DrawEntryResponse {
+  @ApiProperty() membershipId!: string;
+  @ApiProperty() displayName!: string;
+}
+
+export class DrawnPositionResponse extends DrawEntryResponse {
+  @ApiProperty() position!: number;
+  @ApiProperty({ description: 'SHA-256("<seed>:<membershipId>")' }) ticket!: string;
+}
+
+export class DrawResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty() drawnAt!: Date;
+  @ApiProperty({ description: '32 random bytes (hex), published so anyone can recompute the result' })
+  seed!: string;
+  @ApiProperty({ type: [Number], description: 'The free turns that were drawn for' }) positions!: number[];
+  @ApiProperty({ type: [DrawEntryResponse] }) participants!: DrawEntryResponse[];
+  @ApiProperty({ type: [DrawnPositionResponse] }) result!: DrawnPositionResponse[];
+}
+
+export class DrawsResponse {
+  @ApiProperty({ enum: ALLOCATION }) method!: string;
+  @ApiProperty() howToCheck!: string;
+  @ApiProperty({ description: 'The caller may hold the draw now' }) canDraw!: boolean;
+  @ApiProperty({ type: [String], description: 'NOT_FULL | NOT_ALL_CONFIRMED | ALREADY_DRAWN' })
+  waitingFor!: string[];
+  @ApiProperty({ type: [DrawResponse], description: 'Newest first' }) draws!: DrawResponse[];
 }
 
 export class AnnouncementResponse {
@@ -777,6 +837,7 @@ export class ApplicantSummary {
   @ApiProperty() kycLevel!: string;
   @ApiProperty() verified!: boolean;
   @ApiProperty() groupsCompleted!: number;
+  @ApiProperty({ type: TrustResponse }) trust!: TrustResponse;
 }
 
 export class GroupApplicationItem {
@@ -798,6 +859,13 @@ export class RecipientSummary {
   @ApiProperty() displayName!: string;
 }
 
+export class RoundStateCounts {
+  @ApiProperty() paid!: number;
+  @ApiProperty({ description: 'Recorded and waiting for confirmation' }) checking!: number;
+  @ApiProperty() late!: number;
+  @ApiProperty({ description: 'Not paid yet, not late' }) due!: number;
+}
+
 export class RoundResponse {
   @ApiProperty() id!: string;
   @ApiProperty() roundNumber!: number;
@@ -811,12 +879,19 @@ export class RoundResponse {
   @ApiProperty({ type: MoneyResponse }) collected!: MoneyResponse;
   @ApiProperty() settledCount!: number;
   @ApiProperty() outstandingCount!: number;
+  @ApiProperty({ type: RoundStateCounts }) states!: RoundStateCounts;
 }
 
 export class RoundObligationSummary {
   @ApiProperty() membershipId!: string;
   @ApiProperty() displayName!: string;
   @ApiProperty() status!: string;
+  @ApiProperty({
+    enum: PAYMENT_STATES,
+    nullable: true,
+    description: 'What to show next to the name: PAID, CHECKING (waiting for confirmation), LATE, DUE',
+  })
+  state!: PaymentState | null;
   @ApiProperty() isLate!: boolean;
   @ApiProperty({ nullable: true, type: Date }) settledAt!: Date | null;
 }

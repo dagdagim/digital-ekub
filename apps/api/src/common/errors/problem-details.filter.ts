@@ -19,6 +19,9 @@ export interface ProblemDetails {
 
 const TYPE_BASE = 'https://docs.digitalekub.et/errors/';
 
+/** Members of the problem document an error's extensions may never overwrite. */
+const RESERVED = new Set(['type', 'title', 'status', 'code', 'detail', 'instance', 'requestId', 'errors']);
+
 export function toProblem(code: ErrorCode, init: Partial<ProblemDetails> = {}): ProblemDetails {
   const def = ErrorCodes[code];
   return {
@@ -55,10 +58,13 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
   private map(exception: unknown): ProblemDetails {
     if (exception instanceof AppError) {
+      const extensions = Object.fromEntries(
+        Object.entries(exception.extensions ?? {}).filter(([k]) => !RESERVED.has(k)),
+      );
       return toProblem(exception.code, {
+        ...extensions,
         detail: exception.detail,
         errors: exception.errors,
-        ...exception.extensions,
       });
     }
 

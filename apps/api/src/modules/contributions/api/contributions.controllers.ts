@@ -21,6 +21,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import type { ObligationStatus } from '@prisma/client';
 import type { Request } from 'express';
@@ -100,9 +101,20 @@ export class PayContributionDto {
 }
 
 export class OffPlatformDto {
-  @ApiProperty({ enum: METHODS })
+  @ApiPropertyOptional({ enum: METHODS, description: 'CASH for cash; otherwise derived from providerCode' })
+  @IsOptional()
   @IsIn(METHODS)
-  method!: (typeof METHODS)[number];
+  method?: (typeof METHODS)[number];
+
+  @ApiPropertyOptional({ example: 'TELEBIRR', description: 'TELEBIRR | CBE_BIRR | MPESA_ET | BANK:<code>' })
+  @IsOptional()
+  @Matches(/^(TELEBIRR|MPESA_ET|CBE_BIRR|BANK:[A-Z0-9_]{2,20})$/)
+  providerCode?: string;
+
+  @ApiPropertyOptional({ example: '2500.00', description: 'The amount sent; must equal the amount due' })
+  @IsOptional()
+  @Matches(/^\d{1,13}\.\d{2}$/)
+  amount?: string;
 
   @ApiProperty({ type: Date })
   @Type(() => Date)
@@ -131,9 +143,30 @@ export class AttestDto {
   @IsString()
   @MaxLength(1000)
   note?: string;
+
+  @ApiPropertyOptional({ minLength: 3, maxLength: 500, description: 'Required to reject; the payer sees it' })
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(500)
+  reason?: string;
 }
 
 // ---------------------------------------------------------------- responses
+
+export class ReceivingAccountResponse {
+  @ApiProperty({ enum: ['ORGANIZER', 'COMPANY'] }) owner!: string;
+  @ApiProperty() id!: string;
+  @ApiProperty({ example: 'TELEBIRR' }) providerCode!: string;
+  @ApiProperty({ description: 'Full number: shown only to a member who owes a payment' })
+  accountNumber!: string;
+  @ApiProperty() accountName!: string;
+}
+
+export class FileUrlResponse {
+  @ApiProperty() url!: string;
+  @ApiProperty() expiresAt!: Date;
+}
 
 export class IdName {
   @ApiProperty() id!: string;
@@ -147,6 +180,8 @@ export class SettlementSummary {
   evidenceClass!: string;
   @ApiProperty() paidAt!: Date;
   @ApiProperty({ nullable: true, type: Date }) confirmedAt!: Date | null;
+  @ApiProperty({ nullable: true, type: String, description: 'Why it was not accepted' })
+  rejectionReason!: string | null;
 }
 
 export class PaymentSummary {
@@ -174,6 +209,12 @@ export class ObligationResponse {
   @ApiProperty() isLate!: boolean;
   @ApiProperty({ nullable: true, type: Date }) settledAt!: Date | null;
   @ApiProperty({ enum: ['TRACKING', 'PROVIDER_COLLECTED', 'PARTNER_HELD'] }) operatingMode!: string;
+  @ApiProperty({ enum: ['RECIPIENT_DIRECT', 'ORGANIZER', 'PLATFORM', 'COMPANY'] }) collector!: string;
+  @ApiProperty({
+    type: [ReceivingAccountResponse],
+    description: 'Where to send the money (own, payable only)',
+  })
+  receivingAccounts!: ReceivingAccountResponse[];
   @ApiProperty({ nullable: true, type: SettlementSummary }) settlement!: SettlementSummary | null;
   @ApiProperty({ nullable: true, type: PaymentSummary }) payment!: PaymentSummary | null;
   @ApiProperty({ type: [PaymentOption] }) paymentOptions!: PaymentOption[];
@@ -218,7 +259,7 @@ export class PaymentStartedResponse {
 }
 
 export class AttestationLine {
-  @ApiProperty({ enum: ['PAYER', 'RECIPIENT', 'ORGANIZER'] }) role!: string;
+  @ApiProperty({ enum: ['PAYER', 'RECIPIENT', 'ORGANIZER', 'PLATFORM'] }) role!: string;
   @ApiProperty({ enum: ['CONFIRM', 'DENY'] }) decision!: string;
   @ApiProperty() createdAt!: Date;
 }
@@ -230,10 +271,13 @@ export class ContributionRecordResponse {
   @ApiProperty() evidenceClass!: string;
   @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
   @ApiProperty({ nullable: true, type: String }) method!: string | null;
+  @ApiProperty({ nullable: true, type: String }) providerCode!: string | null;
   @ApiProperty({ nullable: true, type: String }) externalReference!: string | null;
+  @ApiProperty() hasEvidence!: boolean;
+  @ApiProperty({ nullable: true, type: String }) rejectionReason!: string | null;
   @ApiProperty() paidAt!: Date;
   @ApiProperty({ nullable: true, type: Date }) confirmedAt!: Date | null;
-  @ApiProperty({ type: [String], enum: ['PAYER', 'RECIPIENT', 'ORGANIZER'] }) awaiting!: string[];
+  @ApiProperty({ type: [String], enum: ['PAYER', 'RECIPIENT', 'ORGANIZER', 'PLATFORM'] }) awaiting!: string[];
   @ApiProperty({ type: [AttestationLine] }) attestations!: AttestationLine[];
 }
 
@@ -245,7 +289,11 @@ export class PendingAttestationResponse {
   @ApiProperty() payer!: string;
   @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
   @ApiProperty({ nullable: true, type: String }) method!: string | null;
+  @ApiProperty({ nullable: true, type: String }) providerCode!: string | null;
   @ApiProperty({ nullable: true, type: String }) externalReference!: string | null;
+  @ApiProperty() hasEvidence!: boolean;
+  @ApiProperty({ type: [String], description: 'Why to look twice, e.g. REFERENCE_REJECTED_BEFORE' })
+  riskFlags!: string[];
   @ApiProperty() paidAt!: Date;
   @ApiProperty() recordedAt!: Date;
   @ApiProperty({ enum: ['RECIPIENT', 'ORGANIZER'] }) attestAs!: string;
@@ -378,6 +426,19 @@ export class ContributionRecordsController {
     @Req() req: Request,
   ): Promise<ContributionRecordResponse> {
     return as(this.contributions.attest(p, id, dto, clientInfo(req)));
+  }
+
+  /** The payment screenshot, for the payer and whoever must confirm it (60-second link, audited). */
+  @Get(':id/evidence-url')
+  @Authenticated()
+  @RateLimit({ name: 'contribution-evidence', limit: 30, windowSeconds: 60, by: 'user' })
+  @ApiOkResponse({ type: FileUrlResponse })
+  evidence(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+  ): Promise<FileUrlResponse> {
+    return as(this.contributions.evidenceUrl(p, id, clientInfo(req)));
   }
 }
 

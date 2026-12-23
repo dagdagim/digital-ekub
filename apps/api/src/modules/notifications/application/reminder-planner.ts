@@ -25,6 +25,15 @@ export function dueReminder(dueAt: Date, now: Date): (typeof REMINDER_OFFSETS)[n
   return found;
 }
 
+/** Daily reminders for an unpaid, overdue contribution stop after this many days (or at default). */
+export const OVERDUE_REMINDER_DAYS = 14;
+const DAY_MS = 86_400_000;
+
+/** Whole days since the due date; 0 on the due day itself (the overdue notice covers that). */
+export function daysLate(dueAt: Date, now: Date): number {
+  return Math.floor((now.getTime() - dueAt.getTime()) / DAY_MS);
+}
+
 /** Ticks of the `notifications` queue that decide from the database what is due (docs/12 §1). */
 @Injectable()
 export class ReminderPlanner {
@@ -60,6 +69,39 @@ export class ReminderPlanner {
         }),
         dedupeKey: `reminder:${ob.id}:T-${r.hours}h`,
         urgent: r.hours <= 2,
+      });
+    }
+    return n;
+  }
+
+  /**
+   * One reminder a day, by app and SMS, while a contribution stays OVERDUE: weak-internet members
+   * still hear about it. It stops when they pay, when the obligation defaults, or after
+   * OVERDUE_REMINDER_DAYS. The dedupe key carries the day, so the 15-minute tick sends one a day.
+   */
+  async planOverdueReminders(): Promise<number> {
+    const now = this.clock.now();
+    const obligations = await this.prisma.contributionObligation.findMany({
+      where: {
+        status: 'OVERDUE',
+        dueAt: { lte: addDays(now, -1), gt: addDays(now, -(OVERDUE_REMINDER_DAYS + 1)) },
+      },
+      include: { membership: { select: { userId: true } }, group: { select: { name: true } } },
+      take: 2000,
+    });
+    let n = 0;
+    for (const ob of obligations) {
+      const days = daysLate(ob.dueAt, now);
+      if (days < 1 || days > OVERDUE_REMINDER_DAYS) continue;
+      n += await this.notifications.notify({
+        userId: ob.membership.userId,
+        template: 'OBLIGATION_STILL_OVERDUE',
+        vars: () => ({
+          groupName: ob.group.name,
+          amount: formatAmount(ob.amountDue + ob.lateFeeDue),
+          days: String(days),
+        }),
+        dedupeKey: `overdue-daily:${ob.id}:D${days}`,
       });
     }
     return n;

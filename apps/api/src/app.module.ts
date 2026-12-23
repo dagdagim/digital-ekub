@@ -30,6 +30,7 @@ import { OperationsModule } from './modules/operations/operations.module';
 import { AdministrationModule } from './modules/administration/administration.module';
 import { DisputesModule } from './modules/disputes/disputes.module';
 import { RiskModule } from './modules/risk/risk.module';
+import { CollectionsModule } from './modules/collections/collections.module';
 import { UsersModule } from './modules/users/users.module';
 
 export interface AppModuleOptions {
@@ -72,6 +73,7 @@ export class AppModule {
         AdministrationModule.register({ admin }),
         DisputesModule.register({ admin }),
         RiskModule.register({ admin }),
+        CollectionsModule.register({ admin }),
         ...(opts.extraImports ?? []),
       ],
       controllers: [HealthController, ...(devSink ? [DevSmsSinkController] : [])],

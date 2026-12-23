@@ -19,7 +19,12 @@ export class RulesPolicy {
     return utcToZonedDate(this.clock.now(), ADDIS_ABABA_TZ);
   }
 
-  context(operatingMode: OperatingMode, maxMembersLimit: number, requireFutureStart: boolean): RulesContext {
+  context(
+    operatingMode: OperatingMode,
+    maxMembersLimit: number,
+    requireFutureStart: boolean,
+    companyAccountActive?: boolean,
+  ): RulesContext {
     return {
       today: this.today(),
       minAmount: Money.parse(this.config.get('EKUB_MIN_CONTRIBUTION')).santim,
@@ -28,6 +33,7 @@ export class RulesPolicy {
       maxLateFeeBps: this.config.get('EKUB_MAX_LATE_FEE_BPS'),
       operatingMode,
       requireFutureStart,
+      companyAccountActive,
     };
   }
 }

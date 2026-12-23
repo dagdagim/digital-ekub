@@ -23,6 +23,7 @@ import {
 } from './modules/administration/administration.module';
 import { DisputesModule } from './modules/disputes/disputes.module';
 import { RiskModule } from './modules/risk/risk.module';
+import { CollectionsModule } from './modules/collections/collections.module';
 import { FilesModule, FilesWorkerModule } from './modules/files/files.module';
 import { NotificationsWorkerModule } from './modules/notifications/notifications.module';
 import { UsersCoreModule } from './modules/users/users.module';
@@ -76,6 +77,7 @@ export class WorkerModule {
         AdministrationModule.register({ admin: false, http: false }),
         DisputesModule.register({ admin: false, http: false }),
         RiskModule.register({ admin: false, http: false }),
+        CollectionsModule.register({ admin: false, http: false }),
         WorkerConsumersModule.register(),
       ],
     };

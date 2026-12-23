@@ -16,8 +16,11 @@ import {
   RoundsController,
   RuleChangesController,
 } from './api/ekub.controllers';
+import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
 import { ActivationService } from './application/activation.service';
 import { AdminGroupsService } from './application/admin-groups.service';
+import { DrawService } from './application/draw.service';
+import { SwapsService } from './application/swaps.service';
 import { ApplicationsService } from './application/applications.service';
 import { DiscoveryService } from './application/discovery.service';
 import { GroupAccess } from './application/group-access';
@@ -29,11 +32,13 @@ import { MembershipEngine } from './application/membership-engine';
 import { MembershipsService } from './application/memberships.service';
 import { RoundsService } from './application/rounds.service';
 import { RuleChangesService } from './application/rule-changes.service';
+import { ReceivingAccounts } from './application/receiving-accounts';
 import { RulesPolicy } from './application/rules-policy';
 
 const SERVICES = [
   GroupAccess,
   GroupViews,
+  ReceivingAccounts,
   RulesPolicy,
   MembershipEngine,
   GroupsService,
@@ -44,6 +49,8 @@ const SERVICES = [
   ActivationService,
   RuleChangesService,
   RoundsService,
+  DrawService,
+  SwapsService,
   AdminGroupsService,
   EkubMaintenanceService,
 ];
@@ -57,6 +64,7 @@ const CUSTOMER_CONTROLLERS = [
   MyApplicationsController,
   RuleChangesController,
   RoundsController,
+  SwapsController,
 ];
 
 /** Groups, rules, memberships, invitations, discovery, applications, activation, rounds. */
@@ -70,7 +78,10 @@ export class EkubModule {
       global: true,
       imports: [NotificationsModule],
       controllers: http
-        ? [...CUSTOMER_CONTROLLERS, ...(opts.admin ? [AdminGroupsController, AdminRoundsController] : [])]
+        ? [
+            ...CUSTOMER_CONTROLLERS,
+            ...(opts.admin ? [AdminGroupsController, AdminRoundsController, AdminSwapsController] : []),
+          ]
         : [],
       providers: SERVICES,
       exports: SERVICES,

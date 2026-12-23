@@ -33,6 +33,7 @@ import { ActivationService } from '../application/activation.service';
 import { AdminGroupsService } from '../application/admin-groups.service';
 import { ApplicationsService } from '../application/applications.service';
 import { DiscoveryService } from '../application/discovery.service';
+import { DrawService } from '../application/draw.service';
 import { GroupsService } from '../application/groups.service';
 import { InvitationsService } from '../application/invitations.service';
 import { MembershipsService } from '../application/memberships.service';
@@ -72,6 +73,8 @@ import {
   InvitationSecretDto,
   ListGroupsQuery,
   MemberResponse,
+  DrawResponse,
+  DrawsResponse,
   MembershipResponse,
   PositionsDto,
   PositionsResponse,
@@ -216,7 +219,28 @@ export class EkubMembersController {
     private readonly applications: ApplicationsService,
     private readonly ruleChanges: RuleChangesService,
     private readonly rounds: RoundsService,
+    private readonly draws: DrawService,
   ) {}
+
+  @Get('draws')
+  @Authenticated()
+  @ApiOkResponse({ type: DrawsResponse })
+  drawList(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): R<DrawsResponse> {
+    return this.draws.list(p, id);
+  }
+
+  /** RANDOM_DRAW Ekubs: the organizer holds the draw once every place is taken and confirmed. */
+  @Post('draws')
+  @Authenticated()
+  @Idempotent()
+  @ApiOkResponse({ type: DrawResponse })
+  drawHold(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+  ): R<DrawResponse> {
+    return this.draws.hold(p, id, clientInfo(req));
+  }
 
   @Get('members')
   @Authenticated()

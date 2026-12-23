@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { trustForUsers } from '../../../common/domain/trust';
 import { Membership, MembershipRole } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error';
 import { ClientInfo, clientAudit } from '../../../common/http/client-info';
@@ -84,6 +85,10 @@ export class MembershipsService {
       if (mine.some((o) => o.status === 'DEFAULTED')) return 'DEFAULTED' as const;
       return mine.length ? ('LATE' as const) : ('GOOD' as const);
     };
+    const trust = await trustForUsers(
+      this.prisma,
+      rows.map((m) => m.userId),
+    );
     return rows.map((m) => ({
       membershipId: m.id,
       displayName: displayNameOf(m.user.profile),
@@ -92,6 +97,7 @@ export class MembershipsService {
       position: m.payoutPositions[0]?.position ?? null,
       joinedAt: m.createdAt,
       standing: standing(m.id),
+      trust: trust.get(m.userId)!,
       // Members never see each other's numbers; managers see them masked (docs/11 §3).
       phoneMasked: manager && m.user.phoneE164 ? maskPhone(m.user.phoneE164) : null,
     }));

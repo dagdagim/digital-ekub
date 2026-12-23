@@ -22,9 +22,11 @@ export interface Counterparty {
  * Who must confirm an off-platform contribution (docs/07 §2.2): the person who received the money
  * (the round's recipient, or the organizer when the organizer collects). Never the payer: when
  * the collector is the payer, the organizer confirms; when both are the payer, any other active
- * member may.
+ * member may. Company-managed Ekubs are confirmed by staff only (role PLATFORM), never by members.
  */
 export function counterpartyFor(ctx: AttestationContext): Counterparty {
+  // Company-managed: the money went to a company account, so only staff can confirm it.
+  if (ctx.collector === 'COMPANY') return { userId: null, role: 'PLATFORM' };
   const collectorId = ctx.collector === 'ORGANIZER' ? ctx.organizerUserId : ctx.recipientUserId;
   if (collectorId && collectorId !== ctx.payerUserId) {
     return { userId: collectorId, role: ctx.collector === 'ORGANIZER' ? 'ORGANIZER' : 'RECIPIENT' };
@@ -35,7 +37,7 @@ export function counterpartyFor(ctx: AttestationContext): Counterparty {
 
 /** The role a user attests in, or null when they may not attest this contribution. */
 export function attesterRole(ctx: AttestationContext, userId: string): AttesterRole | null {
-  if (userId === ctx.payerUserId) return null;
+  if (userId === ctx.payerUserId || ctx.collector === 'COMPANY') return null;
   const cp = counterpartyFor(ctx);
   if (cp.userId === userId) return cp.role;
   if (cp.userId === null) return ctx.activeMemberUserIds.includes(userId) ? 'RECIPIENT' : null;

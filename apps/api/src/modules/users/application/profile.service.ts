@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Trust, trustForUsers } from '../../../common/domain/trust';
 import type { Locale, User, UserProfile } from '@prisma/client';
 import { kycAtLeast } from '../../../common/domain/kyc-level';
 import { AppError } from '../../../common/errors/app-error';
@@ -47,6 +48,7 @@ export interface MeView {
   } | null;
   roles: string[];
   capabilities: Capabilities;
+  trust: Trust;
   deletionScheduledFor: Date | null;
   createdAt: Date;
   etag: string;
@@ -274,6 +276,7 @@ export class ProfileService {
         : null,
       roles: await this.permissions.roleKeysOf(user.id),
       capabilities: await this.entitlements.capabilities(user),
+      trust: (await trustForUsers(this.prisma, [user.id])).get(user.id)!,
       deletionScheduledFor: user.deletionRequestedAt
         ? addDays(user.deletionRequestedAt, this.config.get('ACCOUNT_DELETION_COOLING_DAYS'))
         : null,

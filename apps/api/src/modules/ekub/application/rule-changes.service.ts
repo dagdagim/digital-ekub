@@ -15,8 +15,8 @@ import {
   FINANCIAL_FIELDS,
   FROZEN_AFTER_ACTIVATION,
   mergeRules,
+  RulesApiInput,
   rulesFromRow,
-  RulesInput,
   RulesSpec,
   rulesToColumns,
   rulesView,
@@ -25,13 +25,14 @@ import {
 import { computeSchedule, RoundSchedule, scheduleViolation, utcToZonedDate } from '../domain/schedule';
 import { EntitlementsService } from '../../users/application/entitlements.service';
 import { GroupAccess, lockGroupRow } from './group-access';
+import { ReceivingAccounts } from './receiving-accounts';
 import { RulesPolicy } from './rules-policy';
 
 /** Members who vote on a proposal: those bound by the running rules. */
 const VOTING = ['ACTIVE', 'SUSPENDED'] as const;
 
 export interface ProposeInput {
-  changes: RulesInput;
+  changes: RulesApiInput;
   reason: string;
   consentRequirement?: ConsentRequirement;
 }
@@ -47,6 +48,7 @@ export class RuleChangesService {
     private readonly entitlements: EntitlementsService,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly receiving: ReceivingAccounts,
   ) {}
 
   async propose(principal: Principal, groupId: string, input: ProposeInput, client: ClientInfo) {
@@ -65,7 +67,9 @@ export class RuleChangesService {
         if (open) throw new AppError('PROPOSAL_ALREADY_OPEN', undefined, { proposalId: open.id });
 
         const base = rulesFromRow(rules);
-        const next = mergeRules(base, input.changes);
+        const { payTo, ...changes } = input.changes;
+        const resolved = await this.receiving.resolvePayTo(tx, group.organizerId, payTo);
+        const next = mergeRules(base, { ...changes, ...(resolved !== undefined ? { payTo: resolved } : {}) });
         const fields = changedRuleFields(base, next);
         if (!fields.length) {
           throw new AppError('VALIDATION_FAILED', 'The proposal changes nothing', {}, [

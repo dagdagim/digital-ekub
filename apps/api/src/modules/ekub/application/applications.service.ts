@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { trustForUsers } from '../../../common/domain/trust';
 import { ApplicationStatus, EkubGroup, EkubRuleVersion, MembershipApplication, Prisma } from '@prisma/client';
 import { ageInYears, kycAtLeast } from '../../../common/domain/kyc-level';
 import { AppError } from '../../../common/errors/app-error';
@@ -193,6 +194,10 @@ export class ApplicationsService {
       where: { userId: { in: rows.map((r) => r.applicantId) }, status: 'COMPLETED' },
       _count: { _all: true },
     });
+    const trust = await trustForUsers(
+      this.prisma,
+      rows.map((r) => r.applicantId),
+    );
     return toPage(
       rows,
       q.limit,
@@ -208,6 +213,7 @@ export class ApplicationsService {
           kycLevel: r.applicant.kycLevel,
           verified: r.applicant.kycLevel === 'L2_VERIFIED',
           groupsCompleted: completed.find((c) => c.userId === r.applicantId)?._count._all ?? 0,
+          trust: trust.get(r.applicantId)!,
         },
       }),
       (r) => ({ id: r.id }),

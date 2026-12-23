@@ -18,11 +18,15 @@ export type CriticalTemplateKey =
 
 type Vars = Record<string, string>;
 
-const TEMPLATES: Record<CriticalTemplateKey, Record<Locale, (v: Vars) => string>> = {
+type Localised = { en: (v: Vars) => string; am: (v: Vars) => string; om?: (v: Vars) => string };
+
+/** Afaan Oromo texts are drafts awaiting a native speaker's review; others fall back to English. */
+const TEMPLATES: Record<CriticalTemplateKey, Localised> = {
   OTP_CODE: {
     en: (v) =>
       `Digital Ekub code: ${v.code}. Valid ${v.minutes} min. Never share it; we will never call you for it.`,
     am: (v) => `የDigital Ekub ኮድ፦ ${v.code}። ለ${v.minutes} ደቂቃ ያገለግላል። ለማንም አያጋሩ።`,
+    om: (v) => `Koodii Digital Ekub: ${v.code}. Daqiiqaa ${v.minutes}f hojjeta. Nama kamiifuu hin qoodin.`,
   },
   ALREADY_REGISTERED: {
     en: () =>
@@ -65,5 +69,6 @@ const TEMPLATES: Record<CriticalTemplateKey, Record<Locale, (v: Vars) => string>
 };
 
 export function renderCriticalSms(key: CriticalTemplateKey, locale: Locale, vars: Vars = {}): string {
-  return TEMPLATES[key][locale](vars);
+  const t = TEMPLATES[key];
+  return ((locale === 'om' ? t.om : t[locale]) ?? t.en)(vars);
 }

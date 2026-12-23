@@ -88,7 +88,10 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
   async process(job: Job<OutboxJob>): Promise<unknown> {
     switch (job.name) {
       case 'reminder-planner':
-        return { reminders: await this.reminders.planContributionReminders() };
+        return {
+          reminders: await this.reminders.planContributionReminders(),
+          overdue: await this.reminders.planOverdueReminders(),
+        };
       case 'dispatch-sweep':
         return { requeued: await this.notifications.sweepDue() };
       case 'subscription-expiring':
@@ -126,6 +129,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     if (type.startsWith('membership.')) return this.membership(type, e);
     if (type.startsWith('group.')) return this.group(type, e);
     if (type === 'round.opened') return this.roundOpened(e);
+    if (type === 'ekub.draw_held') return this.drawHeld(e);
     if (type.startsWith('contribution.')) return this.contribution(type, e);
     if (type === 'obligation.overdue' || type === 'obligation.defaulted') return this.obligation(type, e);
     if (type.startsWith('payout.')) return this.payout(type, e);
@@ -196,6 +200,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
 
   private async group(type: string, e: OutboxJob): Promise<number> {
     const p = e.payload;
+    if (type.startsWith('group.swap_')) return this.swap(type, e);
     if (type === 'group.rule_change_proposed' || type === 'group.rule_change_applied') {
       const proposal = await this.prisma.ruleChangeProposal.findUnique({
         where: { id: str(p.proposalId) ?? '' },
@@ -280,6 +285,89 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     return n;
   }
 
+  private async swap(type: string, e: OutboxJob): Promise<number> {
+    const s = await this.prisma.positionSwap.findUnique({
+      where: { id: str(e.payload.swapId) ?? e.aggregateId },
+      include: { group: { select: { name: true, organizerId: true, managedByPlatform: true } } },
+    });
+    if (!s) return 0;
+    const people = await this.prisma.membership.findMany({
+      where: { id: { in: [s.requesterMembershipId, s.counterpartMembershipId] } },
+      select: { id: true, userId: true },
+    });
+    const userOf = (id: string) => people.find((m) => m.id === id)?.userId;
+    const requester = userOf(s.requesterMembershipId);
+    const counterpart = userOf(s.counterpartMembershipId);
+    const groupName = s.group.name;
+    const once = (userId: string | undefined, template: TemplateKey, vars: Record<string, string>) =>
+      userId
+        ? this.notifications.notify({
+            userId,
+            template,
+            vars: () => vars,
+            dedupeKey: `${type}:${s.id}:${userId}`,
+          })
+        : Promise.resolve(0);
+    switch (type) {
+      case 'group.swap_requested':
+        return once(counterpart, 'SWAP_REQUESTED', {
+          groupName,
+          fromPosition: String(s.counterpartPosition),
+          toPosition: String(s.requesterPosition),
+        });
+      case 'group.swap_agreed': {
+        // Staff decide platform-run Ekubs and swaps the organizer is part of: they work a queue.
+        const organizerIsParty = [requester, counterpart].includes(s.group.organizerId);
+        if (s.group.managedByPlatform || organizerIsParty) return 0;
+        return once(s.group.organizerId, 'SWAP_NEEDS_APPROVAL', { groupName });
+      }
+      case 'group.swap_approved':
+        return this.notifications.notifyMany(await this.members(s.groupId), (uid) => ({
+          userId: uid,
+          template: 'SWAP_APPROVED',
+          vars: () => ({
+            groupName,
+            firstPosition: String(s.counterpartPosition),
+            secondPosition: String(s.requesterPosition),
+          }),
+          dedupeKey: `${type}:${s.id}:${uid}`,
+        }));
+      case 'group.swap_declined':
+      case 'group.swap_rejected':
+        return once(requester, 'SWAP_NOT_DONE', { groupName });
+      default:
+        return 0;
+    }
+  }
+
+  /** Each member hears their own turn; the full result and seed are on the group's draw page. */
+  private async drawHeld(e: OutboxJob): Promise<number> {
+    const draw = await this.prisma.payoutDraw.findUnique({
+      where: { id: str(e.payload.drawId) ?? '' },
+      select: { id: true, groupId: true, result: true },
+    });
+    if (!draw) return 0;
+    const result = (draw.result as Array<{ membershipId: string; position: number }>) ?? [];
+    const memberships = await this.prisma.membership.findMany({
+      where: { id: { in: result.map((r) => r.membershipId) } },
+      select: { id: true, userId: true },
+    });
+    const userOf = new Map(memberships.map((m) => [m.id, m.userId]));
+    const groupName = await this.groupName(draw.groupId);
+    let n = 0;
+    for (const r of result) {
+      const userId = userOf.get(r.membershipId);
+      if (!userId) continue;
+      n += await this.notifications.notify({
+        userId,
+        template: 'DRAW_HELD',
+        vars: () => ({ groupName, position: String(r.position) }),
+        dedupeKey: `draw:${draw.id}:${userId}`,
+      });
+    }
+    return n;
+  }
+
   private async contribution(type: string, e: OutboxJob): Promise<number> {
     const p = e.payload;
     if (type === 'contribution.payment_failed') {
@@ -315,7 +403,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
         return this.notifications.notify({
           userId: c.payerUserId,
           template: 'CONTRIBUTION_DENIED',
-          vars,
+          vars: () => ({ ...vars(), reason: str(p.reason) ?? '-' }),
           dedupeKey: `contribution-denied:${e.aggregateId}`,
         });
       case 'contribution.attestation_requested': {

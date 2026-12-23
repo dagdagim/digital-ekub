@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Invitation, InvitationChannel, Prisma } from '@prisma/client';
+import { Invitation, InvitationChannel, Locale, Prisma } from '@prisma/client';
 import { randomInt } from 'node:crypto';
 import { kycAtLeast } from '../../../common/domain/kyc-level';
 import { AppError } from '../../../common/errors/app-error';
@@ -63,7 +63,7 @@ export class InvitationsService {
       let inviteePhone: string | null = null;
       let inviteeUserId: string | null = null;
       let maxUses = input.maxUses ?? 1;
-      let smsTo: { phone: string; locale: 'am' | 'en' } | null = null;
+      let smsTo: { phone: string; locale: Locale } | null = null;
       if (input.channel === 'DIRECT') {
         if (!input.phone) {
           throw new AppError('VALIDATION_FAILED', undefined, {}, [{ field: 'phone', code: 'REQUIRED' }]);

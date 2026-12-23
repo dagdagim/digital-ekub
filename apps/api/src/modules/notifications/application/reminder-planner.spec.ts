@@ -1,4 +1,5 @@
-import { dueReminder } from './reminder-planner';
+import { daysLate, dueReminder, REMINDER_OFFSETS } from './reminder-planner';
+import { TEMPLATES } from '../domain/catalog';
 
 const due = new Date('2026-12-20T15:00:00Z');
 const before = (h: number) => new Date(due.getTime() - h * 3600_000);
@@ -20,5 +21,21 @@ describe('dueReminder', () => {
 
   it('sends only the latest reminder after an outage, never a burst', () => {
     expect(dueReminder(due, before(0.5))?.template).toBe('CONTRIBUTION_REMINDER_2H');
+  });
+});
+
+describe('payment reminders reach members without internet', () => {
+  it('the day-before reminder and every overdue notice also go by SMS', () => {
+    const dayBefore = REMINDER_OFFSETS.find((o) => o.hours === 24)!;
+    expect(TEMPLATES[dayBefore.template].channels).toContain('SMS');
+    expect(TEMPLATES.OBLIGATION_OVERDUE.channels).toContain('SMS');
+    expect(TEMPLATES.OBLIGATION_STILL_OVERDUE.channels).toContain('SMS');
+  });
+
+  it('counts whole days late, so the daily reminder goes out once a day', () => {
+    expect(daysLate(due, new Date(due.getTime() + 3600_000))).toBe(0);
+    expect(daysLate(due, new Date(due.getTime() + 24 * 3600_000))).toBe(1);
+    expect(daysLate(due, new Date(due.getTime() + 47 * 3600_000))).toBe(1);
+    expect(daysLate(due, new Date(due.getTime() + 72 * 3600_000))).toBe(3);
   });
 });

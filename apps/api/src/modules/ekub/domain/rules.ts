@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import type {
   ContributionCollector,
   ContributionFrequency,
@@ -9,6 +10,7 @@ import type {
   PayoutAllocationMethod,
   ShortfallPolicy,
 } from '@prisma/client';
+import type { PayTo } from '../../../common/domain/pay-to';
 import { AppError, FieldError } from '../../../common/errors/app-error';
 import { Money } from '../../../common/money/money';
 import { canonicalJson, sha256Hex } from '../../../common/security/crypto';
@@ -55,6 +57,8 @@ export interface RulesSpec {
   exitPolicy: ExitPolicy;
   agreementText: string;
   agreementLocale: Locale;
+  /** ORGANIZER collector only: the account members transfer to. Absent (not null) when unset. */
+  payTo?: PayTo;
 }
 
 /** API shape (decimal strings, nested deadline/lateFee/agreement); every field optional for merges. */
@@ -77,7 +81,12 @@ export interface RulesInput {
   cancellationPolicy?: CancellationPolicy;
   exitPolicy?: ExitPolicy;
   agreement?: { locale?: Locale; text?: string };
+  /** Resolved by the service from the organizer's own payout account; null removes it. */
+  payTo?: PayTo | null;
 }
+
+/** Rules as the API takes them: the receiving account is named by the organizer's payout account. */
+export type RulesApiInput = Omit<RulesInput, 'payTo'> & { payTo?: { payoutAccountId: string } | null };
 
 /** Changing any of these after activation alters what members owe or receive: unanimous consent. */
 export const FINANCIAL_FIELDS = [
@@ -87,6 +96,7 @@ export const FINANCIAL_FIELDS = [
   'lateFeeType',
   'lateFeeAmount',
   'lateFeeBasisPoints',
+  'payTo', // where the money goes
 ] as const;
 /** Fixed at activation: positions, membership and history depend on them. */
 export const FROZEN_AFTER_ACTIVATION = [
@@ -128,6 +138,7 @@ export function rulesFromRow(row: EkubRuleVersion): RulesSpec {
     exitPolicy: row.exitPolicy as unknown as ExitPolicy,
     agreementText: row.agreementText,
     agreementLocale: row.agreementLocale,
+    ...(row.payTo ? { payTo: row.payTo as unknown as PayTo } : {}),
   };
 }
 
@@ -160,6 +171,7 @@ export function rulesToColumns(spec: RulesSpec) {
     exitPolicy: spec.exitPolicy as object,
     agreementText: spec.agreementText,
     agreementLocale: spec.agreementLocale,
+    payTo: spec.payTo ? (spec.payTo as unknown as Prisma.InputJsonObject) : Prisma.DbNull,
   };
 }
 
@@ -189,6 +201,14 @@ export function mergeRules(base: RulesSpec | null, input: RulesInput): RulesSpec
         : null;
     lateFeeBasisPoints = input.lateFee.type === 'BASIS_POINTS' ? (input.lateFee.basisPoints ?? null) : null;
   }
+  const collector = need(input.contributionCollector, base?.contributionCollector, 'contributionCollector');
+  // Only an organizer who collects has a receiving account; switching away drops it.
+  const payTo =
+    collector !== 'ORGANIZER' || input.payTo === null
+      ? undefined
+      : input.payTo !== undefined
+        ? input.payTo
+        : base?.payTo;
   return {
     currency: 'ETB',
     contributionAmount: amount,
@@ -207,11 +227,7 @@ export function mergeRules(base: RulesSpec | null, input: RulesInput): RulesSpec
       base?.payoutAllocationMethod,
       'payoutAllocationMethod',
     ),
-    contributionCollector: need(
-      input.contributionCollector,
-      base?.contributionCollector,
-      'contributionCollector',
-    ),
+    contributionCollector: collector,
     shortfallPolicy: need(input.shortfallPolicy, base?.shortfallPolicy, 'shortfallPolicy'),
     lateFeeType,
     lateFeeAmount,
@@ -231,6 +247,7 @@ export function mergeRules(base: RulesSpec | null, input: RulesInput): RulesSpec
     exitPolicy: need(input.exitPolicy, base?.exitPolicy, 'exitPolicy'),
     agreementText: need(input.agreement?.text, base?.agreementText, 'agreement.text'),
     agreementLocale: need(input.agreement?.locale, base?.agreementLocale, 'agreement.locale'),
+    ...(payTo ? { payTo } : {}),
   };
 }
 
@@ -244,6 +261,8 @@ export interface RulesContext {
   operatingMode: OperatingMode;
   /** Pre-activation the first round must start tomorrow or later. */
   requireFutureStart: boolean;
+  /** At least one company receiving account is active (COMPANY collector). */
+  companyAccountActive?: boolean;
 }
 
 /** Throws VALIDATION_FAILED (field errors) or SCHEDULE_INVALID. */
@@ -274,6 +293,12 @@ export function validateRules(spec: RulesSpec, ctx: RulesContext): void {
   const custodial = ctx.operatingMode !== 'TRACKING';
   if (custodial !== (spec.contributionCollector === 'PLATFORM'))
     err('contributionCollector', 'MODE_MISMATCH');
+  // Before activation the money's destination must be settled; older active groups keep theirs.
+  if (ctx.requireFutureStart) {
+    if (spec.contributionCollector === 'ORGANIZER' && !spec.payTo) err('payTo', 'REQUIRED');
+    if (spec.contributionCollector === 'COMPANY' && ctx.companyAccountActive === false)
+      err('contributionCollector', 'COMPANY_ACCOUNT_NOT_SET');
+  }
 
   const maxFee = Money.ofSantim(spec.contributionAmount).percentBps(ctx.maxLateFeeBps, 'DOWN').santim;
   if (spec.lateFeeType === 'FIXED') {
@@ -302,9 +327,9 @@ export function agreementHash(groupId: string, version: number, spec: RulesSpec)
 }
 
 export function changedRuleFields(a: RulesSpec, b: RulesSpec): string[] {
-  return (Object.keys(a) as Array<keyof RulesSpec>).filter(
-    (k) => canonicalJson(a[k]) !== canonicalJson(b[k]),
-  );
+  // Optional fields (payTo) may be set on one side only.
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])] as Array<keyof RulesSpec>;
+  return keys.filter((k) => canonicalJson(a[k] ?? null) !== canonicalJson(b[k] ?? null));
 }
 
 export function rulesView(spec: RulesSpec, meta: { version: number; status: string; hash: string }) {
@@ -335,6 +360,14 @@ export function rulesView(spec: RulesSpec, meta: { version: number; status: stri
     cancellationPolicy: spec.cancellationPolicy,
     exitPolicy: spec.exitPolicy,
     agreement: { locale: spec.agreementLocale, text: spec.agreementText, hash: meta.hash },
+    // Always masked here: the full number is given only to members who owe a payment.
+    payTo: spec.payTo
+      ? {
+          providerCode: spec.payTo.providerCode,
+          accountMasked: spec.payTo.accountMasked,
+          accountName: spec.payTo.accountName,
+        }
+      : null,
   };
 }
 

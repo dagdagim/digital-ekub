@@ -49,6 +49,7 @@ enum KycLevel {
 enum Locale {
   am
   en
+  om // Afaan Oromo
 }
 
 enum SessionAudience {
@@ -69,6 +70,7 @@ enum OtpPurpose {
   PIN_RESET
   PHONE_CHANGE
   STEP_UP
+  SIGN_AGREEMENT // confirms a drawn signature on an Ekub agreement
 }
 
 enum VerificationStatus {
@@ -87,7 +89,10 @@ enum DocumentType {
   KEBELE_ID
   PASSPORT
   DRIVING_LICENSE
-  SELFIE
+  SELFIE // face, looking straight at the camera
+  SELFIE_LEFT // face turned to the left (movement check)
+  SELFIE_RIGHT // face turned to the right (movement check)
+  ID_BACK // back of the identity document
   PROOF_OF_ADDRESS
   TRADE_LICENSE
 }
@@ -108,6 +113,9 @@ enum FilePurpose {
   RECEIPT
   RECONCILIATION_STATEMENT
   REPORT_EXPORT
+  SIGNATURE // a drawn signature (PNG)
+  SIGNED_AGREEMENT // the signed agreement (PDF)
+  CERTIFICATE // a savings history certificate (PDF)
 }
 
 enum FileScanStatus {
@@ -176,13 +184,14 @@ enum PayoutAllocationMethod {
   PREDETERMINED_ROTATION
   ORGANIZER_MANAGED
   MEMBER_AGREED
-  // RANDOM_DRAW intentionally absent: requires separate legal review.
+  RANDOM_DRAW // a recorded draw anyone in the group can re-check (payout_draws); legal review before launch
 }
 
 enum ContributionCollector {
   RECIPIENT_DIRECT // TRACKING: members pay the round's recipient directly
   ORGANIZER // TRACKING: organizer collects and hands over the pot (traditional)
   PLATFORM // custodial modes: provider collection account
+  COMPANY // TRACKING: members transfer to the company account; staff approve each transfer
 }
 
 enum ShortfallPolicy {
@@ -318,6 +327,7 @@ enum AttesterRole {
   PAYER
   RECIPIENT
   ORGANIZER
+  PLATFORM // staff, for COMPANY-collected Ekubs
 }
 
 enum AttestationDecision {
@@ -465,7 +475,10 @@ enum ReconResolution {
 enum FeeKind {
   SUBSCRIPTION
   CONTRIBUTION_SERVICE_FEE
-  PAYOUT_SERVICE_FEE
+  PAYOUT_SERVICE_FEE // company-managed Ekubs: taken from each round's payout
+  LATE_FEE_SHARE // the platform's share of a late fee
+  GUARANTEE_FUND // share of each contribution set aside to cover defaults after payout (not revenue)
+  FEATURED_LISTING // price per day of a featured public Ekub
 }
 
 enum FeeCalculation {
@@ -538,6 +551,7 @@ enum NotificationChannel {
   PUSH
   SMS
   IN_APP
+  TELEGRAM // a linked Telegram chat (bot)
 }
 
 enum NotificationStatus {
@@ -618,6 +632,7 @@ enum ApprovalRequestType {
   REFUND
   SYSTEM_CONFIG_CHANGE
   GROUP_TERMINATION
+  COMPANY_ACCOUNT_ACTIVATION // a receiving account of the company: a second admin must approve
 }
 
 enum ApprovalRequestStatus {
@@ -1016,16 +1031,24 @@ model EkubGroup {
   closedAt             DateTime?               @map("closed_at") @db.Timestamptz(6)
   cancelledAt          DateTime?               @map("cancelled_at") @db.Timestamptz(6)
   statusReason         String?                 @map("status_reason") @db.VarChar(500)
+  goalName             String?                 @map("goal_name") @db.VarChar(120) // goal Ekub: what the members save for
+  goalAmount           BigInt?                 @map("goal_amount") // goal Ekub: target per member, santim
+  managedByPlatform    Boolean                 @default(false) @map("managed_by_platform") // company-run: staff organise, the organizer user is staff and not a member
+  featuredUntil        DateTime?               @map("featured_until") @db.Timestamptz(6) // paid featured listing on Discover
   version              Int                     @default(0)
   createdAt            DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  positionSwaps      PositionSwap[]
+  featuredListings   FeaturedListing[]
+  signatures         AgreementSignature[]
   organizer          User                     @relation("GroupOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
   currentRuleVersion EkubRuleVersion?         @relation("CurrentRules", fields: [currentRuleVersionId], references: [id])
   ruleVersions       EkubRuleVersion[]        @relation("GroupRules")
   ruleProposals      RuleChangeProposal[]
   memberships        Membership[]
   payoutPositions    PayoutPosition[]
+  payoutDraws        PayoutDraw[]
   invitations        Invitation[]
   applications       MembershipApplication[]
   announcements      Announcement[]
@@ -1073,6 +1096,8 @@ model EkubRuleVersion {
   agreementText          String                 @map("agreement_text") @db.Text
   agreementLocale        Locale                 @map("agreement_locale")
   agreementHash          String                 @map("agreement_hash") @db.Char(64) // SHA-256 of canonical rules+agreement
+  payTo                  Json?                  @map("pay_to") // ORGANIZER collector: {payoutAccountId, providerCode, accountMasked, accountName}; the number stays encrypted in payout_accounts
+  platformFees           Json?                  @map("platform_fees") // COMPANY collector: rates agreed at join time {serviceFeeBps, guaranteeFundBps, lateFeeShareBps}
   activatedAt            DateTime?              @map("activated_at") @db.Timestamptz(6)
   createdById            String                 @map("created_by_id") @db.Uuid
   createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -1200,6 +1225,24 @@ model PayoutPosition {
   @@unique([groupId, position])
   @@unique([groupId, membershipId]) // v1: single share per member (open decision D-18)
   @@map("payout_positions")
+}
+
+/// One RANDOM_DRAW of payout positions. The seed is stored with the result, so anyone in the group
+/// can recompute the order: sort the drawn members by SHA-256("<seed>:<membershipId>").
+model PayoutDraw {
+  id           String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId      String   @map("group_id") @db.Uuid
+  seed         String   @db.Char(64) // 32 random bytes, hex
+  participants Json // [{membershipId, displayName}] in membershipId order: who was in the draw
+  result       Json // [{membershipId, displayName, position, ticket}] in position order
+  positions    Json // the free positions that were drawn for, ascending
+  drawnById    String   @map("drawn_by_id") @db.Uuid
+  drawnAt      DateTime @default(now()) @map("drawn_at") @db.Timestamptz(6)
+
+  group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@index([groupId, drawnAt])
+  @@map("payout_draws")
 }
 
 model Invitation {
@@ -1352,7 +1395,12 @@ model Contribution {
   paymentTransactionId String?            @unique @map("payment_transaction_id") @db.Uuid // custodial modes
   offPlatformMethod    OffPlatformMethod? @map("off_platform_method") // tracking mode
   externalReference    String?            @map("external_reference") @db.VarChar(200) // e.g. P2P txn id quoted by payer
+  providerCode         String?            @map("provider_code") @db.VarChar(50) // tracking: the wallet or bank the payer used (TELEBIRR, BANK:CBE, …)
+  referenceKey         String?            @map("reference_key") @db.VarChar(200) // externalReference normalised; unique while not rejected (constraints)
   evidenceFileId       String?            @map("evidence_file_id") @db.Uuid
+  evidenceSha256       String?            @map("evidence_sha256") @db.Char(64) // the screenshot's hash: the same picture cannot back two payments
+  riskFlags            String[]           @default([]) @map("risk_flags") // reasons a reviewer should look twice (AMOUNT_DIFFERS, NAME_DIFFERS, ...)
+  rejectionReason      String?            @map("rejection_reason") @db.VarChar(500) // shown to the payer
   paidAt               DateTime           @map("paid_at") @db.Timestamptz(6)
   confirmedAt          DateTime?          @map("confirmed_at") @db.Timestamptz(6)
   ledgerTransactionId  String?            @unique @map("ledger_transaction_id") @db.Uuid
@@ -2301,4 +2349,283 @@ model ReportJob {
   @@index([requestedById, createdAt])
   @@index([status, createdAt])
   @@map("report_jobs")
+}
+
+// =============================================================================
+// Manual payments to the company, turn swaps, featured listings, KYC handoff, signatures
+// =============================================================================
+
+enum CompanyAccountStatus {
+  PENDING_APPROVAL // entered by one admin, waiting for a second
+  ACTIVE
+  REJECTED
+  DISABLED
+}
+
+/// A receiving account of the company (no payment API yet: members transfer by hand).
+model CompanyAccount {
+  id                      String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  providerCode            String               @map("provider_code") @db.VarChar(50)
+  accountIdentifierEnc    Bytes                @map("account_identifier_enc") // envelope-encrypted
+  accountIdentifierHash   String               @map("account_identifier_hash") @db.Char(64)
+  accountIdentifierMasked String               @map("account_identifier_masked") @db.VarChar(30)
+  accountHolderName       String               @map("account_holder_name") @db.VarChar(200)
+  status                  CompanyAccountStatus @default(PENDING_APPROVAL)
+  approvalRequestId       String?              @unique @map("approval_request_id") @db.Uuid
+  createdById             String               @map("created_by_id") @db.Uuid
+  activatedAt             DateTime?            @map("activated_at") @db.Timestamptz(6)
+  disabledAt              DateTime?            @map("disabled_at") @db.Timestamptz(6)
+  createdAt               DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  manualPayments ManualPayment[]
+
+  @@index([status])
+  @@map("company_accounts")
+}
+
+enum ManualPaymentPurpose {
+  SUBSCRIPTION_INVOICE
+  FEATURED_LISTING
+}
+
+enum ManualPaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A transfer to a company account for something other than a contribution; staff approve it.
+model ManualPayment {
+  id                String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  purpose           ManualPaymentPurpose
+  targetId          String               @map("target_id") @db.Uuid // invoice or featured listing
+  payerUserId       String               @map("payer_user_id") @db.Uuid
+  companyAccountId  String               @map("company_account_id") @db.Uuid
+  providerCode      String               @map("provider_code") @db.VarChar(50)
+  amount            BigInt
+  externalReference String?              @map("external_reference") @db.VarChar(200)
+  referenceKey      String?              @map("reference_key") @db.VarChar(200)
+  evidenceFileId    String?              @map("evidence_file_id") @db.Uuid
+  evidenceSha256    String?              @map("evidence_sha256") @db.Char(64)
+  riskFlags         String[]             @default([]) @map("risk_flags")
+  status            ManualPaymentStatus  @default(PENDING)
+  rejectionReason   String?              @map("rejection_reason") @db.VarChar(500)
+  reviewedById      String?              @map("reviewed_by_id") @db.Uuid
+  decidedAt         DateTime?            @map("decided_at") @db.Timestamptz(6)
+  paidAt            DateTime             @map("paid_at") @db.Timestamptz(6)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  companyAccount CompanyAccount @relation(fields: [companyAccountId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([purpose, targetId])
+  @@map("manual_payments")
+}
+
+enum PositionSwapStatus {
+  AWAITING_MEMBER // the member with the earlier turn has to agree
+  AWAITING_APPROVAL // both agreed; the organiser (or staff) decides
+  APPROVED
+  DECLINED // by the other member
+  REJECTED // by the organiser or staff
+  CANCELLED
+  EXPIRED
+}
+
+/// Two members trade payout turns: both agree, then the organiser or staff approve.
+model PositionSwap {
+  id                      String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId                 String             @map("group_id") @db.Uuid
+  requesterMembershipId   String             @map("requester_membership_id") @db.Uuid
+  counterpartMembershipId String             @map("counterpart_membership_id") @db.Uuid
+  requesterPosition       Int                @map("requester_position")
+  counterpartPosition     Int                @map("counterpart_position")
+  status                  PositionSwapStatus @default(AWAITING_MEMBER)
+  note                    String?            @db.VarChar(500)
+  counterpartDecidedAt    DateTime?          @map("counterpart_decided_at") @db.Timestamptz(6)
+  deciderId               String?            @map("decider_id") @db.Uuid
+  deciderType             ActorType?         @map("decider_type")
+  decisionNote            String?            @map("decision_note") @db.VarChar(500)
+  decidedAt               DateTime?          @map("decided_at") @db.Timestamptz(6)
+  expiresAt               DateTime           @map("expires_at") @db.Timestamptz(6)
+  createdAt               DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@index([groupId, status])
+  @@map("position_swaps")
+}
+
+enum FeaturedListingStatus {
+  AWAITING_PAYMENT
+  ACTIVE
+  EXPIRED
+  REJECTED
+  CANCELLED
+}
+
+model FeaturedListing {
+  id            String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId       String                @map("group_id") @db.Uuid
+  requestedById String                @map("requested_by_id") @db.Uuid
+  days          Int
+  amount        BigInt // santim, from the FEATURED_LISTING fee schedule at request time
+  feeScheduleId String                @map("fee_schedule_id") @db.Uuid
+  status        FeaturedListingStatus @default(AWAITING_PAYMENT)
+  startsAt      DateTime?             @map("starts_at") @db.Timestamptz(6)
+  endsAt        DateTime?             @map("ends_at") @db.Timestamptz(6)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@index([groupId, status])
+  @@map("featured_listings")
+}
+
+enum KycHandoffStatus {
+  WAITING // QR shown on the computer
+  CONNECTED // a phone opened it
+  COMPLETED // the photos were taken
+  EXPIRED
+  CANCELLED
+}
+
+/// Lets a computer hand the KYC photos to a phone: the QR carries a one-time token (only its hash is stored).
+model KycHandoff {
+  id            String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  tokenHash     String           @unique @map("token_hash") @db.Char(64)
+  deviceKeyHash String?          @map("device_key_hash") @db.Char(64) // the first phone to connect holds this key
+  status        KycHandoffStatus @default(WAITING)
+  files         Json             @default("{}") // { DOCUMENT_TYPE: fileId }
+  deviceInfo    String?          @map("device_info") @db.VarChar(300)
+  expiresAt     DateTime         @map("expires_at") @db.Timestamptz(6)
+  connectedAt   DateTime?        @map("connected_at") @db.Timestamptz(6)
+  completedAt   DateTime?        @map("completed_at") @db.Timestamptz(6)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId, status])
+  @@map("kyc_handoffs")
+}
+
+/// A member's signature on an Ekub agreement: drawn, confirmed by OTP, with time and device.
+/// `provider` is INTERNAL until a licensed signature provider is connected (SignatureProvider port).
+model AgreementSignature {
+  id                String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId           String   @map("group_id") @db.Uuid
+  membershipId      String   @map("membership_id") @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  ruleVersionId     String   @map("rule_version_id") @db.Uuid
+  agreementHash     String   @map("agreement_hash") @db.Char(64)
+  signatureFileId   String   @unique @map("signature_file_id") @db.Uuid
+  signerName        String   @map("signer_name") @db.VarChar(200)
+  otpVerifiedAt     DateTime @map("otp_verified_at") @db.Timestamptz(6)
+  signedAt          DateTime @map("signed_at") @db.Timestamptz(6)
+  deviceId          String?  @map("device_id") @db.VarChar(100)
+  userAgent         String?  @map("user_agent") @db.VarChar(300)
+  ipHash            String?  @map("ip_hash") @db.Char(64)
+  provider          String   @default("INTERNAL") @db.VarChar(50)
+  providerReference String?  @map("provider_reference") @db.VarChar(200)
+  documentFileId    String?  @unique @map("document_file_id") @db.Uuid // the signed PDF
+  documentSha256    String?  @map("document_sha256") @db.Char(64)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@unique([membershipId, agreementHash])
+  @@index([groupId])
+  @@map("agreement_signatures")
+}
+
+enum ProxyStatus {
+  PENDING_CONSENT // the member has not yet confirmed with the code sent to their phone
+  ACTIVE
+  REVOKED
+}
+
+/// A relative who manages Ekubs for a member without a smartphone. The member owns everything
+/// (KYC, payouts to their own account); the proxy acts for them, and every action records both.
+model ProxyRelationship {
+  id           String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  memberUserId String      @map("member_user_id") @db.Uuid
+  proxyUserId  String      @map("proxy_user_id") @db.Uuid
+  relationship String      @db.VarChar(40) // CHILD, SPOUSE, SIBLING, RELATIVE, OTHER
+  status       ProxyStatus @default(PENDING_CONSENT)
+  consentedAt  DateTime?   @map("consented_at") @db.Timestamptz(6)
+  revokedAt    DateTime?   @map("revoked_at") @db.Timestamptz(6)
+  revokedById  String?     @map("revoked_by_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([proxyUserId, status])
+  @@index([memberUserId, status])
+  @@map("proxy_relationships")
+}
+
+enum ReferralStatus {
+  JOINED // the invited person joined the Ekub
+  QUALIFIED // they became an active member (the Ekub started)
+}
+
+/// Who brought whom into an Ekub through an invite link.
+model Referral {
+  id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  referrerUserId String         @map("referrer_user_id") @db.Uuid
+  referredUserId String         @map("referred_user_id") @db.Uuid
+  groupId        String         @map("group_id") @db.Uuid
+  status         ReferralStatus @default(JOINED)
+  qualifiedAt    DateTime?      @map("qualified_at") @db.Timestamptz(6)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([referredUserId, groupId])
+  @@index([referrerUserId, status])
+  @@map("referrals")
+}
+
+/// A discount earned by referring members; used up against the next platform fee.
+model ReferralCredit {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  amount    BigInt // santim
+  remaining BigInt // santim not yet used
+  reason    String   @db.VarChar(200)
+  milestone Int // the number of qualified referrals that earned it
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([userId, milestone])
+  @@index([userId])
+  @@map("referral_credits")
+}
+
+/// A linked Telegram chat (bot). Linked with a one-time code shown in the app.
+model TelegramLink {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  chatId    String   @unique @map("chat_id") @db.VarChar(40)
+  username  String?  @db.VarChar(64)
+  linkedAt  DateTime @default(now()) @map("linked_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("telegram_links")
+}
+
+/// A savings history certificate: the data is frozen at issue and checked through a signed link.
+model SavingsCertificate {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  number    String    @unique @db.VarChar(30)
+  userId    String    @map("user_id") @db.Uuid
+  snapshot  Json // what the certificate states
+  sha256    String    @db.Char(64) // of the canonical snapshot
+  fileId    String?   @unique @map("file_id") @db.Uuid
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  @@index([userId, issuedAt])
+  @@map("savings_certificates")
 }

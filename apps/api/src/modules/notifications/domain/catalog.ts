@@ -7,7 +7,16 @@ import type { Locale, NotificationChannel } from '@prisma/client';
 export const CATEGORIES = ['SECURITY', 'PAYMENT', 'ROUND', 'GROUP', 'MARKETING'] as const;
 export type NotificationCategory = (typeof CATEGORIES)[number];
 
-type Text = Record<Locale, string>;
+/**
+ * Amharic and English are required; Afaan Oromo is added template by template and falls back to
+ * English until a reviewed translation exists (see textFor).
+ */
+type Text = { en: string; am: string; om?: string };
+
+/** The text in the user's language, or English where no Oromo text exists yet. */
+export function textFor(text: Text, locale: Locale): string {
+  return (locale === 'om' ? text.om : text[locale]) ?? text.en;
+}
 
 export interface TemplateDef {
   category: NotificationCategory;
@@ -254,6 +263,61 @@ export const TEMPLATES = {
       am: '{groupName}፦ {amount} እስከ {dueDate} ያዋጡ።',
     },
   },
+  DRAW_HELD: {
+    category: 'ROUND',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'position'],
+    title: { en: 'Turns drawn', am: 'ዕጣ ወጥቷል', om: 'Carraan baheera' },
+    body: {
+      en: '{groupName}: the draw is done. You receive the pot in round {position}. Anyone can check the draw in the app.',
+      am: '{groupName}፦ ዕጣ ወጥቷል። ገንዘቡን በዙር {position} ይወስዳሉ። ዕጣውን በመተግበሪያው ማረጋገጥ ይቻላል።',
+      om: '{groupName}: carraan baheera. Marsaa {position}ffaa irratti maallaqa fudhattu. Carraa appii keessatti mirkaneessuu dandeessu.',
+    },
+  },
+  SWAP_REQUESTED: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'fromPosition', 'toPosition'],
+    title: { en: 'Swap turns?', am: 'ተራ መቀያየር?', om: 'Marsaa jijjiiruu?' },
+    body: {
+      en: '{groupName}: a member asks to take your turn {fromPosition} and give you turn {toPosition}. Agree or decline in the app.',
+      am: '{groupName}፦ አንድ አባል ተራ {fromPosition}ዎን ወስዶ ተራ {toPosition} ሊሰጥዎ ይጠይቃል። በመተግበሪያው ይስማሙ ወይም ይከልክሉ።',
+      om: '{groupName}: miseensi tokko marsaa keessan {fromPosition} fudhatee marsaa {toPosition} isiniif kennuu gaafata. Appii keessatti eeyyamaa ykn didaa.',
+    },
+  },
+  SWAP_NEEDS_APPROVAL: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName'],
+    title: { en: 'Swap waiting for you', am: 'ተራ መቀያየር ፈቃድዎን ይጠብቃል', om: 'Jijjiirraan isin eeggata' },
+    body: {
+      en: '{groupName}: two members agreed to swap turns. Approve or reject it.',
+      am: '{groupName}፦ ሁለት አባላት ተራ ለመቀያየር ተስማምተዋል። ያጽድቁ ወይም ውድቅ ያድርጉ።',
+      om: '{groupName}: miseensonni lama marsaa jijjiiruuf walii galan. Mirkaneessaa ykn didaa.',
+    },
+  },
+  SWAP_APPROVED: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'firstPosition', 'secondPosition'],
+    title: { en: 'Turns swapped', am: 'ተራዎች ተቀያይረዋል', om: 'Marsaan jijjiirame' },
+    body: {
+      en: '{groupName}: turns {firstPosition} and {secondPosition} were swapped. The new order is in the app.',
+      am: '{groupName}፦ ተራ {firstPosition} እና {secondPosition} ተቀያይረዋል። አዲሱ ቅደም ተከተል በመተግበሪያው ላይ ነው።',
+      om: '{groupName}: marsaan {firstPosition} fi {secondPosition} jijjiiramaniiru. Tartiibni haaraan appii keessa jira.',
+    },
+  },
+  SWAP_NOT_DONE: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName'],
+    title: { en: 'Swap not done', am: 'ተራ መቀያየሩ አልተሳካም', om: 'Jijjiirraan hin raawwatamne' },
+    body: {
+      en: '{groupName}: your turn swap was declined or not approved. Your turn stays the same.',
+      am: '{groupName}፦ የጠየቁት ተራ መቀያየር ተቀባይነት አላገኘም። ተራዎ አልተቀየረም።',
+      om: '{groupName}: gaaffiin jijjiirraa marsaa keessanii hin fudhatamne. Marsaan keessan hin jijjiiramne.',
+    },
+  },
   CONTRIBUTION_REMINDER_48H: {
     category: 'ROUND',
     channels: PUSH_INBOX,
@@ -310,11 +374,12 @@ export const TEMPLATES = {
   CONTRIBUTION_DENIED: {
     category: 'PAYMENT',
     channels: ALL,
-    vars: ['groupName'],
+    vars: ['groupName', 'reason'],
     title: { en: 'Contribution not confirmed', am: 'መዋጮ አልተረጋገጠም' },
     body: {
-      en: 'Your recorded contribution to {groupName} was not confirmed. You can open a dispute.',
-      am: 'ለ{groupName} የመዘገቡት መዋጮ አልተረጋገጠም። ቅሬታ ማቅረብ ይችላሉ።',
+      en: 'Your payment to {groupName} was not confirmed. Reason: {reason}. Pay again or open a dispute.',
+      am: 'ለ{groupName} የከፈሉት አልተረጋገጠም። ምክንያት፦ {reason}። እንደገና ይክፈሉ ወይም ቅሬታ ያቅርቡ።',
+      om: 'Kaffaltiin {groupName} hin mirkanoofne. Sababa: {reason}. Irra deebiin kaffalaa ykn komii dhiyeessaa.',
     },
     sms: {
       en: 'Digital Ekub: your {groupName} contribution was not confirmed. Open the app.',
@@ -347,6 +412,26 @@ export const TEMPLATES = {
     sms: {
       en: 'Digital Ekub: your {groupName} contribution is overdue. Now due: {amount}.',
       am: 'Digital Ekub፦ የ{groupName} መዋጮ ዘግይቷል። {amount}።',
+    },
+  },
+  OBLIGATION_STILL_OVERDUE: {
+    category: 'ROUND',
+    channels: ALL,
+    vars: ['groupName', 'amount', 'days'],
+    title: {
+      en: 'Contribution still unpaid',
+      am: 'መዋጮ አሁንም አልተከፈለም',
+      om: 'Kaffaltiin ammallee hin kaffalamne',
+    },
+    body: {
+      en: 'Your {groupName} contribution is {days} days late. Pay {amount} now to keep your turn and trust score.',
+      am: 'የ{groupName} መዋጮዎ {days} ቀን ዘግይቷል። ተራዎንና የእምነት ነጥብዎን ለመጠበቅ {amount} አሁን ይክፈሉ።',
+      om: 'Kaffaltiin {groupName} guyyaa {days} turee jira. Marsaa fi qabxii amanamummaa keessan eeguuf amma {amount} kaffalaa.',
+    },
+    sms: {
+      en: 'Digital Ekub: {groupName} payment is {days} days late. Pay {amount} now.',
+      am: 'Digital Ekub፦ የ{groupName} ክፍያ {days} ቀን ዘግይቷል። {amount} ይክፈሉ።',
+      om: 'Digital Ekub: kaffaltiin {groupName} guyyaa {days} ture. Amma {amount} kaffalaa.',
     },
   },
   OBLIGATION_DEFAULTED: {

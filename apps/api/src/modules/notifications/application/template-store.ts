@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Locale, NotificationChannel } from '@prisma/client';
 import { PrismaService } from '../../../common/persistence/prisma.service';
-import { templateDef } from '../domain/catalog';
+import { templateDef, textFor } from '../domain/catalog';
 
 export interface TemplateText {
   title: string | null;
@@ -62,7 +62,7 @@ export function codeText(key: string, locale: Locale, channel: NotificationChann
   if (!def) throw new Error(`unknown template ${key}`);
   if (channel === 'SMS') {
     if (!def.sms) throw new Error(`template ${key} has no SMS text`);
-    return { title: null, body: def.sms[locale] };
+    return { title: null, body: textFor(def.sms, locale) };
   }
-  return { title: def.title[locale], body: def.body[locale] };
+  return { title: textFor(def.title, locale), body: textFor(def.body, locale) };
 }

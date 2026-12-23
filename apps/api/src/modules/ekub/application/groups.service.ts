@@ -27,6 +27,7 @@ import {
   changedRuleFields,
   mergeRules,
   rulesFromRow,
+  RulesApiInput,
   RulesInput,
   rulesToColumns,
   validateRules,
@@ -35,6 +36,7 @@ import { LIVE_MEMBERSHIP, PRE_ACTIVATION } from '../domain/state-machines';
 import { GroupAccess, isUuid, VISIBLE_MEMBERSHIP } from './group-access';
 import { GroupViews } from './group-view';
 import { Actor, MembershipEngine } from './membership-engine';
+import { ReceivingAccounts } from './receiving-accounts';
 import { RulesPolicy } from './rules-policy';
 
 export interface CreateGroupInput {
@@ -42,13 +44,13 @@ export interface CreateGroupInput {
   description?: string;
   visibility: GroupVisibility;
   operatingMode: OperatingMode;
-  rules: RulesInput;
+  rules: RulesApiInput;
 }
 
 export interface UpdateGroupInput {
   name?: string;
   description?: string | null;
-  rules?: RulesInput;
+  rules?: RulesApiInput;
 }
 
 export interface PositionsInput {
@@ -73,7 +75,15 @@ export class GroupsService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     private readonly clock: Clock,
+    private readonly receiving: ReceivingAccounts,
   ) {}
+
+  /** API rules with the receiving account resolved against the organizer's payout accounts. */
+  private async rulesIn(tx: Tx, organizerId: string, input: RulesApiInput): Promise<RulesInput> {
+    const { payTo, ...rest } = input;
+    const resolved = await this.receiving.resolvePayTo(tx, organizerId, payTo);
+    return { ...rest, ...(resolved !== undefined ? { payTo: resolved } : {}) };
+  }
 
   async create(principal: Principal, input: CreateGroupInput, client: ClientInfo) {
     if (input.visibility === 'PUBLIC' && !this.config.get('PUBLIC_EKUB_ENABLED'))
@@ -107,8 +117,16 @@ export class GroupsService {
       if (active >= ent.maxActiveGroups) {
         throw new AppError('PLAN_LIMIT_REACHED', undefined, { maxActiveGroups: ent.maxActiveGroups });
       }
-      const spec = mergeRules(null, input.rules);
-      validateRules(spec, this.policy.context(input.operatingMode, ent.maxMembersPerGroup, true));
+      const spec = mergeRules(null, await this.rulesIn(tx, user.id, input.rules));
+      validateRules(
+        spec,
+        this.policy.context(
+          input.operatingMode,
+          ent.maxMembersPerGroup,
+          true,
+          await this.receiving.companyAccountActive(tx),
+        ),
+      );
 
       const group = await tx.ekubGroup.create({
         data: {
@@ -283,7 +301,7 @@ export class GroupsService {
           );
         }
         const base = rulesFromRow(ctx.rules);
-        const next = mergeRules(base, input.rules);
+        const next = mergeRules(base, await this.rulesIn(tx, group.organizerId, input.rules));
         const fields = changedRuleFields(base, next);
         if (fields.length) {
           const live = await this.engine.liveCount(tx, group.id);
@@ -293,7 +311,15 @@ export class GroupsService {
             ]);
           }
           const ent = await this.entitlements.of(group.organizerId, tx);
-          validateRules(next, this.policy.context(group.operatingMode, ent.maxMembersPerGroup, true));
+          validateRules(
+            next,
+            this.policy.context(
+              group.operatingMode,
+              ent.maxMembersPerGroup,
+              true,
+              await this.receiving.companyAccountActive(tx),
+            ),
+          );
           await tx.ekubRuleVersion.update({
             where: { id: ctx.rules.id },
             data: {
@@ -346,7 +372,12 @@ export class GroupsService {
       const ent = await this.entitlements.of(group.organizerId, tx);
       validateRules(
         rulesFromRow(rules),
-        this.policy.context(group.operatingMode, ent.maxMembersPerGroup, true),
+        this.policy.context(
+          group.operatingMode,
+          ent.maxMembersPerGroup,
+          true,
+          await this.receiving.companyAccountActive(tx),
+        ),
       );
       if (group.visibility === 'PUBLIC') {
         if (!this.config.get('PUBLIC_EKUB_ENABLED')) throw new AppError('PUBLIC_EKUB_DISABLED');

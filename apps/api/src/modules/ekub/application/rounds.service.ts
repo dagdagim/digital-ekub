@@ -20,8 +20,10 @@ import { displayNameOf, GroupAccess, lockGroupRow } from './group-access';
 import { GroupsService } from './groups.service';
 import { MembershipEngine } from './membership-engine';
 import { RulesPolicy } from './rules-policy';
+import { paymentState, stateCounts } from '../domain/payment-state';
 
 const SETTLED_LIKE: ObligationStatus[] = ['SETTLED', 'WAIVED'];
+
 const BATCH = 200;
 /** Pre-activation groups are cancelled this many days after their start date passes. */
 export const STALE_GROUP_DAYS = 7;
@@ -89,6 +91,7 @@ export class RoundsService {
         membershipId: o.membershipId,
         displayName: displayNameOf(o.membership.user.profile),
         status: o.status,
+        state: paymentState(o.status),
         isLate: o.isLate,
         settledAt: o.settledAt,
       })),
@@ -120,6 +123,7 @@ export class RoundsService {
       outstandingCount: counts
         .filter((c) => !SETTLED_LIKE.includes(c.status) && c.status !== 'CANCELLED')
         .reduce((n, c) => n + c._count._all, 0),
+      states: stateCounts(counts.map((c) => ({ status: c.status, count: c._count._all }))),
     };
   }
 
