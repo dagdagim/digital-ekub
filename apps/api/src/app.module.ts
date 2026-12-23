@@ -7,6 +7,7 @@ import { ProblemDetailsFilter } from './common/errors/problem-details.filter';
 import { IdempotencyInterceptor } from './common/idempotency/idempotency.interceptor';
 import { buildLoggerParams } from './common/logging/logger.config';
 import { QueueModule } from './common/queue/queues';
+import { ServerlessJobsModule } from './common/queue/serverless/serverless-jobs.module';
 import { RedisModule } from './common/redis/redis.module';
 import { createValidationPipe } from './common/validation/validation.pipe';
 import { AppConfigModule } from './config/config.module';
@@ -34,12 +35,13 @@ import { DisputesModule } from './modules/disputes/disputes.module';
 import { RiskModule } from './modules/risk/risk.module';
 import { CollectionsModule } from './modules/collections/collections.module';
 import { UsersModule } from './modules/users/users.module';
+import { WorkerConsumersModule } from './worker.module';
 
 export interface AppModuleOptions {
   config?: AppConfig;
   /** Test-only: capture logs. */
   logStream?: DestinationStream;
-  /** Test-only: run queue consumers in-process (production runs them in the worker). */
+  /** Test-only: run queue consumers in-process (container deploys run them in the worker). */
   extraImports?: Array<Type | DynamicModule>;
 }
 
@@ -57,7 +59,7 @@ export class AppModule {
         LoggerModule.forRoot(buildLoggerParams(config, { stream: opts.logStream })),
         CommonModule,
         RedisModule,
-        QueueModule,
+        QueueModule.forRoot(config),
         AuditModule.register({ admin }),
         AccessControlModule,
         NotificationsModule,
@@ -78,6 +80,10 @@ export class AppModule {
         DisputesModule.register({ admin }),
         RiskModule.register({ admin }),
         CollectionsModule.register({ admin }),
+        // Vercel has no long-running worker: the job processors run inside the API functions.
+        ...(config.DEPLOY_TARGET === 'vercel'
+          ? [WorkerConsumersModule.register(), ServerlessJobsModule]
+          : []),
         ...(opts.extraImports ?? []),
       ],
       controllers: [HealthController, ...(devSink ? [DevSmsSinkController] : [])],

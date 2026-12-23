@@ -19,3 +19,7 @@ next-env.d.ts
 test-results/
 playwright-report/
 blob-report/
+
+# Vercel build output of the API (scripts/vercel-build.cjs) and local Vercel CLI state
+apps/api/public/
+.vercel/

@@ -62,7 +62,7 @@ export class WorkerModule {
         LoggerModule.forRoot(buildLoggerParams(config, { service: 'worker' })),
         CommonModule,
         RedisModule,
-        QueueModule,
+        QueueModule.forRoot(config),
         AuditModule.register({ admin: false }),
         AccessControlModule,
         FilesModule,

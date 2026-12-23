@@ -29,8 +29,21 @@ export const configSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 
+    /**
+     * `container`: API + long-running BullMQ worker (docs/12). `vercel`: serverless functions only;
+     * background jobs are kept in Postgres and run after requests and on a schedule (JOBS_RUN_SECRET).
+     */
+    DEPLOY_TARGET: z.enum(['container', 'vercel']).default('container'),
+    /** Bearer secret for the scheduled job run endpoint (DEPLOY_TARGET=vercel). */
+    JOBS_RUN_SECRET: z.string().min(32).optional(),
+
     DATABASE_URL: z.string().url(),
-    REDIS_QUEUE_URL: z.string().url(),
+    /** BullMQ Redis; not used when DEPLOY_TARGET=vercel. */
+    REDIS_QUEUE_URL: z
+      .string()
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     REDIS_CACHE_URL: z.string().url(),
 
     SECRETS_DIR: z.string().default('.secrets'),
@@ -66,7 +79,8 @@ export const configSchema = z
     // prefault, not default: zod 4 returns a default as-is, so '9,7' must go through the csv transform.
     PHONE_ALLOWED_PREFIXES: csv.prefault('9,7'),
 
-    SMS_PROVIDER: z.enum(['sink', 'http']).default('sink'),
+    /** `smshub`: smshub.et (SMS_GATEWAY_URL optional, defaults to https://api.smshub.et). */
+    SMS_PROVIDER: z.enum(['sink', 'http', 'smshub']).default('sink'),
     /** Generic HTTP SMS aggregator (docs/12 §5.1). The API key is read from SECRETS_DIR. */
     SMS_GATEWAY_URL: z
       .string()
@@ -74,11 +88,15 @@ export const configSchema = z
       .optional()
       .or(z.literal('').transform(() => undefined)),
     SMS_GATEWAY_API_KEY_FILE: z.string().default('sms-gateway-key'),
+    /** Inline SMS key: local use, or DEPLOY_TARGET=vercel (encrypted project environment variable). */
+    SMS_GATEWAY_API_KEY: z.string().optional(),
     SMS_SENDER_ID: z.string().min(1).max(11).default('DigitalEkub'),
     /** Push: FCM HTTP v1 with a service account JSON read from SECRETS_DIR, or the dev sink. */
     PUSH_PROVIDER: z.enum(['sink', 'fcm']).default('sink'),
     FCM_PROJECT_ID: z.string().optional(),
     FCM_SERVICE_ACCOUNT_FILE: z.string().default('fcm-service-account.json'),
+    /** Inline service account JSON: local use, or DEPLOY_TARGET=vercel. */
+    FCM_SERVICE_ACCOUNT_JSON: z.string().optional(),
     /** Quiet hours for non-critical push/SMS in Addis Ababa time, "21-7"; empty disables them. */
     NOTIFICATION_QUIET_HOURS: z
       .string()
@@ -130,8 +148,12 @@ export const configSchema = z
       .max(50 * 1024 * 1024)
       .default(10 * 1024 * 1024),
 
-    /** `signature` (EICAR-only) is for local development and tests; real environments use clamd. */
-    MALWARE_SCANNER: z.enum(['clamd', 'signature']).default('clamd'),
+    /**
+     * `clamd` for container deploys. `strict` (marker checks, no antivirus engine; customers may
+     * not upload PDFs) for DEPLOY_TARGET=vercel, where no daemon can run. `signature` (EICAR-only)
+     * is for local development and tests.
+     */
+    MALWARE_SCANNER: z.enum(['clamd', 'strict', 'signature']).default('clamd'),
     CLAMD_HOST: z.string().default('localhost'),
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
 
@@ -186,21 +208,47 @@ export const configSchema = z
   })
   .superRefine((c, ctx) => {
     const prod = c.NODE_ENV === 'production';
-    if (prod && c.JWT_PRIVATE_KEY_PEM) {
+    // Container deploys read secrets from mounted files only. Vercel has no files: its encrypted
+    // project environment variables are the secret store there.
+    const filesOnly = prod && c.DEPLOY_TARGET === 'container';
+    if (c.DEPLOY_TARGET === 'container' && !c.REDIS_QUEUE_URL) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['REDIS_QUEUE_URL'],
+        message: 'required when DEPLOY_TARGET=container',
+      });
+    }
+    if (c.DEPLOY_TARGET === 'vercel' && !c.JOBS_RUN_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JOBS_RUN_SECRET'],
+        message: 'required when DEPLOY_TARGET=vercel',
+      });
+    }
+    if (filesOnly && c.JWT_PRIVATE_KEY_PEM) {
       ctx.addIssue({
         code: 'custom',
         path: ['JWT_PRIVATE_KEY_PEM'],
         message: 'inline keys are not allowed in production',
       });
     }
-    if (prod && c.FIELD_ENCRYPTION_KEY) {
+    if (filesOnly && c.FIELD_ENCRYPTION_KEY) {
       ctx.addIssue({
         code: 'custom',
         path: ['FIELD_ENCRYPTION_KEY'],
         message: 'inline secrets are not allowed in production',
       });
     }
-    if (prod && c.HMAC_PEPPER) {
+    for (const key of ['SMS_GATEWAY_API_KEY', 'FCM_SERVICE_ACCOUNT_JSON'] as const) {
+      if (filesOnly && c[key]) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: 'inline secrets are not allowed in production',
+        });
+      }
+    }
+    if (filesOnly && c.HMAC_PEPPER) {
       ctx.addIssue({
         code: 'custom',
         path: ['HMAC_PEPPER'],
@@ -241,14 +289,32 @@ export const configSchema = z
         message: 'in-memory storage is only for the test suite',
       });
     }
-    if ((prod || c.NODE_ENV === 'staging') && c.MALWARE_SCANNER !== 'clamd') {
+    if ((prod || c.NODE_ENV === 'staging') && c.MALWARE_SCANNER === 'signature') {
       ctx.addIssue({
         code: 'custom',
         path: ['MALWARE_SCANNER'],
-        message: 'uploads must be scanned by clamd outside development',
+        message: 'the EICAR-only scanner cannot run outside development',
       });
     }
-    if (prod && c.S3_SECRET_ACCESS_KEY) {
+    if (
+      (prod || c.NODE_ENV === 'staging') &&
+      c.DEPLOY_TARGET === 'container' &&
+      c.MALWARE_SCANNER !== 'clamd'
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MALWARE_SCANNER'],
+        message: 'container deploys must scan uploads with clamd',
+      });
+    }
+    if (c.DEPLOY_TARGET === 'vercel' && c.MALWARE_SCANNER === 'clamd') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MALWARE_SCANNER'],
+        message: 'no clamd daemon can run on Vercel: use strict',
+      });
+    }
+    if (filesOnly && c.S3_SECRET_ACCESS_KEY) {
       ctx.addIssue({
         code: 'custom',
         path: ['S3_SECRET_ACCESS_KEY'],

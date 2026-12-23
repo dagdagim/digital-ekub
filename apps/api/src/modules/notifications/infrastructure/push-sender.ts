@@ -1,6 +1,4 @@
 import { createSign } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import Redis from 'ioredis';
 import { REDIS_CACHE } from '../../../common/redis/redis.module';
@@ -128,9 +126,7 @@ export class FcmPushSender extends PushSender {
 
   private serviceAccount(): ServiceAccount {
     if (this.account) return this.account;
-    const file = this.config.get('FCM_SERVICE_ACCOUNT_FILE');
-    const path = isAbsolute(file) ? file : join(this.config.get('SECRETS_DIR'), file);
-    this.account = JSON.parse(readFileSync(path, 'utf8')) as ServiceAccount;
+    this.account = JSON.parse(this.config.fcmServiceAccountJson) as ServiceAccount;
     return this.account;
   }
 }

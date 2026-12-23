@@ -9,7 +9,7 @@ import { ReminderPlanner } from './application/reminder-planner';
 import { SmsMeter } from './application/sms-meter';
 import { TemplateStore } from './application/template-store';
 import { FcmPushSender, PushSender, SinkPushSender } from './infrastructure/push-sender';
-import { HttpSmsSender, SinkSmsSender, SmsSender } from './infrastructure/sms-sender';
+import { HttpSmsSender, SinkSmsSender, SmshubSmsSender, SmsSender } from './infrastructure/sms-sender';
 import { CriticalSmsProcessor } from './workers/critical-sms.processor';
 import { NotificationDeliveryProcessor } from './workers/delivery.processor';
 import { NotificationEventsProcessor } from './workers/notification-events.processor';
@@ -19,7 +19,11 @@ const smsSender = {
   provide: SmsSender,
   inject: [AppConfigService, REDIS_CACHE],
   useFactory: (config: AppConfigService, redis: Redis): SmsSender =>
-    config.get('SMS_PROVIDER') === 'http' ? new HttpSmsSender(config) : new SinkSmsSender(redis),
+    config.get('SMS_PROVIDER') === 'smshub'
+      ? new SmshubSmsSender(config)
+      : config.get('SMS_PROVIDER') === 'http'
+        ? new HttpSmsSender(config)
+        : new SinkSmsSender(redis),
 };
 
 const pushSender = {

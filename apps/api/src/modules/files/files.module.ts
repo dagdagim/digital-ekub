@@ -6,7 +6,12 @@ import { Queues } from '../../common/queue/queues';
 import { AppConfigService } from '../../config/config.service';
 import { FilesController } from './api/files.controller';
 import { FilesService, ScanJob } from './application/files.service';
-import { ClamdScanner, MALWARE_SCANNER, SignatureScanner } from './infrastructure/malware-scanner';
+import {
+  ClamdScanner,
+  MALWARE_SCANNER,
+  SignatureScanner,
+  StrictScanner,
+} from './infrastructure/malware-scanner';
 import { MemoryObjectStorage, OBJECT_STORAGE, S3ObjectStorage } from './infrastructure/object-storage';
 
 /** Producer side and the HTTP API; global so KYC and disputes can verify files. */
@@ -25,7 +30,11 @@ import { MemoryObjectStorage, OBJECT_STORAGE, S3ObjectStorage } from './infrastr
       provide: MALWARE_SCANNER,
       inject: [AppConfigService],
       useFactory: (config: AppConfigService) =>
-        config.get('MALWARE_SCANNER') === 'clamd' ? new ClamdScanner(config) : new SignatureScanner(),
+        config.get('MALWARE_SCANNER') === 'clamd'
+          ? new ClamdScanner(config)
+          : config.get('MALWARE_SCANNER') === 'strict'
+            ? new StrictScanner()
+            : new SignatureScanner(),
     },
   ],
   exports: [FilesService, OBJECT_STORAGE],

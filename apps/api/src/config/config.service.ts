@@ -28,7 +28,17 @@ export class AppConfigService {
   }
 
   get jwtPrivateKeyPem(): string {
-    return this.values.JWT_PRIVATE_KEY_PEM ?? this.readSecret(this.values.JWT_PRIVATE_KEY_FILE);
+    // Environment variables may carry a PEM with escaped newlines ("\\n").
+    const inline = this.values.JWT_PRIVATE_KEY_PEM?.replace(/\\n/g, '\n');
+    return inline ?? this.readSecret(this.values.JWT_PRIVATE_KEY_FILE);
+  }
+
+  get smsGatewayApiKey(): string {
+    return (this.values.SMS_GATEWAY_API_KEY ?? this.readSecret(this.values.SMS_GATEWAY_API_KEY_FILE)).trim();
+  }
+
+  get fcmServiceAccountJson(): string {
+    return this.values.FCM_SERVICE_ACCOUNT_JSON ?? this.readSecret(this.values.FCM_SERVICE_ACCOUNT_FILE);
   }
 
   get hmacPepper(): string {

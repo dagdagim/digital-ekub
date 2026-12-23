@@ -67,6 +67,17 @@ export class FilesService {
         { field: 'contentType', code: 'UNSUPPORTED' },
       ]);
     }
+    // Without an antivirus engine (MALWARE_SCANNER=strict) customers send photos, not PDFs:
+    // a receipt or document is photographed instead. Staff uploads are unaffected.
+    if (
+      this.config.get('MALWARE_SCANNER') === 'strict' &&
+      input.contentType === 'application/pdf' &&
+      principal.kind !== 'STAFF'
+    ) {
+      throw new AppError('VALIDATION_FAILED', 'Please upload a photo (JPEG or PNG) instead of a PDF', {}, [
+        { field: 'contentType', code: 'PDF_NOT_ACCEPTED' },
+      ]);
+    }
     // A drawn signature is a small PNG; it is embedded in the signed agreement PDF.
     if (
       input.purpose === FilePurpose.SIGNATURE &&

@@ -2339,6 +2339,44 @@ model DeadLetterJob {
   @@map("dead_letter_jobs")
 }
 
+/// DEPLOY_TARGET=vercel only: background jobs kept in Postgres instead of BullMQ/Redis.
+/// status: WAITING | ACTIVE | DONE | FAILED. Payloads of redacted queues (OTP SMS) are sealed.
+model ServerlessJob {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  queue            String    @db.VarChar(64)
+  name             String    @db.VarChar(100)
+  jobKey           String    @map("job_key") @db.VarChar(200)
+  data             Json?
+  sealedData       Bytes?    @map("sealed_data")
+  status           String    @default("WAITING") @db.VarChar(16)
+  runAt            DateTime  @default(now()) @map("run_at") @db.Timestamptz(6)
+  attemptsMade     Int       @default(0) @map("attempts_made")
+  maxAttempts      Int       @map("max_attempts")
+  backoffType      String    @map("backoff_type") @db.VarChar(16)
+  backoffMs        Int       @map("backoff_ms")
+  removeOnComplete Boolean   @default(false) @map("remove_on_complete")
+  repeatJobKey     String?   @map("repeat_job_key") @db.VarChar(100)
+  lockedUntil      DateTime? @map("locked_until") @db.Timestamptz(6)
+  lastError        String?   @map("last_error") @db.VarChar(1000)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  finishedAt       DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  @@unique([queue, jobKey])
+  @@index([status, runAt])
+  @@map("serverless_jobs")
+}
+
+/// DEPLOY_TARGET=vercel only: when each repeating job (defined in code) is next due.
+model ServerlessJobSchedule {
+  queue       String    @db.VarChar(64)
+  schedulerId String    @map("scheduler_id") @db.VarChar(100)
+  nextRunAt   DateTime  @map("next_run_at") @db.Timestamptz(6)
+  lastRunAt   DateTime? @map("last_run_at") @db.Timestamptz(6)
+
+  @@id([queue, schedulerId])
+  @@map("serverless_job_schedules")
+}
+
 /// An asynchronous CSV export (admin or organizer). The file is a private REPORT_EXPORT object.
 model ReportJob {
   id            String       @id @default(dbgenerated("uuidv7()")) @db.Uuid

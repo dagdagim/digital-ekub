@@ -45,7 +45,11 @@ export async function createTestApp(
       AppModule.forRoot({
         config,
         logStream,
-        extraImports: [WorkerConsumersModule.register(), ...extraImports],
+        // DEPLOY_TARGET=vercel brings its own consumers (AppModule) and runs them itself.
+        extraImports: [
+          ...(config.DEPLOY_TARGET === 'vercel' ? [] : [WorkerConsumersModule.register()]),
+          ...extraImports,
+        ],
       }),
     ],
   }).compile();
