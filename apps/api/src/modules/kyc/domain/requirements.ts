@@ -11,18 +11,31 @@ export interface LevelRequirement {
   documentNumberRequired: boolean;
   /** Every one of these in addition. */
   additional: DocumentType[];
+  /** A card (Fayda, kebele ID, licence) must also show its back. */
+  cardBackRequired: boolean;
 }
+
+/** Identity documents that are cards: front and back are both photographed. */
+export const CARD_DOCUMENTS: DocumentType[] = ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'DRIVING_LICENSE'];
+
+/** The face photos of a full verification: straight, then turned left and right (a liveness check). */
+export const FACE_PHOTOS: DocumentType[] = ['SELFIE', 'SELFIE_LEFT', 'SELFIE_RIGHT'];
+
+/** The Fayda FAN (the number printed on the card) is 16 digits. */
+export const FAN_PATTERN = /^\d{16}$/;
 
 export const LEVEL_REQUIREMENTS: Record<Exclude<KycLevel, 'L0_PHONE'>, LevelRequirement> = {
   L1_BASIC: {
     identityDocuments: ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'DRIVING_LICENSE'],
     documentNumberRequired: false,
     additional: [],
+    cardBackRequired: false,
   },
   L2_VERIFIED: {
     identityDocuments: ['FAYDA_NATIONAL_ID', 'PASSPORT'],
     documentNumberRequired: true,
-    additional: ['SELFIE'],
+    additional: FACE_PHOTOS,
+    cardBackRequired: true,
   },
 };
 
@@ -44,7 +57,11 @@ export type KycReasonCode = keyof typeof KYC_REASON_CODES;
 
 export function requiredDocumentsFor(level: Exclude<KycLevel, 'L0_PHONE'>): string[] {
   const r = LEVEL_REQUIREMENTS[level];
-  return [`ONE_OF:${r.identityDocuments.join('|')}`, ...r.additional];
+  return [
+    `ONE_OF:${r.identityDocuments.join('|')}`,
+    ...(r.cardBackRequired ? [`ID_BACK_IF:${CARD_DOCUMENTS.join('|')}`] : []),
+    ...r.additional,
+  ];
 }
 
 export interface SubmittedDocument {
@@ -63,8 +80,20 @@ export function missingRequirements(
   if (identity.length === 0) missing.push('IDENTITY_DOCUMENT');
   else if (r.documentNumberRequired && !identity.some((d) => d.documentNumber))
     missing.push('DOCUMENT_NUMBER');
+  if (
+    r.cardBackRequired &&
+    identity.some((d) => CARD_DOCUMENTS.includes(d.type)) &&
+    !docs.some((d) => d.type === 'ID_BACK')
+  )
+    missing.push('ID_BACK');
   for (const t of r.additional) if (!docs.some((d) => d.type === t)) missing.push(t);
   return missing;
+}
+
+/** Why a document number is not acceptable for its type, or null. */
+export function documentNumberProblem(type: DocumentType, normalised: string): string | null {
+  if (type === 'FAYDA_NATIONAL_ID' && !FAN_PATTERN.test(normalised)) return 'FAN_FORMAT';
+  return null;
 }
 
 export function normaliseDocumentNumber(value: string): string {

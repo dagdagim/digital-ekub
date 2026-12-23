@@ -13,6 +13,7 @@ import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 import { FilesService } from '../../files/application/files.service';
 import {
+  documentNumberProblem,
   KYC_REASON_CODES,
   KycReasonCode,
   missingRequirements,
@@ -91,6 +92,14 @@ export class KycService {
       if (d.expiresOn && d.expiresOn <= today) {
         throw new AppError('DOCUMENT_EXPIRED', undefined, {}, [
           { field: `documents.${i}.expiresOn`, code: 'EXPIRED' },
+        ]);
+      }
+      const problem = d.documentNumber
+        ? documentNumberProblem(d.type, normaliseDocumentNumber(d.documentNumber))
+        : null;
+      if (problem) {
+        throw new AppError('VALIDATION_FAILED', 'The Fayda number (FAN) has 16 digits', {}, [
+          { field: `documents.${i}.documentNumber`, code: problem },
         ]);
       }
       if (d.issuedOn && d.issuedOn > today) {

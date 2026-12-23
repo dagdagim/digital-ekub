@@ -72,6 +72,8 @@ export const ErrorCodes = {
   SWAP_NOT_ALLOWED: { status: 422, title: 'These turns cannot be swapped' },
   SWAP_ALREADY_OPEN: { status: 409, title: 'One of you already has a swap waiting' },
   SWAP_NOT_OPEN: { status: 409, title: 'This swap is no longer open' },
+  HANDOFF_NOT_AVAILABLE: { status: 410, title: 'This code has expired or was already used: show a new one' },
+  HANDOFF_IN_USE: { status: 409, title: 'Another phone is already using this code' },
   ACTIVATION_PRECONDITION_FAILED: { status: 422, title: 'Group cannot be activated yet' },
   GROUP_ALREADY_ACTIVE: { status: 422, title: 'Group is already active' },
   AGREEMENT_HASH_MISMATCH: { status: 422, title: 'Agreement changed; review it again' },
