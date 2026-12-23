@@ -19,7 +19,7 @@ import { AppConfigService } from '../../../config/config.service';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 import { LedgerService } from '../../ledger/application/ledger.service';
-import { subscriptionPayment, suspenseReceipt } from '../../ledger/domain/templates';
+import { companyRevenueReceipt, subscriptionPayment, suspenseReceipt } from '../../ledger/domain/templates';
 import { PaymentsService } from '../../payments/application/payments.service';
 import {
   OutcomeContext,
@@ -99,60 +99,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       throw new AppError('KYC_LEVEL_INSUFFICIENT', undefined, { required: 'L2_VERIFIED' });
 
     const prepared = await this.prisma.inTransaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
-      const now = this.clock.now();
-      await this.expireEndedFor(tx, user.id, now);
-      const live = await tx.subscription.findFirst({ where: { userId: user.id, status: { in: [...LIVE] } } });
-      if (live) throw new AppError('SUBSCRIPTION_ALREADY_ACTIVE', undefined, { subscriptionId: live.id });
-      for (const pending of await tx.subscription.findMany({
-        where: { userId: user.id, status: 'PENDING' },
-      })) {
-        const active = await tx.paymentTransaction.findFirst({
-          where: {
-            invoice: { subscriptionId: pending.id },
-            status: { in: [...ACTIVE_PAYMENT, 'NEEDS_REVIEW'] },
-          },
-          select: { id: true },
-        });
-        if (active) throw new AppError('PAYMENT_ALREADY_IN_PROGRESS', undefined, { paymentId: active.id });
-        await this.abandon(tx, pending.id, now);
-      }
-
-      const subtotal = plan.price;
-      const tax = (subtotal * BigInt(this.config.get('SUBSCRIPTION_VAT_BPS'))) / 10_000n;
-      const seq = await tx.$queryRaw<Array<{ n: bigint }>>`SELECT nextval('invoice_number_seq') AS n`;
-      const n = seq[0]!.n;
-      const sub = await tx.subscription.create({
-        data: {
-          userId: user.id,
-          planId: plan.id,
-          status: 'PENDING',
-          currentPeriodStart: now,
-          currentPeriodEnd: now,
-        },
-      });
-      const invoice = await tx.invoice.create({
-        data: {
-          number: `INV-${now.getUTCFullYear()}-${n.toString().padStart(6, '0')}`,
-          subscriptionId: sub.id,
-          userId: user.id,
-          periodStart: now,
-          periodEnd: addMonths(now, MONTHS[plan.billingInterval]),
-          subtotal,
-          taxAmount: tax,
-          total: subtotal + tax,
-          status: 'OPEN',
-          dueAt: addHours(now, this.config.get('PAYMENT_EXPIRY_HOURS')),
-          lines: [
-            {
-              description: `${plan.name} · ${plan.billingInterval.toLowerCase()}`,
-              quantity: 1,
-              unitPrice: Money.ofSantim(subtotal).toDecimalString(),
-              amount: Money.ofSantim(subtotal).toDecimalString(),
-            },
-          ] as Prisma.InputJsonValue,
-        },
-      });
+      const { invoice } = await this.openInvoice(tx, user.id, plan);
       const provider = await this.registry.get(input.providerCode, tx);
       const payment = await this.payments.create(tx, {
         direction: 'COLLECTION',
@@ -169,12 +116,12 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
         actorId: user.id,
         action: 'subscription.started',
         resourceType: 'subscription',
-        resourceId: sub.id,
+        resourceId: invoice.subscriptionId,
         outcome: 'SUCCESS',
         changes: { planId: plan.id, invoiceId: invoice.id, paymentId: payment.id },
         ...clientAudit(client),
       });
-      return { subscriptionId: sub.id, invoiceId: invoice.id, paymentId: payment.id };
+      return { subscriptionId: invoice.subscriptionId, invoiceId: invoice.id, paymentId: payment.id };
     });
 
     const res = await this.payments.initiateCollection(prepared.paymentId, {
@@ -276,10 +223,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
           },
         });
         for (const s of stale) {
-          const active = await tx.paymentTransaction.count({
-            where: { invoice: { subscriptionId: s.id }, status: { in: [...ACTIVE_PAYMENT, 'NEEDS_REVIEW'] } },
-          });
-          if (active === 0) await this.abandon(tx, s.id, now);
+          if (!(await this.inFlight(tx, s.id))) await this.abandon(tx, s.id, now);
         }
       });
     }
@@ -451,7 +395,154 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     await this.event(ctx, sub, 'subscription.payment_reversed', { invoiceId: invoice.id });
   }
 
+  // ---------------------------------------------------------------- shared with transfers
+
+  /**
+   * Opens a PENDING subscription and its invoice (one live or pending subscription per user). A
+   * pending one whose payment is still in flight blocks a new checkout; any other is abandoned.
+   */
+  async openInvoice(
+    tx: Tx,
+    userId: string,
+    plan: SubscriptionPlan,
+  ): Promise<{ sub: Subscription; invoice: Invoice }> {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+    const now = this.clock.now();
+    await this.expireEndedFor(tx, userId, now);
+    const live = await tx.subscription.findFirst({ where: { userId, status: { in: [...LIVE] } } });
+    if (live) throw new AppError('SUBSCRIPTION_ALREADY_ACTIVE', undefined, { subscriptionId: live.id });
+    for (const pending of await tx.subscription.findMany({ where: { userId, status: 'PENDING' } })) {
+      const busy = await this.inFlight(tx, pending.id);
+      if (busy) throw new AppError('PAYMENT_ALREADY_IN_PROGRESS', undefined, busy);
+      await this.abandon(tx, pending.id, now);
+    }
+    const subtotal = plan.price;
+    const tax = (subtotal * BigInt(this.config.get('SUBSCRIPTION_VAT_BPS'))) / 10_000n;
+    const seq = await tx.$queryRaw<Array<{ n: bigint }>>`SELECT nextval('invoice_number_seq') AS n`;
+    const n = seq[0]!.n;
+    const sub = await tx.subscription.create({
+      data: { userId, planId: plan.id, status: 'PENDING', currentPeriodStart: now, currentPeriodEnd: now },
+    });
+    const invoice = await tx.invoice.create({
+      data: {
+        number: `INV-${now.getUTCFullYear()}-${n.toString().padStart(6, '0')}`,
+        subscriptionId: sub.id,
+        userId,
+        periodStart: now,
+        periodEnd: addMonths(now, MONTHS[plan.billingInterval]),
+        subtotal,
+        taxAmount: tax,
+        total: subtotal + tax,
+        status: 'OPEN',
+        dueAt: addHours(now, this.config.get('PAYMENT_EXPIRY_HOURS')),
+        lines: [
+          {
+            description: `${plan.name} · ${plan.billingInterval.toLowerCase()}`,
+            quantity: 1,
+            unitPrice: Money.ofSantim(subtotal).toDecimalString(),
+            amount: Money.ofSantim(subtotal).toDecimalString(),
+          },
+        ] as Prisma.InputJsonValue,
+      },
+    });
+    return { sub, invoice };
+  }
+
+  /** For a transfer to a company account: an organizer opens the invoice they will pay by hand. */
+  async startByTransfer(principal: Principal, planId: string, client: ClientInfo) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: principal.userId } });
+    const plan = await this.prisma.subscriptionPlan.findUnique({ where: { id: planId } });
+    if (!plan || !plan.isActive) throw new AppError('NOT_FOUND');
+    if (plan.price <= 0n) throw new AppError('VALIDATION_FAILED', 'The free tier needs no subscription');
+    if (!kycAtLeast(user.kycLevel, 'L2_VERIFIED'))
+      throw new AppError('KYC_LEVEL_INSUFFICIENT', undefined, { required: 'L2_VERIFIED' });
+    const { sub, invoice } = await this.prisma.inTransaction(async (tx) => {
+      const opened = await this.openInvoice(tx, user.id, plan);
+      await this.audit.record(tx, {
+        actorType: 'CUSTOMER',
+        actorId: user.id,
+        action: 'subscription.started',
+        resourceType: 'subscription',
+        resourceId: opened.sub.id,
+        outcome: 'SUCCESS',
+        changes: { planId: plan.id, invoiceId: opened.invoice.id, by: 'TRANSFER' },
+        ...clientAudit(client),
+      });
+      return opened;
+    });
+    return { subscription: this.subscriptionView({ ...sub, plan }), invoice: this.invoiceView(invoice) };
+  }
+
+  /**
+   * Staff accepted a transfer for this invoice: book it (VAT apart from revenue) and start the
+   * plan. Refused if the checkout is gone or another plan went live meanwhile.
+   */
+  async paidByTransfer(tx: Tx, invoiceId: string, manualPaymentId: string, staffId: string): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM invoices WHERE id = ${invoiceId}::uuid FOR UPDATE`;
+    const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
+    await tx.$queryRaw`SELECT id FROM subscriptions WHERE id = ${invoice.subscriptionId}::uuid FOR UPDATE`;
+    const sub = await tx.subscription.findUniqueOrThrow({ where: { id: invoice.subscriptionId } });
+    const otherLive = await tx.subscription.count({
+      where: { userId: sub.userId, status: { in: [...LIVE] }, id: { not: sub.id } },
+    });
+    if (invoice.status !== 'OPEN' || sub.status !== 'PENDING' || otherLive > 0) {
+      throw new AppError(
+        'INVOICE_NOT_PAYABLE',
+        'This plan was cancelled or another plan is active: refund the transfer',
+      );
+    }
+    const posted = await this.ledger.post(
+      tx,
+      companyRevenueReceipt({
+        manualPaymentId,
+        purpose: 'SUBSCRIPTION_INVOICE',
+        amount: Money.ofSantim(invoice.subtotal),
+        tax: Money.ofSantim(invoice.taxAmount),
+      }),
+      { type: 'STAFF', id: staffId },
+    );
+    const now = this.clock.now();
+    const plan = await tx.subscriptionPlan.findUniqueOrThrow({ where: { id: sub.planId } });
+    await tx.invoice.update({
+      where: { id: invoice.id },
+      data: { status: 'PAID', paidAt: now, ledgerTransactionId: posted.id },
+    });
+    await tx.subscription.update({
+      where: { id: sub.id },
+      data: {
+        status: 'ACTIVE',
+        currentPeriodStart: now,
+        currentPeriodEnd: addMonths(now, MONTHS[plan.billingInterval]),
+      },
+    });
+    await this.outbox.add(tx, {
+      aggregateType: 'subscription',
+      aggregateId: sub.id,
+      eventType: 'subscription.activated',
+      payload: { subscriptionId: sub.id, userId: sub.userId, invoiceId: invoice.id, manualPaymentId },
+    });
+  }
+
   // ---------------------------------------------------------------- internals
+
+  /** A payment for this subscription that may still succeed (provider checkout or reported transfer). */
+  private async inFlight(tx: Tx, subscriptionId: string): Promise<Record<string, string> | null> {
+    const payment = await tx.paymentTransaction.findFirst({
+      where: { invoice: { subscriptionId }, status: { in: [...ACTIVE_PAYMENT, 'NEEDS_REVIEW'] } },
+      select: { id: true },
+    });
+    if (payment) return { paymentId: payment.id };
+    const invoices = await tx.invoice.findMany({ where: { subscriptionId }, select: { id: true } });
+    const manual = await tx.manualPayment.findFirst({
+      where: {
+        purpose: 'SUBSCRIPTION_INVOICE',
+        targetId: { in: invoices.map((i) => i.id) },
+        status: 'PENDING',
+      },
+      select: { id: true },
+    });
+    return manual ? { manualPaymentId: manual.id } : null;
+  }
 
   private async lockFor(ctx: OutcomeContext): Promise<{ invoice: Invoice; sub: Subscription }> {
     if (!ctx.payment.invoiceId) throw new AppError('NOT_FOUND');

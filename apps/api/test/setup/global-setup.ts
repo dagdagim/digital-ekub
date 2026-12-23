@@ -28,7 +28,8 @@ export default async function globalSetup(): Promise<void> {
     cacheUrl = process.env.TEST_REDIS_CACHE_URL ?? 'redis://localhost:6391/2';
   } else {
     const [pg, rq, rc] = await Promise.all([
-      new PostgreSqlContainer('postgres:18-alpine').withDatabase('ekub').start(),
+      // A busy Docker host can take minutes to report Postgres healthy.
+      new PostgreSqlContainer('postgres:18-alpine').withDatabase('ekub').withStartupTimeout(300_000).start(),
       new RedisContainer('redis:7-alpine').start(),
       new RedisContainer('redis:7-alpine').start(),
     ]);

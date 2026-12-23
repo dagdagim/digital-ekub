@@ -68,6 +68,22 @@ export class FeeSchedulesService implements OnModuleInit {
         `${input.calculation} needs ${needsFixed ? 'fixedAmount' : ''}${needsFixed && needsBps ? ' and ' : ''}${needsBps ? 'basisPoints' : ''}`,
       );
     }
+    // A fee on someone's money stays at 20% or less; only the platform's share of a late fee (money
+    // already charged to the late payer) may go higher.
+    const cap = input.kind === 'LATE_FEE_SHARE' ? 10_000 : 2_000;
+    if (needsBps && input.basisPoints! > cap) {
+      throw new AppError('VALIDATION_FAILED', undefined, undefined, [
+        { field: 'basisPoints', code: 'MAX', message: `At most ${cap / 100}%` },
+      ]);
+    }
+    if (input.kind === 'FEATURED_LISTING' && input.calculation !== 'FIXED') {
+      throw new AppError(
+        'VALIDATION_FAILED',
+        'A featured listing is priced per day as a fixed amount',
+        undefined,
+        [{ field: 'calculation', code: 'ISIN', message: 'Use FIXED' }],
+      );
+    }
     const min = input.minAmount ? Money.parse(input.minAmount, 'ETB', 'minAmount') : null;
     const max = input.maxAmount ? Money.parse(input.maxAmount, 'ETB', 'maxAmount') : null;
     if (min && max && min.santim > max.santim)

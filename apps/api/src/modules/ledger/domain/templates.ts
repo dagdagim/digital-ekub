@@ -277,6 +277,99 @@ export function offplatformPayout(p: { payoutId: string; groupId: string; amount
   };
 }
 
+/** 12a. A member's deposit into a company account, approved by staff: the group's pool owes it. */
+export function companyDeposit(p: { contributionId: string; groupId: string; amount: Money }): JournalDraft {
+  return {
+    book: 'CUSTODY',
+    type: 'COMPANY_DEPOSIT',
+    idempotencyKey: `company-deposit:${p.contributionId}`,
+    source: { type: 'CONTRIBUTION', id: p.contributionId },
+    groupId: p.groupId,
+    description: 'Deposit into a company account approved',
+    lines: [dr(PlatformAccount.COMPANY_FUNDS, p.amount), cr(Accounts.custodyPool(p.groupId), p.amount)],
+  };
+}
+
+/**
+ * 12b. A company-managed round paid out: the pool gives up the whole pot; the recipient's transfer
+ * leaves the company accounts; the platform's fees become revenue and the guarantee share moves to
+ * the fund. Zero lines are left out.
+ */
+export function companyPayout(p: {
+  payoutId: string;
+  groupId: string;
+  gross: Money;
+  net: Money;
+  serviceFee: Money;
+  lateFeeShare: Money;
+  guaranteeFund: Money;
+}): JournalDraft {
+  const lines = [dr(Accounts.custodyPool(p.groupId), p.gross), cr(PlatformAccount.COMPANY_FUNDS, p.net)];
+  if (p.serviceFee.isPositive()) lines.push(cr(PlatformAccount.SERVICE_FEES, p.serviceFee));
+  if (p.lateFeeShare.isPositive()) lines.push(cr(PlatformAccount.LATE_FEE_SHARE, p.lateFeeShare));
+  if (p.guaranteeFund.isPositive()) lines.push(cr(PlatformAccount.GUARANTEE_FUND, p.guaranteeFund));
+  return {
+    book: 'CUSTODY',
+    type: 'COMPANY_PAYOUT',
+    idempotencyKey: `company-payout:${p.payoutId}`,
+    source: { type: 'PAYOUT', id: p.payoutId },
+    groupId: p.groupId,
+    description: 'Company-managed payout sent, net of platform fees',
+    lines,
+  };
+}
+
+/** 12c. A payment to a company account for platform revenue (featured listing, subscription). */
+export function companyRevenueReceipt(p: {
+  manualPaymentId: string;
+  purpose: 'FEATURED_LISTING' | 'SUBSCRIPTION_INVOICE';
+  /** Net of tax, credited to revenue. */
+  amount: Money;
+  /** VAT collected with a subscription invoice (owed to the tax authority, not revenue). */
+  tax?: Money;
+}): JournalDraft {
+  const featured = p.purpose === 'FEATURED_LISTING';
+  const tax = p.tax ?? Money.zero();
+  return {
+    book: 'CUSTODY',
+    type: featured ? 'FEATURED_LISTING_PAYMENT' : 'SUBSCRIPTION_MANUAL_PAYMENT',
+    idempotencyKey: `manual-payment:${p.manualPaymentId}`,
+    source: { type: 'MANUAL_PAYMENT', id: p.manualPaymentId },
+    description: featured ? 'Featured listing paid' : 'Subscription paid by transfer',
+    lines: [
+      dr(PlatformAccount.COMPANY_FUNDS, p.amount.add(tax)),
+      cr(featured ? PlatformAccount.FEATURED_LISTINGS : PlatformAccount.SUBSCRIPTIONS, p.amount),
+      ...(tax.isPositive() ? [cr(PlatformAccount.TAX_PAYABLE, tax)] : []),
+    ],
+  };
+}
+
+/** 12e. The same cover in the group's memo book, so its collected total matches the pot paid out. */
+export function guaranteeCoverMemo(p: { approvalId: string; groupId: string; amount: Money }): JournalDraft {
+  return {
+    book: 'TRACKING',
+    type: 'GUARANTEE_COVER',
+    idempotencyKey: `guarantee-cover-memo:${p.approvalId}`,
+    source: { type: 'APPROVAL', id: p.approvalId },
+    groupId: p.groupId,
+    description: 'Guarantee fund covered a missed contribution',
+    lines: [dr(Accounts.trackingPaid(p.groupId), p.amount), cr(Accounts.trackingPool(p.groupId), p.amount)],
+  };
+}
+
+/** 12d. The guarantee fund pays a defaulted member's contribution into the group's pool. */
+export function guaranteeCover(p: { approvalId: string; groupId: string; amount: Money }): JournalDraft {
+  return {
+    book: 'CUSTODY',
+    type: 'GUARANTEE_COVER',
+    idempotencyKey: `guarantee-cover:${p.approvalId}`,
+    source: { type: 'APPROVAL', id: p.approvalId },
+    groupId: p.groupId,
+    description: 'Guarantee fund covers a defaulted contribution',
+    lines: [dr(PlatformAccount.GUARANTEE_FUND, p.amount), cr(Accounts.custodyPool(p.groupId), p.amount)],
+  };
+}
+
 /** 13. Approved reconciliation adjustment: case-specific lines, balanced by the poster. */
 export function reconciliationAdjustment(p: {
   approvalId: string;

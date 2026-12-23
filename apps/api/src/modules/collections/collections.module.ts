@@ -1,9 +1,22 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { AdminCollectionsController } from './api/collections.controllers';
+import { AdminCompanyPayoutsController } from './api/company-payouts.controllers';
+import { AdminManualPaymentsController, ManualPaymentsController } from './api/manual-payments.controllers';
+import { CompanyPayoutsService } from './application/company-payouts.service';
+import { EarningsService } from './application/earnings.service';
 import { CompanyAccountsService } from './application/company-accounts.service';
 import { DepositsService } from './application/deposits.service';
+import { GuaranteeService } from './application/guarantee.service';
+import { ManualPaymentsService } from './application/manual-payments.service';
 
-const SERVICES = [CompanyAccountsService, DepositsService];
+const SERVICES = [
+  CompanyAccountsService,
+  DepositsService,
+  CompanyPayoutsService,
+  EarningsService,
+  ManualPaymentsService,
+  GuaranteeService,
+];
 
 /**
  * Money that reaches the company by hand (no payment API yet): the company's receiving accounts
@@ -16,7 +29,14 @@ export class CollectionsModule {
     return {
       module: CollectionsModule,
       global: true,
-      controllers: http && opts.admin ? [AdminCollectionsController] : [],
+      controllers: http
+        ? [
+            ManualPaymentsController,
+            ...(opts.admin
+              ? [AdminCollectionsController, AdminCompanyPayoutsController, AdminManualPaymentsController]
+              : []),
+          ]
+        : [],
       providers: SERVICES,
       exports: SERVICES,
     };

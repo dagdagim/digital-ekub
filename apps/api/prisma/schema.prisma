@@ -448,6 +448,11 @@ enum LedgerTransactionType {
   REVERSAL
   OFFPLATFORM_CONTRIBUTION
   OFFPLATFORM_PAYOUT
+  COMPANY_DEPOSIT // a member's deposit approved into a company account
+  COMPANY_PAYOUT // a company-managed round paid out, net of the platform's fees
+  FEATURED_LISTING_PAYMENT
+  SUBSCRIPTION_MANUAL_PAYMENT
+  GUARANTEE_COVER // the guarantee fund pays a defaulted member's contribution
 }
 
 enum ReconRunStatus {
@@ -633,6 +638,8 @@ enum ApprovalRequestType {
   SYSTEM_CONFIG_CHANGE
   GROUP_TERMINATION
   COMPANY_ACCOUNT_ACTIVATION // a receiving account of the company: a second admin must approve
+  COMPANY_PAYOUT // a large company-managed payout: a second admin must approve before it is sent
+  GUARANTEE_COVER // paying a defaulted contribution from the guarantee fund
 }
 
 enum ApprovalRequestStatus {
@@ -1632,6 +1639,11 @@ model Payout {
   failedAt             DateTime?    @map("failed_at") @db.Timestamptz(6)
   failureCode          String?      @map("failure_code") @db.VarChar(64)
   recipientConfirmedAt DateTime?    @map("recipient_confirmed_at") @db.Timestamptz(6) // TRACKING mode evidence
+  // Company-managed: staff send the money outside the app and record the transfer here.
+  providerCode         String?      @map("provider_code") @db.VarChar(50)
+  externalReference    String?      @map("external_reference") @db.VarChar(200)
+  evidenceFileId       String?      @map("evidence_file_id") @db.Uuid
+  sentById             String?      @map("sent_by_id") @db.Uuid
   reserveLedgerTxnId   String?      @unique @map("reserve_ledger_txn_id") @db.Uuid
   settleLedgerTxnId    String?      @unique @map("settle_ledger_txn_id") @db.Uuid
   releaseLedgerTxnId   String?      @unique @map("release_ledger_txn_id") @db.Uuid
@@ -2628,4 +2640,32 @@ model SavingsCertificate {
 
   @@index([userId, issuedAt])
   @@map("savings_certificates")
+}
+
+enum GuaranteeCoverStatus {
+  PENDING_APPROVAL // asked by one admin, waiting for a second
+  EXECUTED
+  REJECTED
+}
+
+/// The guarantee fund pays a member's missed contribution into a company-managed Ekub's pot, so
+/// the round still pays out in full. The member still owes it: the miss stays on their trust score.
+model GuaranteeCover {
+  id                  String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  obligationId        String               @map("obligation_id") @db.Uuid
+  groupId             String               @map("group_id") @db.Uuid
+  roundId             String               @map("round_id") @db.Uuid
+  amount              BigInt // santim: the contribution due (late fees are not covered)
+  status              GuaranteeCoverStatus @default(PENDING_APPROVAL)
+  reason              String               @db.VarChar(1000)
+  approvalRequestId   String?              @unique @map("approval_request_id") @db.Uuid
+  requestedById       String               @map("requested_by_id") @db.Uuid
+  ledgerTransactionId String?              @map("ledger_transaction_id") @db.Uuid
+  decidedAt           DateTime?            @map("decided_at") @db.Timestamptz(6)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([roundId, status])
+  @@index([status, createdAt])
+  @@map("guarantee_covers")
 }

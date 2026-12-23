@@ -35,7 +35,8 @@ import { displayNameOf, isUuid, lockGroupRow, VISIBLE_MEMBERSHIP } from '../../e
 import { ReceivingAccounts } from '../../ekub/application/receiving-accounts';
 import { FilesService } from '../../files/application/files.service';
 import { LedgerService } from '../../ledger/application/ledger.service';
-import { offplatformContribution } from '../../ledger/domain/templates';
+import { companyAccounts } from '../../ledger/domain/accounts';
+import { companyDeposit, offplatformContribution } from '../../ledger/domain/templates';
 import { PaymentsService } from '../../payments/application/payments.service';
 import type { NextAction } from '../../payments/infrastructure/providers/provider.port';
 import { ProviderRegistry } from '../../payments/infrastructure/providers/provider.registry';
@@ -385,7 +386,7 @@ export class ContributionsService {
             .sha256;
         }
         const refKey = referenceKey(providerCode ?? method, reference);
-        await this.assertUnused(tx, refKey, evidenceSha256);
+        await this.assertProofUnused(tx, refKey, evidenceSha256);
         const flags = await this.riskFlags(tx, {
           payerUserId: principal.userId,
           refKey,
@@ -476,7 +477,8 @@ export class ContributionsService {
   }
 
   /** The same transaction ID (per wallet or bank) or the same screenshot cannot back two payments. */
-  private async assertUnused(tx: Tx, refKey: string | null, evidenceSha256: string | null): Promise<void> {
+  /** A transaction ID or screenshot already behind a live payment (contribution or transfer) is refused. */
+  async assertProofUnused(tx: Tx, refKey: string | null, evidenceSha256: string | null): Promise<void> {
     if (refKey) {
       const used =
         (await tx.contribution.count({ where: { referenceKey: refKey, status: { in: LIVE_RECORD } } })) +
@@ -640,6 +642,17 @@ export class ContributionsService {
         offplatformContribution({ contributionId: c.id, groupId, amount: Money.ofSantim(c.amount) }),
         actor,
       );
+      // Staff confirmed it reached a company account: that is real money the company now holds for
+      // the group, so it is also booked in the custody book.
+      if (role === 'PLATFORM') {
+        for (const def of companyAccounts()) await this.ledger.ensureAccount(tx, def);
+        await this.ledger.ensureGroupAccounts(tx, groupId, true);
+        await this.ledger.post(
+          tx,
+          companyDeposit({ contributionId: c.id, groupId, amount: Money.ofSantim(c.amount) }),
+          actor,
+        );
+      }
       await tx.contribution.update({
         where: { id: c.id },
         data: { status: 'CONFIRMED', confirmedAt: this.clock.now(), ledgerTransactionId: posted.id },

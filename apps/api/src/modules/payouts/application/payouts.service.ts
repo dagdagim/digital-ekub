@@ -121,6 +121,9 @@ export class PayoutsService {
         if (ev.collector === 'RECIPIENT_DIRECT') {
           throw new AppError('PAYOUT_NOT_APPLICABLE', 'Members pay the recipient directly in this group');
         }
+        if (ev.collector === 'COMPANY') {
+          throw new AppError('PAYOUT_NOT_APPLICABLE', 'Digital Ekub pays out company-managed Ekubs');
+        }
         if (!ev.custodial && !input.declaration) {
           throw new AppError('VALIDATION_FAILED', 'Declare how the pool was handed over', {}, [
             { field: 'declaration', code: 'REQUIRED' },
@@ -288,12 +291,15 @@ export class PayoutsService {
         : null;
       const matches = input.decision === 'CONFIRM' && received?.santim === payout.amount;
       if (matches) {
+        // A company payout pays the recipient the pot less the platform's fees; the memo book
+        // still records the whole pot leaving the group.
+        const company = (req.eligibilitySnapshot as { company?: { breakdown: { gross: string } } }).company;
         const posted = await this.ledger.post(
           tx,
           offplatformPayout({
             payoutId: payout.id,
             groupId: req.groupId,
-            amount: Money.ofSantim(payout.amount),
+            amount: Money.ofSantim(company ? BigInt(company.breakdown.gross) : payout.amount),
           }),
           { type: 'CUSTOMER', id: principal.userId },
         );

@@ -11,7 +11,7 @@ import {
   submit,
   verifiedUser,
 } from '../helpers/ekub';
-import { activePayoutAccount, api, obligationOf } from '../helpers/finance';
+import { activePayoutAccount, api, CUSTODY_ENV, obligationOf } from '../helpers/finance';
 import {
   bearer,
   createStaff,
@@ -25,7 +25,8 @@ import {
 let t: TestApp;
 
 beforeAll(async () => {
-  t = await createTestApp();
+  // Company-managed Ekubs hold members' money: offered only where custody is licensed.
+  t = await createTestApp(CUSTODY_ENV);
 });
 afterAll(async () => {
   await t.close();

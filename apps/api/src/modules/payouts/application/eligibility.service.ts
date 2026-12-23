@@ -53,7 +53,12 @@ export class PayoutEligibility {
       where: { status: 'CONFIRMED', obligation: { roundId } },
       _sum: { amount: true },
     });
-    const amount = Money.ofSantim(confirmed._sum.amount ?? 0n);
+    // Contributions the guarantee fund paid in for members who missed them count toward the pot.
+    const covered = await db.guaranteeCover.aggregate({
+      where: { roundId, status: 'EXECUTED' },
+      _sum: { amount: true },
+    });
+    const amount = Money.ofSantim((confirmed._sum.amount ?? 0n) + (covered._sum.amount ?? 0n));
     const unsettled = await db.contributionObligation.count({
       where: { roundId, status: { notIn: ['SETTLED', 'WAIVED', 'CANCELLED'] } },
     });

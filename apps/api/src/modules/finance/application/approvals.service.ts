@@ -26,6 +26,8 @@ export const TYPE_PERMISSION: Record<ApprovalRequestType, string> = {
   OBLIGATION_WAIVER: 'ledger:approve_adjustment',
   GROUP_TERMINATION: 'ekub:terminate_approve',
   COMPANY_ACCOUNT_ACTIVATION: 'config:approve_change',
+  COMPANY_PAYOUT: 'payouts:approve',
+  GUARANTEE_COVER: 'payouts:approve',
 };
 
 export interface ApprovalHandler {

@@ -11,6 +11,7 @@ import type {
   ShortfallPolicy,
 } from '@prisma/client';
 import type { PayTo } from '../../../common/domain/pay-to';
+import { companyPayout, PlatformFees, rateLabel } from '../../../common/domain/platform-fees';
 import { AppError, FieldError } from '../../../common/errors/app-error';
 import { Money } from '../../../common/money/money';
 import { canonicalJson, sha256Hex } from '../../../common/security/crypto';
@@ -59,6 +60,8 @@ export interface RulesSpec {
   agreementLocale: Locale;
   /** ORGANIZER collector only: the account members transfer to. Absent (not null) when unset. */
   payTo?: PayTo;
+  /** COMPANY collector only: the platform's rates, copied from the active fee schedules. */
+  platformFees?: PlatformFees;
 }
 
 /** API shape (decimal strings, nested deadline/lateFee/agreement); every field optional for merges. */
@@ -97,6 +100,7 @@ export const FINANCIAL_FIELDS = [
   'lateFeeAmount',
   'lateFeeBasisPoints',
   'payTo', // where the money goes
+  'platformFees', // what the platform takes
 ] as const;
 /** Fixed at activation: positions, membership and history depend on them. */
 export const FROZEN_AFTER_ACTIVATION = [
@@ -139,6 +143,7 @@ export function rulesFromRow(row: EkubRuleVersion): RulesSpec {
     agreementText: row.agreementText,
     agreementLocale: row.agreementLocale,
     ...(row.payTo ? { payTo: row.payTo as unknown as PayTo } : {}),
+    ...(row.platformFees ? { platformFees: row.platformFees as unknown as PlatformFees } : {}),
   };
 }
 
@@ -172,6 +177,9 @@ export function rulesToColumns(spec: RulesSpec) {
     agreementText: spec.agreementText,
     agreementLocale: spec.agreementLocale,
     payTo: spec.payTo ? (spec.payTo as unknown as Prisma.InputJsonObject) : Prisma.DbNull,
+    platformFees: spec.platformFees
+      ? (spec.platformFees as unknown as Prisma.InputJsonObject)
+      : Prisma.DbNull,
   };
 }
 
@@ -248,6 +256,8 @@ export function mergeRules(base: RulesSpec | null, input: RulesInput): RulesSpec
     agreementText: need(input.agreement?.text, base?.agreementText, 'agreement.text'),
     agreementLocale: need(input.agreement?.locale, base?.agreementLocale, 'agreement.locale'),
     ...(payTo ? { payTo } : {}),
+    // Set by the service from the active fee schedules; kept only while the company collects.
+    ...(collector === 'COMPANY' && base?.platformFees ? { platformFees: base.platformFees } : {}),
   };
 }
 
@@ -368,6 +378,34 @@ export function rulesView(spec: RulesSpec, meta: { version: number; status: stri
           accountName: spec.payTo.accountName,
         }
       : null,
+    platformFees: platformFeesView(spec),
+  };
+}
+
+/** What members see before joining a company-managed Ekub: each charge and a worked example. */
+export function platformFeesView(spec: RulesSpec) {
+  if (spec.contributionCollector !== 'COMPANY') return null;
+  const f = spec.platformFees;
+  const pot = spec.contributionAmount * BigInt(spec.maxMembers);
+  const example = companyPayout({ contributions: pot, lateFees: 0n, fees: f });
+  const item = (rate: PlatformFees[keyof PlatformFees] | undefined, amount: bigint) =>
+    rate
+      ? {
+          label: rateLabel(rate)!,
+          disclosure: rate.disclosure,
+          exampleAmount: Money.ofSantim(amount).toJSON(),
+        }
+      : null;
+  return {
+    payoutServiceFee: item(f?.payoutServiceFee, example.serviceFee),
+    guaranteeFund: item(f?.guaranteeFund, example.guaranteeFund),
+    lateFeeShare: f?.lateFeeShare
+      ? { label: rateLabel(f.lateFeeShare)!, disclosure: f.lateFeeShare.disclosure, exampleAmount: null }
+      : null,
+    example: {
+      pot: Money.ofSantim(example.gross).toJSON(),
+      youReceive: Money.ofSantim(example.net).toJSON(),
+    },
   };
 }
 

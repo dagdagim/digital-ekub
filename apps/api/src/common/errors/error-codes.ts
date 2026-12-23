@@ -120,6 +120,7 @@ export const ErrorCodes = {
   PAYOUT_ALREADY_REQUESTED: { status: 409, title: 'A payout is already requested for this round' },
   PAYOUT_NOT_APPLICABLE: { status: 422, title: 'Members pay the recipient directly in this group' },
   MAKER_CHECKER_VIOLATION: { status: 403, title: 'Requester or recipient cannot approve' },
+  SECOND_APPROVAL_REQUIRED: { status: 409, title: 'A second admin has to approve this first' },
   PAYOUT_STATE_INVALID: { status: 409, title: 'Payout is not in a state that allows this' },
   PAYOUTS_PAUSED: { status: 503, title: 'Payouts are paused' },
   REFUND_EXCEEDS_AVAILABLE: { status: 422, title: 'Refund exceeds the refundable amount' },

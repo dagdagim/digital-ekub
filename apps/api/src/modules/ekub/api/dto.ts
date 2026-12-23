@@ -573,6 +573,44 @@ export class OrganizerSummary {
   @ApiProperty() verified!: boolean;
 }
 
+export class FeeDisclosure {
+  @ApiProperty() en!: string;
+  @ApiProperty() am!: string;
+  @ApiPropertyOptional() om?: string;
+}
+
+export class PlatformFeeItem {
+  @ApiProperty({ example: '2% (min 10.00 ETB)' }) label!: string;
+  @ApiProperty({ type: FeeDisclosure }) disclosure!: FeeDisclosure;
+  @ApiProperty({
+    type: MoneyResponse,
+    nullable: true,
+    description: 'What this charge would be on one full round',
+  })
+  exampleAmount!: MoneyResponse | null;
+}
+
+export class PlatformFeesExample {
+  @ApiProperty({ type: MoneyResponse, description: 'One full round: contribution × members' })
+  pot!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse, description: 'What the person whose turn it is receives' })
+  youReceive!: MoneyResponse;
+}
+
+export class PlatformFeesResponse {
+  @ApiProperty({ type: PlatformFeeItem, nullable: true, description: 'Taken from each payout' })
+  payoutServiceFee!: PlatformFeeItem | null;
+  @ApiProperty({ type: PlatformFeeItem, nullable: true, description: 'Set aside to cover defaults' })
+  guaranteeFund!: PlatformFeeItem | null;
+  @ApiProperty({
+    type: PlatformFeeItem,
+    nullable: true,
+    description: 'The platform keeps this part of late fees',
+  })
+  lateFeeShare!: PlatformFeeItem | null;
+  @ApiProperty({ type: PlatformFeesExample }) example!: PlatformFeesExample;
+}
+
 export class RulesResponse {
   @ApiProperty() version!: number;
   @ApiProperty({ enum: ['DRAFT', 'ACTIVE', 'SUPERSEDED', 'REJECTED'] }) status!: string;
@@ -605,6 +643,12 @@ export class RulesResponse {
     hash: string;
   };
   @ApiProperty({ type: PayToResponse, nullable: true }) payTo!: PayToResponse | null;
+  @ApiProperty({
+    type: PlatformFeesResponse,
+    nullable: true,
+    description: 'Company-managed Ekubs only: every charge, shown before joining',
+  })
+  platformFees!: PlatformFeesResponse | null;
 }
 
 export class MyMembershipSummary {
@@ -793,9 +837,15 @@ export class DiscoveryItem {
   @ApiProperty({ type: DiscoveryOrganizer }) organizer!: DiscoveryOrganizer;
   @ApiProperty() verificationStatus!: string;
   @ApiProperty() minKycLevel!: string;
+  @ApiProperty({ description: 'A paid featured listing is running' }) featured!: boolean;
 }
 
 export class DiscoveryPage {
+  @ApiProperty({
+    type: [DiscoveryItem],
+    description: 'Up to 3 featured Ekubs matching the filters, first page only; shown above the list',
+  })
+  featured!: DiscoveryItem[];
   @ApiProperty({ type: [DiscoveryItem] }) data!: DiscoveryItem[];
   @ApiProperty({ type: PageInfo }) page!: PageInfo;
 }

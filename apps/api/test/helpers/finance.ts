@@ -2,7 +2,7 @@ import { RoundsService } from '../../src/modules/ekub/application/rounds.service
 import { PaymentsService } from '../../src/modules/payments/application/payments.service';
 import { WebhooksService } from '../../src/modules/payments/application/webhooks.service';
 import { SandboxPaymentAdapter } from '../../src/modules/payments/infrastructure/providers/sandbox.adapter';
-import { expectStatus, idem, readyGroup, stepUp } from './ekub';
+import { expectStatus, idem, readyGroup, stepUp, verifiedUser } from './ekub';
 import { bearer, RegisteredUser, TestApp } from './test-app';
 
 export const api = (p: string) => `/api/v1${p}`;
@@ -49,9 +49,20 @@ export async function activeGroup(
   opts: { custodial?: boolean; rules?: Record<string, unknown> } = {},
 ): Promise<ActiveGroup> {
   const custodial = opts.custodial ?? false;
+  const rules: Record<string, unknown> = {
+    contributionCollector: custodial ? 'PLATFORM' : 'RECIPIENT_DIRECT',
+    ...opts.rules,
+  };
+  // Members of an organizer-collected Ekub pay into the organizer's own active account.
+  let organizer: RegisteredUser | undefined;
+  if (rules.contributionCollector === 'ORGANIZER' && !rules.payTo) {
+    organizer = await verifiedUser(t);
+    rules.payTo = { payoutAccountId: await activePayoutAccount(t, organizer) };
+  }
   const { g, members } = await readyGroup(t, {
     operatingMode: custodial ? 'PROVIDER_COLLECTED' : 'TRACKING',
-    rules: { contributionCollector: custodial ? 'PLATFORM' : 'RECIPIENT_DIRECT', ...opts.rules },
+    rules,
+    organizer,
   });
   if (custodial) for (const m of members) await activePayoutAccount(t, m);
   expectStatus(

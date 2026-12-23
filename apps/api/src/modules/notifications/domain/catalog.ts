@@ -307,6 +307,28 @@ export const TEMPLATES = {
       om: '{groupName}: marsaan {firstPosition} fi {secondPosition} jijjiiramaniiru. Tartiibni haaraan appii keessa jira.',
     },
   },
+  FEATURED_LISTING_ACTIVE: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'endsOn'],
+    title: { en: 'Your Ekub is featured', am: 'እቁብዎ ጎልቶ ይታያል', om: 'Ekubni keessan ifatti mul’ata' },
+    body: {
+      en: 'Payment received. {groupName} is shown first on Discover until {endsOn}.',
+      am: 'ክፍያው ደርሷል። {groupName} እስከ {endsOn} ድረስ በፍለጋ ገጹ ላይ ቀድሞ ይታያል።',
+      om: 'Kaffaltiin nu ga’eera. {groupName} hanga {endsOn} tti Barbaadi irratti dursee mul’ata.',
+    },
+  },
+  TRANSFER_NOT_ACCEPTED: {
+    category: 'PAYMENT',
+    channels: PUSH_INBOX,
+    vars: ['amount', 'reason'],
+    title: { en: 'Transfer not accepted', am: 'ዝውውሩ አልተቀበለም', om: 'Dabarsi hin fudhatamne' },
+    body: {
+      en: 'Your transfer of {amount} ETB to Digital Ekub was not accepted. Reason: {reason}. Check the details and send the proof again.',
+      am: 'ወደ Digital Ekub የላኩት {amount} ብር አልተቀበለም። ምክንያት፦ {reason}። ዝርዝሩን አረጋግጠው ማስረጃውን እንደገና ይላኩ።',
+      om: 'Dabarsi {amount} ETB Digital Ekub tti ergitan hin fudhatamne. Sababa: {reason}. Odeeffannoo mirkaneessaatii ragaa irra deebiin ergaa.',
+    },
+  },
   SWAP_NOT_DONE: {
     category: 'GROUP',
     channels: PUSH_INBOX,

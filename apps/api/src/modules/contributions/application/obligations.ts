@@ -75,6 +75,15 @@ export class ObligationSettlement {
     }
   }
 
+  /**
+   * The guarantee fund paid this missed contribution into the pot: the round can complete. The
+   * member's miss stays on their trust score (the cover is counted as missed there).
+   */
+  async coverByGuarantee(tx: Tx, ob: ContributionObligation, reason: string): Promise<void> {
+    await this.move(tx, ob, 'WAIVED', { statusReason: reason.slice(0, 500) });
+    await this.rounds.completeCollectionIfSettled(tx, ob.roundId);
+  }
+
   /** A provider chargeback took a settled contribution back (docs/07 §4.4). */
   async reopen(tx: Tx, ob: ContributionObligation, reason: string): Promise<void> {
     if (ob.status !== 'SETTLED') return;

@@ -31,6 +31,29 @@ const anyJournal: fc.Arbitrary<T.JournalDraft> = fc.oneof(
     .map((p) => T.subscriptionPayment(p)),
   fc.record({ contributionId: uuid, groupId: uuid, amount }).map((p) => T.offplatformContribution(p)),
   fc.record({ payoutId: uuid, groupId: uuid, amount }).map((p) => T.offplatformPayout(p)),
+  fc.record({ contributionId: uuid, groupId: uuid, amount }).map((p) => T.companyDeposit(p)),
+  fc
+    .record({
+      payoutId: uuid,
+      groupId: uuid,
+      net: amount,
+      serviceFee: optionalFee,
+      lateFeeShare: optionalFee,
+      guaranteeFund: optionalFee,
+    })
+    .map((p) =>
+      T.companyPayout({ ...p, gross: p.net.add(p.serviceFee).add(p.lateFeeShare).add(p.guaranteeFund) }),
+    ),
+  fc.record({ manualPaymentId: uuid, amount, featured: fc.boolean(), taxed: fc.boolean() }).map((p) =>
+    T.companyRevenueReceipt({
+      manualPaymentId: p.manualPaymentId,
+      amount: p.amount,
+      tax: p.taxed ? p.amount : undefined,
+      purpose: p.featured ? 'FEATURED_LISTING' : 'SUBSCRIPTION_INVOICE',
+    }),
+  ),
+  fc.record({ approvalId: uuid, groupId: uuid, amount }).map((p) => T.guaranteeCover(p)),
+  fc.record({ approvalId: uuid, groupId: uuid, amount }).map((p) => T.guaranteeCoverMemo(p)),
 );
 
 describe('journal templates (LED-01)', () => {

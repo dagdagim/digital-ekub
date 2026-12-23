@@ -80,9 +80,11 @@ export class PayoutExecution {
     const prepared = await this.prisma.inTransaction(async (tx) => {
       const found = await tx.payoutRequest.findUnique({
         where: { id: requestId },
-        select: { groupId: true },
+        select: { groupId: true, group: { select: { operatingMode: true } } },
       });
-      if (!found) return { state: 'SKIPPED' as const };
+      // Only custodial payouts go out through a provider; tracking and company payouts are sent
+      // by a person and recorded, never executed here.
+      if (!found || found.group.operatingMode === 'TRACKING') return { state: 'SKIPPED' as const };
       await lockGroupRow(tx, found.groupId);
       const req = await this.records.lockRequest(tx, requestId);
       if (req.status !== 'APPROVED') return { state: 'SKIPPED' as const };
@@ -251,7 +253,11 @@ export class PayoutExecution {
   async sweep(): Promise<{ executed: number; resent: number }> {
     const cutoff = new Date(this.clock.now().getTime() - 30_000);
     const approved = await this.prisma.payoutRequest.findMany({
-      where: { status: 'APPROVED', decidedAt: { lte: cutoff } },
+      where: {
+        status: 'APPROVED',
+        decidedAt: { lte: cutoff },
+        group: { operatingMode: { not: 'TRACKING' } },
+      },
       take: BATCH,
       select: { id: true },
     });

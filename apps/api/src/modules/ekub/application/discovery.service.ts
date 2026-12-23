@@ -84,7 +84,7 @@ export class DiscoveryService {
     private readonly applications: ApplicationsService,
   ) {}
 
-  async search(q: DiscoveryQuery): Promise<Page<ReturnType<typeof item>>> {
+  async search(q: DiscoveryQuery): Promise<Page<DiscoveryItemView> & { featured: DiscoveryItemView[] }> {
     this.assertEnabled();
     const sort = SORTS[q.sort ?? 'startDate'];
     const where: Prisma.Sql[] = [Prisma.sql`TRUE`];
@@ -118,8 +118,27 @@ export class DiscoveryService {
     const hasMore = rows.length > q.limit;
     const page = hasMore ? rows.slice(0, q.limit) : rows;
     const last = page[page.length - 1];
+    // Paid featured listings: a short strip above the first page (same filters), rotated hourly so
+    // every featured Ekub gets its turn; the list below keeps its own order and paging.
+    const featuredRows = after
+      ? []
+      : await this.prisma.$queryRaw<ViewRow[]>`
+          SELECT * FROM ekub_discovery_view
+           WHERE id IN (SELECT id FROM ekub_groups WHERE featured_until > now())
+             AND ${Prisma.join(where, ' AND ')}
+           ORDER BY md5(id::text || to_char(now(), 'YYYYMMDDHH24'))
+           LIMIT ${FEATURED_STRIP}`;
+    const featuredIds = new Set(
+      (
+        await this.prisma.ekubGroup.findMany({
+          where: { id: { in: page.map((r) => r.id) }, featuredUntil: { gt: new Date() } },
+          select: { id: true },
+        })
+      ).map((g) => g.id),
+    );
     return {
-      data: page.map(item),
+      featured: featuredRows.map((r) => ({ ...item(r), featured: true })),
+      data: page.map((r) => ({ ...item(r), featured: featuredIds.has(r.id) })),
       page: {
         nextCursor: hasMore && last ? encodeCursor({ k: sort.key(last), id: last.id }) : null,
         limit: q.limit,
@@ -136,6 +155,7 @@ export class DiscoveryService {
     const rules = group.currentRuleVersion!;
     return {
       ...item(row),
+      featured: Boolean(group.featuredUntil && group.featuredUntil > new Date()),
       rules: rulesView(rulesFromRow(rules), {
         version: rules.version,
         status: rules.status,
@@ -172,6 +192,11 @@ export class DiscoveryService {
     if (!this.config.get('PUBLIC_EKUB_ENABLED')) throw new AppError('PUBLIC_EKUB_DISABLED');
   }
 }
+
+type DiscoveryItemView = ReturnType<typeof item> & { featured: boolean };
+
+/** At most this many featured Ekubs above the list. */
+const FEATURED_STRIP = 3;
 
 function item(r: ViewRow) {
   const amount = Money.ofSantim(BigInt(r.contribution_amount));

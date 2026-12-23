@@ -29,6 +29,7 @@ import {
   rulesFromRow,
   RulesApiInput,
   RulesInput,
+  RulesSpec,
   rulesToColumns,
   validateRules,
 } from '../domain/rules';
@@ -36,6 +37,7 @@ import { LIVE_MEMBERSHIP, PRE_ACTIVATION } from '../domain/state-machines';
 import { GroupAccess, isUuid, VISIBLE_MEMBERSHIP } from './group-access';
 import { GroupViews } from './group-view';
 import { Actor, MembershipEngine } from './membership-engine';
+import { PlatformFeesReader } from './platform-fees.reader';
 import { ReceivingAccounts } from './receiving-accounts';
 import { RulesPolicy } from './rules-policy';
 
@@ -76,7 +78,21 @@ export class GroupsService {
     private readonly outbox: OutboxService,
     private readonly clock: Clock,
     private readonly receiving: ReceivingAccounts,
+    private readonly fees: PlatformFeesReader,
   ) {}
+
+  /**
+   * A company-managed Ekub holds members' money in company accounts: that is custody, so it is
+   * offered only where custody is licensed and switched on. Its members agree to the platform's
+   * current rates, copied into the rules.
+   */
+  private async withPlatformFees(tx: Tx, spec: RulesSpec): Promise<RulesSpec> {
+    if (spec.contributionCollector !== 'COMPANY') return spec;
+    if (!this.config.get('CUSTODY_ENABLED')) {
+      throw new AppError('OPERATING_MODE_NOT_AVAILABLE', 'Company-managed Ekubs are not available yet');
+    }
+    return { ...spec, platformFees: await this.fees.forCompanyEkub(tx) };
+  }
 
   /** API rules with the receiving account resolved against the organizer's payout accounts. */
   private async rulesIn(tx: Tx, organizerId: string, input: RulesApiInput): Promise<RulesInput> {
@@ -117,7 +133,10 @@ export class GroupsService {
       if (active >= ent.maxActiveGroups) {
         throw new AppError('PLAN_LIMIT_REACHED', undefined, { maxActiveGroups: ent.maxActiveGroups });
       }
-      const spec = mergeRules(null, await this.rulesIn(tx, user.id, input.rules));
+      const spec = await this.withPlatformFees(
+        tx,
+        mergeRules(null, await this.rulesIn(tx, user.id, input.rules)),
+      );
       validateRules(
         spec,
         this.policy.context(
@@ -301,7 +320,10 @@ export class GroupsService {
           );
         }
         const base = rulesFromRow(ctx.rules);
-        const next = mergeRules(base, await this.rulesIn(tx, group.organizerId, input.rules));
+        const next = await this.withPlatformFees(
+          tx,
+          mergeRules(base, await this.rulesIn(tx, group.organizerId, input.rules)),
+        );
         const fields = changedRuleFields(base, next);
         if (fields.length) {
           const live = await this.engine.liveCount(tx, group.id);

@@ -33,12 +33,14 @@ import { MembershipsService } from './application/memberships.service';
 import { RoundsService } from './application/rounds.service';
 import { RuleChangesService } from './application/rule-changes.service';
 import { ReceivingAccounts } from './application/receiving-accounts';
+import { PlatformFeesReader } from './application/platform-fees.reader';
 import { RulesPolicy } from './application/rules-policy';
 
 const SERVICES = [
   GroupAccess,
   GroupViews,
   ReceivingAccounts,
+  PlatformFeesReader,
   RulesPolicy,
   MembershipEngine,
   GroupsService,

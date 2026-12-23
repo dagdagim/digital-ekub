@@ -14,6 +14,15 @@ export interface ConfigKeyDef<T = unknown> {
 }
 
 const pause = z.object({ paused: z.boolean(), reason: z.string().max(500).optional() });
+const bps = z.number().int().min(0).max(10_000);
+const trusted = z
+  .object({
+    /** Trust levels that earn the "Trusted payer" badge. */
+    badgeLevels: z.array(z.enum(['EXCELLENT', 'GOOD', 'FAIR'])).max(3),
+    /** Part of the payout service fee waived for a recipient at that level (basis points of the fee). */
+    serviceFeeDiscountBps: z.object({ EXCELLENT: bps, GOOD: bps, FAIR: bps }).strict(),
+  })
+  .strict();
 
 /**
  * Runtime configuration in `system_config` (docs/14 §6). Only keys listed here can be read or
@@ -39,6 +48,20 @@ export const CONFIG_KEYS = {
     schema: z.object({ active: z.boolean(), en: z.string().max(300), am: z.string().max(300) }).strict(),
     defaultValue: { active: false, en: '', am: '' },
   } satisfies ConfigKeyDef<{ active: boolean; en: string; am: string }>,
+  'plans.free_max_members': {
+    description:
+      'Most members an Ekub may have on the free plan; above it the organizer needs a subscription. Empty uses the deployment default.',
+    sensitive: true,
+    schema: z.number().int().min(2).max(500).nullable(),
+    defaultValue: null,
+  } satisfies ConfigKeyDef<number | null>,
+  'rewards.trusted_payer': {
+    description:
+      'Rewards for members who pay on time: which trust levels show the "Trusted payer" badge, and how much of the payout service fee they do not pay.',
+    sensitive: true,
+    schema: trusted,
+    defaultValue: { badgeLevels: ['EXCELLENT'], serviceFeeDiscountBps: { EXCELLENT: 0, GOOD: 0, FAIR: 0 } },
+  } satisfies ConfigKeyDef<z.infer<typeof trusted>>,
 } as const;
 
 export type ConfigKey = keyof typeof CONFIG_KEYS;

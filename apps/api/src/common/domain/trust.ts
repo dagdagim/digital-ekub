@@ -14,7 +14,7 @@ export interface Trust {
 
 /**
  * The trust score: on-time contributions count fully, late ones (paid after the grace period, or
- * overdue now) half, missed ones (defaulted) nothing. It is a plain share, so anyone can follow
+ * overdue now) half, missed ones (defaulted, or paid by the guarantee fund) nothing. It is a plain share, so anyone can follow
  * it: 9 on time and 1 late give 95.
  */
 export function trustOf(onTime: number, late: number, missed: number): Trust {
@@ -34,9 +34,11 @@ export async function trustForUsers(db: PrismaService | Tx, userIds: string[]): 
       SELECT m.user_id,
              count(*) FILTER (WHERE o.status = 'SETTLED' AND NOT o.is_late) AS on_time,
              count(*) FILTER (WHERE (o.status = 'SETTLED' AND o.is_late) OR o.status = 'OVERDUE') AS late,
-             count(*) FILTER (WHERE o.status = 'DEFAULTED') AS missed
+             count(*) FILTER (WHERE o.status = 'DEFAULTED' OR gc.id IS NOT NULL) AS missed
         FROM contribution_obligations o
         JOIN memberships m ON m.id = o.membership_id
+        -- A contribution the guarantee fund paid is still one the member missed.
+        LEFT JOIN guarantee_covers gc ON gc.obligation_id = o.id AND gc.status = 'EXECUTED'
        WHERE m.user_id IN (${Prisma.join(userIds.map((id) => Prisma.sql`${id}::uuid`))})
        GROUP BY m.user_id`,
   );

@@ -13,7 +13,66 @@ export const PlatformAccount = {
   PROVIDER_FEES: 'CUSTODY:EXPENSE:PROVIDER_FEES',
   LOSSES: 'CUSTODY:EXPENSE:LOSSES',
   PLATFORM_CAPITAL: 'CUSTODY:EQUITY:PLATFORM_CAPITAL',
+  LATE_FEE_SHARE: 'CUSTODY:REVENUE:LATE_FEE_SHARE',
+  FEATURED_LISTINGS: 'CUSTODY:REVENUE:FEATURED_LISTINGS',
+  /** All company receiving accounts together; the split per wallet or bank is in the metadata. */
+  COMPANY_FUNDS: 'CUSTODY:ASSET:COMPANY_FUNDS',
+  GUARANTEE_FUND: 'CUSTODY:LIABILITY:GUARANTEE_FUND',
 } as const;
+
+/** Platform accounts the company-managed flows post to (also seeded; created on first use). */
+export function companyAccounts(): AccountDefinition[] {
+  const base = {
+    book: 'CUSTODY' as const,
+    ownerType: 'PLATFORM' as const,
+    ownerId: null,
+    allowNegative: false,
+  };
+  return [
+    {
+      ...base,
+      code: PlatformAccount.COMPANY_FUNDS,
+      type: 'ASSET',
+      normalBalance: 'DEBIT',
+      name: 'Money in company receiving accounts',
+    },
+    {
+      ...base,
+      code: PlatformAccount.GUARANTEE_FUND,
+      type: 'LIABILITY',
+      normalBalance: 'CREDIT',
+      name: 'Guarantee fund (covers defaults after payout)',
+    },
+    {
+      ...base,
+      code: PlatformAccount.SERVICE_FEES,
+      type: 'REVENUE',
+      normalBalance: 'CREDIT',
+      name: 'Service fee revenue',
+    },
+    {
+      ...base,
+      code: PlatformAccount.SUBSCRIPTIONS,
+      type: 'REVENUE',
+      normalBalance: 'CREDIT',
+      name: 'Subscription revenue',
+    },
+    {
+      ...base,
+      code: PlatformAccount.LATE_FEE_SHARE,
+      type: 'REVENUE',
+      normalBalance: 'CREDIT',
+      name: "Platform's share of late fees",
+    },
+    {
+      ...base,
+      code: PlatformAccount.FEATURED_LISTINGS,
+      type: 'REVENUE',
+      normalBalance: 'CREDIT',
+      name: 'Featured listing revenue',
+    },
+  ];
+}
 
 export const Accounts = {
   providerClearing: (provider: string) => `CUSTODY:ASSET:PROVIDER_CLEARING:${provider}`,

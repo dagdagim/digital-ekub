@@ -69,6 +69,8 @@ const APPROVAL_TYPES = [
   'SYSTEM_CONFIG_CHANGE',
   'GROUP_TERMINATION',
   'COMPANY_ACCOUNT_ACTIVATION',
+  'COMPANY_PAYOUT',
+  'GUARANTEE_COVER',
 ];
 const APPROVAL_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', 'CANCELLED', 'EXECUTED'];
 const REFUND_STATUSES = [
@@ -193,20 +195,30 @@ export class DisclosureDto {
   @ApiProperty({ maxLength: 1000 }) @IsString() @MinLength(1) @MaxLength(1000) en!: string;
 }
 
+const FEE_KINDS: FeeKind[] = [
+  'SUBSCRIPTION',
+  'CONTRIBUTION_SERVICE_FEE',
+  'PAYOUT_SERVICE_FEE',
+  'LATE_FEE_SHARE',
+  'GUARANTEE_FUND',
+  'FEATURED_LISTING',
+];
+
 export class CreateFeeScheduleDto {
   @ApiProperty({ example: 'CONTRIBUTION_FEE' }) @Matches(CODE) code!: string;
-  @ApiProperty({ enum: ['SUBSCRIPTION', 'CONTRIBUTION_SERVICE_FEE', 'PAYOUT_SERVICE_FEE'] })
-  @IsIn(['SUBSCRIPTION', 'CONTRIBUTION_SERVICE_FEE', 'PAYOUT_SERVICE_FEE'])
+  @ApiProperty({ enum: FEE_KINDS })
+  @IsIn(FEE_KINDS)
   kind!: FeeKind;
   @ApiProperty({ enum: ['FIXED', 'BASIS_POINTS', 'FIXED_PLUS_BASIS_POINTS'] })
   @IsIn(['FIXED', 'BASIS_POINTS', 'FIXED_PLUS_BASIS_POINTS'])
   calculation!: FeeCalculation;
   @ApiPropertyOptional({ example: '5.00' }) @IsOptional() @Matches(MONEY) fixedAmount?: string;
-  @ApiPropertyOptional({ minimum: 0, maximum: 2000 })
+  /** At most 20%, except the platform's share of a late fee, which may be up to all of it. */
+  @ApiPropertyOptional({ minimum: 0, maximum: 10000 })
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(2000)
+  @Max(10000)
   basisPoints?: number;
   @ApiPropertyOptional({ example: '1.00' }) @IsOptional() @Matches(MONEY) minAmount?: string;
   @ApiPropertyOptional({ example: '100.00' }) @IsOptional() @Matches(MONEY) maxAmount?: string;

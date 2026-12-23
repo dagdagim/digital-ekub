@@ -5,6 +5,7 @@ import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { Clock } from '../../../common/time/clock';
 import { AppConfigService } from '../../../config/config.service';
 import { PermissionService } from '../../access-control/application/permission.service';
+import { SystemSettings } from '../../administration/application/system-settings';
 
 export interface Entitlements {
   tier: PlanTier;
@@ -42,6 +43,7 @@ export class EntitlementsService {
     private readonly config: AppConfigService,
     private readonly clock: Clock,
     private readonly permissions: PermissionService,
+    private readonly settings: SystemSettings,
   ) {}
 
   async of(userId: string, db: Tx | PrismaService = this.prisma): Promise<Entitlements> {
@@ -56,7 +58,9 @@ export class EntitlementsService {
     const free: Entitlements = {
       tier: 'FREE',
       maxActiveGroups: this.config.get('FREE_PLAN_MAX_ACTIVE_GROUPS'),
-      maxMembersPerGroup: this.config.get('FREE_PLAN_MAX_MEMBERS'),
+      // Admin-set in the staff portal; the deployment default applies until it is.
+      maxMembersPerGroup:
+        (await this.settings.get('plans.free_max_members', db)) ?? this.config.get('FREE_PLAN_MAX_MEMBERS'),
       publicGroups: false,
       reports: [],
     };

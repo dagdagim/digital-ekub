@@ -179,10 +179,14 @@ export async function confirm(t: TestApp, u: RegisteredUser, groupId: string, ha
  */
 export async function readyGroup(
   t: TestApp,
-  opts: { rules?: Record<string, unknown>; operatingMode?: 'TRACKING' | 'PROVIDER_COLLECTED' } = {},
+  opts: {
+    rules?: Record<string, unknown>;
+    operatingMode?: 'TRACKING' | 'PROVIDER_COLLECTED';
+    organizer?: RegisteredUser;
+  } = {},
 ) {
-  const organizer = await verifiedUser(t);
-  const g = await createGroup(t, organizer, opts);
+  const organizer = opts.organizer ?? (await verifiedUser(t));
+  const g = await createGroup(t, organizer, { rules: opts.rules, operatingMode: opts.operatingMode });
   await submit(t, g);
   await confirm(t, organizer, g.id, g.hash).then((r) => expectStatus(r, 200));
   const code = await codeInvite(t, g);

@@ -48,7 +48,7 @@ export const OBLIGATION_TRANSITIONS: Table<ObligationStatus> = {
   DUE: ['PROCESSING', 'OVERDUE', 'WAIVED'],
   PROCESSING: ['DUE', 'SETTLED', 'OVERDUE'],
   OVERDUE: ['PROCESSING', 'DEFAULTED', 'WAIVED'],
-  DEFAULTED: ['PROCESSING'],
+  DEFAULTED: ['PROCESSING', 'WAIVED'], // WAIVED: the guarantee fund covered it
   SETTLED: ['OVERDUE'], // only a provider-evidenced chargeback (docs/07 §4.4)
   WAIVED: [],
   CANCELLED: [],

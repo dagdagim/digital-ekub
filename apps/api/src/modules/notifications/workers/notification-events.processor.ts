@@ -136,6 +136,8 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     if (type === 'refund.completed') return this.refund(e);
     if (type.startsWith('subscription.')) return this.subscription(type, e);
     if (type.startsWith('dispute.')) return this.dispute(type, e);
+    if (type === 'featured.activated') return this.featured(e);
+    if (type === 'manual_payment.rejected') return this.transferRejected(e);
     return 0;
   }
 
@@ -537,6 +539,34 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
       template,
       vars: () => ({ planName: sub.plan.name }),
       dedupeKey: `${type}:${e.aggregateId}`,
+    });
+  }
+
+  private async featured(e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    const userId = str(p.userId);
+    const groupId = str(p.groupId);
+    const endsAt = str(p.endsAt);
+    if (!userId || !groupId || !endsAt) return 0;
+    const groupName = await this.groupName(groupId);
+    return this.notifications.notify({
+      userId,
+      template: 'FEATURED_LISTING_ACTIVE',
+      vars: (locale) => ({ groupName, endsOn: formatDate(new Date(endsAt), locale) }),
+      dedupeKey: `featured:${e.aggregateId}`,
+    });
+  }
+
+  private async transferRejected(e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    const userId = str(p.payerUserId);
+    if (!userId) return 0;
+    const amount = (p.amount as { amount?: string } | undefined)?.amount ?? '';
+    return this.notifications.notify({
+      userId,
+      template: 'TRANSFER_NOT_ACCEPTED',
+      vars: () => ({ amount, reason: str(p.reason) ?? '-' }),
+      dedupeKey: `manual-payment-rejected:${e.aggregateId}`,
     });
   }
 

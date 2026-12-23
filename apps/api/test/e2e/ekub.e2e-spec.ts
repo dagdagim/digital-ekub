@@ -79,6 +79,22 @@ describe('EKB-01 create private group', () => {
     expect(audit).not.toBeNull();
   });
 
+  it('does not offer company-managed Ekubs until custody is licensed', async () => {
+    const organizer = await verifiedUser(t);
+    const res = await t.http
+      .post(api('/ekubs'))
+      .set(bearer(organizer.accessToken))
+      .set(idem())
+      .send({
+        name: 'Company Ekub',
+        visibility: 'PRIVATE',
+        operatingMode: 'TRACKING',
+        rules: rulesInput({ contributionCollector: 'COMPANY' }),
+      });
+    expect(res.status).toBe(422);
+    expect(res.body.code).toBe('OPERATING_MODE_NOT_AVAILABLE');
+  });
+
   it('requires KYC level 1 and validates rules', async () => {
     const l0 = await registerUser(t);
     const res = await t.http
