@@ -197,6 +197,8 @@ describe('agreement signatures', () => {
   it('when the admin requires signatures, plain "I agree" is refused and signing still works', async () => {
     await t.prisma.systemConfig.create({ data: { key: 'agreements.signature_required', value: true } });
     const { g, member } = await joined();
+    // Joining by invite does not confirm the member: they still have to sign.
+    expect((await getGroup(t, member, g.id)).myMembership.status).toBe('PENDING_CONFIRMATION');
     const plain = await confirm(t, member, g.id, g.hash);
     expect(plain.status).toBe(422);
     expect(plain.body.code).toBe('SIGNATURE_REQUIRED');

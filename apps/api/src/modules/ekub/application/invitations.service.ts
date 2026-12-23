@@ -9,6 +9,7 @@ import { PhoneNumber } from '../../../common/phone/phone-number';
 import { hmacSha256Hex, randomToken, sha256Hex } from '../../../common/security/crypto';
 import { addHours, Clock } from '../../../common/time/clock';
 import { AppConfigService } from '../../../config/config.service';
+import { SystemSettings } from '../../administration/application/system-settings';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 import { CriticalSmsService } from '../../notifications/application/critical-sms.service';
@@ -44,6 +45,7 @@ export class InvitationsService {
     private readonly engine: MembershipEngine,
     private readonly sms: CriticalSmsService,
     private readonly audit: AuditService,
+    private readonly settings: SystemSettings,
   ) {}
 
   async create(principal: Principal, groupId: string, input: CreateInvitationInput, client: ClientInfo) {
@@ -244,6 +246,8 @@ export class InvitationsService {
       if (secret.agreementHash !== rules.agreementHash) {
         throw new AppError('AGREEMENT_HASH_MISMATCH', undefined, { currentHash: rules.agreementHash });
       }
+      // When signatures are required, the member joins unconfirmed and confirms by signing.
+      const mustSign = await this.settings.get('agreements.signature_required', tx);
       const membership = await this.engine.join(tx, {
         group,
         rules,
@@ -251,7 +255,7 @@ export class InvitationsService {
         source: 'INVITATION',
         invitationId: inv.id,
         // Joining with the agreement already accepted unless the organizer wants a second confirmation.
-        confirmedHash: rules.requiresJoinApproval ? undefined : secret.agreementHash,
+        confirmedHash: rules.requiresJoinApproval || mustSign ? undefined : secret.agreementHash,
         actor: { type: 'CUSTOMER', id: user.id },
       });
       const uses = inv.useCount + 1;
