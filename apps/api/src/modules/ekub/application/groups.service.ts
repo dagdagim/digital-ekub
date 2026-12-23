@@ -41,6 +41,9 @@ import { PlatformFeesReader } from './platform-fees.reader';
 import { ReceivingAccounts } from './receiving-accounts';
 import { RulesPolicy } from './rules-policy';
 
+/** The most members a company-run Ekub may have (no plan applies to it). */
+export const MANAGED_MAX_MEMBERS = 500;
+
 export interface CreateGroupInput {
   name: string;
   description?: string;
@@ -380,6 +383,116 @@ export class GroupsService {
         ...clientAudit(client),
       });
       return this.reload(tx, group.id, membership.id);
+    });
+  }
+
+  // ---------------------------------------------------------------- company-run Ekubs
+
+  /**
+   * A public Ekub run by Digital Ekub: members pay the company, staff review applicants and pay
+   * out. The creating admin is the organizer of record but not a member; turns follow the order
+   * in which applicants are approved. It stays a draft until a second admin publishes it.
+   */
+  async createManaged(
+    staff: Principal,
+    input: Omit<CreateGroupInput, 'visibility' | 'operatingMode'>,
+    client: ClientInfo,
+  ) {
+    if (!this.config.get('PUBLIC_EKUB_ENABLED')) throw new AppError('PUBLIC_EKUB_DISABLED');
+    return this.prisma.inTransaction(async (tx) => {
+      const spec = await this.withPlatformFees(
+        tx,
+        mergeRules(
+          null,
+          await this.rulesIn(tx, staff.userId, {
+            ...input.rules,
+            contributionCollector: 'COMPANY',
+            requiresJoinApproval: true,
+            payoutAllocationMethod: 'PREDETERMINED_ROTATION',
+            payTo: undefined,
+          }),
+        ),
+      );
+      validateRules(
+        spec,
+        this.policy.context(
+          'TRACKING',
+          MANAGED_MAX_MEMBERS,
+          true,
+          await this.receiving.companyAccountActive(tx),
+        ),
+      );
+      const group = await tx.ekubGroup.create({
+        data: {
+          referenceCode: await this.referenceCode(tx),
+          name: input.name.trim(),
+          description: input.description?.trim() || null,
+          visibility: 'PUBLIC',
+          operatingMode: 'TRACKING',
+          organizerId: staff.userId,
+          managedByPlatform: true,
+        },
+      });
+      const rules = await tx.ekubRuleVersion.create({
+        data: {
+          ...rulesToColumns(spec),
+          groupId: group.id,
+          version: 1,
+          status: 'DRAFT',
+          agreementHash: agreementHash(group.id, 1, spec),
+          createdById: staff.userId,
+        },
+      });
+      await tx.ekubGroup.update({ where: { id: group.id }, data: { currentRuleVersionId: rules.id } });
+      await this.audit.record(tx, {
+        actorType: 'STAFF',
+        actorId: staff.userId,
+        action: 'ekub.company_created',
+        resourceType: 'ekub_group',
+        resourceId: group.id,
+        groupId: group.id,
+        outcome: 'SUCCESS',
+        changes: { rulesHash: rules.agreementHash },
+        ...clientAudit(client),
+      });
+      return group.id;
+    });
+  }
+
+  /** A second admin checks the rules and fees and lists it on Discover. */
+  async publishManaged(staff: Principal, groupId: string, client: ClientInfo) {
+    await this.prisma.inTransaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM ekub_groups WHERE id = ${groupId}::uuid FOR UPDATE`;
+      const group = await tx.ekubGroup.findUnique({ where: { id: groupId } });
+      if (!group?.managedByPlatform) throw new AppError('NOT_FOUND');
+      if (group.organizerId === staff.userId) throw new AppError('MAKER_CHECKER_VIOLATION');
+      if (group.status !== 'DRAFT') throw new AppError('INVALID_GROUP_STATE');
+      if (!this.config.get('PUBLIC_EKUB_ENABLED')) throw new AppError('PUBLIC_EKUB_DISABLED');
+      const rules = await tx.ekubRuleVersion.findUniqueOrThrow({
+        where: { id: group.currentRuleVersionId! },
+      });
+      validateRules(
+        rulesFromRow(rules),
+        this.policy.context(
+          'TRACKING',
+          MANAGED_MAX_MEMBERS,
+          true,
+          await this.receiving.companyAccountActive(tx),
+        ),
+      );
+      await this.engine.setStatus(tx, group, 'RECRUITING');
+      await tx.ekubGroup.update({ where: { id: groupId }, data: { verificationStatus: 'VERIFIED' } });
+      await this.engine.afterMembershipChange(tx, groupId);
+      await this.audit.record(tx, {
+        actorType: 'STAFF',
+        actorId: staff.userId,
+        action: 'ekub.company_published',
+        resourceType: 'ekub_group',
+        resourceId: groupId,
+        groupId,
+        outcome: 'SUCCESS',
+        ...clientAudit(client),
+      });
     });
   }
 

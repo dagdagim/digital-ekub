@@ -182,6 +182,20 @@ export class ApplicationsService {
       roles: ['ORGANIZER', 'GROUP_ADMIN'],
       statuses: LIVE_MEMBERSHIP,
     });
+    return this.page(groupId, q);
+  }
+
+  /** Staff review applicants of a company-run Ekub (KYC level, trust, past Ekubs). */
+  async staffListForGroup(
+    groupId: string,
+    q: { status?: ApplicationStatus; limit: number; cursor?: string },
+  ) {
+    const group = await this.prisma.ekubGroup.findUnique({ where: { id: groupId } });
+    if (!group?.managedByPlatform) throw new AppError('NOT_FOUND');
+    return this.page(groupId, q);
+  }
+
+  private async page(groupId: string, q: { status?: ApplicationStatus; limit: number; cursor?: string }) {
     const after = decodeCursor(q.cursor);
     const rows = await this.prisma.membershipApplication.findMany({
       where: { groupId, ...(q.status && { status: q.status }), ...(after && { id: { gt: after.id } }) },
@@ -236,10 +250,12 @@ export class ApplicationsService {
     );
   }
 
-  async approve(principal: Principal, applicationId: string, client: ClientInfo) {
+  /** `asStaff`: a staff member deciding for a company-run Ekub. */
+  async approve(principal: Principal, applicationId: string, client: ClientInfo, asStaff = false) {
     const app0 = await this.find(applicationId);
+    const actorType = asStaff ? ('STAFF' as const) : ('CUSTOMER' as const);
     return this.prisma.inTransaction(async (tx) => {
-      await this.manager(tx, app0.groupId, principal.userId);
+      await this.reviewer(tx, app0.groupId, principal.userId, asStaff);
       const { group, rules } = await this.engine.lockGroup(tx, app0.groupId);
       const app = await tx.membershipApplication.findUniqueOrThrow({ where: { id: applicationId } });
       if (!OPEN.includes(app.status)) throw new AppError('APPLICATION_NOT_PENDING');
@@ -267,7 +283,7 @@ export class ApplicationsService {
         userId: app.applicantId,
         source: 'APPLICATION',
         applicationId: app.id,
-        actor: { type: 'CUSTOMER', id: principal.userId },
+        actor: { type: actorType, id: principal.userId },
       });
       await this.outbox.add(tx, {
         aggregateType: 'membership_application',
@@ -276,7 +292,7 @@ export class ApplicationsService {
         payload: { groupId: group.id, applicantId: app.applicantId, membershipId: membership.id },
       });
       await this.audit.record(tx, {
-        actorType: 'CUSTOMER',
+        actorType,
         actorId: principal.userId,
         action: 'application.approved',
         resourceType: 'membership_application',
@@ -294,10 +310,11 @@ export class ApplicationsService {
     applicationId: string,
     input: { reasonCode: string; note?: string },
     client: ClientInfo,
+    asStaff = false,
   ) {
     const app0 = await this.find(applicationId);
     return this.prisma.inTransaction(async (tx) => {
-      await this.manager(tx, app0.groupId, principal.userId);
+      await this.reviewer(tx, app0.groupId, principal.userId, asStaff);
       const group = await tx.ekubGroup.findUniqueOrThrow({ where: { id: app0.groupId } });
       const updated = await tx.membershipApplication.updateMany({
         where: { id: applicationId, status: { in: OPEN } },
@@ -317,7 +334,7 @@ export class ApplicationsService {
         payload: { groupId: group.id, applicantId: app0.applicantId, reasonCode: input.reasonCode },
       });
       await this.audit.record(tx, {
-        actorType: 'CUSTOMER',
+        actorType: asStaff ? 'STAFF' : 'CUSTOMER',
         actorId: principal.userId,
         action: 'application.rejected',
         resourceType: 'membership_application',
@@ -371,7 +388,19 @@ export class ApplicationsService {
     return app;
   }
 
-  /** Managers of the application's group only; anyone else sees 404. */
+  /** Managers of the group decide; staff only for a company-run Ekub. Anyone else sees 404. */
+  private async reviewer(tx: Tx, groupId: string, userId: string, asStaff: boolean): Promise<void> {
+    if (asStaff) {
+      const group = await tx.ekubGroup.findUnique({
+        where: { id: groupId },
+        select: { managedByPlatform: true },
+      });
+      if (!group?.managedByPlatform) throw new AppError('NOT_FOUND');
+      return;
+    }
+    await this.manager(tx, groupId, userId);
+  }
+
   private async manager(tx: Tx, groupId: string, userId: string): Promise<void> {
     await this.access
       .member(groupId, userId, { roles: ['ORGANIZER', 'GROUP_ADMIN'], statuses: LIVE_MEMBERSHIP })

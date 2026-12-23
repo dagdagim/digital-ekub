@@ -17,6 +17,8 @@ export interface AdminGroupQuery {
   status?: GroupStatus;
   visibility?: GroupVisibility;
   verificationStatus?: GroupVerificationStatus;
+  /** Only company-run Ekubs (true) or only organizer-run ones (false). */
+  managed?: boolean;
   q?: string;
   limit: number;
   cursor?: string;
@@ -40,6 +42,7 @@ export class AdminGroupsService {
         ...(q.status && { status: q.status }),
         ...(q.visibility && { visibility: q.visibility }),
         ...(q.verificationStatus && { verificationStatus: q.verificationStatus }),
+        ...(q.managed !== undefined && { managedByPlatform: q.managed }),
         ...(q.q && {
           OR: [
             { referenceCode: q.q.toUpperCase() },
@@ -63,6 +66,7 @@ export class AdminGroupsService {
         status: g.status,
         operatingMode: g.operatingMode,
         verificationStatus: g.verificationStatus,
+        managedByPlatform: g.managedByPlatform,
         memberCount: g.memberCount,
         maxMembers: g.currentRuleVersion?.maxMembers ?? null,
         contribution: g.currentRuleVersion
@@ -109,6 +113,7 @@ export class AdminGroupsService {
       statusReason: group.statusReason,
       operatingMode: group.operatingMode,
       verificationStatus: group.verificationStatus,
+      managedByPlatform: group.managedByPlatform,
       organizerId: group.organizerId,
       memberCount: group.memberCount,
       rules: rulesView(rulesFromRow(rules), {

@@ -282,6 +282,18 @@ const EXPECTED: Record<string, RouteSpec> = {
   'POST /admin/guarantee-covers': { access: 'perm:payouts:execute', admin: true },
   'GET /admin/swaps': { access: 'perm:groups:read', admin: true },
   'POST /admin/swaps/:id/decision': { access: 'perm:groups:manage_turns', admin: true },
+  'POST /admin/company-ekubs': { access: 'perm:groups:manage_company', admin: true },
+  'POST /admin/company-ekubs/:id/publish': { access: 'perm:groups:manage_company', admin: true },
+  'GET /admin/company-ekubs/:id/applications': { access: 'perm:groups:read', admin: true },
+  'POST /admin/company-ekubs/applications/:applicationId/approve': {
+    access: 'perm:groups:manage_company',
+    admin: true,
+  },
+  'POST /admin/company-ekubs/applications/:applicationId/reject': {
+    access: 'perm:groups:manage_company',
+    admin: true,
+  },
+  'POST /admin/company-ekubs/:id/activate': { access: 'perm:groups:manage_company', admin: true },
   'POST /admin/company-accounts': { access: 'perm:config:request_change', admin: true },
   'POST /admin/company-accounts/:id/disable': { access: 'perm:config:request_change', admin: true },
   'GET /admin/deposits': { access: 'perm:transactions:read', admin: true },

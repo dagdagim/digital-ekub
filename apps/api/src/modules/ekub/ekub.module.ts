@@ -16,6 +16,7 @@ import {
   RoundsController,
   RuleChangesController,
 } from './api/ekub.controllers';
+import { AdminCompanyEkubsController } from './api/company-ekubs.controllers';
 import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
 import { ActivationService } from './application/activation.service';
 import { AdminGroupsService } from './application/admin-groups.service';
@@ -82,7 +83,14 @@ export class EkubModule {
       controllers: http
         ? [
             ...CUSTOMER_CONTROLLERS,
-            ...(opts.admin ? [AdminGroupsController, AdminRoundsController, AdminSwapsController] : []),
+            ...(opts.admin
+              ? [
+                  AdminGroupsController,
+                  AdminRoundsController,
+                  AdminSwapsController,
+                  AdminCompanyEkubsController,
+                ]
+              : []),
           ]
         : [],
       providers: SERVICES,

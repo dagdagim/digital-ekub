@@ -48,9 +48,22 @@ export class ActivationService {
    * from the frozen rules in one transaction.
    */
   async activate(principal: Principal, groupId: string, client: ClientInfo) {
+    return this.serializable((tx) => this.activateInTx(tx, principal, groupId, client), groupId);
+  }
+
+  /** Staff start a company-run Ekub once it is full and every member has confirmed. */
+  async activateManaged(staff: Principal, groupId: string, client: ClientInfo): Promise<void> {
+    await this.serializable(async (tx) => {
+      const { group, rules } = await this.engine.lockGroup(tx, groupId);
+      if (!group.managedByPlatform) throw new AppError('NOT_FOUND');
+      await this.run(tx, group, rules, { type: 'STAFF', id: staff.userId }, client);
+    }, groupId);
+  }
+
+  private async serializable<T>(fn: (tx: Tx) => Promise<T>, groupId: string): Promise<T> {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await this.prisma.inTransaction((tx) => this.activateInTx(tx, principal, groupId, client), {
+        return await this.prisma.inTransaction(fn, {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
           timeoutMs: 30_000,
         });
@@ -97,13 +110,40 @@ export class ActivationService {
   }
 
   private async activateInTx(tx: Tx, principal: Principal, groupId: string, client: ClientInfo) {
-    const now = this.clock.now();
-    const actor = { type: 'CUSTOMER' as const, id: principal.userId };
     const { group, rules, membership } = await this.access.member(groupId, principal.userId, {
       roles: ['ORGANIZER'],
       statuses: LIVE_MEMBERSHIP,
       lock: tx,
     });
+    await this.run(tx, group, rules, { type: 'CUSTOMER', id: principal.userId }, client);
+    const fresh = await tx.ekubGroup.findUniqueOrThrow({ where: { id: groupId } });
+    const freshRules = await tx.ekubRuleVersion.findUniqueOrThrow({ where: { id: rules.id } });
+    const me = await tx.membership.findUniqueOrThrow({ where: { id: membership.id } });
+    const rounds = await tx.round.findMany({ where: { groupId }, orderBy: { roundNumber: 'asc' } });
+    return {
+      ...(await this.views.memberView(fresh, freshRules, me, tx)),
+      rounds: rounds.map((r) => ({
+        id: r.id,
+        roundNumber: r.roundNumber,
+        status: r.status,
+        startsAt: r.startsAt,
+        contributionDeadline: r.contributionDeadline,
+        scheduledPayoutAt: r.scheduledPayoutAt,
+        recipientMembershipId: r.recipientMembershipId,
+      })),
+    };
+  }
+
+  /** Checks, rounds and obligations, rules locked, members active, ledger accounts. */
+  private async run(
+    tx: Tx,
+    group: EkubGroup,
+    rules: EkubRuleVersion,
+    actor: { type: 'CUSTOMER' | 'STAFF'; id: string },
+    client: ClientInfo,
+  ): Promise<void> {
+    const now = this.clock.now();
+    const groupId = group.id;
     const failed = await this.checks(tx, group, rules);
     if (failed.length)
       throw new AppError('ACTIVATION_PRECONDITION_FAILED', undefined, { failedChecks: failed });
@@ -176,8 +216,8 @@ export class ActivationService {
     });
 
     await this.audit.record(tx, {
-      actorType: 'CUSTOMER',
-      actorId: principal.userId,
+      actorType: actor.type,
+      actorId: actor.id,
       action: 'ekub.activated',
       resourceType: 'ekub_group',
       resourceId: groupId,
@@ -191,23 +231,6 @@ export class ActivationService {
       },
       ...clientAudit(client),
     });
-
-    const fresh = await tx.ekubGroup.findUniqueOrThrow({ where: { id: groupId } });
-    const freshRules = await tx.ekubRuleVersion.findUniqueOrThrow({ where: { id: rules.id } });
-    const me = await tx.membership.findUniqueOrThrow({ where: { id: membership.id } });
-    const rounds = await tx.round.findMany({ where: { groupId }, orderBy: { roundNumber: 'asc' } });
-    return {
-      ...(await this.views.memberView(fresh, freshRules, me, tx)),
-      rounds: rounds.map((r) => ({
-        id: r.id,
-        roundNumber: r.roundNumber,
-        status: r.status,
-        startsAt: r.startsAt,
-        contributionDeadline: r.contributionDeadline,
-        scheduledPayoutAt: r.scheduledPayoutAt,
-        recipientMembershipId: r.recipientMembershipId,
-      })),
-    };
   }
 
   /** The group's pool accounts in the book matching its operating mode (docs/07 §2). */

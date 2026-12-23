@@ -542,6 +542,12 @@ export class AdminGroupQueryDto extends PageQuery {
   @IsIn(['UNVERIFIED', 'PENDING', 'VERIFIED', 'REVOKED'])
   verificationStatus?: 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REVOKED';
 
+  @ApiPropertyOptional({ description: 'true: only company-run Ekubs; false: only organizer-run' })
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  managed?: boolean;
+
   @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) q?: string;
 }
 
@@ -979,6 +985,7 @@ export class AdminGroupListItem {
   @ApiProperty() status!: string;
   @ApiProperty() operatingMode!: string;
   @ApiProperty() verificationStatus!: string;
+  @ApiProperty() managedByPlatform!: boolean;
   @ApiProperty() memberCount!: number;
   @ApiProperty({ nullable: true, type: Number }) maxMembers!: number | null;
   @ApiProperty({ type: MoneyResponse, nullable: true }) contribution!: MoneyResponse | null;
@@ -1013,6 +1020,8 @@ export class AdminGroupDetail {
   @ApiProperty({ nullable: true, type: String }) statusReason!: string | null;
   @ApiProperty() operatingMode!: string;
   @ApiProperty() verificationStatus!: string;
+  @ApiProperty({ description: 'Run by Digital Ekub: staff organise, members pay the company' })
+  managedByPlatform!: boolean;
   @ApiProperty() organizerId!: string;
   @ApiProperty() memberCount!: number;
   @ApiProperty({ type: RulesResponse }) rules!: RulesResponse;
