@@ -20,6 +20,7 @@ export const CUSTOMER_UPLOAD_PURPOSES = [
   FilePurpose.KYC_DOCUMENT,
   FilePurpose.DISPUTE_EVIDENCE,
   FilePurpose.ATTESTATION_EVIDENCE,
+  FilePurpose.SIGNATURE,
 ] as const;
 export type CustomerUploadPurpose = (typeof CUSTOMER_UPLOAD_PURPOSES)[number];
 
@@ -64,6 +65,15 @@ export class FilesService {
     if (!isAllowedContentType(input.contentType)) {
       throw new AppError('VALIDATION_FAILED', 'Unsupported file type', {}, [
         { field: 'contentType', code: 'UNSUPPORTED' },
+      ]);
+    }
+    // A drawn signature is a small PNG; it is embedded in the signed agreement PDF.
+    if (
+      input.purpose === FilePurpose.SIGNATURE &&
+      (input.contentType !== 'image/png' || input.sizeBytes > 1024 * 1024)
+    ) {
+      throw new AppError('VALIDATION_FAILED', 'A signature is a PNG image under 1 MB', {}, [
+        { field: 'contentType', code: 'SIGNATURE_PNG_ONLY' },
       ]);
     }
     if (input.sizeBytes > this.config.get('FILE_MAX_BYTES')) {

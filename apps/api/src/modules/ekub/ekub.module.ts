@@ -17,7 +17,10 @@ import {
   RuleChangesController,
 } from './api/ekub.controllers';
 import { AdminCompanyEkubsController } from './api/company-ekubs.controllers';
+import { SignaturesController } from './api/signatures.controllers';
 import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
+import { SignaturesService } from './application/signatures.service';
+import { InternalSignatureProvider, SIGNATURE_PROVIDER } from './infrastructure/signature-provider';
 import { ActivationService } from './application/activation.service';
 import { AdminGroupsService } from './application/admin-groups.service';
 import { DrawService } from './application/draw.service';
@@ -68,7 +71,11 @@ const CUSTOMER_CONTROLLERS = [
   RuleChangesController,
   RoundsController,
   SwapsController,
+  SignaturesController,
 ];
+
+/** Signing needs the SMS code service, which only the API loads. */
+const API_ONLY = [SignaturesService, { provide: SIGNATURE_PROVIDER, useClass: InternalSignatureProvider }];
 
 /** Groups, rules, memberships, invitations, discovery, applications, activation, rounds. */
 @Module({})
@@ -93,7 +100,7 @@ export class EkubModule {
               : []),
           ]
         : [],
-      providers: SERVICES,
+      providers: http ? [...SERVICES, ...API_ONLY] : SERVICES,
       exports: SERVICES,
     };
   }

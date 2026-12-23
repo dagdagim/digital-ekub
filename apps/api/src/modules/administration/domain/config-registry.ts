@@ -62,6 +62,14 @@ export const CONFIG_KEYS = {
     schema: trusted,
     defaultValue: { badgeLevels: ['EXCELLENT'], serviceFeeDiscountBps: { EXCELLENT: 0, GOOD: 0, FAIR: 0 } },
   } satisfies ConfigKeyDef<z.infer<typeof trusted>>,
+  'agreements.signature_required': {
+    description:
+      'Members must sign the Ekub agreement (drawn signature confirmed by an SMS code) instead of only ticking "I agree". Turning it on is immediate; turning it off needs a second approver.',
+    sensitive: true,
+    schema: z.boolean(),
+    defaultValue: false,
+    immediate: (next: boolean) => next,
+  } satisfies ConfigKeyDef<boolean>,
 } as const;
 
 export type ConfigKey = keyof typeof CONFIG_KEYS;

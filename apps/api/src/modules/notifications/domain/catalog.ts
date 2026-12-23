@@ -318,6 +318,28 @@ export const TEMPLATES = {
       om: 'Kaffaltiin nu ga’eera. {groupName} hanga {endsOn} tti Barbaadi irratti dursee mul’ata.',
     },
   },
+  AGREEMENT_SIGNED_COPY: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName'],
+    title: { en: 'Agreement signed', am: 'ስምምነቱ ተፈርሟል', om: 'Waliigalteen mallatteeffameera' },
+    body: {
+      en: 'You signed the {groupName} agreement. Your signed copy (PDF) is in the app.',
+      am: 'የ{groupName}ን ስምምነት ፈርመዋል። የተፈረመው ቅጂ (PDF) በመተግበሪያው ውስጥ አለ።',
+      om: 'Waliigaltee {groupName} mallatteessitaniittu. Garagalchi mallatteeffame (PDF) appii keessa jira.',
+    },
+  },
+  AGREEMENT_SIGNED_BY_MEMBER: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'memberName'],
+    title: { en: 'A member signed', am: 'አባል ፈርመዋል', om: 'Miseensi mallatteesse' },
+    body: {
+      en: '{memberName} signed the {groupName} agreement.',
+      am: '{memberName} የ{groupName}ን ስምምነት ፈርመዋል።',
+      om: '{memberName} waliigaltee {groupName} mallatteesseera.',
+    },
+  },
   TRANSFER_NOT_ACCEPTED: {
     category: 'PAYMENT',
     channels: PUSH_INBOX,

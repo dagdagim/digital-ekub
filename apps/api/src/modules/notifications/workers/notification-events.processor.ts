@@ -1,4 +1,5 @@
 import { InjectQueue, Processor } from '@nestjs/bullmq';
+import { displayNameOf } from '../../ekub/application/group-access';
 import { Logger, OnModuleInit } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
 import { PrismaService } from '../../../common/persistence/prisma.service';
@@ -138,6 +139,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     if (type.startsWith('dispute.')) return this.dispute(type, e);
     if (type === 'featured.activated') return this.featured(e);
     if (type === 'manual_payment.rejected') return this.transferRejected(e);
+    if (type === 'agreement.signed') return this.agreementSigned(e);
     return 0;
   }
 
@@ -555,6 +557,32 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
       vars: (locale) => ({ groupName, endsOn: formatDate(new Date(endsAt), locale) }),
       dedupeKey: `featured:${e.aggregateId}`,
     });
+  }
+
+  /** The signer gets their copy; organisers see who has signed. */
+  private async agreementSigned(e: OutboxJob): Promise<number> {
+    const p = e.payload;
+    const userId = str(p.userId);
+    const groupId = str(p.groupId);
+    const signatureId = str(p.signatureId);
+    if (!userId || !groupId || !signatureId) return 0;
+    const groupName = await this.groupName(groupId);
+    let n = await this.notifications.notify({
+      userId,
+      template: 'AGREEMENT_SIGNED_COPY',
+      vars: () => ({ groupName }),
+      dedupeKey: `agreement-copy:${signatureId}`,
+    });
+    const profile = await this.prisma.userProfile.findUnique({ where: { userId } });
+    const memberName = displayNameOf(profile);
+    const organizers = [...new Set(await this.organizers(groupId))].filter((id) => id !== userId);
+    n += await this.notifications.notifyMany(organizers, (uid) => ({
+      userId: uid,
+      template: 'AGREEMENT_SIGNED_BY_MEMBER',
+      vars: () => ({ groupName, memberName }),
+      dedupeKey: `agreement-signed:${signatureId}:${uid}`,
+    }));
+    return n;
   }
 
   private async transferRejected(e: OutboxJob): Promise<number> {

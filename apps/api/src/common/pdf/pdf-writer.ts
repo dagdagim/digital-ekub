@@ -1,0 +1,197 @@
+import fontkit from '@pdf-lib/fontkit';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from 'pdf-lib';
+
+/** Same relative path from src/common/pdf and dist/common/pdf. */
+const ETHIOPIC_FONT = join(__dirname, '..', '..', '..', 'assets', 'fonts', 'NotoSansEthiopic-Regular.ttf');
+const ETHIOPIC = /[\u1200-\u139F\u2D80-\u2DDF\uAB00-\uAB2F]/;
+
+let ethiopicBytes: Buffer | null | undefined;
+function ethiopicFont(): Buffer | null {
+  if (ethiopicBytes === undefined)
+    ethiopicBytes = existsSync(ETHIOPIC_FONT) ? readFileSync(ETHIOPIC_FONT) : null;
+  return ethiopicBytes;
+}
+
+const INK = rgb(0.11, 0.11, 0.12);
+const MUTED = rgb(0.38, 0.38, 0.42);
+const RULE = rgb(0.82, 0.82, 0.85);
+
+/**
+ * A small A4 document writer for the generated PDFs (signed agreements, certificates): text that
+ * wraps and flows onto new pages, Amharic set in Noto Sans Ethiopic, the rest in Helvetica.
+ */
+export class PdfWriter {
+  readonly margin = 56;
+  private page!: PDFPage;
+  private y = 0;
+
+  private constructor(
+    readonly doc: PDFDocument,
+    private readonly latin: PDFFont,
+    private readonly latinBold: PDFFont,
+    private readonly ethiopic: PDFFont | null,
+  ) {
+    this.newPage();
+  }
+
+  static async create(meta: { title: string; subject: string }): Promise<PdfWriter> {
+    const doc = await PDFDocument.create();
+    doc.setTitle(meta.title);
+    doc.setSubject(meta.subject);
+    doc.setProducer('Digital Ekub');
+    doc.setCreator('Digital Ekub');
+    const bytes = ethiopicFont();
+    let ethiopic: PDFFont | null = null;
+    if (bytes) {
+      doc.registerFontkit(fontkit);
+      ethiopic = await doc.embedFont(bytes, { subset: true });
+    }
+    return new PdfWriter(
+      doc,
+      await doc.embedFont(StandardFonts.Helvetica),
+      await doc.embedFont(StandardFonts.HelveticaBold),
+      ethiopic,
+    );
+  }
+
+  get width(): number {
+    return this.page.getWidth() - this.margin * 2;
+  }
+
+  get currentPage(): PDFPage {
+    return this.page;
+  }
+
+  get cursor(): number {
+    return this.y;
+  }
+
+  heading(text: string, size = 18): void {
+    this.paragraph(text, { size, bold: true });
+    this.y -= 4;
+  }
+
+  paragraph(text: string, opts: { size?: number; bold?: boolean; muted?: boolean; gap?: number } = {}): void {
+    const size = opts.size ?? 10.5;
+    const font = this.fontFor(text, opts.bold);
+    for (const line of this.wrap(this.safe(text, font), font, size, this.width)) {
+      this.ensure(size * 1.45);
+      this.page.drawText(line, {
+        x: this.margin,
+        y: this.y - size,
+        size,
+        font,
+        color: opts.muted ? MUTED : INK,
+      });
+      this.y -= size * 1.45;
+    }
+    this.y -= opts.gap ?? 6;
+  }
+
+  /** Label on the left, value on the right; the value wraps. */
+  row(label: string, value: string, size = 10): void {
+    const labelWidth = 170;
+    const font = this.fontFor(value);
+    const lines = this.wrap(this.safe(value, font), font, size, this.width - labelWidth);
+    this.ensure(size * 1.45 * lines.length);
+    this.page.drawText(this.safe(label, this.latin), {
+      x: this.margin,
+      y: this.y - size,
+      size,
+      font: this.latin,
+      color: MUTED,
+    });
+    for (const line of lines) {
+      this.page.drawText(line, { x: this.margin + labelWidth, y: this.y - size, size, font, color: INK });
+      this.y -= size * 1.45;
+    }
+    this.y -= 3;
+  }
+
+  rule(): void {
+    this.ensure(14);
+    this.y -= 6;
+    this.page.drawLine({
+      start: { x: this.margin, y: this.y },
+      end: { x: this.margin + this.width, y: this.y },
+      thickness: 0.6,
+      color: RULE,
+    });
+    this.y -= 10;
+  }
+
+  /** Reserve `height` points on this page (a new page if it does not fit) and return its top. */
+  block(height: number): { page: PDFPage; top: number } {
+    this.ensure(height);
+    const top = this.y;
+    this.y -= height;
+    return { page: this.page, top };
+  }
+
+  async png(bytes: Buffer, maxWidth: number, maxHeight: number): Promise<void> {
+    const image = await this.doc.embedPng(bytes);
+    const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
+    const w = image.width * scale;
+    const h = image.height * scale;
+    const { page, top } = this.block(h + 8);
+    page.drawImage(image, { x: this.margin, y: top - h, width: w, height: h });
+  }
+
+  async save(): Promise<Buffer> {
+    return Buffer.from(await this.doc.save({ useObjectStreams: false }));
+  }
+
+  private newPage(): void {
+    this.page = this.doc.addPage([595.28, 841.89]);
+    this.y = this.page.getHeight() - this.margin;
+  }
+
+  private ensure(height: number): void {
+    if (this.y - height < this.margin) this.newPage();
+  }
+
+  private fontFor(text: string, bold = false): PDFFont {
+    if (this.ethiopic && ETHIOPIC.test(text)) return this.ethiopic;
+    return bold ? this.latinBold : this.latin;
+  }
+
+  /** Drop characters the chosen font cannot draw instead of failing the whole document. */
+  private safe(text: string, font: PDFFont): string {
+    const glyphs = new Set(font.getCharacterSet());
+    return [...text.replace(/\s+/g, ' ')]
+      .map((c) => (glyphs.has(c.codePointAt(0)!) ? c : c === ' ' ? ' ' : '?'))
+      .join('');
+  }
+
+  private wrap(text: string, font: PDFFont, size: number, width: number): string[] {
+    // Long unbroken strings (hashes, ids) are split so they never run off the page.
+    const words = text.split(' ').flatMap((w) => {
+      if (font.widthOfTextAtSize(w, size) <= width) return [w];
+      const parts: string[] = [];
+      let part = '';
+      for (const c of w) {
+        if (part && font.widthOfTextAtSize(part + c, size) > width) {
+          parts.push(part);
+          part = '';
+        }
+        part += c;
+      }
+      return part ? [...parts, part] : parts;
+    });
+    const lines: string[] = [];
+    let line = '';
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(next, size) <= width || !line) {
+        line = next;
+      } else {
+        lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+}

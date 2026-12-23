@@ -13,7 +13,7 @@ COPY apps/api apps/api
 RUN pnpm --filter @digital-ekub/api exec prisma generate \
  && pnpm --filter @digital-ekub/api build \
  && pnpm deploy --legacy --filter @digital-ekub/api --prod /out \
- && cp -r apps/api/dist apps/api/prisma /out/ \
+ && cp -r apps/api/dist apps/api/prisma apps/api/assets /out/ \
  && cd /out && /repo/apps/api/node_modules/.bin/prisma generate --schema prisma/schema.prisma
 
 # Migration image (--target migrate): only the Prisma CLI and the migrations. Runs as a Job before

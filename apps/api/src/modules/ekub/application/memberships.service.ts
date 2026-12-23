@@ -5,6 +5,7 @@ import { AppError } from '../../../common/errors/app-error';
 import { ClientInfo, clientAudit } from '../../../common/http/client-info';
 import { decodeCursor, toPage } from '../../../common/http/pagination';
 import { OutboxService } from '../../../common/outbox/outbox.service';
+import { SystemSettings } from '../../administration/application/system-settings';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { maskPhone } from '../../../common/phone/phone-number';
 import { addHours, Clock } from '../../../common/time/clock';
@@ -39,10 +40,13 @@ export class MembershipsService {
     private readonly engine: MembershipEngine,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly settings: SystemSettings,
   ) {}
 
   async confirm(principal: Principal, groupId: string, hash: string, client: ClientInfo) {
     const actor: Actor = { type: 'CUSTOMER', id: principal.userId };
+    // When the platform requires signatures, confirming happens only through signing.
+    if (await this.settings.get('agreements.signature_required')) throw new AppError('SIGNATURE_REQUIRED');
     return this.prisma.inTransaction(async (tx) => {
       const { group, rules, membership } = await this.access.member(groupId, principal.userId, {
         statuses: LIVE_MEMBERSHIP,
