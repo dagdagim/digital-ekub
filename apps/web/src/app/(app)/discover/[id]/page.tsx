@@ -47,10 +47,10 @@ export default function DiscoverItem() {
             </div>
           </section>
           <div className="split">
-            <Card title="The agreement">
+            <Card id="agreement" title="The agreement">
               <RulesSummary rules={g.rules} />
             </Card>
-            <Card title="Can I join?">
+            <Card id="can-join" title="Can I join?">
               <Async q={eligibility}>
                 {(e) => (
                   <>

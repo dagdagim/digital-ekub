@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app/providers.dart';
 import '../l10n/app_localizations.dart';
 import 'errors.dart';
+import 'upload.dart';
+export 'guide.dart';
+export 'pay_providers.dart';
 export 'ui.dart';
 import 'ui.dart';
 
@@ -171,5 +175,241 @@ Future<bool> runCommand(BuildContext context, Future<void> Function() action, {S
   } on Object catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(problemText(l, e))));
     return false;
+  }
+}
+
+/// Asks before something that cannot be undone; true when the customer agrees.
+Future<bool> confirmDialog(
+  BuildContext context,
+  String title,
+  String body, {
+  bool danger = false,
+  String? action,
+}) async {
+  final l = context.l10n;
+  final c = context.colors;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(l.cancel)),
+        FilledButton(
+          key: const Key('dialog.confirm'),
+          style: danger ? FilledButton.styleFrom(backgroundColor: c.bad, foregroundColor: Colors.white) : null,
+          onPressed: () => Navigator.of(d).pop(true),
+          child: Text(action ?? l.confirm),
+        ),
+      ],
+    ),
+  );
+  return yes ?? false;
+}
+
+/// Asks for a short text (a reason, a message); null when cancelled.
+Future<String?> askText(
+  BuildContext context, {
+  required String title,
+  required String label,
+  String? body,
+  String? initial,
+  int minLength = 1,
+  int maxLength = 500,
+  int lines = 3,
+  String? action,
+  bool optional = false,
+}) => showDialog<String>(
+  context: context,
+  builder: (_) => _TextDialog(
+    title: title,
+    label: label,
+    body: body,
+    initial: initial,
+    minLength: optional ? 0 : minLength,
+    maxLength: maxLength,
+    lines: lines,
+    action: action,
+  ),
+);
+
+class _TextDialog extends StatefulWidget {
+  const _TextDialog({
+    required this.title,
+    required this.label,
+    this.body,
+    this.initial,
+    required this.minLength,
+    required this.maxLength,
+    required this.lines,
+    this.action,
+  });
+
+  final String title, label;
+  final String? body, initial, action;
+  final int minLength, maxLength, lines;
+
+  @override
+  State<_TextDialog> createState() => _TextDialogState();
+}
+
+class _TextDialogState extends State<_TextDialog> {
+  late final _text = TextEditingController(text: widget.initial ?? '');
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final ok = _text.text.trim().length >= widget.minLength;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.body != null) ...[Text(widget.body!), const SizedBox(height: Space.s3)],
+            TextField(
+              key: const Key('dialog.text'),
+              controller: _text,
+              autofocus: true,
+              minLines: widget.lines > 1 ? 2 : 1,
+              maxLines: widget.lines,
+              maxLength: widget.maxLength,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: widget.label,
+                helperText: widget.minLength > 1 ? l.atLeastChars(widget.minLength) : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
+        FilledButton(
+          key: const Key('dialog.send'),
+          onPressed: ok ? () => Navigator.of(context).pop(_text.text.trim()) : null,
+          child: Text(widget.action ?? l.send),
+        ),
+      ],
+    );
+  }
+}
+
+/// Opens a web address in the browser; says so when the phone cannot.
+Future<void> openLink(BuildContext context, String url) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final text = context.l10n.linkFailed;
+  final uri = Uri.tryParse(url);
+  final ok = uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!ok) messenger.showSnackBar(SnackBar(content: Text(text)));
+}
+
+/// The customer's words for an upload that did not finish.
+String uploadProblemText(AppLocalizations l, Object e) => e is UploadException
+    ? switch (e.failure) {
+        UploadFailure.type => l.uploadType,
+        UploadFailure.size => l.uploadSize,
+        UploadFailure.transfer => l.uploadTransfer,
+        UploadFailure.slow => l.uploadSlow,
+        UploadFailure.rejected => l.uploadRejected,
+      }
+    : problemText(l, e);
+
+/// A small pill: an icon and a word, in a colour pair.
+class Pill extends StatelessWidget {
+  const Pill(this.text, {super.key, this.icon, this.tone});
+
+  final String text;
+  final IconData? icon;
+  final (Color, Color)? tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (fg, bg) = tone ?? (c.ink2, c.sunken);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
+          Flexible(
+            child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A choice among a few answers, each with a line that explains it (the web's radio cards).
+class ChoiceCards<T> extends StatelessWidget {
+  const ChoiceCards({super.key, required this.value, required this.options, required this.onChanged});
+
+  final T value;
+  final List<(T, String, String?)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        for (final (key, label, body) in options)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.s2),
+            child: Semantics(
+              selected: key == value,
+              button: true,
+              child: Material(
+                color: key == value ? c.goldSoft : c.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  side: BorderSide(color: key == value ? c.gold : c.line, width: key == value ? 2 : 1),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  onTap: () => onChanged(key),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s3),
+                    child: Row(
+                      children: [
+                        Icon(
+                          key == value ? Icons.radio_button_checked : Icons.radio_button_off,
+                          size: 20,
+                          color: key == value ? c.ink : c.ink3,
+                        ),
+                        const SizedBox(width: Space.s3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(label, style: t.titleSmall),
+                              if (body != null) Text(body, style: t.bodySmall),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

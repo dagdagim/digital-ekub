@@ -4,8 +4,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { call } from '@digital-ekub/web-kit/client';
-import { Avatar, Icon, ThemeSwitch, Wordmark, type IconName } from '@digital-ekub/web-kit/ui';
+import {
+  Avatar,
+  GuideButton,
+  Icon,
+  ScreenGuide,
+  ThemeSwitch,
+  Wordmark,
+  type IconName,
+} from '@digital-ekub/web-kit/ui';
 import { useApi } from '@/lib/api';
+import { GUIDES } from '@/lib/guides';
 import { useMe } from './Providers';
 
 interface Place {
@@ -64,6 +73,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="bar-end">
+            <GuideButton guides={GUIDES} />
             <Link href="/invitations" className="button small bar-join">
               <Icon name="key" /> Join with a code
             </Link>
@@ -92,6 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
+      <ScreenGuide guides={GUIDES} />
     </div>
   );
 }

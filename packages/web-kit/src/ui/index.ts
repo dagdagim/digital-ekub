@@ -2,6 +2,7 @@ export { ActionForm } from './ActionForm';
 export { AppShell, type NavGroup, type NavItem } from './AppShell';
 export { BrandLoader, BrandMark, Wordmark } from './Brand';
 export { Icon, type IconName } from './Icon';
+export { GuideButton, ScreenGuide } from './ScreenGuide';
 export * from './kit';
 export { StepUpProvider, type StepUpProps } from './StepUp';
 export { cellClass, Fields, LinksProvider, Scalar, Value, type LinkResolver } from './Value';

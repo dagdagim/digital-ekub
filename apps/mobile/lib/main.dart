@@ -13,6 +13,7 @@ import 'core/net/problem.dart';
 import 'core/net/read_cache.dart';
 import 'core/push/push.dart';
 import 'core/storage/secret_store.dart';
+import 'shared/guide.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ Future<void> main() async {
   // The welcome pages show once per install, and never to someone already signed in.
   final onboarded = signedIn || await secrets.read(OnboardingController.storageKey) != null;
   final cacheDir = await getApplicationSupportDirectory();
+  final guides = await GuideMemory.load(secrets.read);
 
   runApp(
     ProviderScope(
@@ -39,6 +41,8 @@ Future<void> main() async {
         initialLocaleProvider.overrideWithValue(language == null ? null : Locale(language)),
         showSplashProvider.overrideWithValue(true),
         initialOnboardedProvider.overrideWithValue(onboarded),
+        guidesOnProvider.overrideWithValue(true),
+        initialGuidesProvider.overrideWithValue(guides),
       ],
       // Retry reads only when the network failed; an answer from the API is final.
       retry: (count, error) => count < 3 && ApiProblem.from(error).isTransport ? Duration(seconds: 1 << count) : null,

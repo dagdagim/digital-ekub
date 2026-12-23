@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/session.dart';
-import '../../shared/format.dart';
 import '../../shared/widgets.dart';
+import '../../shared/words.dart';
 import '../data.dart';
 
+/// The customer's own corner: their details and ID check, where pots go, messages, security,
+/// organising, help with problems, tips and language.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -16,132 +18,239 @@ class ProfileScreen extends ConsumerWidget {
     final locale = ref.watch(localeProvider)?.languageCode ?? Localizations.localeOf(context).languageCode;
     final t = Theme.of(context).textTheme;
     final c = context.colors;
-    final canOrganize = ref.watch(meProvider).value?.capabilities.canOrganize ?? false;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.profileTitle)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: Space.s8),
+    final me = ref.watch(meProvider);
+    final m = me.value;
+    final canOrganize = m?.capabilities.canOrganize ?? false;
+    final tips = ref.watch(guideMemoryProvider);
+    Widget group(String title, List<Widget> rows, {String? target}) {
+      final panel = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+        child: Panel(children: rows),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const OfflineBanner(),
-          AsyncBody(
-            value: ref.watch(meProvider),
-            onRetry: () => ref.invalidate(meProvider),
-            data: (me) {
-              final name =
-                  me.profile?.displayName ?? [me.profile?.givenName, me.profile?.fatherName].nonNulls.join(' ');
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, 0),
-                child: Row(
-                  children: [
-                    Avatar(name, size: 56),
-                    const SizedBox(width: Space.s4),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, style: t.titleLarge),
-                          if (me.phoneMasked != null) Text(me.phoneMasked!, style: t.bodyMedium),
-                          const SizedBox(height: Space.s2),
-                          Wrap(
-                            spacing: Space.s2,
-                            runSpacing: Space.s1,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.s5, Space.s5, Space.s4, Space.s2),
+            child: Text(title.toUpperCase(), style: t.labelSmall?.copyWith(letterSpacing: 0.8, color: c.ink3)),
+          ),
+          if (target == null) panel else GuideTarget(id: target, child: panel),
+        ],
+      );
+    }
+
+    return ScreenGuide(
+      id: 'profile',
+      ready: me.hasValue,
+      steps: (l) => [
+        GuideStep(l.guideProfileIdTitle, l.guideProfileIdBody, target: 'head'),
+        GuideStep(l.guideProfileMoneyTitle, l.guideProfileMoneyBody, target: 'account'),
+        GuideStep(l.guideProfileHelpTitle, l.guideProfileHelpBody, target: 'help'),
+      ],
+      child: Scaffold(
+        appBar: AppBar(title: Text(l.profileTitle), actions: const [GuideButton()]),
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: Space.s8),
+          children: [
+            const OfflineBanner(),
+            AsyncBody(
+              value: me,
+              onRetry: () => ref.invalidate(meProvider),
+              data: (me) {
+                final name =
+                    me.profile?.displayName ?? [me.profile?.givenName, me.profile?.fatherName].nonNulls.join(' ');
+                final full = me.kycLevel == 'L2_VERIFIED';
+                return GuideTarget(
+                  id: 'head',
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, 0),
+                    child: Row(
+                      children: [
+                        Avatar(name.isEmpty ? '?' : name, size: 60),
+                        const SizedBox(width: Space.s4),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _Pill(text: l.kycLevel(humanize(me.kycLevel)), icon: Icons.verified_user_outlined),
+                              Text(name.isEmpty ? l.addYourName : name, style: t.titleLarge),
+                              if (me.phoneMasked != null) Text(me.phoneMasked!, style: t.bodyMedium),
+                              const SizedBox(height: Space.s2),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(99),
+                                onTap: () => context.push('/verification'),
+                                child: Pill(
+                                  levelName(l, me.kycLevel),
+                                  icon: full ? Icons.verified : Icons.badge_outlined,
+                                  tone: full ? (c.good, c.goodSoft) : (c.warn, c.warnSoft),
+                                ),
+                              ),
                             ],
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            if (m != null && m.kycLevel != 'L2_VERIFIED')
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0),
+                child: Material(
+                  color: c.goldSoft,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Radii.md),
+                    onTap: () => context.push('/verification'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Space.s3),
+                      child: Row(
+                        children: [
+                          Icon(Icons.badge_outlined, color: c.goldText),
+                          const SizedBox(width: Space.s3),
+                          Expanded(
+                            child: Text(
+                              m.kycLevel == 'L1_BASIC' ? l.verifyFullCta : l.verifyCta,
+                              style: t.bodyMedium?.copyWith(color: c.goldText, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          Icon(Icons.chevron_right, color: c.goldText),
                         ],
                       ),
                     ),
+                  ),
+                ),
+              ),
+            group(l.groupAccount, target: 'account', [
+              ListRow(
+                leading: const LeadIcon(Icons.person_outline),
+                title: Text(l.detailsTitle),
+                onTap: () => context.push('/profile/edit'),
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.badge_outlined),
+                title: Text(l.kycTitle),
+                onTap: () => context.push('/verification'),
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.account_balance_wallet_outlined),
+                title: Text(l.payoutAccounts),
+                onTap: () => context.push('/payout-accounts'),
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.payments_outlined),
+                title: Text(l.contributionsTitle),
+                onTap: () => context.push('/contributions'),
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.notifications_none),
+                title: Text(l.prefsTitle),
+                onTap: () => context.push('/notifications'),
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.shield_outlined),
+                title: Text(l.sessions),
+                onTap: () => context.push('/security'),
+              ),
+            ]),
+            group(l.groupOrganise, [
+              if (canOrganize) ...[
+                ListRow(
+                  leading: const LeadIcon(Icons.work_outline),
+                  title: Text(l.organizerDashboard),
+                  onTap: () => context.push('/organizer'),
+                ),
+                ListRow(
+                  leading: const LeadIcon(Icons.add_circle_outline),
+                  title: Text(l.ekubCreate),
+                  onTap: () => context.push('/ekubs/new'),
+                ),
+                ListRow(
+                  leading: const LeadIcon(Icons.workspace_premium_outlined),
+                  title: Text(l.planTitle),
+                  onTap: () => context.push('/subscription'),
+                ),
+              ] else
+                ListRow(
+                  leading: const LeadIcon(Icons.work_outline),
+                  title: Text(l.organizeLocked),
+                  subtitle: Text(l.organizeLockedBody),
+                  onTap: () => context.push('/verification'),
+                ),
+              ListRow(
+                leading: const LeadIcon(Icons.travel_explore),
+                title: Text(l.discoverTitle),
+                onTap: () => context.push('/discover'),
+              ),
+            ]),
+            group(l.groupHelp, target: 'help', [
+              ListRow(
+                leading: const LeadIcon(Icons.balance_outlined),
+                title: Text(l.disputesTitle),
+                onTap: () => context.push('/disputes'),
+              ),
+              SwitchListTile(
+                key: const Key('profile.tips'),
+                secondary: const LeadIcon(Icons.tips_and_updates_outlined),
+                title: Text(l.tipsOn, style: t.titleSmall),
+                subtitle: Text(l.tipsOnBody, style: t.bodySmall),
+                value: !tips.off,
+                onChanged: (on) => ref.read(guideMemoryProvider.notifier).setOff(!on),
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.replay),
+                title: Text(l.tipsReset),
+                onTap: () async {
+                  await ref.read(guideMemoryProvider.notifier).reset();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.tipsResetDone)));
+                  }
+                },
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.translate),
+                title: Text(l.language),
+                trailing: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  segments: const [
+                    ButtonSegment(value: 'am', label: Text('አማ')),
+                    ButtonSegment(value: 'en', label: Text('EN')),
                   ],
+                  selected: {locale},
+                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
                 ),
-              );
-            },
-          ),
-          const SizedBox(height: Space.s5),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s4),
-            child: Panel(
-              children: [
-                ListRow(
-                  leading: const LeadIcon(Icons.translate),
-                  title: Text(l.language),
-                  trailing: SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                    segments: const [
-                      ButtonSegment(value: 'am', label: Text('አማ')),
-                      ButtonSegment(value: 'en', label: Text('EN')),
-                    ],
-                    selected: {locale},
-                    onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
-                  ),
-                ),
-                ListRow(
-                  leading: const LeadIcon(Icons.account_balance_outlined),
-                  title: Text(l.payoutAccounts),
-                  onTap: () => context.push('/payout-accounts'),
-                ),
-                ListRow(
-                  leading: const LeadIcon(Icons.shield_outlined),
-                  title: Text(l.sessions),
-                  onTap: () => context.push('/security'),
-                ),
-                if (canOrganize)
+              ),
+            ]),
+            const SizedBox(height: Space.s5),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+              child: Panel(
+                children: [
                   ListRow(
-                    leading: const LeadIcon(Icons.work_outline),
-                    title: Text(l.organizerDashboard),
-                    onTap: () => context.push('/organizer'),
+                    key: const Key('profile.signOut'),
+                    leading: LeadIcon(Icons.logout, tone: (c.ink2, c.sunken)),
+                    title: Text(l.signOut),
+                    onTap: () => ref.read(sessionProvider.notifier).signOut(),
                   ),
-              ],
+                  ListRow(
+                    leading: LeadIcon(Icons.devices_outlined, tone: (c.bad, c.badSoft)),
+                    title: Text(l.signOutEverywhere, style: TextStyle(color: c.bad)),
+                    onTap: () async {
+                      final yes = await confirmDialog(
+                        context,
+                        l.signOutEverywhere,
+                        l.signOutEverywhereHint,
+                        danger: true,
+                      );
+                      if (yes) await ref.read(sessionProvider.notifier).signOut(everywhere: true);
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: Space.s4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s4),
-            child: Panel(
-              children: [
-                ListRow(
-                  key: const Key('profile.signOut'),
-                  leading: LeadIcon(Icons.logout, tone: (c.ink2, c.sunken)),
-                  title: Text(l.signOut),
-                  onTap: () => ref.read(sessionProvider.notifier).signOut(),
-                ),
-                ListRow(
-                  leading: LeadIcon(Icons.devices_outlined, tone: (c.bad, c.badSoft)),
-                  title: Text(l.signOutEverywhere, style: TextStyle(color: c.bad)),
-                  onTap: () => ref.read(sessionProvider.notifier).signOut(everywhere: true),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.icon});
-
-  final String text;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 3),
-      decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(99)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: c.accentText),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.accentText),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

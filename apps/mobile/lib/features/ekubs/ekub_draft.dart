@@ -1,0 +1,290 @@
+import 'package:api_client/api_client.dart';
+
+/// The Create / Edit Ekub form as plain data: its answers, the rules the API expects, and the
+/// dates they lead to. The same rules as the web (apps/web/src/lib/ekub-draft.ts); the API checks
+/// everything again.
+class Draft {
+  String name = '';
+  String description = '';
+  String visibility = 'PRIVATE';
+  String operatingMode = 'TRACKING';
+  String amount = '';
+  String frequency = 'WEEKLY';
+  String members = '';
+  String startDate;
+  String payByTime = '18:00';
+  String payWithinDays = timing['WEEKLY']!.payWithin;
+  String graceHours = timing['WEEKLY']!.grace;
+  String payoutAfterDays = timing['WEEKLY']!.payoutAfter;
+  String collector = 'RECIPIENT_DIRECT';
+  String order = 'PREDETERMINED_ROTATION';
+  String defaultAfterDays = '14';
+  String shortfall = 'BLOCK_UNTIL_SETTLED';
+  String lateFee = 'NONE';
+  String lateFeeAmount = '';
+  String lateFeePercent = '';
+  String minKyc = 'L1_BASIC';
+  bool approveEach = false;
+  String minAge = '18';
+  String locale = 'en';
+  String agreement = '';
+
+  Draft({DateTime? now}) : startDate = addisDate(14, now ?? DateTime.now());
+
+  /// The answers behind an existing Ekub, for editing it.
+  factory Draft.fromGroup(GroupResponse g) {
+    final r = g.rules;
+    final fee = r.lateFee is Map ? r.lateFee as Map : const {};
+    final agreement = r.agreement is Map ? r.agreement as Map : const {};
+    final feeAmount = fee['amount'];
+    return Draft()
+      ..name = g.name
+      ..description = g.description ?? ''
+      ..visibility = g.visibility
+      ..operatingMode = g.operatingMode
+      ..amount = r.contribution.amount.replaceFirst(RegExp(r'\.00$'), '')
+      ..frequency = r.frequency
+      ..members = '${r.maxMembers}'
+      ..startDate = r.startDate.substring(0, 10)
+      ..payWithinDays = '${r.deadline.offsetDays ?? 0}'
+      ..payByTime = r.deadline.localTime ?? '18:00'
+      ..graceHours = '${r.gracePeriodHours}'
+      ..payoutAfterDays = '${r.payoutOffsetDays}'
+      ..defaultAfterDays = '${r.defaultAfterDays}'
+      ..collector = r.contributionCollector == 'ORGANIZER' ? 'ORGANIZER' : 'RECIPIENT_DIRECT'
+      ..order = r.payoutAllocationMethod
+      ..shortfall = r.shortfallPolicy
+      ..lateFee = '${fee['type'] ?? 'NONE'}'
+      ..lateFeeAmount = feeAmount is Map ? '${feeAmount['amount'] ?? ''}' : (feeAmount is String ? feeAmount : '')
+      ..lateFeePercent = fee['basisPoints'] is num ? '${(fee['basisPoints'] as num) / 100}' : ''
+      ..minKyc = r.minKycLevel
+      ..approveEach = r.requiresJoinApproval
+      ..minAge = '${r.membershipRequirements.minAge ?? 18}'
+      ..locale = agreement['locale'] == 'am' ? 'am' : 'en'
+      ..agreement = '${agreement['text'] ?? ''}';
+  }
+
+  /// A new frequency brings deadline, grace and payout days that fit inside one period.
+  void setFrequency(String f) {
+    frequency = f;
+    final t = timing[f]!;
+    payWithinDays = t.payWithin;
+    graceHours = t.grace;
+    payoutAfterDays = t.payoutAfter;
+  }
+}
+
+typedef Timing = ({String payWithin, String grace, String payoutAfter, int maxPayWithin});
+
+const Map<String, Timing> timing = {
+  'DAILY': (payWithin: '0', grace: '12', payoutAfter: '0', maxPayWithin: 0),
+  'WEEKLY': (payWithin: '2', grace: '24', payoutAfter: '1', maxPayWithin: 6),
+  'BIWEEKLY': (payWithin: '3', grace: '24', payoutAfter: '1', maxPayWithin: 13),
+  'MONTHLY': (payWithin: '5', grace: '48', payoutAfter: '1', maxPayWithin: 27),
+};
+
+String _ymd(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// The date in Addis Ababa (UTC+3) [days] from now.
+String addisDate(int days, DateTime now) => _ymd(now.toUtc().add(Duration(hours: 3, days: days)));
+
+/// "2,500" or "2500.5" → "2500.00" / "2500.50"; null when it is not an amount.
+String? toAmount(String v) {
+  final m = RegExp(r'^(\d{1,13})(?:\.(\d{1,2}))?$').firstMatch(v.replaceAll(RegExp(r'[,\s]'), ''));
+  if (m == null) return null;
+  final whole = m[1]!.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+  return '$whole.${(m[2] ?? '').padRight(2, '0')}';
+}
+
+int? _whole(String v) => RegExp(r'^\d{1,4}$').hasMatch(v.trim()) ? int.parse(v.trim()) : null;
+
+String addPeriods(String date, String f, int n) {
+  final d = DateTime.utc(
+    int.parse(date.substring(0, 4)),
+    int.parse(date.substring(5, 7)),
+    int.parse(date.substring(8, 10)),
+  );
+  if (f != 'MONTHLY') {
+    final days = switch (f) {
+      'DAILY' => 1,
+      'WEEKLY' => 7,
+      _ => 14,
+    };
+    return _ymd(d.add(Duration(days: days * n)));
+  }
+  // The same day each month, or the month's last day when it is shorter.
+  final last = DateTime.utc(d.year, d.month + n + 1, 0).day;
+  return _ymd(DateTime.utc(d.year, d.month + n, d.day < last ? d.day : last));
+}
+
+/// What the answers add up to, for the summary at the top of the form.
+({MoneyResponse? pot, int? members, String? firstDeadline, String? lastRound}) outlook(Draft d) {
+  final amount = toAmount(d.amount);
+  final members = _whole(d.members);
+  final dated = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d.startDate);
+  final within = _whole(d.payWithinDays);
+  return (
+    pot: amount != null && members != null ? MoneyResponse(amount: _times(amount, members), currency: 'ETB') : null,
+    members: members,
+    firstDeadline: dated && within != null ? addPeriods(d.startDate, 'DAILY', within) : null,
+    lastRound: dated && members != null && members > 0 ? addPeriods(d.startDate, d.frequency, members - 1) : null,
+  );
+}
+
+/// An amount times a count, exactly, in santim.
+String _times(String amount, int n) {
+  final santim = BigInt.parse(amount.replaceAll('.', '')) * BigInt.from(n);
+  final s = santim.toString().padLeft(3, '0');
+  return '${s.substring(0, s.length - 2)}.${s.substring(s.length - 2)}';
+}
+
+String _grouped(String amount) {
+  final parts = amount.split('.');
+  final w = parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+  return parts.length > 1 && parts[1] != '00' ? '$w.${parts[1]}' : w;
+}
+
+/// The agreement in plain words, in the chosen language, from the answers. The organiser can edit it.
+String agreementText(Draft d) {
+  final amount = toAmount(d.amount);
+  final members = _whole(d.members);
+  if (amount == null || members == null) return '';
+  final days = _whole(d.payWithinDays) ?? 0;
+  final feeAmount = toAmount(d.lateFeeAmount);
+  final sum = _grouped(amount);
+  if (d.locale == 'am') {
+    final every = switch (d.frequency) {
+      'DAILY' => 'በየቀኑ',
+      'WEEKLY' => 'በየሳምንቱ',
+      'BIWEEKLY' => 'በየሁለት ሳምንቱ',
+      _ => 'በየወሩ',
+    };
+    final when = days == 0 ? 'ዙሩ በሚጀምርበት ቀን እስከ ${d.payByTime} ድረስ' : 'ዙሩ ከጀመረ በ$days ቀን ውስጥ እስከ ${d.payByTime} ድረስ';
+    final fee = d.lateFee == 'FIXED' && feeAmount != null
+        ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${_grouped(feeAmount)} ብር ያስከፍላል።'
+        : d.lateFee == 'BASIS_POINTS' && d.lateFeePercent.isNotEmpty
+        ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${d.lateFeePercent}% ያስከፍላል።'
+        : '';
+    return 'ይህ ዕቁብ $members አባላት አሉት። እያንዳንዱ አባል $sum ብር $every ይከፍላል፤ $when። '
+        'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። '
+        'ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል።$fee';
+  }
+  final every = switch (d.frequency) {
+    'DAILY' => 'every day',
+    'WEEKLY' => 'every week',
+    'BIWEEKLY' => 'every two weeks',
+    _ => 'every month',
+  };
+  final when = days == 0
+      ? 'by ${d.payByTime} on the day the round starts'
+      : 'by ${d.payByTime}, $days ${days == 1 ? 'day' : 'days'} after the round starts';
+  final fee = d.lateFee == 'FIXED' && feeAmount != null
+      ? ' A late payment costs ${_grouped(feeAmount)} birr more.'
+      : d.lateFee == 'BASIS_POINTS' && d.lateFeePercent.isNotEmpty
+      ? ' A late payment costs ${d.lateFeePercent}% more.'
+      : '';
+  return 'This Ekub has $members members. Each member pays $sum birr $every, $when. '
+      'Each round one member receives the whole pot, in the agreed order, and every member receives it once. '
+      'A member who has received the pot keeps paying until the last round.$fee';
+}
+
+int? _feeBasisPoints(String v) =>
+    RegExp(r'^\d{1,2}(\.\d{1,2})?$').hasMatch(v.trim()) ? (double.parse(v.trim()) * 100).round() : null;
+
+/// Which answer a problem belongs to.
+enum DraftField {
+  name,
+  amount,
+  members,
+  startDate,
+  payByTime,
+  payWithinDays,
+  graceHours,
+  payoutAfterDays,
+  defaultAfterDays,
+  lateFeeAmount,
+  lateFeePercent,
+  minAge,
+  agreement,
+}
+
+/// What is wrong with an answer: the field, and for ranges the highest allowed value.
+typedef DraftProblem = ({DraftField field, int? max});
+
+/// Problems to show beside the fields, in form order. Empty when the draft can be sent.
+List<DraftProblem> check(Draft d, {DateTime? now}) {
+  final out = <DraftProblem>[];
+  void bad(DraftField f, [int? max]) => out.add((field: f, max: max));
+  bool range(String v, int lo, int hi) {
+    final n = _whole(v);
+    return n != null && n >= lo && n <= hi;
+  }
+
+  final members = _whole(d.members);
+  final within = _whole(d.payWithinDays);
+  final max = timing[d.frequency]!.maxPayWithin;
+  if (d.name.trim().length < 3) bad(DraftField.name);
+  final amount = toAmount(d.amount);
+  if (amount == null || amount == '0.00') bad(DraftField.amount);
+  if (members == null || members < 2 || members > 500) bad(DraftField.members);
+  if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d.startDate) ||
+      d.startDate.compareTo(addisDate(1, now ?? DateTime.now())) < 0) {
+    bad(DraftField.startDate);
+  }
+  if (!RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(d.payByTime)) bad(DraftField.payByTime);
+  if (within == null || within > max) bad(DraftField.payWithinDays, max);
+  if (!range(d.graceHours, 0, 168)) bad(DraftField.graceHours);
+  if (!range(d.payoutAfterDays, 0, 14)) bad(DraftField.payoutAfterDays);
+  if (!range(d.defaultAfterDays, 1, 90)) bad(DraftField.defaultAfterDays);
+  if (d.lateFee == 'FIXED' && toAmount(d.lateFeeAmount) == null) bad(DraftField.lateFeeAmount);
+  if (d.lateFee == 'BASIS_POINTS' && _feeBasisPoints(d.lateFeePercent) == null) bad(DraftField.lateFeePercent);
+  if (!range(d.minAge, 18, 100)) bad(DraftField.minAge);
+  if (d.agreement.trim().length < 50) bad(DraftField.agreement);
+  return out;
+}
+
+/// The rules the API expects. Call it only when [check] found nothing.
+RulesInputDto toRules(Draft d, {required bool create}) => RulesInputDto(
+  contributionAmount: toAmount(d.amount),
+  frequency: d.frequency,
+  maxMembers: int.parse(d.members.trim()),
+  startDate: d.startDate,
+  deadline: DeadlineDto(offsetDays: int.parse(d.payWithinDays.trim()), localTime: d.payByTime),
+  gracePeriodHours: int.parse(d.graceHours.trim()),
+  defaultAfterDays: int.parse(d.defaultAfterDays.trim()),
+  payoutOffsetDays: int.parse(d.payoutAfterDays.trim()),
+  payoutAllocationMethod: d.order,
+  contributionCollector: d.operatingMode == 'TRACKING' ? d.collector : 'PLATFORM',
+  shortfallPolicy: d.shortfall,
+  lateFee: switch (d.lateFee) {
+    'FIXED' => LateFeeDto(type: 'FIXED', amount: toAmount(d.lateFeeAmount)),
+    'BASIS_POINTS' => LateFeeDto(type: 'BASIS_POINTS', basisPoints: _feeBasisPoints(d.lateFeePercent)),
+    _ => const LateFeeDto(type: 'NONE'),
+  },
+  minKycLevel: d.minKyc,
+  requiresJoinApproval: d.approveEach,
+  agreement: AgreementDto(locale: d.locale, text: d.agreement.trim()),
+  // Parts of the rules the form does not ask about: sent on create only, so editing never
+  // replaces notes written some other way.
+  membershipRequirements: create ? MembershipRequirementsDto(minAge: int.parse(d.minAge.trim())) : null,
+  cancellationPolicy: create ? const PolicyNotesDto(notes: 'The Ekub can be cancelled only before it starts.') : null,
+  exitPolicy: create ? const ExitPolicyDto(exitAfterActivation: 'NOT_ALLOWED') : null,
+);
+
+/// Which answer an API field error belongs to.
+const apiField = {
+  'name': DraftField.name,
+  'rules.contributionAmount': DraftField.amount,
+  'rules.maxMembers': DraftField.members,
+  'rules.startDate': DraftField.startDate,
+  'rules.deadline.offsetDays': DraftField.payWithinDays,
+  'rules.deadline.localTime': DraftField.payByTime,
+  'rules.gracePeriodHours': DraftField.graceHours,
+  'rules.payoutOffsetDays': DraftField.payoutAfterDays,
+  'rules.defaultAfterDays': DraftField.defaultAfterDays,
+  'rules.lateFee.amount': DraftField.lateFeeAmount,
+  'rules.lateFee.basisPoints': DraftField.lateFeePercent,
+  'rules.membershipRequirements.minAge': DraftField.minAge,
+  'rules.agreement.text': DraftField.agreement,
+};

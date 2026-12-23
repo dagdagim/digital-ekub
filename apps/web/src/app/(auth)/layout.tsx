@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Wordmark } from '@digital-ekub/web-kit/ui';
+import { GuideButton, ScreenGuide, Wordmark } from '@digital-ekub/web-kit/ui';
 import { RoundDrawing } from '@/components/home';
 import { Tilet } from '@/components/tilet';
+import { GUIDES } from '@/lib/guides';
 
 /** Signed-out pages: what an Ekub is, in one breath, beside the form. On phones the form comes alone. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -20,7 +21,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <RoundDrawing />
         <Tilet id="tilet-auth" className="auth-tilet" />
       </aside>
-      <main className="auth-main">{children}</main>
+      <main className="auth-main">
+        {children}
+        <GuideButton guides={GUIDES} label="Show me how" />
+      </main>
+      <ScreenGuide guides={GUIDES} />
     </div>
   );
 }

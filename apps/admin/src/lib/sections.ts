@@ -1,23 +1,48 @@
 import { humanizeCode } from '@digital-ekub/web-kit/format';
+import type { IconName } from '@digital-ekub/web-kit/ui';
+import { CODES } from './words';
 
 /**
- * The portal's navigation. Each section points at operations in the generated registry; actions
+ * The portal's pages. Each section points at operations in the generated registry; actions
  * on a record are discovered from the registry (detailOperations), so new API actions appear
  * without UI changes. Only sections whose read operation the staff member may call are shown.
  */
 export type SectionKind = 'list' | 'query' | 'lookup' | 'actions';
 
+/** `Main` is always in the menu; the other groups open with "More tools". */
+export type SectionGroup = 'Main' | 'Safety' | 'Bookkeeping' | 'System';
+
+/** A ready-made filter, shown as a button above the list. */
+export interface QuickFilter {
+  label: string;
+  query: Record<string, string>;
+}
+
 export interface Section {
   key: string;
   title: string;
-  group: 'People' | 'Ekub' | 'Money' | 'Platform';
+  group: SectionGroup;
+  icon: IconName;
   kind: SectionKind;
+  /** One line under the title: what this page is for. */
+  description: string;
   /** GET operation that lists records (list) or returns the page's data (query). */
   read?: string;
   /** GET operation for one record; rows link to /<key>/<id>. */
   detail?: string;
   /** Preferred table columns, in order (others are added automatically when these are absent). */
   columns?: string[];
+  /** Columns whose value sits deeper in the row: column → path, e.g. `applicant.phoneMasked`. */
+  nested?: Record<string, string>;
+  /** This page's own words for column names and codes. */
+  labels?: Record<string, string>;
+  codes?: Record<string, string>;
+  /** Columns shown as time passed ("3 days ago"). */
+  ages?: string[];
+  /** The most used filters; every other one is behind "More filters". */
+  quick?: QuickFilter[];
+  /** The filter offered as a search box. */
+  search?: { param: string; placeholder: string };
   /** Operations offered at the top of the page (create, run, export). */
   pageActions?: string[];
   /** Per-row operations for lists without a detail page; path params come from the row. */
@@ -33,49 +58,71 @@ export interface Section {
   prefill?: Record<string, string>;
   /** Re-fetch the detail every few seconds while this field has one of these values. */
   pollWhile?: { field: string; values: string[] };
-  description?: string;
-  /** Detail page: actions in workflow order, by the last segment of their path. */
+  /** Actions in workflow order, by the last segment of their path. */
   actionOrder?: string[];
-  /** Detail page: a readable title from the record (the id is shown beneath it). */
+  /**
+   * When an action works, by the last segment of its path. An action that would be refused is not
+   * offered; one that is not listed here always is.
+   */
+  when?: Record<string, (record: Record<string, unknown>) => boolean>;
+  /** Detail page: a readable title from the record (its number is shown beneath it). */
   heading?: (record: Record<string, unknown>) => string | null;
+  /** Detail page: the amount shown large at the top. */
+  hero?: string;
   /**
    * Detail page: one "View" per item of a list field, calling a GET that returns a short-lived
-   * `{ url }` for that item (e.g. a KYC document), with the item's id in `param`.
+   * `{ url }` for that item (e.g. an ID photo), with the item's id in `param`.
    */
   itemViews?: { field: string; op: string; param: string; label: string };
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+const words = (v: unknown): string => CODES[str(v)] ?? humanizeCode(str(v));
+const status = (label: string, value: string): QuickFilter => ({ label, query: { status: value } });
+
+const is =
+  (...statuses: string[]) =>
+  (r: Record<string, unknown>) =>
+    statuses.includes(str(r.status));
+
+const openDispute = is('OPEN', 'ASSIGNED', 'AWAITING_INFO', 'UNDER_REVIEW', 'ESCALATED');
+const openRefund = is('REQUESTED', 'UNDER_REVIEW');
 
 const A = '/api/v1/admin';
 
 export const SECTIONS: Section[] = [
-  // ---------------------------------------------------------------- people
-  {
-    key: 'users',
-    title: 'Users',
-    group: 'People',
-    kind: 'list',
-    read: `GET ${A}/users`,
-    detail: `GET ${A}/users/{id}`,
-    heading: (r) => str(r.displayName) || str(r.phoneMasked) || null,
-    columns: ['displayName', 'phoneMasked', 'emailMasked', 'kind', 'status', 'kycLevel', 'createdAt'],
-  },
+  // ---------------------------------------------------------------- every day
   {
     key: 'kyc',
-    title: 'KYC queue',
-    group: 'People',
+    title: 'ID checks',
+    icon: 'shield',
+    group: 'Main',
     kind: 'list',
+    description: 'People who sent their ID and wait for your answer. The longest wait is first.',
     read: `GET ${A}/kyc/queue`,
     detail: `GET ${A}/kyc/{id}`,
-    columns: ['targetLevel', 'status', 'documentTypes', 'openRiskEvents', 'submittedAt', 'claimedById'],
+    nested: { phoneMasked: 'applicant.phoneMasked' },
+    columns: ['phoneMasked', 'targetLevel', 'documentTypes', 'openRiskEvents', 'submittedAt', 'status'],
+    labels: {
+      targetLevel: 'Asks for',
+      documentTypes: 'Sent',
+      openRiskEvents: 'Warnings',
+      submittedAt: 'Waiting for',
+    },
+    codes: { SUBMITTED: 'Waiting', IN_REVIEW: 'Being checked', INFO_REQUESTED: 'Asked for more' },
+    ages: ['submittedAt'],
+    quick: [status('Waiting', 'SUBMITTED'), status('Being checked', 'IN_REVIEW')],
     // A reviewer claims first, then decides.
-    actionOrder: ['claim', 'approve', 'reject', 'request-info'],
+    actionOrder: ['claim', 'approve', 'request-info', 'reject'],
+    when: {
+      claim: is('SUBMITTED'),
+      approve: is('IN_REVIEW'),
+      reject: is('IN_REVIEW'),
+      'request-info': is('IN_REVIEW'),
+    },
     heading: (r) => {
       const a = (r.applicant ?? {}) as Record<string, unknown>;
-      const name = [str(a.givenName), str(a.fatherName)].filter(Boolean).join(' ');
-      const level = humanizeCode(str(r.targetLevel));
-      return [level, name].filter(Boolean).join(' · ') || null;
+      return [str(a.givenName), str(a.fatherName)].filter(Boolean).join(' ') || str(a.phoneMasked) || null;
     },
     itemViews: {
       field: 'documents',
@@ -84,24 +131,54 @@ export const SECTIONS: Section[] = [
       label: 'type',
     },
   },
-  // ---------------------------------------------------------------- ekub
+  {
+    key: 'users',
+    title: 'People',
+    icon: 'users',
+    group: 'Main',
+    kind: 'list',
+    description: 'Everyone with an account. Search with the whole phone number.',
+    read: `GET ${A}/users`,
+    detail: `GET ${A}/users/{id}`,
+    heading: (r) => str(r.displayName) || str(r.phoneMasked) || str(r.emailMasked) || null,
+    columns: ['displayName', 'phoneMasked', 'kycLevel', 'createdAt', 'status'],
+    labels: { createdAt: 'Joined' },
+    search: { param: 'phone', placeholder: 'Phone number, such as 0911 234 567' },
+    quick: [
+      { label: 'Customers', query: { kind: 'CUSTOMER' } },
+      { label: 'Staff', query: { kind: 'STAFF' } },
+      status('Suspended', 'SUSPENDED'),
+    ],
+    actionOrder: ['reinstate', 'suspend', 'roles'],
+    when: { suspend: is('ACTIVE', 'LOCKED'), reinstate: is('SUSPENDED') },
+  },
   {
     key: 'groups',
-    title: 'Groups',
-    group: 'Ekub',
+    title: 'Ekubs',
+    icon: 'circle',
+    group: 'Main',
     kind: 'list',
+    description: 'Every Ekub on the platform.',
     read: `GET ${A}/groups`,
     detail: `GET ${A}/groups/{id}`,
     heading: (r) => str(r.name) || null,
-    columns: [
-      'referenceCode',
-      'name',
-      'status',
-      'visibility',
-      'operatingMode',
-      'verificationStatus',
-      'memberCount',
+    columns: ['name', 'referenceCode', 'contribution', 'memberCount', 'verificationStatus', 'status'],
+    labels: { name: 'Ekub' },
+    search: { param: 'q', placeholder: 'Name or code of the Ekub' },
+    quick: [
+      status('To approve', 'PENDING_REVIEW'),
+      status('Joining', 'RECRUITING'),
+      status('Active', 'ACTIVE'),
+      status('Suspended', 'SUSPENDED'),
+      status('Finished', 'COMPLETED'),
     ],
+    actionOrder: ['verify', 'resume', 'suspend', 'revoke-verification'],
+    when: {
+      verify: is('PENDING_REVIEW'),
+      suspend: is('ACTIVE'),
+      resume: is('SUSPENDED'),
+      'revoke-verification': (r) => r.status === 'PENDING_REVIEW' || r.verificationStatus === 'VERIFIED',
+    },
     extraActions: [
       { op: `POST ${A}/rounds/{id}/suspend`, sameId: false },
       { op: `POST ${A}/rounds/{id}/resume`, sameId: false },
@@ -110,201 +187,345 @@ export const SECTIONS: Section[] = [
   {
     key: 'disputes',
     title: 'Disputes',
-    group: 'Ekub',
+    icon: 'scale',
+    group: 'Main',
     kind: 'list',
+    description: 'Problems people reported. Answer the late ones first.',
     read: `GET ${A}/disputes`,
     detail: `GET ${A}/disputes/{id}`,
-    heading: (r) => [str(r.referenceCode), humanizeCode(str(r.category))].filter(Boolean).join(' · ') || null,
-    columns: [
-      'referenceCode',
-      'category',
-      'status',
-      'priority',
-      'escalationLevel',
-      'blocksPayout',
-      'slaDueAt',
+    heading: (r) => words(r.category) || str(r.referenceCode) || null,
+    columns: ['category', 'referenceCode', 'priority', 'blocksPayout', 'slaDueAt', 'status'],
+    labels: { category: 'Problem' },
+    quick: [
+      { label: 'Late', query: { overdue: 'true' } },
+      status('New', 'OPEN'),
+      status('Escalated', 'ESCALATED'),
+      status('Solved', 'RESOLVED'),
     ],
-  },
-  {
-    key: 'risk',
-    title: 'Risk & holds',
-    group: 'Ekub',
-    kind: 'list',
-    read: `GET ${A}/risk-events`,
-    detail: `GET ${A}/risk-events/{id}`,
-    columns: ['type', 'severity', 'status', 'holdActive', 'subjectUserId', 'groupId', 'createdAt'],
-    pageActions: [`POST ${A}/risk-events`],
-  },
-  // ---------------------------------------------------------------- money
-  {
-    key: 'approvals',
-    title: 'Approvals',
-    group: 'Money',
-    kind: 'list',
-    read: `GET ${A}/approval-requests`,
-    detail: `GET ${A}/approval-requests/{id}`,
-    columns: ['type', 'status', 'targetType', 'targetId', 'reason', 'requestedById', 'expiresAt'],
+    actionOrder: ['assign', 'notes', 'resolve', 'block-payout', 'escalate'],
+    when: {
+      assign: openDispute,
+      notes: openDispute,
+      resolve: openDispute,
+      'block-payout': openDispute,
+      escalate: openDispute,
+    },
+    itemViews: {
+      field: 'evidence',
+      op: `GET ${A}/disputes/{id}/evidence/{evidenceId}/view-url`,
+      param: 'evidenceId',
+      label: 'description',
+    },
   },
   {
     key: 'transactions',
     title: 'Payments',
-    group: 'Money',
+    icon: 'coins',
+    group: 'Main',
     kind: 'list',
+    description: 'Money that came in or went out through the payment providers.',
     read: `GET ${A}/transactions`,
     detail: `GET ${A}/transactions/{id}`,
-    columns: ['reference', 'purpose', 'status', 'amount', 'provider', 'createdAt'],
+    heading: (r) => words(r.purpose) || str(r.reference) || null,
+    hero: 'amount',
+    columns: ['reference', 'purpose', 'provider', 'amount', 'createdAt', 'status'],
+    labels: { purpose: 'For', provider: 'Through', createdAt: 'When' },
+    search: { param: 'reference', placeholder: 'Payment reference' },
+    quick: [
+      status('Waiting', 'PENDING_PROVIDER'),
+      status('Needs a look', 'NEEDS_REVIEW'),
+      status('Paid', 'SUCCEEDED'),
+      status('Failed', 'FAILED'),
+    ],
     extraActions: [{ op: `POST ${A}/payments/{id}/resolve`, sameId: true }],
   },
   {
     key: 'payouts',
     title: 'Payouts',
-    group: 'Money',
+    icon: 'wallet',
+    group: 'Main',
     kind: 'list',
+    description: 'Pots on their way to the member whose turn it is.',
     read: `GET ${A}/payouts`,
     detail: `GET ${A}/payouts/{id}`,
-    columns: ['status', 'amount', 'groupId', 'roundNumber', 'requiredApprovals', 'createdAt'],
+    heading: (r) => {
+      const who = str((r.recipient as Record<string, unknown> | null)?.displayName);
+      return who ? `${who}, round ${String(r.roundNumber)}` : null;
+    },
+    hero: 'amount',
+    nested: { receiver: 'recipient.displayName' },
+    columns: ['receiver', 'roundNumber', 'amount', 'groupId', 'createdAt', 'status'],
+    labels: { receiver: 'Goes to', createdAt: 'Asked' },
+    ages: ['createdAt'],
+    quick: [
+      status('To approve', 'PENDING_APPROVAL'),
+      status('On the way', 'EXECUTING'),
+      status('Failed', 'FAILED'),
+      status('Done', 'COMPLETED'),
+    ],
+    actionOrder: ['approve', 'retry', 'reject'],
+    when: { approve: is('PENDING_APPROVAL'), reject: is('PENDING_APPROVAL'), retry: is('FAILED') },
   },
   {
     key: 'refunds',
     title: 'Refunds',
-    group: 'Money',
+    icon: 'refresh',
+    group: 'Main',
     kind: 'list',
+    description: 'Money to give back to someone who paid.',
     read: `GET ${A}/refunds`,
     detail: `GET ${A}/refunds/{id}`,
-    columns: ['status', 'amount', 'reasonCode', 'originalPaymentId', 'disputeId', 'createdAt'],
+    heading: (r) => words(r.reasonCode) || null,
+    hero: 'amount',
+    columns: ['reasonCode', 'amount', 'originalPaymentId', 'disputeId', 'createdAt', 'status'],
+    labels: { reasonCode: 'Why', createdAt: 'Asked' },
+    ages: ['createdAt'],
+    quick: [status('To approve', 'REQUESTED'), status('Done', 'COMPLETED'), status('Failed', 'FAILED')],
     pageActions: [`POST ${A}/refunds`],
+    when: { approve: openRefund, reject: openRefund },
+  },
+  {
+    key: 'approvals',
+    title: 'Second approvals',
+    icon: 'checkCircle',
+    group: 'Main',
+    kind: 'list',
+    description: 'Important changes a colleague asked for. They happen only when a second person agrees.',
+    read: `GET ${A}/approval-requests`,
+    detail: `GET ${A}/approval-requests/{id}`,
+    heading: (r) => words(r.type) || null,
+    columns: ['type', 'reason', 'requestedById', 'expiresAt', 'status'],
+    labels: { type: 'Change', reason: 'Why', expiresAt: 'Decide before' },
+    quick: [status('To decide', 'PENDING'), status('Done', 'EXECUTED'), status('Rejected', 'REJECTED')],
+    when: { decide: is('PENDING') },
+  },
+  // ---------------------------------------------------------------- safety
+  {
+    key: 'risk',
+    title: 'Warnings and holds',
+    icon: 'flag',
+    group: 'Safety',
+    kind: 'list',
+    description: 'Signs of fraud or trouble. A hold stops payouts until someone looks at it.',
+    read: `GET ${A}/risk-events`,
+    detail: `GET ${A}/risk-events/{id}`,
+    heading: (r) => words(r.type) || null,
+    columns: ['type', 'severity', 'holdActive', 'subjectUserId', 'groupId', 'createdAt', 'status'],
+    labels: { type: 'Warning', severity: 'How serious', createdAt: 'When' },
+    ages: ['createdAt'],
+    quick: [
+      { label: 'Holding payouts', query: { status: 'OPEN', blocking: 'true' } },
+      status('New', 'OPEN'),
+      status('Seen', 'ACKNOWLEDGED'),
+    ],
+    pageActions: [`POST ${A}/risk-events`],
+  },
+  {
+    key: 'audit',
+    title: 'Activity log',
+    icon: 'eye',
+    group: 'Safety',
+    kind: 'list',
+    description: 'Who did what, and when. Nothing here can be changed or removed.',
+    read: `GET ${A}/audit-logs`,
+    columns: ['action', 'actorType', 'actorId', 'resourceType', 'occurredAt', 'outcome'],
+    labels: {
+      action: 'What happened',
+      actorType: 'Who',
+      actorId: 'Account',
+      resourceType: 'About',
+      occurredAt: 'When',
+      outcome: 'Result',
+    },
+    quick: [
+      { label: 'By staff', query: { actorType: 'STAFF' } },
+      { label: 'By customers', query: { actorType: 'CUSTOMER' } },
+      { label: 'By the system', query: { actorType: 'SYSTEM' } },
+    ],
+  },
+  {
+    key: 'audit-chain',
+    title: 'Log check',
+    icon: 'key',
+    group: 'Safety',
+    kind: 'query',
+    description:
+      'Shows whether anyone changed the activity log. If it is not valid, treat it as an incident.',
+    read: `GET ${A}/audit/chain-status`,
+  },
+  // ---------------------------------------------------------------- bookkeeping
+  {
+    key: 'reports',
+    title: 'Reports',
+    icon: 'file',
+    group: 'Bookkeeping',
+    kind: 'lookup',
+    description:
+      'Spreadsheet files (CSV), made in the background. The download link works for 60 seconds and is recorded.',
+    detail: `GET ${A}/reports/{id}`,
+    pageActions: [`POST ${A}/reports`],
+    pollWhile: { field: 'status', values: ['QUEUED', 'RUNNING'] },
   },
   {
     key: 'reconciliation',
-    title: 'Reconciliation',
-    group: 'Money',
+    title: 'Payment matching',
+    icon: 'copy',
+    group: 'Bookkeeping',
     kind: 'list',
+    description: 'Our records beside those of the payment providers. Look at the ones that differ.',
     read: `GET ${A}/reconciliation/records`,
-    columns: ['result', 'resolution', 'providerReference', 'internalAmount', 'providerAmount', 'createdAt'],
+    columns: ['result', 'providerReference', 'internalAmount', 'providerAmount', 'createdAt', 'resolution'],
+    labels: {
+      providerReference: 'Their reference',
+      internalAmount: 'Our amount',
+      providerAmount: 'Their amount',
+      resolution: 'Answer',
+    },
+    quick: [
+      { label: 'To solve', query: { resolution: 'UNRESOLVED' } },
+      { label: 'Different amount', query: { result: 'AMOUNT_MISMATCH' } },
+      { label: 'Missing here', query: { result: 'MISSING_INTERNAL' } },
+      { label: 'Missing there', query: { result: 'MISSING_AT_PROVIDER' } },
+    ],
     rowActions: [`POST ${A}/reconciliation/records/{id}/resolve`],
   },
   {
     key: 'recon-runs',
-    title: 'Recon runs',
-    group: 'Money',
+    title: 'Matching runs',
+    icon: 'activity',
+    group: 'Bookkeeping',
     kind: 'list',
+    description: 'Each time our records were compared with a payment provider.',
     read: `GET ${A}/reconciliation/runs`,
-    columns: ['status', 'providerId', 'periodStart', 'periodEnd', 'totals', 'startedAt', 'finishedAt'],
+    columns: ['providerId', 'periodStart', 'periodEnd', 'totals', 'finishedAt', 'status'],
+    labels: { providerId: 'Provider', periodStart: 'From', periodEnd: 'To', finishedAt: 'Finished' },
     pageActions: [`POST ${A}/reconciliation/runs`],
   },
   {
     key: 'ledger',
-    title: 'Ledger accounts',
-    group: 'Money',
+    title: 'Account book',
+    icon: 'receipt',
+    group: 'Bookkeeping',
     kind: 'list',
+    description: 'Every account in the books, with its balance.',
     read: `GET ${A}/ledger/accounts`,
     columns: ['code', 'book', 'type', 'normalBalance', 'balance'],
+    labels: { code: 'Account', normalBalance: 'Normal side' },
+    quick: [
+      { label: 'Money we hold', query: { book: 'CUSTODY' } },
+      { label: 'Only recorded', query: { book: 'TRACKING' } },
+    ],
     pageActions: [`POST ${A}/ledger/adjustments`, `POST ${A}/ledger/integrity-check`],
   },
   {
     key: 'trial-balance',
     title: 'Trial balance',
-    group: 'Money',
+    icon: 'scale',
+    group: 'Bookkeeping',
     kind: 'query',
+    description: 'Debits and credits side by side. They must be equal.',
     read: `GET ${A}/ledger/trial-balance`,
   },
   {
     key: 'journal',
-    title: 'Journal lookup',
-    group: 'Money',
+    title: 'Find a book entry',
+    icon: 'search',
+    group: 'Bookkeeping',
     kind: 'lookup',
+    description: 'Open one entry with its ID, which you find on payments, payouts and refunds.',
     detail: `GET ${A}/ledger/transactions/{id}`,
-    description: 'Open a ledger transaction by id (ids appear on payments, payouts and refunds).',
   },
   {
     key: 'fees',
-    title: 'Fee schedules',
-    group: 'Money',
+    title: 'Fees',
+    icon: 'coins',
+    group: 'Bookkeeping',
     kind: 'list',
+    description: 'What we charge. A new fee starts only after a second person approves it.',
     read: `GET ${A}/fee-schedules`,
-    columns: ['code', 'version', 'status', 'kind', 'effectiveFrom', 'createdAt'],
+    columns: ['code', 'version', 'kind', 'effectiveFrom', 'createdAt', 'status'],
+    labels: { code: 'Fee', kind: 'Charged on', effectiveFrom: 'Starts' },
     pageActions: [`POST ${A}/fee-schedules`],
     rowActions: [`POST ${A}/fee-schedules/{id}/submit`],
   },
   {
     key: 'plans',
     title: 'Plans',
-    group: 'Money',
+    icon: 'card',
+    group: 'Bookkeeping',
     kind: 'list',
+    description: 'The subscriptions organizers can buy.',
     read: `GET ${A}/plans`,
-    columns: ['code', 'version', 'name', 'tier', 'billingInterval', 'price', 'isActive'],
+    columns: ['name', 'code', 'tier', 'billingInterval', 'price', 'isActive'],
+    labels: { name: 'Plan', billingInterval: 'Paid', isActive: 'On sale' },
     pageActions: [`POST ${A}/plans`],
   },
   {
     key: 'subscriptions',
     title: 'Subscriptions',
-    group: 'Money',
+    icon: 'star',
+    group: 'Bookkeeping',
     kind: 'list',
+    description: 'Organizers with a plan.',
     read: `GET ${A}/subscriptions`,
-    columns: ['userId', 'plan', 'status', 'currentPeriodStart', 'currentPeriodEnd', 'cancelAtPeriodEnd'],
+    columns: ['userId', 'plan', 'currentPeriodStart', 'currentPeriodEnd', 'cancelAtPeriodEnd', 'status'],
+    labels: { currentPeriodStart: 'From', currentPeriodEnd: 'Until', cancelAtPeriodEnd: 'Will stop' },
   },
-  // ---------------------------------------------------------------- platform
+  // ---------------------------------------------------------------- system
   {
     key: 'alerts',
-    title: 'Alerts',
-    group: 'Platform',
+    title: 'System alerts',
+    icon: 'bell',
+    group: 'System',
     kind: 'list',
+    description: 'Something in the system needs a technician.',
     read: `GET ${A}/operations/alerts`,
-    columns: ['kind', 'severity', 'status', 'source', 'message', 'occurrences', 'lastSeenAt'],
+    columns: ['message', 'severity', 'source', 'occurrences', 'lastSeenAt', 'status'],
+    labels: { message: 'Alert', severity: 'How serious', occurrences: 'Times', lastSeenAt: 'Last seen' },
+    ages: ['lastSeenAt'],
+    quick: [status('New', 'OPEN'), status('Seen', 'ACKNOWLEDGED'), status('Solved', 'RESOLVED')],
     rowActions: [`POST ${A}/operations/alerts/{id}/acknowledge`, `POST ${A}/operations/alerts/{id}/resolve`],
+    when: { acknowledge: is('OPEN'), resolve: is('OPEN', 'ACKNOWLEDGED') },
     pageActions: [`POST ${A}/operations/monitor/run`, `POST ${A}/operations/fire-drill`],
   },
   {
     key: 'dead-letters',
-    title: 'Dead letters',
-    group: 'Platform',
+    title: 'Failed jobs',
+    icon: 'inbox',
+    group: 'System',
     kind: 'list',
+    description: 'Background work that kept failing. Try it once more, or set it aside.',
     read: `GET ${A}/operations/dead-letters`,
     detail: `GET ${A}/operations/dead-letters/{id}`,
-    columns: ['queue', 'jobName', 'status', 'financial', 'failedReason', 'attemptsMade', 'createdAt'],
+    heading: (r) => str(r.jobName) || null,
+    columns: ['jobName', 'queue', 'financial', 'failedReason', 'createdAt', 'status'],
+    labels: { jobName: 'Job', financial: 'About money', failedReason: 'What went wrong', createdAt: 'When' },
+    ages: ['createdAt'],
+    quick: [{ label: 'About money', query: { status: 'OPEN', financial: 'true' } }, status('Open', 'OPEN')],
+    when: { replay: is('OPEN'), discard: is('OPEN') },
   },
   {
     key: 'queues',
-    title: 'Queues',
-    group: 'Platform',
+    title: 'Background work',
+    icon: 'activity',
+    group: 'System',
     kind: 'query',
+    description: 'How much background work is waiting, running and done.',
     read: `GET ${A}/operations/queues`,
   },
   {
     key: 'config',
-    title: 'Configuration',
-    group: 'Platform',
+    title: 'Settings',
+    icon: 'sliders',
+    group: 'System',
     kind: 'list',
+    description: 'Switches and limits of the platform. A second person approves each change.',
     read: `GET ${A}/config`,
-    columns: ['key', 'value', 'sensitive', 'version', 'isDefault', 'updatedAt'],
+    columns: ['key', 'value', 'isDefault', 'version', 'updatedAt'],
+    labels: { key: 'Setting', value: 'Now', isDefault: 'Never changed' },
     rowKey: 'key',
     rowActions: [`PUT ${A}/config/{key}`],
     prefill: { value: 'value', expectedVersion: 'version' },
-  },
-  {
-    key: 'audit',
-    title: 'Audit log',
-    group: 'Platform',
-    kind: 'list',
-    read: `GET ${A}/audit-logs`,
-    columns: ['occurredAt', 'actorType', 'actorId', 'action', 'resourceType', 'resourceId', 'outcome'],
-  },
-  {
-    key: 'audit-chain',
-    title: 'Audit chain',
-    group: 'Platform',
-    kind: 'query',
-    read: `GET ${A}/audit/chain-status`,
-  },
-  {
-    key: 'reports',
-    title: 'Reports',
-    group: 'Platform',
-    kind: 'lookup',
-    detail: `GET ${A}/reports/{id}`,
-    pageActions: [`POST ${A}/reports`],
-    pollWhile: { field: 'status', values: ['QUEUED', 'RUNNING'] },
-    description: 'CSV exports run in the background; the download link lasts 60 seconds and is audited.',
   },
 ];
 
@@ -321,6 +542,7 @@ export const ID_LINKS: Record<string, string> = {
   assigneeId: 'users',
   organizerId: 'users',
   requestedById: 'users',
+  reviewedById: 'users',
   payerUserId: 'users',
   groupId: 'groups',
   disputeId: 'disputes',

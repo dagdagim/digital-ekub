@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
+import '../disputes/disputes_screen.dart' show OpenDisputeSheet;
 
 /// One contribution: what is due, how to pay it (in-app providers or, for tracking Ekubs, a
 /// record of a payment made outside the app), and the receipt once it is settled.
@@ -84,19 +85,31 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
     final value = ref.watch(contributionProvider(widget.id));
     final o = value.value;
     if (o != null) _watchProcessing(o);
-    return Scaffold(
-      appBar: AppBar(title: Text(o == null ? '' : l.contributionTitle('${o.roundNumber}'))),
-      body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(contributionProvider(widget.id)),
-        child: ListView(
-          children: [
-            const OfflineBanner(),
-            AsyncBody(
-              value: value,
-              onRetry: () => ref.invalidate(contributionProvider(widget.id)),
-              data: (o) => _body(context, o),
-            ),
-          ],
+    return ScreenGuide(
+      id: 'contribution',
+      ready: value.hasValue,
+      steps: (l) => [
+        GuideStep(l.guidePayTitle, l.guidePayBody, target: 'amount'),
+        GuideStep(l.guidePayHowTitle, l.guidePayHowBody, target: 'pay'),
+        GuideStep(l.guidePayReceiptTitle, l.guidePayReceiptBody),
+      ],
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(o == null ? '' : l.contributionTitle('${o.roundNumber}')),
+          actions: const [GuideButton()],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () async => ref.invalidate(contributionProvider(widget.id)),
+          child: ListView(
+            children: [
+              const OfflineBanner(),
+              AsyncBody(
+                value: value,
+                onRetry: () => ref.invalidate(contributionProvider(widget.id)),
+                data: (o) => _body(context, o),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -121,10 +134,13 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
             ],
           ),
           const SizedBox(height: Space.s4),
-          StatTile(
-            label: l.totalDue,
-            value: MoneyText(o.totalDue, size: MoneySize.xl, color: overdue ? c.bad : null),
-            note: '${l.dueAt}: ${formatDateTime(o.dueAt, locale)}',
+          GuideTarget(
+            id: 'amount',
+            child: StatTile(
+              label: l.totalDue,
+              value: MoneyText(o.totalDue, size: MoneySize.xl, color: overdue ? c.bad : null),
+              note: '${l.dueAt}: ${formatDateTime(o.dueAt, locale)}',
+            ),
           ),
           const SizedBox(height: Space.s4),
           Facts([
@@ -137,36 +153,66 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
           ]),
           const SizedBox(height: Space.s4),
           if (_next != null) _NextAction(_next!),
-          if (actions.contains('PAY'))
-            for (final option in o.paymentOptions) _PayButton(option: option, onPay: (acct) => _pay(o, option, acct)),
-          if (actions.contains('RECORD_OFF_PLATFORM_PAYMENT')) ...[
-            const SizedBox(height: Space.s4),
-            NoticeBox(text: l.offPlatformHint),
-            const SizedBox(height: Space.s3),
-            OutlinedButton(
-              key: const Key('contribution.offPlatform'),
-              onPressed: () => _recordOffPlatform(o),
-              child: Text(l.recordOffPlatform),
+          if (actions.contains('PAY') && o.paymentOptions.isNotEmpty)
+            GuideTarget(
+              id: 'pay',
+              child: _PayChoice(options: o.paymentOptions, onPay: (option, acct) => _pay(o, option, acct)),
             ),
-          ],
+          if (actions.contains('RECORD_OFF_PLATFORM_PAYMENT'))
+            GuideTarget(
+              id: actions.contains('PAY') ? 'offPlatform' : 'pay',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: Space.s4),
+                  NoticeBox(text: l.offPlatformHint),
+                  const SizedBox(height: Space.s3),
+                  OutlinedButton(
+                    key: const Key('contribution.offPlatform'),
+                    onPressed: () => _recordOffPlatform(o),
+                    child: Text(l.recordOffPlatform),
+                  ),
+                ],
+              ),
+            ),
           if (actions.contains('VIEW_RECEIPT')) _Receipt(o.id),
+          const SizedBox(height: Space.s4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showModalBottomSheet<String>(
+                context: context,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (_) => OpenDisputeSheet(
+                  groupId: o.group.id,
+                  contributionId: o.settlement?.contributionId,
+                  category: 'PAYMENT_NOT_RECORDED',
+                ),
+              ),
+              icon: const Icon(Icons.report_outlined, size: 18),
+              label: Text(l.reportProblem),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _PayButton extends StatefulWidget {
-  const _PayButton({required this.option, required this.onPay});
+/// How to pay: each wallet by its logo, then the phone number that pays.
+class _PayChoice extends StatefulWidget {
+  const _PayChoice({required this.options, required this.onPay});
 
-  final PaymentOption option;
-  final Future<void> Function(String? payerAccount) onPay;
+  final List<PaymentOption> options;
+  final Future<void> Function(PaymentOption option, String? payerAccount) onPay;
 
   @override
-  State<_PayButton> createState() => _PayButtonState();
+  State<_PayChoice> createState() => _PayChoiceState();
 }
 
-class _PayButtonState extends State<_PayButton> {
+class _PayChoiceState extends State<_PayChoice> {
+  late var _picked = widget.options.first;
   final _account = TextEditingController();
   var _busy = false;
 
@@ -179,31 +225,81 @@ class _PayButtonState extends State<_PayButton> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _account,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: l.payerAccount),
+    final t = Theme.of(context).textTheme;
+    final c = context.colors;
+    final locale = Localizations.localeOf(context).languageCode;
+    final fee = _picked.customerFee.amount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.payWithWhich, style: t.titleSmall),
+        const SizedBox(height: Space.s2),
+        for (final option in widget.options)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.s2),
+            child: Material(
+              color: option == _picked ? c.goldSoft : c.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Radii.md),
+                side: BorderSide(color: option == _picked ? c.gold : c.line, width: option == _picked ? 2 : 1),
+              ),
+              child: InkWell(
+                key: Key('contribution.provider.${option.providerCode}'),
+                borderRadius: BorderRadius.circular(Radii.md),
+                onTap: () => setState(() => _picked = option),
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.s3),
+                  child: Row(
+                    children: [
+                      ProviderLogo(option.providerCode, size: 40),
+                      const SizedBox(width: Space.s3),
+                      Expanded(child: Text(option.displayName, style: t.titleSmall)),
+                      if (option.customerFee.amount != '0.00' && option.customerFee.amount != '0')
+                        Text('+${formatMoney(option.customerFee, locale)}', style: t.bodySmall),
+                      const SizedBox(width: Space.s2),
+                      Icon(
+                        option == _picked ? Icons.radio_button_checked : Icons.radio_button_off,
+                        color: option == _picked ? c.ink : c.ink3,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: Space.s3),
-          FilledButton(
-            key: Key('contribution.pay.${widget.option.providerCode}'),
-            onPressed: _busy
-                ? null
-                : () async {
-                    setState(() => _busy = true);
-                    final acct = _account.text.trim();
-                    await widget.onPay(acct.isEmpty ? null : acct);
-                    if (mounted) setState(() => _busy = false);
-                  },
-            child: Text(l.payWith(widget.option.displayName)),
+        const SizedBox(height: Space.s2),
+        TextField(
+          controller: _account,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: l.payerAccount,
+            hintText: l.phoneHint,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(Space.s2),
+              child: ProviderLogo(_picked.providerCode, size: 28),
+            ),
           ),
-        ],
-      ),
+        ),
+        if (fee != '0.00' && fee != '0')
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s1),
+            child: Text(l.feeNote(formatMoney(_picked.customerFee, locale)), style: t.bodySmall),
+          ),
+        const SizedBox(height: Space.s3),
+        FilledButton(
+          key: Key('contribution.pay.${_picked.providerCode}'),
+          onPressed: _busy
+              ? null
+              : () async {
+                  setState(() => _busy = true);
+                  final acct = _account.text.trim();
+                  await widget.onPay(_picked, acct.isEmpty ? null : acct);
+                  if (mounted) setState(() => _busy = false);
+                },
+          child: Text(l.payWith(_picked.displayName)),
+        ),
+      ],
     );
   }
 }
@@ -221,8 +317,18 @@ class _NextAction extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Text(next.instructions), if (next.url != null) SelectableText(next.url!)],
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(next.instructions),
+          if (next.url != null) ...[
+            const SizedBox(height: Space.s2),
+            FilledButton.icon(
+              onPressed: () => openLink(context, next.url!),
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(context.l10n.openPaymentPage),
+            ),
+          ],
+        ],
       ),
     ),
   );

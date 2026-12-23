@@ -18,55 +18,99 @@ class HomeScreen extends ConsumerWidget {
     final l = context.l10n;
     final me = ref.watch(meProvider);
     final name = me.value?.profile?.displayName ?? me.value?.profile?.givenName;
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: Space.s4,
-        title: Row(
-          children: [
-            const BrandMark(size: 26),
-            const SizedBox(width: Space.s3),
-            Flexible(child: Text(name == null ? l.homeGreetingNoName : l.homeGreeting(name))),
-          ],
+    return ScreenGuide(
+      id: 'home',
+      steps: (l) => [
+        GuideStep(l.guideHomeWelcomeTitle, l.guideHomeWelcomeBody),
+        GuideStep(l.guideHomePayTitle, l.guideHomePayBody, target: 'now'),
+        GuideStep(l.guideHomeEkubsTitle, l.guideHomeEkubsBody, target: 'ekubs'),
+        GuideStep(l.guideHomeNavTitle, l.guideHomeNavBody),
+      ],
+      ready: me.hasValue,
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: Space.s4,
+          title: Row(
+            children: [
+              const BrandMark(size: 26),
+              const SizedBox(width: Space.s3),
+              Flexible(child: Text(name == null ? l.homeGreetingNoName : l.homeGreeting(name))),
+            ],
+          ),
+          shape: const Border(),
+          actions: const [GuideButton()],
         ),
-        shape: const Border(),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref
-            ..invalidate(contributionsByStatusProvider)
-            ..invalidate(pendingAttestationsProvider)
-            ..invalidate(myEkubsProvider);
-        },
-        child: ListView(
-          children: [
-            const OfflineBanner(),
-            const _Now(),
-            const _ToConfirm(),
-            Section(
-              title: l.myEkubs,
-              trailing: TextButton(onPressed: () => context.go('/ekubs'), child: Text(l.seeAll)),
-              child: AsyncBody(
-                value: ref.watch(myEkubsProvider),
-                onRetry: () => ref.invalidate(myEkubsProvider),
-                isEmpty: (p) => p.data.isEmpty,
-                empty: Panel(
+        body: RefreshIndicator(
+          onRefresh: () async {
+            ref
+              ..invalidate(contributionsByStatusProvider)
+              ..invalidate(pendingAttestationsProvider)
+              ..invalidate(myEkubsProvider);
+          },
+          child: ListView(
+            children: [
+              const OfflineBanner(),
+              const GuideTarget(id: 'now', child: _Now()),
+              const _ToConfirm(),
+              GuideTarget(
+                id: 'ekubs',
+                child: Section(
+                  title: l.myEkubs,
+                  trailing: TextButton(onPressed: () => context.go('/ekubs'), child: Text(l.seeAll)),
+                  child: AsyncBody(
+                    value: ref.watch(myEkubsProvider),
+                    onRetry: () => ref.invalidate(myEkubsProvider),
+                    isEmpty: (p) => p.data.isEmpty,
+                    empty: Panel(
+                      children: [
+                        EmptyState(
+                          icon: Icons.groups_outlined,
+                          text: l.emptyList,
+                          action: FilledButton.icon(
+                            onPressed: () => context.push('/join'),
+                            icon: const Icon(Icons.group_add_outlined, size: 18),
+                            label: Text(l.joinWithCode),
+                          ),
+                        ),
+                      ],
+                    ),
+                    data: (p) => Panel(children: [for (final g in p.data.take(5)) EkubTile(g)]),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0),
+                child: Row(
                   children: [
-                    EmptyState(
-                      icon: Icons.groups_outlined,
-                      text: l.emptyList,
-                      action: FilledButton.icon(
-                        onPressed: () => context.push('/join'),
-                        icon: const Icon(Icons.group_add_outlined, size: 18),
-                        label: Text(l.joinWithCode),
+                    Expanded(
+                      child: _Shortcut(
+                        icon: Icons.payments_outlined,
+                        label: l.contributionsTitle,
+                        onTap: () => context.push('/contributions'),
+                      ),
+                    ),
+                    const SizedBox(width: Space.s2),
+                    Expanded(
+                      child: _Shortcut(
+                        icon: Icons.travel_explore,
+                        label: l.discoverTitle,
+                        onTap: () => context.push('/discover'),
+                      ),
+                    ),
+                    const SizedBox(width: Space.s2),
+                    Expanded(
+                      child: _Shortcut(
+                        icon: Icons.group_add_outlined,
+                        label: l.joinShort,
+                        onTap: () => context.push('/join'),
                       ),
                     ),
                   ],
                 ),
-                data: (p) => Panel(children: [for (final g in p.data.take(5)) EkubTile(g)]),
               ),
-            ),
-            const SizedBox(height: Space.s8),
-          ],
+              const SizedBox(height: Space.s8),
+            ],
+          ),
         ),
       ),
     );
@@ -293,6 +337,41 @@ class EkubTile extends StatelessWidget {
       subtitle: Text('${humanize(g.status)} · ${l.membersCount(g.memberCount)}'),
       trailing: MoneyText(g.contribution),
       onTap: () => context.go('/ekubs/${g.id}'),
+    );
+  }
+}
+
+/// A big, plain button for something people do often.
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.md),
+        side: BorderSide(color: c.line),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Radii.md),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.s3, horizontal: Space.s2),
+          child: Column(
+            children: [
+              Icon(icon, color: c.ink2),
+              const SizedBox(height: Space.s1),
+              Text(label, textAlign: TextAlign.center, maxLines: 2, style: Theme.of(context).textTheme.labelMedium),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -81,6 +81,7 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('profile.signOut')), 200);
     await tester.tap(find.byKey(const Key('profile.signOut')));
     await tester.pumpAndSettle();
     expect(api.calls('POST', '/api/v1/auth/logout'), hasLength(1));

@@ -185,82 +185,106 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
       _ => 3,
     };
     return SecureScreen(
-      child: Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(Space.s6, Space.s8, Space.s6, Space.s6),
-            children: [
-              Row(
-                children: [
-                  const BrandMark(size: 32),
-                  const SizedBox(width: Space.s3),
-                  Text(l.appTitle, style: t.titleMedium),
-                ],
-              ),
-              const SizedBox(height: Space.s10),
-              if (steps > 0 && _step != _Step.done) ...[
-                Text('$stepIndex / $steps', style: t.labelSmall),
-                const SizedBox(height: Space.s2),
+      child: ScreenGuide(
+        id: 'auth-${widget.mode.name}',
+        steps: (l) => switch (widget.mode) {
+          AuthMode.login => [
+            GuideStep(l.guideLoginTitle, l.guideLoginBody, target: 'form'),
+            GuideStep(l.guideLoginNewPhoneTitle, l.guideLoginNewPhoneBody),
+            GuideStep(l.guideLoginForgotTitle, l.guideLoginForgotBody),
+          ],
+          AuthMode.register => [
+            GuideStep(l.guideRegisterTitle, l.guideRegisterBody, target: 'form'),
+            GuideStep(l.guideRegisterPinTitle, l.guideRegisterPinBody),
+          ],
+          AuthMode.reset => [GuideStep(l.guideResetTitle, l.guideResetBody, target: 'form')],
+        },
+        child: Scaffold(
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(Space.s6, Space.s8, Space.s6, Space.s6),
+              children: [
                 Row(
                   children: [
-                    for (var i = 1; i <= steps; i++) ...[
-                      if (i > 1) const SizedBox(width: Space.s1),
-                      Expanded(
-                        child: Container(
-                          height: 3,
-                          decoration: BoxDecoration(
-                            color: i <= stepIndex ? c.accent : c.line,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                    ],
+                    const BrandMark(size: 32),
+                    const SizedBox(width: Space.s3),
+                    Expanded(child: Text(l.appTitle, style: t.titleMedium)),
+                    const GuideButton(),
                   ],
                 ),
-                const SizedBox(height: Space.s5),
-              ],
-              Semantics(header: true, child: Text(title, style: t.headlineMedium)),
-              const SizedBox(height: Space.s6),
-              for (final f in _fields(l))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.s4),
-                  child: f,
-                ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.s4),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: NoticeBox(text: _error!, tone: NoticeTone.bad),
+                const SizedBox(height: Space.s10),
+                if (steps > 0 && _step != _Step.done) ...[
+                  Text('$stepIndex / $steps', style: t.labelSmall),
+                  const SizedBox(height: Space.s2),
+                  Row(
+                    children: [
+                      for (var i = 1; i <= steps; i++) ...[
+                        if (i > 1) const SizedBox(width: Space.s1),
+                        Expanded(
+                          child: Container(
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: i <= stepIndex ? c.accent : c.line,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: Space.s5),
+                ],
+                Semantics(header: true, child: Text(title, style: t.headlineMedium)),
+                const SizedBox(height: Space.s6),
+                GuideTarget(
+                  id: 'form',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final f in _fields(l))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Space.s4),
+                          child: f,
+                        ),
+                    ],
                   ),
                 ),
-              const SizedBox(height: Space.s2),
-              if (_step != _Step.done)
-                FilledButton(
-                  key: const Key('auth.submit'),
-                  onPressed: _busy
-                      ? null
-                      : switch (_step) {
-                          _Step.start => _start,
-                          _Step.otp => _verify,
-                          _ => _finish,
-                        },
-                  child: _busy
-                      ? SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: c.accentInk),
-                        )
-                      : Text(switch (_step) {
-                          _Step.start => widget.mode == AuthMode.login ? l.signIn : l.continueLabel,
-                          _Step.otp => l.verify,
-                          _ => l.savePin,
-                        }),
-                ),
-              const SizedBox(height: Space.s6),
-              Divider(color: c.line),
-              const SizedBox(height: Space.s2),
-              Wrap(alignment: WrapAlignment.center, spacing: Space.s2, children: _links(l)),
-            ],
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.s4),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: NoticeBox(text: _error!, tone: NoticeTone.bad),
+                    ),
+                  ),
+                const SizedBox(height: Space.s2),
+                if (_step != _Step.done)
+                  FilledButton(
+                    key: const Key('auth.submit'),
+                    onPressed: _busy
+                        ? null
+                        : switch (_step) {
+                            _Step.start => _start,
+                            _Step.otp => _verify,
+                            _ => _finish,
+                          },
+                    child: _busy
+                        ? SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: c.accentInk),
+                          )
+                        : Text(switch (_step) {
+                            _Step.start => widget.mode == AuthMode.login ? l.signIn : l.continueLabel,
+                            _Step.otp => l.verify,
+                            _ => l.savePin,
+                          }),
+                  ),
+                const SizedBox(height: Space.s6),
+                Divider(color: c.line),
+                const SizedBox(height: Space.s2),
+                Wrap(alignment: WrapAlignment.center, spacing: Space.s2, children: _links(l)),
+              ],
+            ),
           ),
         ),
       ),

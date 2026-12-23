@@ -9,7 +9,7 @@ import '../support/harness.dart';
 
 void main() {
   testWidgets('loading, then the list', (tester) async {
-    final api = FakeApi();
+    final api = meApi();
     final answer = Completer<Reply>();
     api.on('GET /api/v1/ekubs', (_) => answer.future);
     await tester.pumpWidget(screen(const EkubsScreen(), api));
@@ -26,15 +26,15 @@ void main() {
   });
 
   testWidgets('empty', (tester) async {
-    final api = FakeApi()..on('GET /api/v1/ekubs', (_) => Reply(200, page([])));
+    final api = meApi()..on('GET /api/v1/ekubs', (_) => Reply(200, page([])));
     await tester.pumpWidget(screen(const EkubsScreen(), api));
     await tester.pumpAndSettle();
-    expect(find.text('Nothing here yet.'), findsOneWidget);
+    expect(find.text('No Ekubs yet'), findsOneWidget);
   });
 
   testWidgets('error with retry', (tester) async {
     var fail = true;
-    final api = FakeApi()
+    final api = meApi()
       ..on(
         'GET /api/v1/ekubs',
         (_) => fail ? Reply.problem(503, 'SERVICE_UNAVAILABLE') : Reply(200, page([ekubJson('g1', 'Merkato Ekub')])),
@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('offline: the saved list and the offline banner', (tester) async {
     var online = true;
-    final api = FakeApi()
+    final api = meApi()
       ..on(
         'GET /api/v1/ekubs',
         (_) => online ? Reply(200, page([ekubJson('g1', 'Merkato Ekub')])) : const Reply.offline(),
@@ -67,3 +67,6 @@ void main() {
     expect(find.text("You're offline. Showing saved information."), findsOneWidget);
   });
 }
+
+/// The list also asks who you are, to offer Create only to someone who can organise.
+FakeApi meApi() => FakeApi()..on('GET /api/v1/users/me', (_) => Reply.problem(404, 'NOT_FOUND'));

@@ -2095,3 +2095,109 @@ dl.fields dd > dl.fields {
     min-height: 44px;
   }
 }
+
+/* ---------------------------------------------------------------- the guide to each screen */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+.guide-hole {
+  position: absolute;
+  border-radius: var(--r-md);
+  box-shadow:
+    0 0 0 3px #ffc62b,
+    0 0 0 200vmax rgb(12 13 16 / 0.62);
+  transition:
+    top 180ms,
+    left 180ms,
+    width 180ms,
+    height 180ms;
+}
+.guide-hole.none {
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  box-shadow: 0 0 0 200vmax rgb(12 13 16 / 0.62);
+}
+.guide-card {
+  position: absolute;
+  width: min(360px, calc(100vw - 24px));
+  padding: var(--s-5);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+}
+.guide-card h2 {
+  margin: 0 0 var(--s-1);
+  font-size: 1.125rem;
+}
+.guide-card p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.guide-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-top: var(--s-4);
+}
+.guide-count {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+.guide-count i {
+  width: 7px;
+  height: 7px;
+  background: var(--line-strong);
+  border-radius: 99px;
+}
+.guide-count i.on {
+  width: 18px;
+  background: #ffc62b;
+}
+.guide-off {
+  min-height: 0;
+  margin-top: var(--s-3);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-decoration: underline;
+}
+.guide-button {
+  gap: var(--s-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-hole {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- folded menu groups */
+.nav-fold .nav-link {
+  width: 100%;
+  justify-content: flex-start;
+  background: none;
+  border: 0;
+}
+.nav-fold .nav-link:hover {
+  background: var(--rail-hover);
+}
+.nav-fold-mark {
+  margin-left: auto;
+}
+.nav-folded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-top: var(--s-3);
+}
+.nav-fold .nav-folded .nav-link.active {
+  background: var(--rail-active-bg);
+}

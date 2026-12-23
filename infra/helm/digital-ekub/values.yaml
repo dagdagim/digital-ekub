@@ -132,6 +132,7 @@ components:
     useApiEnv: false
     env:
       API_URL: 'http://{{ include "ekub.fullname" . }}-api-admin:3000'
+      UPLOAD_ORIGINS: '' # the S3 endpoint staff see ID photos from
       ADMIN_COOKIE_SECURE: 'true'
     probes: { live: /login, ready: /login }
     resources:

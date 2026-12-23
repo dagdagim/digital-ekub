@@ -35,8 +35,9 @@ An Ekub answers two questions: *how much* and *when is it my turn*. The design i
   it knows (`given`), and `apps/web/src/lib/form-copy.ts` words the rest.
 - **4/8 spacing**, radii 6/10/18 px (4/7/10 for staff), 44 px controls (32 px for staff).
 - **Density by app.** `<body data-density="comfortable">` for customers and `"compact"` for staff.
-  Customers have a top bar, and a tab bar on phones. Staff have a dark ink rail, so they always know
-  they are in the privileged tool.
+  Customers have a top bar, and a tab bar on phones. Staff have a paper side rail with the current
+  section in yellow; their home page is the day's work list (what waits, oldest first), and each
+  record page puts the decision and its buttons next to the evidence.
 - **States are designed, not left over.** Every query has loading (skeleton), empty (icon, sentence,
   next step) and error (what happened, retry) states (`QueryState`, `EmptyState`, `AsyncBody`).
 - **Accessible by default.** There is a visible focus ring on everything focusable and a skip link.
@@ -64,13 +65,29 @@ An Ekub answers two questions: *how much* and *when is it my turn*. The design i
   comes in. A first run then shows three welcome pages (`features/launch/`), once per install and
   never to someone already signed in.
 
+## Guides and logos
+
+- **On-screen guides.** Every screen has a short guide: a dimmed page with a ring round the part
+  being explained, a card with Back, Next (Got it on the last step) and Skip, and "Don't show tips
+  again" on the first step. A guide opens once by itself, the first time its screen has its data,
+  never over someone typing; the help button (?) opens it again. Web: `ScreenGuide` and
+  `guide-state` in web-kit, texts in `apps/web/src/lib/guides.ts` and `apps/admin/src/lib/guides.ts`.
+  Mobile: `lib/shared/guide.dart`, which remembers what was seen in the keystore; Profile → Help
+  turns tips off or shows them all again.
+- **Provider logos.** Wallets and banks are picked by their logo (telebirr, CBE Birr, M-Pesa, CBE,
+  Awash, Abyssinia, Dashen, Hibret), on a white tile so each mark keeps its colours in both themes.
+  Web: `apps/web/src/assets/providers`, `lib/providers.ts`; mobile: `assets/providers`,
+  `lib/shared/pay_providers.dart`. The number is checked before it is sent, so a CBE account number
+  under CBE Birr, or a phone number under a bank, gets a sentence that says what to do.
+  The logos are the companies' trademarks: get each one's permission before launch.
+
 ## Themes
 
 The customer web app opens in **light**. A switch in the account menu offers Light, Dark and
 Auto (follow the device). The choice is a cookie (`ekub-theme`), read on the server into
 `<html data-theme>`, so pages render in the right theme with no flash and no inline script.
 Dark tokens apply to `[data-theme='dark']`, and under `prefers-color-scheme: dark` to any page
-that has not chosen light.
+that has not chosen light. The staff portal has the same switch and cookie.
 
 ## Constraints
 
@@ -85,4 +102,5 @@ that has not chosen light.
 
 ## Not yet done
 
-- The mobile app has no light/dark switch yet; it follows the device. The staff portal follows the device too.
+- The mobile app has no light/dark switch yet; it follows the device.
+- The Amharic texts (web guides, the mobile app) need a review by a native speaker before launch.

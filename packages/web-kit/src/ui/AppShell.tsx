@@ -20,6 +20,8 @@ export interface NavItem {
 export interface NavGroup {
   title?: string;
   items: NavItem[];
+  /** Kept behind one "more" button, which opens by itself on a page inside it. */
+  fold?: boolean;
 }
 
 function matches(item: NavItem, pathname: string): boolean {
@@ -47,6 +49,7 @@ export function AppShell({
   onSignOut,
   tag,
   topbar,
+  foldLabel = 'More',
   railExtra,
   children,
 }: {
@@ -57,6 +60,8 @@ export function AppShell({
   tag?: string;
   /** Extra controls in the small-screen top bar (e.g. notifications). */
   topbar?: ReactNode;
+  /** The button that opens the folded groups. */
+  foldLabel?: string;
   /** Shown above the user block in the rail (and the drawer on phones). */
   railExtra?: ReactNode;
   children: ReactNode;
@@ -86,6 +91,37 @@ export function AppShell({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
+
+  const folded = groups.filter((g) => g.fold);
+  const inFold = folded.some((g) => g.items.some((i) => i.href === current));
+  const [unfoldedByHand, setUnfolded] = useState<boolean | null>(null);
+  const unfolded = unfoldedByHand ?? inFold;
+
+  const group = (g: NavGroup, i: number) => (
+    <div key={g.title ?? i} className="nav-group">
+      {g.title && <h2>{g.title}</h2>}
+      {g.items.map((item) => {
+        const active = item.href === current;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`nav-link ${active ? 'active' : ''}`}
+            aria-current={active ? 'page' : undefined}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+            {item.badge !== undefined && item.badge > 0 && (
+              <span className="count-badge">
+                {item.badge > 99 ? '99+' : item.badge}
+                <span className="sr-only"> waiting</span>
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="shell">
@@ -123,31 +159,27 @@ export function AppShell({
           <Wordmark tag={tag} />
         </div>
         <div className="rail-nav">
-          {groups.map((g, i) => (
-            <div key={g.title ?? i} className="nav-group">
-              {g.title && <h2>{g.title}</h2>}
-              {g.items.map((item) => {
-                const active = item.href === current;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`nav-link ${active ? 'active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <Icon name={item.icon} />
-                    <span>{item.label}</span>
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className="count-badge">
-                        {item.badge > 99 ? '99+' : item.badge}
-                        <span className="sr-only"> new</span>
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
+          {groups.filter((g) => !g.fold).map(group)}
+          {folded.length > 0 && (
+            <div className="nav-fold">
+              <button
+                type="button"
+                className="nav-link"
+                aria-expanded={unfolded}
+                aria-controls="nav-folded"
+                onClick={() => setUnfolded(!unfolded)}
+              >
+                <Icon name="sliders" />
+                <span>{foldLabel}</span>
+                <Icon name={unfolded ? 'minus' : 'plus'} className="nav-fold-mark" />
+              </button>
+              {unfolded && (
+                <div id="nav-folded" className="nav-folded">
+                  {folded.map(group)}
+                </div>
+              )}
             </div>
-          ))}
+          )}
         </div>
         {railExtra}
         <div className="rail-foot">

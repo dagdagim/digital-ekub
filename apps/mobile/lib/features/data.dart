@@ -73,6 +73,97 @@ final payoutAccountsProvider = FutureProvider.autoDispose<List<PayoutAccountResp
 
 final organizerDashboardProvider = FutureProvider.autoDispose<Object?>((ref) => sessionApi(ref).organizer.dashboard());
 
+final verificationProvider = FutureProvider.autoDispose<VerificationStatusResponse>(
+  (ref) => sessionApi(ref).verification.status(),
+);
+
+/// Public Ekubs, filtered: a record so equal filters share one read.
+typedef DiscoverFilter = ({String q, String? frequency, bool verifiedOnly, String sort});
+
+final discoverProvider = FutureProvider.autoDispose.family<DiscoveryPage, DiscoverFilter>(
+  (ref, f) => sessionApi(ref).discovery.search(
+    limit: 30,
+    q: f.q.trim().isEmpty ? null : f.q.trim(),
+    frequency: f.frequency,
+    verifiedOnly: f.verifiedOnly ? true : null,
+    hasCapacity: true,
+    sort: f.sort,
+  ),
+);
+
+final discoveryDetailProvider = FutureProvider.autoDispose.family<DiscoveryDetail, String>(
+  (ref, id) => sessionApi(ref).discovery.get(id: id),
+);
+
+final eligibilityProvider = FutureProvider.autoDispose.family<EligibilityResponse, String>(
+  (ref, id) => sessionApi(ref).discovery.eligibility(id: id),
+);
+
+final myApplicationsProvider = FutureProvider.autoDispose<ApplicationPage>(
+  (ref) => sessionApi(ref).myApplications.list(limit: 50),
+);
+
+/// Join requests for one Ekub (organiser and group admins).
+final groupApplicationsProvider = FutureProvider.autoDispose.family<GroupApplicationPage, String>(
+  (ref, id) => sessionApi(ref).ekubMembers.applicationsList(id: id, limit: 50),
+);
+
+final invitationsProvider = FutureProvider.autoDispose.family<List<InvitationResponse>, String>(
+  (ref, id) => sessionApi(ref).ekubMembers.invitationsList(id: id),
+);
+
+final ruleChangesProvider = FutureProvider.autoDispose.family<List<RuleChangeResponse>, String>(
+  (ref, id) => sessionApi(ref).ekubMembers.ruleChangesList(id: id),
+);
+
+final roundDetailProvider = FutureProvider.autoDispose.family<RoundDetailResponse, String>(
+  (ref, id) => sessionApi(ref).rounds.get(id: id),
+);
+
+final payoutEligibilityProvider = FutureProvider.autoDispose.family<PayoutEligibilityResponse, String>(
+  (ref, roundId) => sessionApi(ref).payouts.eligibility(id: roundId),
+);
+
+/// Not typed in the contract: what disputes.service.ts returns, read as maps.
+final disputesProvider = FutureProvider.autoDispose<Object?>((ref) => sessionApi(ref).disputes.list(limit: 50));
+
+final disputeProvider = FutureProvider.autoDispose.family<Object?, String>(
+  (ref, id) => sessionApi(ref).disputes.get(id: id),
+);
+
+final mySubscriptionProvider = FutureProvider.autoDispose<MySubscriptionResponse>(
+  (ref) => sessionApi(ref).subscriptions.me(),
+);
+
+final plansProvider = FutureProvider.autoDispose<List<PlanResponse>>((ref) => sessionApi(ref).subscriptions.plans());
+
+final invoicesProvider = FutureProvider.autoDispose<List<InvoiceResponse>>(
+  (ref) => sessionApi(ref).subscriptions.invoices(),
+);
+
+final preferencesProvider = FutureProvider.autoDispose<PreferencesResponse>(
+  (ref) => sessionApi(ref).notifications.preferences(),
+);
+
+final organizerOutstandingProvider = FutureProvider.autoDispose.family<Object?, String>(
+  (ref, id) => sessionApi(ref).organizer.outstanding(id: id),
+);
+
+final organizerActivityProvider = FutureProvider.autoDispose.family<Object?, String>(
+  (ref, id) => sessionApi(ref).organizer.activity(id: id, limit: 50),
+);
+
+/// The `data` list of an untyped page, as maps.
+List<Map<String, dynamic>> rowsOf(Object? page) {
+  final data = page is Map ? page['data'] : page;
+  return data is List
+      ? [
+          for (final r in data)
+            if (r is Map) Map<String, dynamic>.from(r),
+        ]
+      : const [];
+}
+
 /// Everything a push message may have changed.
 /// [invalidate] is `ref.invalidate` of a WidgetRef or Ref.
 void refreshAfterPush(void Function(ProviderOrFamily) invalidate, Map<String, Object?> data) {

@@ -7,6 +7,7 @@
   "exports": {
     "./server": "./src/server/index.ts",
     "./client": "./src/client/api.ts",
+    "./guide": "./src/client/guide-state.ts",
     "./next-path": "./src/client/next-path.ts",
     "./ui": "./src/ui/index.ts",
     "./forms": "./src/ui/forms.ts",

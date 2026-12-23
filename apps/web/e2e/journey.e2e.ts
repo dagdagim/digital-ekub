@@ -87,17 +87,16 @@ test.describe.serial('organiser journey', () => {
     await expect(page).not.toHaveURL(/\/login/);
 
     await page.goto(`${ADMIN_URL}/kyc?status=SUBMITTED`);
-    await expect(page.getByText(/You do not have permission/), 'needs kyc:review').toHaveCount(0);
-    await expect(page.getByRole('row').filter({ hasText: 'L1 basic' }).first()).toBeVisible();
+    await expect(page.getByText('Your role cannot open this page'), 'needs kyc:review').toHaveCount(0);
+    await expect(page.getByRole('row').filter({ hasText: 'Basic check' }).first()).toBeVisible();
 
     for (const id of submissions) {
       await page.goto(`${ADMIN_URL}/kyc/${id}`);
       const actions = page.locator('.detail-actions');
-      await actions.getByRole('button', { name: 'Claim' }).click();
-      await actions.getByRole('button', { name: 'Claim' }).last().click();
-      await expect(page.getByText('In review', { exact: true }).first()).toBeVisible();
+      await actions.getByRole('button', { name: 'Start checking' }).click();
+      await expect(page.getByText('Being checked', { exact: true }).first()).toBeVisible();
       await actions.getByRole('button', { name: 'Approve' }).click();
-      await actions.getByRole('button', { name: 'Approve' }).last().click();
+      await actions.getByRole('button', { name: 'Yes, approve' }).click();
       await expect(page.getByText('Approved', { exact: true }).first()).toBeVisible();
     }
   });

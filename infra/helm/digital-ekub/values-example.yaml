@@ -15,3 +15,6 @@ components:
   web:
     env:
       UPLOAD_ORIGINS: https://s3.example.net
+  admin:
+    env:
+      UPLOAD_ORIGINS: https://s3.example.net

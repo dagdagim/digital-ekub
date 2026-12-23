@@ -1,8 +1,11 @@
 'use client';
 
-import { Action, Async, Card, Icon, PageHead } from '@/components/ui';
+import { useState } from 'react';
+import { Action, Async, Card, Icon, Notice, PageHead } from '@/components/ui';
 import { formatDue } from '@/components/ekub';
 import { useMe } from '@/components/Providers';
+import { PayoutAccountForm } from '@/components/PayoutAccountForm';
+import { ProviderLogo } from '@/components/ProviderLogo';
 import { useApi } from '@/lib/api';
 import { providerName } from '@/lib/form-copy';
 
@@ -10,6 +13,8 @@ import { providerName } from '@/lib/form-copy';
 export default function PayoutAccounts() {
   const me = useMe();
   const q = useApi('/api/v1/users/me/payout-accounts');
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
   const holder = [me.profile?.givenName, me.profile?.fatherName].filter(Boolean).join(' ');
   return (
     <div className="narrow-page">
@@ -17,6 +22,11 @@ export default function PayoutAccounts() {
         title="Payout accounts"
         sub="Where we send the pot when it is your turn. For your safety a new account waits a short time before its first payout."
       />
+      {added && (
+        <Notice tone="good" role="status">
+          Account added.
+        </Notice>
+      )}
       <Card>
         <Async
           q={q}
@@ -28,12 +38,10 @@ export default function PayoutAccounts() {
           }}
         >
           {(rows) => (
-            <ul className="list">
+            <ul className="list" data-guide="accounts">
               {rows.map((a) => (
                 <li key={a.id} className="list-row">
-                  <span className="lead-icon">
-                    <Icon name="bank" />
-                  </span>
+                  <ProviderLogo code={a.providerCode} />
                   <span className="list-main">
                     <span className="list-title">
                       {providerName(a.providerCode)}
@@ -63,14 +71,28 @@ export default function PayoutAccounts() {
           )}
         </Async>
       </Card>
-      <Action
-        opKey="POST /api/v1/users/me/payout-accounts"
-        label="Add an account"
-        primary
-        doneText="Account added."
-        initial={{ accountHolderName: holder }}
-        prefill={{ accountHolderName: 'accountHolderName' }}
-      />
+      {adding ? (
+        <PayoutAccountForm
+          holderName={holder}
+          first={q.data?.length === 0}
+          onCancel={() => setAdding(false)}
+          onDone={() => {
+            setAdding(false);
+            setAdded(true);
+          }}
+        />
+      ) : (
+        <button
+          className="primary"
+          data-guide="add-account"
+          onClick={() => {
+            setAdded(false);
+            setAdding(true);
+          }}
+        >
+          <Icon name="plus" /> Add an account
+        </button>
+      )}
     </div>
   );
 }
