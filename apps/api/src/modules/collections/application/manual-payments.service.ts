@@ -480,6 +480,8 @@ export class ManualPaymentsService implements OnModuleInit {
       (await tx.contribution.count({ where: { evidenceSha256, status: 'REJECTED' } })) +
         (await tx.manualPayment.count({ where: { evidenceSha256, status: 'REJECTED' } }));
     if (rejectedShot) flags.push('SCREENSHOT_REJECTED_BEFORE');
+    // Only a screenshot: a re-saved copy of an old one has new bytes, so the statement must decide.
+    if (evidenceSha256 && !refKey) flags.push('SCREENSHOT_WITHOUT_TRANSACTION_ID');
     const recent = await tx.manualPayment.count({
       where: { payerUserId, status: 'REJECTED', decidedAt: { gte: addDays(this.clock.now(), -30) } },
     });

@@ -1,17 +1,32 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
 import { pageLimit } from '../../../common/http/pagination';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
+import { RateLimit } from '../../../common/rate-limit/rate-limit';
 import { AdminApi, Authenticated, CurrentPrincipal, RequirePermission } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
+import { FilesService } from '../../files/application/files.service';
 import { KycReviewService } from '../application/kyc-review.service';
 import { KycService } from '../application/kyc.service';
 import {
@@ -41,6 +56,8 @@ export class VerificationController {
 
   @Post()
   @RequirePermission('kyc:submit_own')
+  // Re-sending after a rejection is fine; a flood of attempts at the review queue is not.
+  @RateLimit({ name: 'kyc-submit', limit: 5, windowSeconds: 86_400, by: 'user' })
   @Idempotent()
   @ApiCreatedResponse({ type: VerificationResponse })
   submit(
@@ -139,5 +156,39 @@ export class AdminKycController {
     @Req() req: Request,
   ): Promise<void> {
     await this.reviews.decide(principal.userId, id, 'REQUEST_INFO', dto, clientInfo(req));
+  }
+}
+
+/**
+ * Opens an encrypted ID photo or face scan. The link comes from `view-url` and works for one
+ * minute, for the staff member it was issued to; the staff portal opens it through its proxy.
+ */
+@ApiTags('admin-kyc')
+@ApiBearerAuth()
+@AdminApi()
+@Controller('admin/kyc-files')
+export class AdminKycFilesController {
+  constructor(private readonly files: FilesService) {}
+
+  @Get(':token')
+  @RequirePermission('kyc:view_documents')
+  @RateLimit({ name: 'kyc-file-open', limit: 120, windowSeconds: 3600, by: 'user' })
+  @ApiProduces('image/jpeg', 'image/png', 'application/pdf')
+  @ApiOkResponse({ description: 'The decrypted file' })
+  async open(
+    @CurrentPrincipal() principal: Principal,
+    @Param('token') token: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.files.openSealed(principal.userId, token, clientInfo(req));
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; sandbox");
+    return new StreamableFile(file.body, {
+      type: file.contentType,
+      disposition: `inline; filename="${file.filename.replace(/[^A-Za-z0-9._-]/g, '_')}"`,
+      length: file.body.length,
+    });
   }
 }

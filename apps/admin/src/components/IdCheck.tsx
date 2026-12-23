@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { call } from '@digital-ekub/web-kit/client';
 import { formatDate, Icon, Notice, Scalar, useWords } from '@digital-ekub/web-kit/ui';
+import { fileHref } from '@/lib/file-links';
 import { fillPath, type Operation } from '@/lib/operations';
 import { ErrorBox, type Row } from './common';
 
@@ -142,7 +143,7 @@ function Photo({
         fillPath(viewOp.path, { ...params, docId: String(doc.id) }),
       );
       if (!res.url) throw new Error('No link came back for this photo.');
-      setUrl(res.url);
+      setUrl(fileHref(res.url));
       setShown('loading');
     } catch (err) {
       setError(err);

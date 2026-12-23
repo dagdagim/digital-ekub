@@ -524,6 +524,9 @@ export class ContributionsService {
     ) {
       flags.push('SCREENSHOT_REJECTED_BEFORE');
     }
+    // A bank or wallet transfer proved only by a screenshot: a re-saved copy of an old screenshot
+    // has new bytes, so only the statement can tell. Ask the reviewer to check it there.
+    if (p.providerCode && p.evidenceSha256 && !p.refKey) flags.push('SCREENSHOT_WITHOUT_TRANSACTION_ID');
     if (p.paidAt < addDays(p.roundStartsAt, -1)) flags.push('PAID_BEFORE_ROUND_OPENED');
     const recentRejections = await tx.contribution.count({
       where: {

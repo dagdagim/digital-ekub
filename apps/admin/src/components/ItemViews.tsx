@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { call } from '@digital-ekub/web-kit/client';
 import { Icon, useWords } from '@digital-ekub/web-kit/ui';
+import { fileHref } from '@/lib/file-links';
 import { fillPath, type Operation } from '@/lib/operations';
 import type { Section } from '@/lib/sections';
 import { ErrorBox, type Row } from './common';
@@ -34,11 +35,12 @@ export function ItemViews({
     try {
       const res = await call<{ url?: string }>('GET', fillPath(op.path, { ...params, [spec.param]: itemId }));
       if (!res.url) throw new Error('No link came back for this file.');
+      const href = fileHref(res.url);
       if (tab) {
         tab.opener = null;
-        tab.location.href = res.url;
+        tab.location.href = href;
       } else {
-        setLinks((l) => ({ ...l, [itemId]: res.url! }));
+        setLinks((l) => ({ ...l, [itemId]: href }));
       }
     } catch (err) {
       tab?.close();

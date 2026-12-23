@@ -6,6 +6,7 @@ import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { hmacSha256Hex, safeEqualHex } from '../../../common/security/crypto';
 import { AppConfigService } from '../../../config/config.service';
 import { SystemSettings } from '../../administration/application/system-settings';
+import { AuditService } from '../../audit/audit.service';
 
 /** What an invoice line records about the credit it used, so it can be given back. */
 export interface CreditUse {
@@ -26,6 +27,7 @@ export class ReferralsService {
     private readonly config: AppConfigService,
     private readonly settings: SystemSettings,
     private readonly outbox: OutboxService,
+    private readonly audit: AuditService,
   ) {}
 
   /** A member's referral code: their id plus a keyed check, so codes cannot be made up. */
@@ -83,6 +85,14 @@ export class ReferralsService {
         skipDuplicates: true,
       });
       if (created.count === 1) {
+        await this.audit.record(tx, {
+          actorType: 'SYSTEM',
+          action: 'referral.credit_granted',
+          resourceType: 'user',
+          resourceId: userId,
+          outcome: 'SUCCESS',
+          changes: { milestone: m, amount: Money.ofSantim(amount).toDecimalString() },
+        });
         await this.outbox.add(tx, {
           aggregateType: 'user',
           aggregateId: userId,
@@ -115,15 +125,40 @@ export class ReferralsService {
       discount += take;
       left -= take;
     }
+    if (discount > 0n) {
+      await this.audit.record(tx, {
+        actorType: 'SYSTEM',
+        action: 'referral.credit_used',
+        resourceType: 'user',
+        resourceId: userId,
+        outcome: 'SUCCESS',
+        changes: { amount: Money.ofSantim(discount).toDecimalString(), credits: uses.length },
+      });
+    }
     return { discount, uses };
   }
 
   /** An unpaid invoice was dropped: its credit can be used again. */
   async giveBack(tx: Tx, uses: CreditUse[]): Promise<void> {
+    let total = 0n;
+    let userId: string | null = null;
     for (const u of uses) {
-      await tx.referralCredit.update({
+      const credit = await tx.referralCredit.update({
         where: { id: u.creditId },
         data: { remaining: { increment: BigInt(u.santim) } },
+        select: { userId: true },
+      });
+      userId = credit.userId;
+      total += BigInt(u.santim);
+    }
+    if (userId && total > 0n) {
+      await this.audit.record(tx, {
+        actorType: 'SYSTEM',
+        action: 'referral.credit_returned',
+        resourceType: 'user',
+        resourceId: userId,
+        outcome: 'SUCCESS',
+        changes: { amount: Money.ofSantim(total).toDecimalString() },
       });
     }
   }

@@ -1,6 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { KycHandoffController } from './api/kyc-handoff.controllers';
-import { AdminKycController, VerificationController } from './api/kyc.controllers';
+import { AdminKycController, AdminKycFilesController, VerificationController } from './api/kyc.controllers';
 import { KycHandoffService } from './application/kyc-handoff.service';
 import { KycReviewService } from './application/kyc-review.service';
 import { KycService } from './application/kyc.service';
@@ -12,7 +12,7 @@ export class KycModule {
     return {
       module: KycModule,
       controllers: opts.admin
-        ? [VerificationController, KycHandoffController, AdminKycController]
+        ? [VerificationController, KycHandoffController, AdminKycController, AdminKycFilesController]
         : [VerificationController, KycHandoffController],
       providers: [KycService, KycReviewService, KycHandoffService],
     };

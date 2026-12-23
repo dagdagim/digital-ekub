@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type {
+  ActorType,
   PaymentDirection,
   PaymentEventSource,
   PaymentProvider,
@@ -17,6 +18,7 @@ import { OutboxService } from '../../../common/outbox/outbox.service';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { REDIS_CACHE } from '../../../common/redis/redis.module';
 import { addHours, Clock } from '../../../common/time/clock';
+import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 import { lockGroupRow } from '../../ekub/application/group-access';
 import { LedgerService } from '../../ledger/application/ledger.service';
@@ -100,6 +102,7 @@ export class PaymentsService {
     private readonly ledger: LedgerService,
     private readonly outbox: OutboxService,
     @Inject(REDIS_CACHE) private readonly redis: Redis,
+    private readonly audit: AuditService,
   ) {}
 
   // ---------------------------------------------------------------- creation and initiation
@@ -453,6 +456,24 @@ export class PaymentsService {
         detail: (opts.detail ?? undefined) as Prisma.InputJsonValue | undefined,
       },
     });
+    // Money moved, moved back, or a payment held for a person to check: also in the audit log.
+    if (AUDITED_PAYMENT_STATUSES.has(to)) {
+      await this.audit.record(tx, {
+        actorType: auditActor(source, opts.actorId),
+        actorId: opts.actorId ?? null,
+        action: `payment.${to.toLowerCase()}`,
+        resourceType: 'payment',
+        resourceId: payment.id,
+        outcome: 'SUCCESS',
+        changes: {
+          from: payment.status,
+          to,
+          source,
+          purpose: payment.purpose,
+          amount: Money.ofSantim(payment.totalAmount).toDecimalString(),
+        },
+      });
+    }
     await this.outbox.add(tx, {
       aggregateType: 'payment',
       aggregateId: payment.id,
@@ -620,4 +641,17 @@ export class PaymentsService {
        WHERE p.id = ${paymentId}::uuid`;
     return rows[0]?.group_id ?? null;
   }
+}
+
+const AUDITED_PAYMENT_STATUSES: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>([
+  'SUCCEEDED',
+  'REVERSED',
+  'NEEDS_REVIEW',
+]);
+
+function auditActor(source: PaymentEventSource, actorId: string | null | undefined): ActorType {
+  if (source === 'STAFF') return 'STAFF';
+  if (source === 'WEBHOOK') return 'PROVIDER';
+  if (source === 'API' && actorId) return 'CUSTOMER';
+  return 'SYSTEM';
 }

@@ -408,6 +408,7 @@ describe('PAY-11 client-supplied amount or status is ignored', () => {
 // ====================================================================== PAY-12
 
 describe('PAY-12 tracking mode attestation', () => {
+  let txnSeq = Date.now() % 1_000_000_000;
   async function record(g: ActiveGroup, payerIdx: number) {
     const payer = g.members[payerIdx]!;
     const ob = await obligationOf(t, g.roundId, payer);
@@ -418,7 +419,8 @@ describe('PAY-12 tracking mode attestation', () => {
       .send({
         method: 'MOBILE_MONEY_P2P',
         paidAt: new Date().toISOString(),
-        externalReference: 'TB12345678',
+        // A transaction ID counts once across the platform, so each record has its own.
+        externalReference: `TB${++txnSeq}`,
       });
     return { ob, res };
   }

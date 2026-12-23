@@ -73,6 +73,15 @@ describe('SEC-04 file uploads', () => {
     expect(row.bucket).toBe(storage.bucketName('private'));
     const stored = await storage.read('private', row.objectKey, 1 << 20);
     expect(stored.toString('latin1')).not.toContain('GPS');
+    // ID photos are encrypted before they reach storage: no JPEG header, just ciphertext.
+    expect(row.encrypted).toBe(true);
+    expect(stored.subarray(0, 2).equals(Buffer.from([0xff, 0xd8]))).toBe(false);
+    // Other files stay as they are, so storage can serve them directly.
+    const proof = await upload(u, sampleJpeg(), 'image/jpeg', { purpose: 'DISPUTE_EVIDENCE' });
+    const proofRow = await t.prisma.fileObject.findUniqueOrThrow({ where: { id: proof.id } });
+    expect(proofRow.encrypted).toBe(false);
+    const proofStored = await storage.read('private', proofRow.objectKey, 1 << 20);
+    expect(proofStored.subarray(0, 2).equals(Buffer.from([0xff, 0xd8]))).toBe(true);
   });
 
   it.each([
@@ -371,7 +380,21 @@ describe('KYC submission and staff review', () => {
       .get(api(`/admin/kyc/${submitted.body.id}/documents/${docId}/view-url`))
       .set(bearer(reviewer.accessToken))
       .expect(200);
-    expect(view.body.url).toBeTruthy();
+    // The photo is encrypted, so the link points at the API, which decrypts it only for this
+    // reviewer, within a minute, and logs each opening.
+    expect(view.body.url).toMatch(/^\/api\/v1\/admin\/kyc-files\/[^/]+$/);
+    const opened = await t.http.get(view.body.url).set(bearer(reviewer.accessToken)).expect(200);
+    const fileRow = await t.prisma.fileObject.findUniqueOrThrow({ where: { id: doc.id } });
+    expect(opened.headers['content-type']).toBe('image/jpeg');
+    expect(opened.headers['cache-control']).toBe('no-store');
+    expect(sha256(opened.body as Buffer)).toBe(fileRow.sha256);
+    const otherReviewer = await createStaff(t, 'COMPLIANCE_OFFICER');
+    await t.http.get(view.body.url).set(bearer(otherReviewer.accessToken)).expect(404);
+    await t.http.get(`${view.body.url}x`).set(bearer(reviewer.accessToken)).expect(404);
+    await t.http
+      .get(view.body.url)
+      .set(bearer(u.accessToken))
+      .expect((r) => expect([401, 403, 404]).toContain(r.status));
     await t.http
       .post(api(`/admin/kyc/${submitted.body.id}/approve`))
       .set(bearer(reviewer.accessToken))
@@ -385,7 +408,7 @@ describe('KYC submission and staff review', () => {
       select: { action: true },
     });
     expect(actions.map((a) => a.action)).toEqual(
-      expect.arrayContaining(['kyc.case_viewed', 'file.view_url_issued']),
+      expect.arrayContaining(['kyc.case_viewed', 'file.view_url_issued', 'file.viewed']),
     );
   });
 

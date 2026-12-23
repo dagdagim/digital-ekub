@@ -7,11 +7,13 @@ import { ClientInfo, clientAudit } from '../../../common/http/client-info';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { Queues } from '../../../common/queue/queues';
 import { randomToken, sha256Hex } from '../../../common/security/crypto';
+import { FieldCipher } from '../../../common/security/field-cipher';
 import { Clock } from '../../../common/time/clock';
 import { AppConfigService } from '../../../config/config.service';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 import { inspectAndSanitize, isAllowedContentType, RejectReason } from '../domain/file-inspection';
+import { readViewToken, signViewToken, viewTokenKey } from '../domain/view-token';
 import { MALWARE_SCANNER, MalwareScanner } from '../infrastructure/malware-scanner';
 import { OBJECT_STORAGE, ObjectStorage } from '../infrastructure/object-storage';
 
@@ -23,6 +25,11 @@ export const CUSTOMER_UPLOAD_PURPOSES = [
   FilePurpose.SIGNATURE,
 ] as const;
 export type CustomerUploadPurpose = (typeof CUSTOMER_UPLOAD_PURPOSES)[number];
+
+/** ID photos and face scans: sealed by the API before storage, opened only for permitted staff. */
+const SEALED_PURPOSES: readonly FilePurpose[] = [FilePurpose.KYC_DOCUMENT];
+
+const fileAad = (fileId: string) => `file:${fileId}`;
 
 const UPLOAD_URL_TTL_SECONDS = 300;
 const DOWNLOAD_URL_TTL_SECONDS = 60;
@@ -50,6 +57,7 @@ export interface ScanJob {
 @Injectable()
 export class FilesService {
   private readonly logger = new Logger('Files');
+  private readonly viewKey: Buffer;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -59,7 +67,10 @@ export class FilesService {
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
     @Inject(MALWARE_SCANNER) private readonly scanner: MalwareScanner,
     @InjectQueue(Queues.FILES) private readonly queue: Queue<ScanJob>,
-  ) {}
+    private readonly cipher: FieldCipher,
+  ) {
+    this.viewKey = viewTokenKey(config.fieldEncryptionKey);
+  }
 
   async createUploadIntent(principal: Principal, input: UploadIntentInput) {
     if (!isAllowedContentType(input.contentType)) {
@@ -164,12 +175,64 @@ export class FilesService {
     if (file.scanStatus !== 'CLEAN' || file.purgedAt || file.bucket !== this.storage.bucketName('private')) {
       throw new AppError('FILE_NOT_READY');
     }
+    // A sealed object is ciphertext: storage cannot serve it, only openSealed can.
+    if (file.encrypted) throw new AppError('FILE_NOT_READY');
     const url = await this.storage.presignDownload('private', file.objectKey, {
       expiresInSeconds: DOWNLOAD_URL_TTL_SECONDS,
       filename,
       contentType: file.contentType,
     });
     return { url, expiresAt: new Date(this.clock.now().getTime() + DOWNLOAD_URL_TTL_SECONDS * 1000) };
+  }
+
+  /**
+   * 60-second link for one staff member to look at a file. Sealed files (ID photos, face scans)
+   * get a signed path the staff portal opens through its own proxy, so the request carries the
+   * staff session; anything else gets the usual storage link.
+   */
+  async staffViewUrl(
+    staffId: string,
+    file: FileObject,
+    filename: string,
+  ): Promise<{ url: string; expiresAt: Date }> {
+    if (!file.encrypted) return this.downloadUrl(file, filename);
+    if (file.scanStatus !== 'CLEAN' || file.purgedAt) throw new AppError('FILE_NOT_READY');
+    const expiresAt = new Date(this.clock.now().getTime() + DOWNLOAD_URL_TTL_SECONDS * 1000);
+    const token = signViewToken(this.viewKey, {
+      f: file.id,
+      s: staffId,
+      e: Math.floor(expiresAt.getTime() / 1000),
+      n: filename,
+    });
+    return { url: `/api/v1/admin/kyc-files/${token}`, expiresAt };
+  }
+
+  /**
+   * Decrypts a sealed file for the staff member its link was issued to. Wrong, expired or
+   * someone else's links all look the same (NOT_FOUND). Every opening is audited.
+   */
+  async openSealed(
+    staffId: string,
+    token: string,
+    client: ClientInfo,
+  ): Promise<{ body: Buffer; contentType: string; filename: string }> {
+    const claims = readViewToken(this.viewKey, token, Math.floor(this.clock.now().getTime() / 1000));
+    if (!claims || claims.s !== staffId) throw new AppError('NOT_FOUND');
+    const file = await this.prisma.fileObject.findUnique({ where: { id: claims.f } });
+    if (!file || !file.encrypted || file.scanStatus !== 'CLEAN' || file.purgedAt)
+      throw new AppError('NOT_FOUND');
+    const sealed = await this.storage.read('private', file.objectKey, file.sizeBytes + 64);
+    const body = this.cipher.decryptBytes(sealed, fileAad(file.id));
+    await this.audit.recordStandalone({
+      actorType: 'STAFF',
+      actorId: staffId,
+      action: 'file.viewed',
+      resourceType: 'file',
+      resourceId: file.id,
+      outcome: 'SUCCESS',
+      ...clientAudit(client),
+    });
+    return { body, contentType: file.contentType, filename: claims.n };
   }
 
   /**
@@ -195,12 +258,19 @@ export class FilesService {
     const verdict = await this.scanner.scan(body);
     if (!verdict.clean) return this.reject(file, 'MALWARE', verdict.signature);
 
-    await this.storage.write('private', file.objectKey, inspected.sanitized, file.contentType);
+    const seal = SEALED_PURPOSES.includes(file.purpose);
+    if (seal) {
+      const sealed = this.cipher.encryptBytes(inspected.sanitized, fileAad(file.id));
+      await this.storage.write('private', file.objectKey, Buffer.from(sealed), 'application/octet-stream');
+    } else {
+      await this.storage.write('private', file.objectKey, inspected.sanitized, file.contentType);
+    }
     await this.prisma.inTransaction(async (tx) => {
       const updated = await tx.fileObject.updateMany({
         where: { id: file.id, scanStatus: 'PENDING' },
         data: {
           scanStatus: 'CLEAN',
+          encrypted: seal,
           bucket: this.storage.bucketName('private'),
           sizeBytes: inspected.sanitized.length,
           sha256: sha256Hex(inspected.sanitized),
@@ -213,7 +283,11 @@ export class FilesService {
           resourceType: 'file',
           resourceId: file.id,
           outcome: 'SUCCESS',
-          changes: { uploadedSha256: file.sha256, sanitized: inspected.sanitized.length !== file.sizeBytes },
+          changes: {
+            uploadedSha256: file.sha256,
+            sanitized: inspected.sanitized.length !== file.sizeBytes,
+            encrypted: seal,
+          },
         });
       }
     });

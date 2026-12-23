@@ -980,6 +980,7 @@ model FileObject {
   sizeBytes   Int            @map("size_bytes")
   sha256      String         @db.Char(64)
   scanStatus  FileScanStatus @default(PENDING) @map("scan_status")
+  encrypted   Boolean        @default(false) // object body sealed with FieldCipher (KYC photos)
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   purgedAt    DateTime?      @map("purged_at") @db.Timestamptz(6) // object deleted per retention policy
 

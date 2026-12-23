@@ -315,6 +315,14 @@ describe('organizer-managed Ekub (members transfer to the organizer)', () => {
     });
     expect(copy.status).toBe(409);
     expect(copy.body.code).toBe('SCREENSHOT_ALREADY_USED');
+    // Proof by screenshot alone is accepted but flagged, and the payer shows up for review.
+    const row = await t.prisma.contribution.findUniqueOrThrow({ where: { id: ok.body.id } });
+    expect(row.riskFlags).toContain('SCREENSHOT_WITHOUT_TRANSACTION_ID');
+    expect(
+      await t.prisma.riskEvent.count({
+        where: { subjectUserId: a.userId, type: 'SUSPICIOUS_MANUAL_PAYMENT' },
+      }),
+    ).toBeGreaterThan(0);
 
     // Another member may not open someone else's screenshot.
     const peek = await t.http

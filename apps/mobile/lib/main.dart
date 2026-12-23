@@ -12,6 +12,7 @@ import 'core/auth/device.dart';
 import 'core/auth/tokens.dart';
 import 'core/net/problem.dart';
 import 'core/net/read_cache.dart';
+import 'core/net/sealed_cache.dart';
 import 'core/push/push.dart';
 import 'core/storage/secret_store.dart';
 import 'shared/guide.dart';
@@ -37,7 +38,7 @@ Future<void> main() async {
         envProvider.overrideWithValue(env),
         secretStoreProvider.overrideWithValue(secrets),
         deviceProvider.overrideWithValue(device),
-        cacheStoreProvider.overrideWithValue(FileCacheStore(cacheDir)),
+        cacheStoreProvider.overrideWithValue(SealedCacheStore(FileCacheStore(cacheDir), secrets)),
         if (env.push != null) pushServiceProvider.overrideWithValue(FcmPushService(env.push!)),
         initialSessionProvider.overrideWithValue(signedIn ? SessionStatus.signedIn : SessionStatus.signedOut),
         initialLocaleProvider.overrideWithValue(language == null ? null : Locale(language)),

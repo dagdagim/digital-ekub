@@ -104,6 +104,7 @@ const EXPECTED: Record<string, RouteSpec> = {
   'GET /admin/kyc/:id': { access: 'perm:kyc:review', admin: true },
   'POST /admin/kyc/:id/claim': { access: 'perm:kyc:review', admin: true },
   'GET /admin/kyc/:id/documents/:docId/view-url': { access: 'perm:kyc:view_documents', admin: true },
+  'GET /admin/kyc-files/:token': { access: 'perm:kyc:view_documents', admin: true },
   'POST /admin/kyc/:id/approve': { access: 'perm:kyc:decide', admin: true },
   'POST /admin/kyc/:id/reject': { access: 'perm:kyc:decide', admin: true },
   'POST /admin/kyc/:id/request-info': { access: 'perm:kyc:decide', admin: true },

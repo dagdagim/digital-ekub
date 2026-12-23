@@ -251,7 +251,7 @@ export class KycReviewService {
     });
   }
 
-  /** 60-second attachment URL for one document of a case under review; audited. */
+  /** 60-second link to one document of a case under review; issuing and opening are audited. */
   async documentViewUrl(staffId: string, id: string, documentId: string, client: ClientInfo) {
     const doc = await this.prisma.verificationDocument.findFirst({
       where: { id: documentId, verificationId: id },
@@ -264,7 +264,7 @@ export class KycReviewService {
         : doc.file.contentType === 'image/png'
           ? 'png'
           : 'jpg';
-    const issued = await this.files.downloadUrl(doc.file, `${doc.type.toLowerCase()}.${ext}`);
+    const issued = await this.files.staffViewUrl(staffId, doc.file, `${doc.type.toLowerCase()}.${ext}`);
     await this.files.auditStaffDownload(staffId, doc.file, client, `kyc:${id}:${doc.type}`);
     return issued;
   }
