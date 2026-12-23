@@ -51,6 +51,7 @@ export const ErrorCodes = {
   VERIFICATION_ALREADY_OPEN: { status: 409, title: 'A verification is already in progress' },
   VERIFICATION_NOT_REVIEWABLE: { status: 409, title: 'Verification is not awaiting review' },
   PROFILE_INCOMPLETE: { status: 422, title: 'Complete your profile first' },
+  NO_SAVINGS_HISTORY: { status: 422, title: 'No contributions have come due yet' },
   UNDERAGE: { status: 422, title: 'Minimum age requirement not met' },
   FILE_NOT_READY: { status: 422, title: 'File is not available' },
   FILE_ALREADY_FINALIZED: { status: 409, title: 'File was already submitted' },

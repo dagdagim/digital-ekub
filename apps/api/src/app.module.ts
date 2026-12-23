@@ -15,6 +15,7 @@ import { loadConfig } from './config/config.service';
 import { AccessControlModule } from './modules/access-control/access-control.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CertificatesModule } from './modules/certificates/certificates.module';
 import { DevSmsSinkController } from './modules/dev/dev-sms-sink.controller';
 import { HealthController } from './modules/health/health.controller';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -62,6 +63,7 @@ export class AppModule {
         AuthModule.register({ admin }),
         FilesModule,
         UsersModule,
+        CertificatesModule,
         KycModule.register({ admin }),
         EkubModule.register({ admin }),
         LedgerModule.register({ admin }),

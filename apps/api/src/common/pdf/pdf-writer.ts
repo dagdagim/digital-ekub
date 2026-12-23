@@ -2,6 +2,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from 'pdf-lib';
+import * as QRCode from 'qrcode';
 
 /** Same relative path from src/common/pdf and dist/common/pdf. */
 const ETHIOPIC_FONT = join(__dirname, '..', '..', '..', 'assets', 'fonts', 'NotoSansEthiopic-Regular.ttf');
@@ -137,6 +138,38 @@ export class PdfWriter {
     const h = image.height * scale;
     const { page, top } = this.block(h + 8);
     page.drawImage(image, { x: this.margin, y: top - h, width: w, height: h });
+  }
+
+  /**
+   * A QR code drawn as vector squares (sharp at any zoom, no image decoding), with a caption to
+   * its right.
+   */
+  qr(text: string, size: number, caption: string[] = []): void {
+    const qr = QRCode.create(text, { errorCorrectionLevel: 'M' });
+    const n = qr.modules.size;
+    const quiet = 4; // the standard blank border, so phones scan it reliably
+    const cell = size / (n + quiet * 2);
+    const { page, top } = this.block(size + 8);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (!qr.modules.get(r, c)) continue;
+        page.drawRectangle({
+          x: this.margin + (c + quiet) * cell,
+          y: top - (r + quiet + 1) * cell,
+          width: cell,
+          height: cell,
+          color: INK,
+        });
+      }
+    }
+    let y = top - 14;
+    for (const line of caption) {
+      const font = this.fontFor(line);
+      for (const part of this.wrap(this.safe(line, font), font, 9, this.width - size - 16)) {
+        page.drawText(part, { x: this.margin + size + 16, y, size: 9, font, color: MUTED });
+        y -= 13;
+      }
+    }
   }
 
   async save(): Promise<Buffer> {
