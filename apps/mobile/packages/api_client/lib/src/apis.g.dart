@@ -395,6 +395,35 @@ class AuthApi {
   }
 }
 
+/// Operations of the API's `CertificateVerification` controller.
+class CertificateVerificationApi {
+  const CertificateVerificationApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/certificates/{number}/verify`
+  Future<CertificateVerification> verify({
+    required String number,
+    required String t,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/certificates/${Uri.encodeComponent(number)}/verify',
+      queryParameters: <String, dynamic>{'t': t},
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'CertificateVerification_verify',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return CertificateVerification.fromJson(asJsonMap(response.data));
+  }
+}
+
 /// Operations of the API's `ContributionRecords` controller.
 class ContributionRecordsApi {
   const ContributionRecordsApi(this._dio);
@@ -425,6 +454,23 @@ class ContributionRecordsApi {
       cancelToken: cancelToken,
     );
     return ContributionRecordResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/contribution-records/{id}/evidence-url`
+  Future<FileUrlResponse> evidence({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/contribution-records/${Uri.encodeComponent(id)}/evidence-url',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'ContributionRecords_evidence',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return FileUrlResponse.fromJson(asJsonMap(response.data));
   }
 
   /// `GET /api/v1/contribution-records/pending-attestation`
@@ -890,6 +936,25 @@ class EkubMembersApi {
     return MembershipResponse.fromJson(asJsonMap(response.data));
   }
 
+  /// `DELETE /api/v1/ekubs/{id}/members/me/goal`
+  ///
+  /// Clear the caller's own goal; progress falls back to the group's goal
+  Future<void> clearMyGoal({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/members/me/goal',
+      options: Options(
+        method: 'DELETE',
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_clearMyGoal',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    response;
+  }
+
   /// `POST /api/v1/ekubs/{id}/members/me/confirm`
   Future<MembershipResponse> confirm({
     required ConfirmMembershipDto body,
@@ -910,6 +975,47 @@ class EkubMembersApi {
       cancelToken: cancelToken,
     );
     return MembershipResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/ekubs/{id}/draws`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<DrawResponse> drawHold({
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/draws',
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_drawHold',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return DrawResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/draws`
+  Future<DrawsResponse> drawList({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/draws',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_drawList',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return DrawsResponse.fromJson(asJsonMap(response.data));
   }
 
   /// `POST /api/v1/ekubs/{id}/exit`
@@ -1109,6 +1215,30 @@ class EkubMembersApi {
       cancelToken: cancelToken,
     );
     return (response.data as List).map((e) => RuleChangeResponse.fromJson(asJsonMap(e))).toList();
+  }
+
+  /// `PUT /api/v1/ekubs/{id}/members/me/goal`
+  ///
+  /// Set the caller's own goal for this Ekub (Goal Ekub)
+  Future<GoalProgressResponse> setMyGoal({
+    required GoalDto body,
+    required String id,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/members/me/goal',
+      data: body.toJson(),
+      options: Options(
+        method: 'PUT',
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_setMyGoal',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return GoalProgressResponse.fromJson(asJsonMap(response.data));
   }
 }
 
@@ -1469,6 +1599,295 @@ class InvitationsApi {
       cancelToken: cancelToken,
     );
     response;
+  }
+}
+
+/// Operations of the API's `KycHandoff` controller.
+class KycHandoffApi {
+  const KycHandoffApi(this._dio);
+
+  final Dio _dio;
+
+  /// `POST /api/v1/kyc/handoffs/{id}/photos`
+  Future<KycHandoffResponse> addPhoto({
+    required KycHandoffPhotoDto body,
+    required String id,
+    required String xHandoffKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs/${Uri.encodeComponent(id)}/photos',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'x-handoff-key': xHandoffKey},
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_addPhoto',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return KycHandoffResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/kyc/handoffs/{id}/cancel`
+  Future<KycHandoffResponse> cancel({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs/${Uri.encodeComponent(id)}/cancel',
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_cancel',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return KycHandoffResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/kyc/handoffs/{id}/complete`
+  Future<KycHandoffResponse> complete({
+    required String id,
+    required String xHandoffKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs/${Uri.encodeComponent(id)}/complete',
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'x-handoff-key': xHandoffKey},
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_complete',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return KycHandoffResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/kyc/handoffs/connect`
+  Future<KycHandoffConnectResponse> connect({
+    required KycHandoffConnectDto body,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs/connect',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_connect',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return KycHandoffConnectResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/kyc/handoffs/{id}`
+  Future<KycHandoffResponse> get({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs/${Uri.encodeComponent(id)}',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_get',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return KycHandoffResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/kyc/handoffs`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<KycHandoffStartResponse> start({
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs',
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_start',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return KycHandoffStartResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/kyc/handoffs/{id}/upload-intents`
+  Future<UploadIntentResponse> uploadIntent({
+    required KycHandoffUploadDto body,
+    required String id,
+    required String xHandoffKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/kyc/handoffs/${Uri.encodeComponent(id)}/upload-intents',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'x-handoff-key': xHandoffKey},
+        extra: const {
+          ApiExtra.operationId: 'KycHandoff_uploadIntent',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return UploadIntentResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
+/// Operations of the API's `ManualPayments` controller.
+class ManualPaymentsApi {
+  const ManualPaymentsApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/company-accounts`
+  Future<CompanyAccountsToPay> companyAccounts({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/company-accounts',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'ManualPayments_companyAccounts',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return CompanyAccountsToPay.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/featured`
+  Future<FeaturedOverview> featured({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/featured',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'ManualPayments_featured',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return FeaturedOverview.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/manual-payments`
+  Future<ManualPaymentList> mine({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/manual-payments',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'ManualPayments_mine',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ManualPaymentList.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/manual-payments`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<ManualPaymentResponse> report({
+    required ReportTransferDto body,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/manual-payments',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'ManualPayments_report',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ManualPaymentResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/ekubs/{id}/featured`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<FeaturedRequested> requestFeatured({
+    required RequestFeaturedDto body,
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/featured',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'ManualPayments_requestFeatured',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return FeaturedRequested.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/subscriptions/by-transfer`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<SubscriptionByTransfer> subscribeByTransfer({
+    required SubscribeByTransferDto body,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/subscriptions/by-transfer',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'ManualPayments_subscribeByTransfer',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SubscriptionByTransfer.fromJson(asJsonMap(response.data));
   }
 }
 
@@ -1967,6 +2386,94 @@ class PayoutsApi {
   }
 }
 
+/// Operations of the API's `Proxies` controller.
+class ProxiesApi {
+  const ProxiesApi(this._dio);
+
+  final Dio _dio;
+
+  /// `POST /api/v1/proxies/{id}/confirm`
+  Future<ProxyRelationshipResponse> confirm({
+    required ConfirmProxyDto body,
+    required String id,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/proxies/${Uri.encodeComponent(id)}/confirm',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'Proxies_confirm',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ProxyRelationshipResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/proxies`
+  Future<MyProxiesResponse> list({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/proxies',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Proxies_list',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return MyProxiesResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/proxies`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<ProxyRequestResponse> request({
+    required RequestProxyDto body,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/proxies',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'Proxies_request',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ProxyRequestResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/proxies/{id}/revoke`
+  Future<ProxyRelationshipResponse> revoke({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/proxies/${Uri.encodeComponent(id)}/revoke',
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'Proxies_revoke',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ProxyRelationshipResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
 /// Operations of the API's `ReceiptVerification` controller.
 class ReceiptVerificationApi {
   const ReceiptVerificationApi(this._dio);
@@ -1991,6 +2498,30 @@ class ReceiptVerificationApi {
       cancelToken: cancelToken,
     );
     return ReceiptVerificationResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
+/// Operations of the API's `Referrals` controller.
+class ReferralsApi {
+  const ReferralsApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/users/me/referrals`
+  Future<ReferralSummaryResponse> summary({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/referrals',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Referrals_summary',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ReferralSummaryResponse.fromJson(asJsonMap(response.data));
   }
 }
 
@@ -2065,6 +2596,182 @@ class RuleChangesApi {
       cancelToken: cancelToken,
     );
     return RuleChangeResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
+/// Operations of the API's `SavingsCertificates` controller.
+class SavingsCertificatesApi {
+  const SavingsCertificatesApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/users/me/savings-certificates/{id}/document-url`
+  Future<ViewUrlResponse> documentUrl({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/savings-certificates/${Uri.encodeComponent(id)}/document-url',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'SavingsCertificates_documentUrl',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ViewUrlResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/users/me/savings-certificates`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<SavingsCertificateResponse> issue({
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/savings-certificates',
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'SavingsCertificates_issue',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SavingsCertificateResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/users/me/savings-certificates`
+  Future<List<SavingsCertificateResponse>> mine({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/savings-certificates',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'SavingsCertificates_mine',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List)
+        .map((e) => SavingsCertificateResponse.fromJson(asJsonMap(e)))
+        .toList();
+  }
+
+  /// `POST /api/v1/users/me/savings-certificates/{id}/revoke`
+  Future<SavingsCertificateResponse> revoke({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/savings-certificates/${Uri.encodeComponent(id)}/revoke',
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'SavingsCertificates_revoke',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SavingsCertificateResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
+/// Operations of the API's `Signatures` controller.
+class SignaturesApi {
+  const SignaturesApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/ekubs/{id}/signatures/{signatureId}/document-url`
+  Future<ViewUrlResponse> documentUrl({
+    required String id,
+    required String signatureId,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/signatures/${Uri.encodeComponent(signatureId)}/document-url',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Signatures_documentUrl',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ViewUrlResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/signatures`
+  Future<List<AgreementSignatureResponse>> list({
+    required String id,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/signatures',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Signatures_list',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List)
+        .map((e) => AgreementSignatureResponse.fromJson(asJsonMap(e)))
+        .toList();
+  }
+
+  /// `POST /api/v1/ekubs/{id}/members/me/signature-code`
+  Future<ChallengeResponse> sendCode({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/members/me/signature-code',
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'Signatures_sendCode',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ChallengeResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/ekubs/{id}/members/me/sign`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<AgreementSignatureResponse> sign({
+    required SignAgreementDto body,
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/members/me/sign',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'Signatures_sign',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return AgreementSignatureResponse.fromJson(asJsonMap(response.data));
   }
 }
 
@@ -2188,6 +2895,132 @@ class SubscriptionsApi {
       cancelToken: cancelToken,
     );
     return SubscriptionStartedResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
+/// Operations of the API's `Swaps` controller.
+class SwapsApi {
+  const SwapsApi(this._dio);
+
+  final Dio _dio;
+
+  /// `POST /api/v1/swaps/{id}/cancel`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<SwapResponse> cancel({
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/swaps/${Uri.encodeComponent(id)}/cancel',
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'Swaps_cancel',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SwapResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/swaps/{id}/decision`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<SwapResponse> decide({
+    required SwapDecisionDto body,
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/swaps/${Uri.encodeComponent(id)}/decision',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'Swaps_decide',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SwapResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/swaps`
+  Future<List<SwapResponse>> list({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/swaps',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Swaps_list',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List).map((e) => SwapResponse.fromJson(asJsonMap(e))).toList();
+  }
+
+  /// `POST /api/v1/ekubs/{id}/swaps`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<SwapResponse> request({
+    required RequestSwapDto body,
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/swaps',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'Swaps_request',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SwapResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/swaps/{id}/respond`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<SwapResponse> respond({
+    required RespondSwapDto body,
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/swaps/${Uri.encodeComponent(id)}/respond',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'Swaps_respond',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return SwapResponse.fromJson(asJsonMap(response.data));
   }
 }
 
@@ -2372,6 +3205,7 @@ class EkubApi {
   EkubApi(this.dio)
     : applications = ApplicationsApi(dio),
       auth = AuthApi(dio),
+      certificateVerification = CertificateVerificationApi(dio),
       contributionRecords = ContributionRecordsApi(dio),
       contributions = ContributionsApi(dio),
       discovery = DiscoveryApi(dio),
@@ -2381,22 +3215,30 @@ class EkubApi {
       files = FilesApi(dio),
       groupContributions = GroupContributionsApi(dio),
       invitations = InvitationsApi(dio),
+      kycHandoff = KycHandoffApi(dio),
+      manualPayments = ManualPaymentsApi(dio),
       myApplications = MyApplicationsApi(dio),
       notifications = NotificationsApi(dio),
       organizer = OrganizerApi(dio),
       payments = PaymentsApi(dio),
       payoutAccounts = PayoutAccountsApi(dio),
       payouts = PayoutsApi(dio),
+      proxies = ProxiesApi(dio),
       receiptVerification = ReceiptVerificationApi(dio),
+      referrals = ReferralsApi(dio),
       rounds = RoundsApi(dio),
       ruleChanges = RuleChangesApi(dio),
+      savingsCertificates = SavingsCertificatesApi(dio),
+      signatures = SignaturesApi(dio),
       subscriptions = SubscriptionsApi(dio),
+      swaps = SwapsApi(dio),
       users = UsersApi(dio),
       verification = VerificationApi(dio);
 
   final Dio dio;
   final ApplicationsApi applications;
   final AuthApi auth;
+  final CertificateVerificationApi certificateVerification;
   final ContributionRecordsApi contributionRecords;
   final ContributionsApi contributions;
   final DiscoveryApi discovery;
@@ -2406,16 +3248,23 @@ class EkubApi {
   final FilesApi files;
   final GroupContributionsApi groupContributions;
   final InvitationsApi invitations;
+  final KycHandoffApi kycHandoff;
+  final ManualPaymentsApi manualPayments;
   final MyApplicationsApi myApplications;
   final NotificationsApi notifications;
   final OrganizerApi organizer;
   final PaymentsApi payments;
   final PayoutAccountsApi payoutAccounts;
   final PayoutsApi payouts;
+  final ProxiesApi proxies;
   final ReceiptVerificationApi receiptVerification;
+  final ReferralsApi referrals;
   final RoundsApi rounds;
   final RuleChangesApi ruleChanges;
+  final SavingsCertificatesApi savingsCertificates;
+  final SignaturesApi signatures;
   final SubscriptionsApi subscriptions;
+  final SwapsApi swaps;
   final UsersApi users;
   final VerificationApi verification;
 }

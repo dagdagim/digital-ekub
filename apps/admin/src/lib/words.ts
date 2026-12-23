@@ -177,6 +177,20 @@ const A = '/api/v1/admin';
 const why = (hint: string) => ({ reason: { label: 'Why?', hint } });
 const note = (label = 'Note', hint?: string) => ({ note: { label, hint } });
 const LOGGED = 'Kept in the activity log.';
+const DECISIONS = [
+  ['APPROVE', 'Approve'],
+  ['REJECT', 'Reject'],
+] as const;
+/** Where money comes in or goes out by hand. Other banks need the API. */
+const PROVIDERS = [
+  ['TELEBIRR', 'Telebirr'],
+  ['CBE_BIRR', 'CBE Birr'],
+  ['MPESA_ET', 'M-Pesa'],
+  ['BANK:CBE', 'Commercial Bank of Ethiopia'],
+  ['BANK:AWASH', 'Awash Bank'],
+  ['BANK:DASHEN', 'Dashen Bank'],
+  ['BANK:ABYSSINIA', 'Bank of Abyssinia'],
+] as const;
 
 /** What each staff action is called and what it asks. */
 export const ACTIONS: Record<string, ActionCopy> = {
@@ -478,6 +492,167 @@ export const ACTIONS: Record<string, ActionCopy> = {
     intro: 'A second person must approve it.',
     submit: 'Ask for approval',
     fields: { value: { label: 'New value' }, ...why('Your colleague reads this.') },
+  },
+  // ---------------------------------------------------------------- transfers we check by hand
+  [`POST ${A}/manual-payments/{id}/decision`]: {
+    label: 'Decide',
+    primary: true,
+    intro:
+      'Find this transaction ID in our account statement. Approve only if the amount and the ID match. Look at the warnings first.',
+    submit: 'Save the answer',
+    fields: {
+      decision: { label: 'The money', options: DECISIONS },
+      reason: { label: 'Why? (needed to reject)', hint: 'The customer reads this.' },
+    },
+  },
+  [`POST ${A}/deposits/{id}/decision`]: {
+    label: 'Decide',
+    primary: true,
+    intro:
+      'Find this transaction ID in our account statement. Approve only if the amount and the ID match. Look at the warnings first.',
+    submit: 'Save the answer',
+    fields: {
+      decision: { label: 'The money', options: DECISIONS },
+      reason: { label: 'Why? (needed to reject)', hint: 'The member reads this.' },
+    },
+  },
+  // ---------------------------------------------------------------- company-run Ekubs
+  [`POST ${A}/company-ekubs`]: {
+    label: 'Start a company Ekub',
+    intro:
+      'We run it ourselves: members pay into our account and we send the pot. It stays a draft until a second admin lists it.',
+    submit: 'Make the draft',
+    fields: {
+      name: { label: 'Name' },
+      description: { label: 'What it is for' },
+      rules: {
+        label: 'Rules',
+        hint: 'Amount, how often, places, start date, and the account members pay into (payTo).',
+      },
+    },
+  },
+  [`POST ${A}/company-ekubs/{id}/publish`]: {
+    label: 'List it for customers',
+    primary: true,
+    instant: true,
+    done: 'It is on the Ekub list now. People can ask to join.',
+  },
+  [`POST ${A}/company-ekubs/{id}/activate`]: {
+    label: 'Start the Ekub',
+    primary: true,
+    instant: true,
+    done: 'It has started. The first round is collecting.',
+  },
+  [`POST ${A}/company-ekubs/applications/{applicationId}/approve`]: {
+    label: 'Let them join',
+    primary: true,
+    instant: true,
+    done: 'They are in. They get a message.',
+  },
+  [`POST ${A}/company-ekubs/applications/{applicationId}/reject`]: {
+    label: 'Say no',
+    submit: 'Say no',
+    fields: {
+      reasonCode: {
+        label: 'Why?',
+        options: [
+          ['ID_CHECK_TOO_LOW', 'ID check not enough'],
+          ['PAYMENT_HISTORY', 'Missed payments before'],
+          ['GROUP_FULL', 'The Ekub is full'],
+          ['OTHER', 'Something else'],
+        ],
+      },
+      note: { label: 'Message', hint: 'The person reads this.' },
+    },
+  },
+  [`POST ${A}/swaps/{id}/decision`]: {
+    label: 'Decide',
+    primary: true,
+    intro: 'Both members already agreed. Approve unless one of them may not get the pot on the new date.',
+    submit: 'Save the answer',
+    fields: {
+      decision: { label: 'The swap', options: DECISIONS },
+      note: { label: 'Note', hint: 'Both members read this.' },
+    },
+  },
+  // ---------------------------------------------------------------- company payouts
+  [`POST ${A}/company-payouts/rounds/{roundId}`]: {
+    label: 'Start the payout',
+    primary: true,
+    intro:
+      'Press “Look first” to check the receiver and the amount. A large payout waits for a second person.',
+    fields: note(),
+  },
+  [`POST ${A}/company-payouts/{id}/sent`]: {
+    label: 'I sent the money',
+    primary: true,
+    intro: 'Send the pot from our account first, then write what the transfer says.',
+    submit: 'Save',
+    fields: {
+      providerCode: { label: 'Sent through', options: PROVIDERS },
+      reference: { label: 'Transaction ID' },
+      note: { label: 'Note' },
+    },
+  },
+  [`POST ${A}/company-payouts/{id}/cancel`]: {
+    label: 'Cancel this payout',
+    fields: why(LOGGED),
+  },
+  [`POST ${A}/guarantee-covers`]: {
+    label: 'Pay a missed payment from the fund',
+    intro: 'The fund pays one member’s round payment, so the receiver still gets the whole pot.',
+    fields: {
+      obligationId: { label: 'ID of the payment due', hint: 'You find it on the member’s round.' },
+      ...why(LOGGED),
+    },
+  },
+  [`POST ${A}/company-accounts`]: {
+    label: 'Add an account',
+    intro: 'Customers will pay into it. It is used only after a second person approves.',
+    submit: 'Ask for approval',
+    fields: {
+      providerCode: { label: 'Type', options: PROVIDERS },
+      accountNumber: { label: 'Account or phone number' },
+      accountHolderName: { label: 'In the name of', hint: 'Exactly as the bank or Telebirr shows it.' },
+      ...why('Your colleague reads this.'),
+    },
+  },
+  [`POST ${A}/company-accounts/{id}/disable`]: {
+    label: 'Stop using it',
+    intro: 'Customers will no longer see it. Payments already sent to it can still be checked.',
+    fields: why(LOGGED),
+  },
+  // ---------------------------------------------------------------- looks (they change nothing)
+  [`GET ${A}/manual-payments/{id}/evidence-url`]: {
+    label: 'See the screenshot',
+    instant: true,
+    done: 'Here it is.',
+  },
+  [`GET ${A}/deposits/{id}/evidence-url`]: {
+    label: 'See the screenshot',
+    instant: true,
+    done: 'Here it is.',
+  },
+  [`GET ${A}/company-payouts/rounds/{roundId}/preview`]: {
+    label: 'Look first',
+    instant: true,
+    done: 'Here it is.',
+  },
+  [`GET ${A}/company-payouts/{id}/destination`]: {
+    label: 'Where to send it',
+    instant: true,
+    done: 'The full account number. This look is kept in the activity log.',
+  },
+  [`GET ${A}/company-ekubs/{id}/applications`]: {
+    label: 'Who asked to join',
+    instant: true,
+    done: 'Here it is.',
+  },
+  // ---------------------------------------------------------------- helpers
+  [`POST ${A}/proxies/{id}/revoke`]: {
+    label: 'End this help',
+    intro: 'The helper can no longer act for the member. Both get a message.',
+    fields: why(LOGGED),
   },
 };
 

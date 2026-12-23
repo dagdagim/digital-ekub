@@ -21,11 +21,11 @@ import { ApplicationsService } from '../application/applications.service';
 import { GroupsService } from '../application/groups.service';
 import {
   AdminGroupDetail,
-  ApplicationPage,
   ApplicationResponse,
   ApplicationsQuery,
   RejectApplicationDto,
   RulesInputDto,
+  StaffApplicationPage,
 } from './dto';
 
 const as = <T>(p: Promise<unknown>): Promise<T> => p as Promise<T>;
@@ -97,13 +97,21 @@ export class AdminCompanyEkubsController {
     return as(this.admin.detail(p.userId, id, clientInfo(req)));
   }
 
+  /** Everyone waiting to join any company-run Ekub: the staff review queue. */
+  @Get('applications')
+  @RequirePermission('groups:read')
+  @ApiOkResponse({ type: StaffApplicationPage })
+  allApplications(@Query() q: ApplicationsQuery): Promise<StaffApplicationPage> {
+    return as(this.applications.staffListAll({ status: q.status, limit: pageLimit(q), cursor: q.cursor }));
+  }
+
   @Get(':id/applications')
   @RequirePermission('groups:read')
-  @ApiOkResponse({ type: ApplicationPage })
+  @ApiOkResponse({ type: StaffApplicationPage })
   applicationsOf(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() q: ApplicationsQuery,
-  ): Promise<ApplicationPage> {
+  ): Promise<StaffApplicationPage> {
     return as(
       this.applications.staffListForGroup(id, { status: q.status, limit: pageLimit(q), cursor: q.cursor }),
     );

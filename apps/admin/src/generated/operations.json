@@ -42,7 +42,10 @@
             "OBLIGATION_WAIVER",
             "REFUND",
             "SYSTEM_CONFIG_CHANGE",
-            "GROUP_TERMINATION"
+            "GROUP_TERMINATION",
+            "COMPANY_ACCOUNT_ACTIVATION",
+            "COMPANY_PAYOUT",
+            "GUARANTEE_COVER"
           ]
         }
       }
@@ -189,6 +192,169 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/admin/company-accounts": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-accounts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "config:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/company-ekubs/{id}/applications": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-ekubs/{id}/applications",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "WAITLISTED",
+            "APPROVED",
+            "REJECTED",
+            "WITHDRAWN",
+            "EXPIRED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/company-ekubs/applications": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-ekubs/applications",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "WAITLISTED",
+            "APPROVED",
+            "REJECTED",
+            "WITHDRAWN",
+            "EXPIRED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/company-payouts": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-payouts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/company-payouts/{id}": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-payouts/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/company-payouts/{id}/destination": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-payouts/{id}/destination",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:execute"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/company-payouts/rounds/{roundId}/preview": {
+    "method": "GET",
+    "path": "/api/v1/admin/company-payouts/rounds/{roundId}/preview",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "roundId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/admin/config": {
     "method": "GET",
     "path": "/api/v1/admin/config",
@@ -202,6 +368,57 @@
     "idempotent": false,
     "ifMatch": false,
     "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/deposits": {
+    "method": "GET",
+    "path": "/api/v1/admin/deposits",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "default": "PENDING",
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/deposits/{id}/evidence-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/deposits/{id}/evidence-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
     "query": [],
     "paginated": false,
     "body": null
@@ -338,6 +555,53 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/admin/earnings": {
+    "method": "GET",
+    "path": "/api/v1/admin/earnings",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "revenue:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "period",
+        "required": true,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ]
+        }
+      },
+      {
+        "name": "from",
+        "required": true,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "to",
+        "required": true,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/admin/fee-schedules": {
     "method": "GET",
     "path": "/api/v1/admin/fee-schedules",
@@ -416,6 +680,14 @@
         }
       },
       {
+        "name": "managed",
+        "required": false,
+        "description": "true: only company-run Ekubs; false: only organizer-run",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
         "name": "q",
         "required": false,
         "description": null,
@@ -442,6 +714,42 @@
     "ifMatch": false,
     "pathParams": [
       "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/guarantee-fund": {
+    "method": "GET",
+    "path": "/api/v1/admin/guarantee-fund",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/kyc-files/{token}": {
+    "method": "GET",
+    "path": "/api/v1/admin/kyc-files/{token}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-kyc",
+    "permissions": [
+      "kyc:view_documents"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "token"
     ],
     "query": [],
     "paginated": false,
@@ -600,6 +908,57 @@
         }
       }
     ],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/manual-payments": {
+    "method": "GET",
+    "path": "/api/v1/admin/manual-payments",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "default": "PENDING",
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/manual-payments/{id}/evidence-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/manual-payments/{id}/evidence-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
     "paginated": false,
     "body": null
   },
@@ -823,6 +1182,32 @@
     "ifMatch": false,
     "pathParams": [],
     "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/proxies": {
+    "method": "GET",
+    "path": "/api/v1/admin/proxies",
+    "summary": null,
+    "description": null,
+    "tag": "admin-proxies",
+    "permissions": [
+      "users:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "userId",
+        "required": true,
+        "description": null,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
     "paginated": false,
     "body": null
   },
@@ -1085,6 +1470,41 @@
     "pathParams": [],
     "query": [],
     "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/swaps": {
+    "method": "GET",
+    "path": "/api/v1/admin/swaps",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "AWAITING_MEMBER",
+            "AWAITING_APPROVAL",
+            "APPROVED",
+            "DECLINED",
+            "REJECTED",
+            "CANCELLED",
+            "EXPIRED"
+          ]
+        }
+      }
+    ],
+    "paginated": false,
     "body": null
   },
   "GET /api/v1/admin/transactions": {
@@ -1368,6 +1788,535 @@
       ]
     }
   },
+  "POST /api/v1/admin/company-accounts": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-accounts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "config:request_change"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "providerCode": {
+          "type": "string",
+          "description": "TELEBIRR | CBE_BIRR | MPESA_ET | BANK:<code>"
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "Wallet phone number, or bank account number"
+        },
+        "accountHolderName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Why this account; the second approver reads it"
+        }
+      },
+      "required": [
+        "providerCode",
+        "accountNumber",
+        "accountHolderName",
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/company-accounts/{id}/disable": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-accounts/{id}/disable",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "config:request_change"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/company-ekubs": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-ekubs",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:manage_company"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "contributionAmount": {
+              "type": "string"
+            },
+            "frequency": {
+              "type": "string",
+              "enum": [
+                "DAILY",
+                "WEEKLY",
+                "BIWEEKLY",
+                "MONTHLY"
+              ]
+            },
+            "maxMembers": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 500
+            },
+            "startDate": {
+              "type": "string"
+            },
+            "deadline": {
+              "type": "object",
+              "properties": {
+                "offsetDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 27
+                },
+                "localTime": {
+                  "type": "string"
+                }
+              }
+            },
+            "gracePeriodHours": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 168
+            },
+            "defaultAfterDays": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "payoutOffsetDays": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 14
+            },
+            "payoutAllocationMethod": {
+              "type": "string",
+              "enum": [
+                "PREDETERMINED_ROTATION",
+                "ORGANIZER_MANAGED",
+                "MEMBER_AGREED",
+                "RANDOM_DRAW"
+              ]
+            },
+            "contributionCollector": {
+              "type": "string",
+              "enum": [
+                "RECIPIENT_DIRECT",
+                "ORGANIZER",
+                "PLATFORM",
+                "COMPANY"
+              ]
+            },
+            "shortfallPolicy": {
+              "type": "string",
+              "enum": [
+                "BLOCK_UNTIL_SETTLED",
+                "PAY_PRO_RATA_WITH_CONSENT",
+                "ORGANIZER_GUARANTEE"
+              ]
+            },
+            "lateFee": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "FIXED",
+                    "BASIS_POINTS"
+                  ]
+                },
+                "amount": {
+                  "type": "string"
+                },
+                "basisPoints": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "minKycLevel": {
+              "type": "string",
+              "enum": [
+                "L0_PHONE",
+                "L1_BASIC",
+                "L2_VERIFIED"
+              ]
+            },
+            "requiresJoinApproval": {
+              "type": "boolean"
+            },
+            "membershipRequirements": {
+              "type": "object",
+              "properties": {
+                "minAge": {
+                  "type": "number",
+                  "minimum": 18,
+                  "maximum": 100
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              }
+            },
+            "cancellationPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            },
+            "exitPolicy": {
+              "type": "object",
+              "properties": {
+                "notes": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "exitAfterActivation": {
+                  "type": "string",
+                  "enum": [
+                    "NOT_ALLOWED"
+                  ],
+                  "description": "v1: no exit after activation (D-17)"
+                }
+              },
+              "required": [
+                "exitAfterActivation"
+              ]
+            },
+            "agreement": {
+              "type": "object",
+              "properties": {
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "am",
+                    "en"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              }
+            },
+            "payTo": {
+              "type": "object",
+              "properties": {
+                "payoutAccountId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "One of your payout accounts (active, after its waiting period)"
+                }
+              },
+              "required": [
+                "payoutAccountId"
+              ],
+              "nullable": true,
+              "description": "ORGANIZER collector: the payout account members send the money to. null removes it."
+            }
+          },
+          "description": "Members pay Digital Ekub, applicants need approval and turns follow approval order: those rule fields are set for you"
+        }
+      },
+      "required": [
+        "name",
+        "rules"
+      ]
+    }
+  },
+  "POST /api/v1/admin/company-ekubs/{id}/activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-ekubs/{id}/activate",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:manage_company"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/company-ekubs/{id}/publish": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-ekubs/{id}/publish",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:manage_company"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/company-ekubs/applications/{applicationId}/approve": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-ekubs/applications/{applicationId}/approve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:manage_company"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "applicationId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/company-ekubs/applications/{applicationId}/reject": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-ekubs/applications/{applicationId}/reject",
+    "summary": null,
+    "description": null,
+    "tag": "admin-company-ekubs",
+    "permissions": [
+      "groups:manage_company"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "applicationId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "reasonCode"
+      ]
+    }
+  },
+  "POST /api/v1/admin/company-payouts/{id}/cancel": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-payouts/{id}/cancel",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:execute"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/company-payouts/{id}/sent": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-payouts/{id}/sent",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:execute"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "providerCode": {
+          "type": "string",
+          "description": "How the money was sent"
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The transfer’s transaction ID"
+        },
+        "evidenceFileId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Screenshot of the transfer"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "providerCode"
+      ]
+    }
+  },
+  "POST /api/v1/admin/company-payouts/rounds/{roundId}": {
+    "method": "POST",
+    "path": "/api/v1/admin/company-payouts/rounds/{roundId}",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:execute"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "roundId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  },
+  "POST /api/v1/admin/deposits/{id}/decision": {
+    "method": "POST",
+    "path": "/api/v1/admin/deposits/{id}/decision",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payments:resolve"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Required to reject; the payer sees it"
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    }
+  },
   "POST /api/v1/admin/disputes/{id}/assign": {
     "method": "POST",
     "path": "/api/v1/admin/disputes/{id}/assign",
@@ -1603,7 +2552,10 @@
           "enum": [
             "SUBSCRIPTION",
             "CONTRIBUTION_SERVICE_FEE",
-            "PAYOUT_SERVICE_FEE"
+            "PAYOUT_SERVICE_FEE",
+            "LATE_FEE_SHARE",
+            "GUARANTEE_FUND",
+            "FEATURED_LISTING"
           ]
         },
         "calculation": {
@@ -1620,7 +2572,7 @@
         "basisPoints": {
           "type": "number",
           "minimum": 0,
-          "maximum": 2000
+          "maximum": 10000
         },
         "minAmount": {
           "type": "string"
@@ -1823,6 +2775,42 @@
           "maxLength": 1000
         }
       }
+    }
+  },
+  "POST /api/v1/admin/guarantee-covers": {
+    "method": "POST",
+    "path": "/api/v1/admin/guarantee-covers",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payouts:execute"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "obligationId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The missed contribution (obligation) to pay from the fund"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Why; the second admin reads it"
+        }
+      },
+      "required": [
+        "obligationId",
+        "reason"
+      ]
     }
   },
   "POST /api/v1/admin/kyc/{id}/approve": {
@@ -2048,6 +3036,45 @@
     "query": [],
     "paginated": false,
     "body": null
+  },
+  "POST /api/v1/admin/manual-payments/{id}/decision": {
+    "method": "POST",
+    "path": "/api/v1/admin/manual-payments/{id}/decision",
+    "summary": null,
+    "description": null,
+    "tag": "admin-collections",
+    "permissions": [
+      "payments:resolve"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Required to reject; the payer sees it"
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    }
   },
   "POST /api/v1/admin/operations/alerts/{id}/acknowledge": {
     "method": "POST",
@@ -2382,6 +3409,35 @@
         "billingInterval",
         "price",
         "limits"
+      ]
+    }
+  },
+  "POST /api/v1/admin/proxies/{id}/revoke": {
+    "method": "POST",
+    "path": "/api/v1/admin/proxies/{id}/revoke",
+    "summary": null,
+    "description": null,
+    "tag": "admin-proxies",
+    "permissions": [
+      "users:suspend"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
       ]
     }
   },
@@ -2771,6 +3827,44 @@
       },
       "required": [
         "reason"
+      ]
+    }
+  },
+  "POST /api/v1/admin/swaps/{id}/decision": {
+    "method": "POST",
+    "path": "/api/v1/admin/swaps/{id}/decision",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:manage_turns"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Required to reject; shown to both members"
+        }
+      },
+      "required": [
+        "decision"
       ]
     }
   },

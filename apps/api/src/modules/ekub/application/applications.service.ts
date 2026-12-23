@@ -193,7 +193,7 @@ export class ApplicationsService {
       roles: ['ORGANIZER', 'GROUP_ADMIN'],
       statuses: LIVE_MEMBERSHIP,
     });
-    return this.page(groupId, q);
+    return this.page({ groupId }, q);
   }
 
   /** Staff review applicants of a company-run Ekub (KYC level, trust, past Ekubs). */
@@ -203,16 +203,27 @@ export class ApplicationsService {
   ) {
     const group = await this.prisma.ekubGroup.findUnique({ where: { id: groupId } });
     if (!group?.managedByPlatform) throw new AppError('NOT_FOUND');
-    return this.page(groupId, q);
+    return this.page({ groupId }, q);
   }
 
-  private async page(groupId: string, q: { status?: ApplicationStatus; limit: number; cursor?: string }) {
+  /** Staff: applicants of every company-run Ekub in one list, oldest first, each with its Ekub. */
+  async staffListAll(q: { status?: ApplicationStatus; limit: number; cursor?: string }) {
+    return this.page({ group: { managedByPlatform: true } }, q);
+  }
+
+  private async page(
+    scope: Prisma.MembershipApplicationWhereInput,
+    q: { status?: ApplicationStatus; limit: number; cursor?: string },
+  ) {
     const after = decodeCursor(q.cursor);
     const rows = await this.prisma.membershipApplication.findMany({
-      where: { groupId, ...(q.status && { status: q.status }), ...(after && { id: { gt: after.id } }) },
+      where: { ...scope, ...(q.status && { status: q.status }), ...(after && { id: { gt: after.id } }) },
       orderBy: { id: 'asc' },
       take: q.limit + 1,
-      include: { applicant: { select: { kycLevel: true, profile: true } } },
+      include: {
+        applicant: { select: { kycLevel: true, profile: true } },
+        group: { select: { name: true } },
+      },
     });
     const completed = await this.prisma.membership.groupBy({
       by: ['userId'],
@@ -228,6 +239,8 @@ export class ApplicationsService {
       q.limit,
       (r) => ({
         id: r.id,
+        groupId: r.groupId,
+        groupName: r.group.name,
         status: r.status,
         waitlistPosition: r.waitlistPosition,
         message: r.message,

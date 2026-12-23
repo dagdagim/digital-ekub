@@ -65,6 +65,23 @@
       ]
     }
   },
+  "DELETE /api/v1/ekubs/{id}/members/me/goal": {
+    "method": "DELETE",
+    "path": "/api/v1/ekubs/{id}/members/me/goal",
+    "summary": "Clear the caller's own goal; progress falls back to the group's goal",
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "DELETE /api/v1/invitations/{id}": {
     "method": "DELETE",
     "path": "/api/v1/invitations/{id}",
@@ -142,6 +159,64 @@
     "idempotent": false,
     "ifMatch": false,
     "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/certificates/{number}/verify": {
+    "method": "GET",
+    "path": "/api/v1/certificates/{number}/verify",
+    "summary": null,
+    "description": null,
+    "tag": "certificates",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "number"
+    ],
+    "query": [
+      {
+        "name": "t",
+        "required": true,
+        "description": "The tag from the QR code link",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/company-accounts": {
+    "method": "GET",
+    "path": "/api/v1/company-accounts",
+    "summary": null,
+    "description": null,
+    "tag": "manual-payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/contribution-records/{id}/evidence-url": {
+    "method": "GET",
+    "path": "/api/v1/contribution-records/{id}/evidence-url",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
     "query": [],
     "paginated": false,
     "body": null
@@ -600,6 +675,40 @@
     "paginated": true,
     "body": null
   },
+  "GET /api/v1/ekubs/{id}/draws": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/draws",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/featured": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/featured",
+    "summary": null,
+    "description": null,
+    "tag": "manual-payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/ekubs/{id}/invitations": {
     "method": "GET",
     "path": "/api/v1/ekubs/{id}/invitations",
@@ -685,6 +794,58 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/ekubs/{id}/signatures": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/signatures",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/signatures/{signatureId}/document-url": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/signatures/{signatureId}/document-url",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id",
+      "signatureId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/swaps": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/swaps",
+    "summary": null,
+    "description": null,
+    "tag": "swaps",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/files/{id}": {
     "method": "GET",
     "path": "/api/v1/files/{id}",
@@ -734,6 +895,38 @@
     "pathParams": [
       "id"
     ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/kyc/handoffs/{id}": {
+    "method": "GET",
+    "path": "/api/v1/kyc/handoffs/{id}",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/manual-payments": {
+    "method": "GET",
+    "path": "/api/v1/manual-payments",
+    "summary": null,
+    "description": null,
+    "tag": "manual-payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
     "query": [],
     "paginated": false,
     "body": null
@@ -858,6 +1051,21 @@
     "pathParams": [
       "id"
     ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/proxies": {
+    "method": "GET",
+    "path": "/api/v1/proxies",
+    "summary": null,
+    "description": null,
+    "tag": "proxies",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
     "query": [],
     "paginated": false,
     "body": null
@@ -1024,6 +1232,53 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/users/me/referrals": {
+    "method": "GET",
+    "path": "/api/v1/users/me/referrals",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me/savings-certificates": {
+    "method": "GET",
+    "path": "/api/v1/users/me/savings-certificates",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me/savings-certificates/{id}/document-url": {
+    "method": "GET",
+    "path": "/api/v1/users/me/savings-certificates/{id}/document-url",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/users/me/verification": {
     "method": "GET",
     "path": "/api/v1/users/me/verification",
@@ -1123,7 +1378,8 @@
               "enum": [
                 "PREDETERMINED_ROTATION",
                 "ORGANIZER_MANAGED",
-                "MEMBER_AGREED"
+                "MEMBER_AGREED",
+                "RANDOM_DRAW"
               ]
             },
             "contributionCollector": {
@@ -1131,7 +1387,8 @@
               "enum": [
                 "RECIPIENT_DIRECT",
                 "ORGANIZER",
-                "PLATFORM"
+                "PLATFORM",
+                "COMPANY"
               ]
             },
             "shortfallPolicy": {
@@ -1234,8 +1491,43 @@
                   "maxLength": 20000
                 }
               }
+            },
+            "payTo": {
+              "type": "object",
+              "properties": {
+                "payoutAccountId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "One of your payout accounts (active, after its waiting period)"
+                }
+              },
+              "required": [
+                "payoutAccountId"
+              ],
+              "nullable": true,
+              "description": "ORGANIZER collector: the payout account members send the money to. null removes it."
             }
           }
+        },
+        "goal": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 120
+            },
+            "amount": {
+              "type": "string",
+              "description": "Target per member, ETB"
+            }
+          },
+          "required": [
+            "name",
+            "amount"
+          ],
+          "nullable": true,
+          "description": "Organizer only; null removes the goal"
         }
       }
     }
@@ -1345,7 +1637,8 @@
           "type": "string",
           "enum": [
             "am",
-            "en"
+            "en",
+            "om"
           ]
         }
       }
@@ -1484,6 +1777,12 @@
         "note": {
           "type": "string",
           "maxLength": 1000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Required to reject; the payer sees it"
         }
       },
       "required": [
@@ -1516,7 +1815,16 @@
             "MOBILE_MONEY_P2P",
             "BANK_TRANSFER",
             "OTHER"
-          ]
+          ],
+          "description": "CASH for cash; otherwise derived from providerCode"
+        },
+        "providerCode": {
+          "type": "string",
+          "description": "TELEBIRR | CBE_BIRR | MPESA_ET | BANK:<code>"
+        },
+        "amount": {
+          "type": "string",
+          "description": "The amount sent; must equal the amount due"
         },
         "paidAt": {
           "format": "date-time",
@@ -1532,7 +1840,6 @@
         }
       },
       "required": [
-        "method",
         "paidAt"
       ]
     }
@@ -1819,7 +2126,8 @@
               "enum": [
                 "PREDETERMINED_ROTATION",
                 "ORGANIZER_MANAGED",
-                "MEMBER_AGREED"
+                "MEMBER_AGREED",
+                "RANDOM_DRAW"
               ]
             },
             "contributionCollector": {
@@ -1827,7 +2135,8 @@
               "enum": [
                 "RECIPIENT_DIRECT",
                 "ORGANIZER",
-                "PLATFORM"
+                "PLATFORM",
+                "COMPANY"
               ]
             },
             "shortfallPolicy": {
@@ -1930,8 +2239,42 @@
                   "maxLength": 20000
                 }
               }
+            },
+            "payTo": {
+              "type": "object",
+              "properties": {
+                "payoutAccountId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "One of your payout accounts (active, after its waiting period)"
+                }
+              },
+              "required": [
+                "payoutAccountId"
+              ],
+              "nullable": true,
+              "description": "ORGANIZER collector: the payout account members send the money to. null removes it."
             }
           }
+        },
+        "goal": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 120
+            },
+            "amount": {
+              "type": "string",
+              "description": "Target per member, ETB"
+            }
+          },
+          "required": [
+            "name",
+            "amount"
+          ],
+          "description": "Makes this a goal Ekub"
         }
       },
       "required": [
@@ -2020,6 +2363,11 @@
         },
         "agreementHash": {
           "type": "string"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Referral code from a member's shared link (?ref=)",
+          "maxLength": 60
         }
       },
       "required": [
@@ -2052,6 +2400,23 @@
       }
     }
   },
+  "POST /api/v1/ekubs/{id}/draws": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/draws",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "POST /api/v1/ekubs/{id}/exit": {
     "method": "POST",
     "path": "/api/v1/ekubs/{id}/exit",
@@ -2068,6 +2433,36 @@
     "query": [],
     "paginated": false,
     "body": null
+  },
+  "POST /api/v1/ekubs/{id}/featured": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/featured",
+    "summary": null,
+    "description": null,
+    "tag": "manual-payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "How many days to show it first"
+        }
+      },
+      "required": [
+        "days"
+      ]
+    }
   },
   "POST /api/v1/ekubs/{id}/invitations": {
     "method": "POST",
@@ -2143,6 +2538,65 @@
         "agreementHash"
       ]
     }
+  },
+  "POST /api/v1/ekubs/{id}/members/me/sign": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/members/me/sign",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "agreementHash": {
+          "type": "string",
+          "description": "The agreement fingerprint the member read"
+        },
+        "signatureFileId": {
+          "type": "string",
+          "description": "The drawn signature, uploaded with purpose SIGNATURE (PNG)"
+        },
+        "challengeId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "description": "The 6-digit code sent by SMS"
+        }
+      },
+      "required": [
+        "agreementHash",
+        "signatureFileId",
+        "challengeId",
+        "code"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/members/me/signature-code": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/members/me/signature-code",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
   },
   "POST /api/v1/ekubs/{id}/positions": {
     "method": "POST",
@@ -2271,7 +2725,8 @@
               "enum": [
                 "PREDETERMINED_ROTATION",
                 "ORGANIZER_MANAGED",
-                "MEMBER_AGREED"
+                "MEMBER_AGREED",
+                "RANDOM_DRAW"
               ]
             },
             "contributionCollector": {
@@ -2279,7 +2734,8 @@
               "enum": [
                 "RECIPIENT_DIRECT",
                 "ORGANIZER",
-                "PLATFORM"
+                "PLATFORM",
+                "COMPANY"
               ]
             },
             "shortfallPolicy": {
@@ -2382,6 +2838,21 @@
                   "maxLength": 20000
                 }
               }
+            },
+            "payTo": {
+              "type": "object",
+              "properties": {
+                "payoutAccountId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "One of your payout accounts (active, after its waiting period)"
+                }
+              },
+              "required": [
+                "payoutAccountId"
+              ],
+              "nullable": true,
+              "description": "ORGANIZER collector: the payout account members send the money to. null removes it."
             }
           }
         },
@@ -2421,6 +2892,39 @@
     "paginated": false,
     "body": null
   },
+  "POST /api/v1/ekubs/{id}/swaps": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/swaps",
+    "summary": null,
+    "description": null,
+    "tag": "swaps",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "counterpartMembershipId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The member with the earlier turn you want"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "counterpartMembershipId"
+      ]
+    }
+  },
   "POST /api/v1/files/{id}/finalize": {
     "method": "POST",
     "path": "/api/v1/files/{id}/finalize",
@@ -2459,7 +2963,8 @@
           "enum": [
             "KYC_DOCUMENT",
             "DISPUTE_EVIDENCE",
-            "ATTESTATION_EVIDENCE"
+            "ATTESTATION_EVIDENCE",
+            "SIGNATURE"
           ]
         },
         "contentType": {
@@ -2544,6 +3049,236 @@
           "type": "string"
         }
       }
+    }
+  },
+  "POST /api/v1/kyc/handoffs": {
+    "method": "POST",
+    "path": "/api/v1/kyc/handoffs",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/kyc/handoffs/{id}/cancel": {
+    "method": "POST",
+    "path": "/api/v1/kyc/handoffs/{id}/cancel",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/kyc/handoffs/{id}/complete": {
+    "method": "POST",
+    "path": "/api/v1/kyc/handoffs/{id}/complete",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/kyc/handoffs/{id}/photos": {
+    "method": "POST",
+    "path": "/api/v1/kyc/handoffs/{id}/photos",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "FAYDA_NATIONAL_ID",
+            "PASSPORT",
+            "KEBELE_ID",
+            "DRIVING_LICENSE",
+            "ID_BACK",
+            "SELFIE",
+            "SELFIE_LEFT",
+            "SELFIE_RIGHT"
+          ]
+        },
+        "fileId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "fileId"
+      ]
+    }
+  },
+  "POST /api/v1/kyc/handoffs/{id}/upload-intents": {
+    "method": "POST",
+    "path": "/api/v1/kyc/handoffs/{id}/upload-intents",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "FAYDA_NATIONAL_ID",
+            "PASSPORT",
+            "KEBELE_ID",
+            "DRIVING_LICENSE",
+            "ID_BACK",
+            "SELFIE",
+            "SELFIE_LEFT",
+            "SELFIE_RIGHT"
+          ]
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/png",
+            "application/pdf"
+          ]
+        },
+        "sizeBytes": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 52428800
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Lower-case hex SHA-256 of the file"
+        }
+      },
+      "required": [
+        "type",
+        "contentType",
+        "sizeBytes",
+        "sha256"
+      ]
+    }
+  },
+  "POST /api/v1/kyc/handoffs/connect": {
+    "method": "POST",
+    "path": "/api/v1/kyc/handoffs/connect",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "token"
+      ]
+    }
+  },
+  "POST /api/v1/manual-payments": {
+    "method": "POST",
+    "path": "/api/v1/manual-payments",
+    "summary": null,
+    "description": null,
+    "tag": "manual-payments",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "SUBSCRIPTION_INVOICE",
+            "FEATURED_LISTING"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The invoice or featured listing paid for"
+        },
+        "companyAccountId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The Digital Ekub account the money was sent to"
+        },
+        "amount": {
+          "type": "string",
+          "description": "The amount sent; must equal the amount due"
+        },
+        "paidAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "externalReference": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "evidenceFileId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "purpose",
+        "targetId",
+        "companyAccountId",
+        "paidAt"
+      ]
     }
   },
   "POST /api/v1/notifications/{id}/read": {
@@ -2750,6 +3485,93 @@
       ]
     }
   },
+  "POST /api/v1/proxies": {
+    "method": "POST",
+    "path": "/api/v1/proxies",
+    "summary": null,
+    "description": null,
+    "tag": "proxies",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "memberPhone": {
+          "type": "string",
+          "description": "The member's phone number"
+        },
+        "relationship": {
+          "type": "string",
+          "enum": [
+            "CHILD",
+            "SPOUSE",
+            "SIBLING",
+            "PARENT",
+            "RELATIVE",
+            "OTHER"
+          ]
+        }
+      },
+      "required": [
+        "memberPhone",
+        "relationship"
+      ]
+    }
+  },
+  "POST /api/v1/proxies/{id}/confirm": {
+    "method": "POST",
+    "path": "/api/v1/proxies/{id}/confirm",
+    "summary": null,
+    "description": null,
+    "tag": "proxies",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "description": "The code the member received by SMS"
+        }
+      },
+      "required": [
+        "challengeId",
+        "code"
+      ]
+    }
+  },
+  "POST /api/v1/proxies/{id}/revoke": {
+    "method": "POST",
+    "path": "/api/v1/proxies/{id}/revoke",
+    "summary": null,
+    "description": null,
+    "tag": "proxies",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "POST /api/v1/rule-changes/{id}/consent": {
     "method": "POST",
     "path": "/api/v1/rule-changes/{id}/consent",
@@ -2824,6 +3646,34 @@
       ]
     }
   },
+  "POST /api/v1/subscriptions/by-transfer": {
+    "method": "POST",
+    "path": "/api/v1/subscriptions/by-transfer",
+    "summary": null,
+    "description": null,
+    "tag": "manual-payments",
+    "permissions": [
+      "subscription:manage_own"
+    ],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "planId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "planId"
+      ]
+    }
+  },
   "POST /api/v1/subscriptions/me/cancel": {
     "method": "POST",
     "path": "/api/v1/subscriptions/me/cancel",
@@ -2849,6 +3699,87 @@
       },
       "required": [
         "atPeriodEnd"
+      ]
+    }
+  },
+  "POST /api/v1/swaps/{id}/cancel": {
+    "method": "POST",
+    "path": "/api/v1/swaps/{id}/cancel",
+    "summary": null,
+    "description": null,
+    "tag": "swaps",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/swaps/{id}/decision": {
+    "method": "POST",
+    "path": "/api/v1/swaps/{id}/decision",
+    "summary": null,
+    "description": null,
+    "tag": "swaps",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Required to reject; shown to both members"
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    }
+  },
+  "POST /api/v1/swaps/{id}/respond": {
+    "method": "POST",
+    "path": "/api/v1/swaps/{id}/respond",
+    "summary": null,
+    "description": null,
+    "tag": "swaps",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "accept": {
+          "type": "boolean",
+          "description": "true to agree to trade turns"
+        }
+      },
+      "required": [
+        "accept"
       ]
     }
   },
@@ -2962,6 +3893,38 @@
       ]
     }
   },
+  "POST /api/v1/users/me/savings-certificates": {
+    "method": "POST",
+    "path": "/api/v1/users/me/savings-certificates",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/users/me/savings-certificates/{id}/revoke": {
+    "method": "POST",
+    "path": "/api/v1/users/me/savings-certificates/{id}/revoke",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "POST /api/v1/users/me/verification": {
     "method": "POST",
     "path": "/api/v1/users/me/verification",
@@ -3000,6 +3963,9 @@
                   "PASSPORT",
                   "DRIVING_LICENSE",
                   "SELFIE",
+                  "SELFIE_LEFT",
+                  "SELFIE_RIGHT",
+                  "ID_BACK",
                   "PROOF_OF_ADDRESS",
                   "TRADE_LICENSE"
                 ]
@@ -3054,6 +4020,40 @@
       },
       "required": [
         "fcmToken"
+      ]
+    }
+  },
+  "PUT /api/v1/ekubs/{id}/members/me/goal": {
+    "method": "PUT",
+    "path": "/api/v1/ekubs/{id}/members/me/goal",
+    "summary": "Set the caller's own goal for this Ekub (Goal Ekub)",
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "amount": {
+          "type": "string",
+          "description": "Target per member, ETB"
+        }
+      },
+      "required": [
+        "name",
+        "amount"
       ]
     }
   },

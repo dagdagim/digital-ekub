@@ -135,6 +135,15 @@ describe('company-run public Ekubs', () => {
       kycLevel: 'L1_BASIC',
       trust: { level: 'NEW', trustedPayer: false },
     });
+    // The staff queue across every company-run Ekub shows the same people, with their Ekub.
+    const all = await t.http
+      .get(api('/admin/company-ekubs/applications'))
+      .query({ status: 'SUBMITTED', limit: 100 })
+      .set(bearer(compliance.accessToken))
+      .expect(200);
+    const mine = all.body.data.filter((a: { groupId: string }) => a.groupId === id);
+    expect(mine.map((a: { id: string }) => a.id).sort()).toEqual([...apps].sort());
+    expect(mine[0]).toMatchObject({ groupId: id, groupName: expect.any(String) });
     const rejected = expectStatus(
       await t.http
         .post(api(`/admin/company-ekubs/applications/${apps[1]}/reject`))
@@ -191,6 +200,12 @@ describe('company-run public Ekubs', () => {
       .expect(204);
     const u = await verifiedUser(t);
     const app = expectStatus(await apply(u, g.id, g.hash), 201);
+    const queue = await t.http
+      .get(api('/admin/company-ekubs/applications'))
+      .query({ limit: 100 })
+      .set(bearer(compliance.accessToken))
+      .expect(200);
+    expect(queue.body.data.some((a: { id: string }) => a.id === app.body.id)).toBe(false);
     expect(
       (await t.http.get(api(`/admin/company-ekubs/${g.id}/applications`)).set(bearer(compliance.accessToken)))
         .status,

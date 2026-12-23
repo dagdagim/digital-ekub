@@ -164,6 +164,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/company-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCollections_listAccounts"];
+        put?: never;
+        post: operations["AdminCollections_createAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-accounts/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCollections_disableAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyEkubs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyEkubs_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs/{id}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyEkubs_applicationsOf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyEkubs_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyEkubs_allApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs/applications/{applicationId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyEkubs_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-ekubs/applications/{applicationId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyEkubs_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyPayouts_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyPayouts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyPayouts_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts/{id}/destination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyPayouts_destination"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts/{id}/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyPayouts_sent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts/rounds/{roundId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyPayouts_prepare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/company-payouts/rounds/{roundId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyPayouts_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/config": {
         parameters: {
             query?: never;
@@ -189,6 +445,54 @@ export interface paths {
         };
         get?: never;
         put: operations["AdminConfig_change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCollections_listDeposits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deposits/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCollections_decideDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deposits/{id}/evidence-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCollections_depositEvidence"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -324,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyPayouts_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/fee-schedules": {
         parameters: {
             query?: never;
@@ -446,6 +766,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminGroups_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/guarantee-covers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCompanyPayouts_requestCover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/guarantee-fund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCompanyPayouts_guaranteeFund"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kyc-files/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminKycFiles_open"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -636,6 +1004,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminLedger_trialBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/manual-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminManualPayments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/manual-payments/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminManualPayments_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/manual-payments/{id}/evidence-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminManualPayments_evidence"];
         put?: never;
         post?: never;
         delete?: never;
@@ -916,6 +1332,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/proxies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminProxies_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/proxies/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminProxies_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reconciliation/records": {
         parameters: {
             query?: never;
@@ -1134,6 +1582,38 @@ export interface paths {
         get: operations["AdminSubscriptions_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSwaps_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/swaps/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminSwaps_decide"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1556,6 +2036,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/certificates/{number}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CertificateVerification_verify"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/company-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualPayments_companyAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contribution-records/{id}/attest": {
         parameters: {
             query?: never;
@@ -1566,6 +2078,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ContributionRecords_attest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contribution-records/{id}/evidence-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ContributionRecords_evidence"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1924,6 +2452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ekubs/{id}/draws": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EkubMembers_drawList"];
+        put?: never;
+        post: operations["EkubMembers_drawHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ekubs/{id}/exit": {
         parameters: {
             query?: never;
@@ -1934,6 +2478,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["EkubMembers_exit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualPayments_featured"];
+        put?: never;
+        post: operations["ManualPayments_requestFeatured"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2004,6 +2564,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ekubs/{id}/members/me/goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the caller's own goal for this Ekub (Goal Ekub) */
+        put: operations["EkubMembers_setMyGoal"];
+        post?: never;
+        /** Clear the caller's own goal; progress falls back to the group's goal */
+        delete: operations["EkubMembers_clearMyGoal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/members/me/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Signatures_sign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/members/me/signature-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Signatures_sendCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ekubs/{id}/payouts": {
         parameters: {
             query?: never;
@@ -2068,6 +2678,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ekubs/{id}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Signatures_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/signatures/{signatureId}/document-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Signatures_documentUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ekubs/{id}/submit": {
         parameters: {
             query?: never;
@@ -2078,6 +2720,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["Ekubs_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Swaps_list"];
+        put?: never;
+        post: operations["Swaps_request"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2206,6 +2864,134 @@ export interface paths {
         get: operations["Subscriptions_invoice"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KycHandoff_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KycHandoff_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KycHandoff_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KycHandoff_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KycHandoff_addPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs/{id}/upload-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KycHandoff_uploadIntent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/handoffs/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KycHandoff_connect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ManualPayments_mine"];
+        put?: never;
+        post: operations["ManualPayments_report"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2452,6 +3238,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proxies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Proxies_list"];
+        put?: never;
+        post: operations["Proxies_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proxies/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Proxies_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proxies/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Proxies_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/receipts/verify/{token}": {
         parameters: {
             query?: never;
@@ -2564,6 +3398,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/subscriptions/by-transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ManualPayments_subscribeByTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subscriptions/me": {
         parameters: {
             query?: never;
@@ -2590,6 +3440,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["Subscriptions_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/swaps/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Swaps_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/swaps/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Swaps_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/swaps/{id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Swaps_respond"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2724,6 +3622,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Referrals_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/savings-certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SavingsCertificates_mine"];
+        put?: never;
+        post: operations["SavingsCertificates_issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/savings-certificates/{id}/document-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SavingsCertificates_documentUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/savings-certificates/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SavingsCertificates_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/verification": {
         parameters: {
             query?: never;
@@ -2770,6 +3732,9 @@ export interface components {
             memberCount: number;
             myMembership: components["schemas"]["MyMembershipSummary"] | null;
             progress: components["schemas"]["GroupProgress"] | null;
+            goal: components["schemas"]["GoalResponse"] | null;
+            /** @description The caller's progress, when they or the group set a goal */
+            myGoalProgress: components["schemas"]["GoalProgressResponse"] | null;
             /** Format: date-time */
             activatedAt: string | null;
             allowedActions: string[];
@@ -2820,6 +3785,8 @@ export interface components {
             statusReason: string | null;
             operatingMode: string;
             verificationStatus: string;
+            /** @description Run by Digital Ekub: staff organise, members pay the company */
+            managedByPlatform: boolean;
             organizerId: string;
             memberCount: number;
             rules: components["schemas"]["RulesResponse"];
@@ -2837,6 +3804,7 @@ export interface components {
             status: string;
             operatingMode: string;
             verificationStatus: string;
+            managedByPlatform: boolean;
             memberCount: number;
             maxMembers: number | null;
             contribution: components["schemas"]["MoneyResponse"] | null;
@@ -2921,6 +3889,34 @@ export interface components {
             createdAt: string;
             userId: string;
         };
+        AdminSwapResponse: {
+            id: string;
+            groupId: string;
+            /** @enum {string} */
+            status: "AWAITING_MEMBER" | "AWAITING_APPROVAL" | "APPROVED" | "DECLINED" | "REJECTED" | "CANCELLED" | "EXPIRED";
+            /** @description The member with the later turn, who asked */
+            requester: components["schemas"]["SwapParty"];
+            /** @description The member with the earlier turn */
+            counterpart: components["schemas"]["SwapParty"];
+            note: string | null;
+            decisionNote: string | null;
+            /** @enum {string|null} */
+            decidedBy: "ORGANIZER" | "STAFF" | null;
+            /**
+             * @description Who approves this swap
+             * @enum {string}
+             */
+            approver: "ORGANIZER" | "STAFF";
+            /** @enum {string|null} */
+            youAre: "REQUESTER" | "COUNTERPART" | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            group: components["schemas"]["SwapGroupSummary"];
+        };
         AdminTransactionDetail: {
             id: string;
             reference: string;
@@ -2978,6 +3974,20 @@ export interface components {
             locale?: "am" | "en";
             text?: string;
         };
+        AgreementSignatureResponse: {
+            id: string;
+            membershipId: string;
+            signerName: string;
+            agreementHash: string;
+            /** Format: date-time */
+            signedAt: string;
+            /** Format: date-time */
+            otpVerifiedAt: string;
+            /** @description INTERNAL, or the e-signature provider that sealed it */
+            provider: string;
+            /** @description The signed PDF has been made */
+            documentReady: boolean;
+        };
         AnnouncementDto: {
             title: string;
             body: string;
@@ -3000,6 +4010,7 @@ export interface components {
             kycLevel: string;
             verified: boolean;
             groupsCompleted: number;
+            trust: components["schemas"]["TrustResponse"];
         };
         ApplicationPage: {
             data: components["schemas"]["ApplicationResponse"][];
@@ -3022,6 +4033,8 @@ export interface components {
         ApplyDto: {
             message?: string;
             agreementHash: string;
+            /** @description Referral code from a member's shared link (?ref=) */
+            ref?: string;
         };
         ApprovalDecisionResponse: {
             approverId: string;
@@ -3038,7 +4051,7 @@ export interface components {
         ApprovalResponse: {
             id: string;
             /** @enum {string} */
-            type: "FEE_SCHEDULE_ACTIVATION" | "ROLE_GRANT" | "LEDGER_ADJUSTMENT" | "OBLIGATION_WAIVER" | "REFUND" | "SYSTEM_CONFIG_CHANGE" | "GROUP_TERMINATION";
+            type: "FEE_SCHEDULE_ACTIVATION" | "ROLE_GRANT" | "LEDGER_ADJUSTMENT" | "OBLIGATION_WAIVER" | "REFUND" | "SYSTEM_CONFIG_CHANGE" | "GROUP_TERMINATION" | "COMPANY_ACCOUNT_ACTIVATION" | "COMPANY_PAYOUT" | "GUARANTEE_COVER";
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED" | "CANCELLED" | "EXECUTED";
             targetType: string;
@@ -3064,7 +4077,7 @@ export interface components {
         };
         AttestationLine: {
             /** @enum {string} */
-            role: "PAYER" | "RECIPIENT" | "ORGANIZER";
+            role: "PAYER" | "RECIPIENT" | "ORGANIZER" | "PLATFORM";
             /** @enum {string} */
             decision: "CONFIRM" | "DENY";
             /** Format: date-time */
@@ -3074,6 +4087,8 @@ export interface components {
             /** @enum {string} */
             decision: "CONFIRM" | "DENY";
             note?: string;
+            /** @description Required to reject; the payer sees it */
+            reason?: string;
         };
         AuthResponse: {
             tokens: components["schemas"]["TokensResponse"];
@@ -3087,6 +4102,9 @@ export interface components {
         CancelGroupDto: {
             reason?: string;
         };
+        CancelPayoutDto: {
+            reason: string;
+        };
         CancelSubscriptionDto: {
             /** @default true */
             atPeriodEnd: boolean;
@@ -3095,6 +4113,53 @@ export interface components {
             canOrganize: boolean;
             canCreatePublicEkub: boolean;
             maxActiveGroups: number;
+        };
+        CertificateEkub: {
+            name: string;
+            frequency: string;
+            /** @description ETB per round */
+            contribution: string;
+            status: string;
+            onTime: number;
+            late: number;
+            missed: number;
+            /** @description ETB */
+            paid: string;
+            /** @description ETB */
+            received: string;
+        };
+        CertificateHolder: {
+            name: string;
+            /** @enum {string} */
+            identity: "FAYDA_VERIFIED" | "BASIC" | "PHONE_ONLY";
+        };
+        CertificateTotals: {
+            ekubs: number;
+            /** @description ETB */
+            paid: string;
+            /** @description ETB */
+            received: string;
+        };
+        CertificateTrust: {
+            score: number | null;
+            level: string;
+            onTime: number;
+            late: number;
+            missed: number;
+        };
+        CertificateVerification: {
+            number: string;
+            /** @enum {string} */
+            status: "VALID" | "REVOKED";
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            revokedAt?: string | null;
+            fingerprint: string;
+            holder: components["schemas"]["CertificateHolder"];
+            trust: components["schemas"]["CertificateTrust"];
+            ekubs: components["schemas"]["CertificateEkub"][];
+            totals: components["schemas"]["CertificateTotals"];
         };
         ChainStatusResponse: {
             valid: boolean;
@@ -3111,6 +4176,80 @@ export interface components {
         ChangeRoleDto: {
             /** @enum {string} */
             role: "GROUP_ADMIN" | "MEMBER";
+        };
+        CompanyAccountResponse: {
+            id: string;
+            providerCode: string;
+            /** @example +2519****4567 */
+            accountMasked: string;
+            accountHolderName: string;
+            /** @enum {string} */
+            status: "PENDING_APPROVAL" | "ACTIVE" | "REJECTED" | "DISABLED";
+            approvalRequestId: string | null;
+            createdById: string;
+            /** Format: date-time */
+            activatedAt: string | null;
+            /** Format: date-time */
+            disabledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CompanyAccountsToPay: {
+            data: components["schemas"]["ReceivingAccountResponse"][];
+        };
+        CompanyPayoutGroup: {
+            id: string;
+            name: string;
+        };
+        CompanyPayoutPreview: {
+            roundId: string;
+            eligible: boolean;
+            failedChecks: string[];
+            /** @enum {string} */
+            trustLevel: "NEW" | "EXCELLENT" | "GOOD" | "FAIR" | "LOW";
+            breakdown: components["schemas"]["PayoutBreakdownResponse"];
+            needsSecondApproval: boolean;
+            destination: components["schemas"]["PayoutDestinationMasked"] | null;
+        };
+        CompanyPayoutQueueItem: {
+            roundId: string;
+            roundNumber: number;
+            group: components["schemas"]["CompanyPayoutGroup"];
+            recipient: components["schemas"]["CompanyPayoutRecipient"] | null;
+            /** Format: date-time */
+            scheduledPayoutAt: string;
+            unpaidMembers: number;
+            /** @enum {string} */
+            stage: "COLLECTING" | "READY" | "AWAITING_SECOND_APPROVAL" | "READY_TO_SEND" | "AWAITING_RECIPIENT";
+            payoutRequestId: string | null;
+            breakdown: components["schemas"]["PayoutBreakdownResponse"] | null;
+        };
+        CompanyPayoutRecipient: {
+            membershipId: string;
+            displayName: string;
+        };
+        CompanyPayoutResponse: {
+            id: string;
+            roundId: string;
+            groupId: string;
+            status: string;
+            amount: components["schemas"]["MoneyResponse"];
+            breakdown: components["schemas"]["PayoutBreakdownResponse"] | null;
+            trustLevel: string | null;
+            secondApproval: components["schemas"]["SecondApproval"] | null;
+            payout: components["schemas"]["CompanyPayoutTransfer"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CompanyPayoutTransfer: {
+            id: string;
+            status: string;
+            providerCode: string | null;
+            externalReference: string | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            recipientConfirmedAt: string | null;
         };
         CompleteRegistrationDto: {
             continuationToken: string;
@@ -3131,6 +4270,11 @@ export interface components {
         ConfirmMembershipDto: {
             /** @description Hash of the agreement the member read */
             agreementHash: string;
+        };
+        ConfirmProxyDto: {
+            challengeId: string;
+            /** @description The code the member received by SMS */
+            code: string;
         };
         ConfirmReceiptDto: {
             /** @enum {string} */
@@ -3172,13 +4316,37 @@ export interface components {
             evidenceClass: string;
             amount: components["schemas"]["MoneyResponse"];
             method: string | null;
+            providerCode: string | null;
             externalReference: string | null;
+            hasEvidence: boolean;
+            rejectionReason: string | null;
             /** Format: date-time */
             paidAt: string;
             /** Format: date-time */
             confirmedAt: string | null;
-            awaiting: ("PAYER" | "RECIPIENT" | "ORGANIZER")[];
+            awaiting: ("PAYER" | "RECIPIENT" | "ORGANIZER" | "PLATFORM")[];
             attestations: components["schemas"]["AttestationLine"][];
+        };
+        CreateCompanyAccountDto: {
+            /**
+             * @description TELEBIRR | CBE_BIRR | MPESA_ET | BANK:<code>
+             * @example TELEBIRR
+             */
+            providerCode: string;
+            /**
+             * @description Wallet phone number, or bank account number
+             * @example 0911234567
+             */
+            accountNumber: string;
+            accountHolderName: string;
+            /** @description Why this account; the second approver reads it */
+            reason: string;
+        };
+        CreateCompanyEkubDto: {
+            name: string;
+            description?: string;
+            /** @description Members pay Digital Ekub, applicants need approval and turns follow approval order: those rule fields are set for you */
+            rules: components["schemas"]["RulesInputDto"];
         };
         CreatedInvitationResponse: {
             id: string;
@@ -3195,6 +4363,10 @@ export interface components {
             createdAt: string;
             /** @description LINK only; shown once */
             link?: string;
+            /** @description LINK only: the link as a QR code (SVG) to show or print */
+            qrSvg?: string;
+            /** @description LINK only: opens Telegram to share the link */
+            telegramShareUrl?: string;
             /** @description CODE only; shown once */
             code?: string;
         };
@@ -3202,7 +4374,7 @@ export interface components {
             /** @example CONTRIBUTION_FEE */
             code: string;
             /** @enum {string} */
-            kind: "SUBSCRIPTION" | "CONTRIBUTION_SERVICE_FEE" | "PAYOUT_SERVICE_FEE";
+            kind: "SUBSCRIPTION" | "CONTRIBUTION_SERVICE_FEE" | "PAYOUT_SERVICE_FEE" | "LATE_FEE_SHARE" | "GUARANTEE_FUND" | "FEATURED_LISTING";
             /** @enum {string} */
             calculation: "FIXED" | "BASIS_POINTS" | "FIXED_PLUS_BASIS_POINTS";
             /** @example 5.00 */
@@ -3226,6 +4398,8 @@ export interface components {
             /** @enum {string} */
             operatingMode: "TRACKING" | "PROVIDER_COLLECTED" | "PARTNER_HELD";
             rules: components["schemas"]["RulesInputDto"];
+            /** @description Makes this a goal Ekub */
+            goal?: components["schemas"]["GoalDto"];
         };
         CreateInvitationDto: {
             /** @enum {string} */
@@ -3309,6 +4483,49 @@ export interface components {
             /** Format: date-time */
             scheduledFor: string;
         };
+        DepositDecisionDto: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /** @description Required to reject; the payer sees it */
+            reason?: string;
+        };
+        DepositGroup: {
+            id: string;
+            name: string;
+        };
+        DepositItem: {
+            id: string;
+            /** @enum {string} */
+            status: "PENDING_ATTESTATION" | "CONFIRMED" | "REJECTED" | "REVERSED";
+            group: components["schemas"]["DepositGroup"];
+            roundNumber: number;
+            payer: components["schemas"]["DepositPayer"];
+            amount: components["schemas"]["MoneyResponse"];
+            /** @description What was due */
+            expected: components["schemas"]["MoneyResponse"];
+            providerCode: string | null;
+            externalReference: string | null;
+            hasEvidence: boolean;
+            riskFlags: string[];
+            rejectionReason: string | null;
+            /** Format: date-time */
+            paidAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
+        DepositPage: {
+            data: components["schemas"]["DepositItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        DepositPayer: {
+            id: string;
+            name: string;
+            phoneMasked: string | null;
+            kycLevel: string;
+            trust: components["schemas"]["TrustResponse"];
+        };
         DeviceDto: {
             /**
              * @description Client-generated id, stable per app install
@@ -3333,6 +4550,9 @@ export interface components {
             lastSeenAt: string | null;
             current: boolean;
         };
+        DisableCompanyAccountDto: {
+            reason: string;
+        };
         DisclosureDto: {
             am: string;
             en: string;
@@ -3351,6 +4571,10 @@ export interface components {
             organizer: components["schemas"]["DiscoveryOrganizer"];
             verificationStatus: string;
             minKycLevel: string;
+            /** @description A paid featured listing is running */
+            featured: boolean;
+            /** @description Goal Ekubs: what members save for */
+            goal: components["schemas"]["GoalResponse"] | null;
             rules: components["schemas"]["RulesResponse"];
         };
         DiscoveryItem: {
@@ -3367,6 +4591,10 @@ export interface components {
             organizer: components["schemas"]["DiscoveryOrganizer"];
             verificationStatus: string;
             minKycLevel: string;
+            /** @description A paid featured listing is running */
+            featured: boolean;
+            /** @description Goal Ekubs: what members save for */
+            goal: components["schemas"]["GoalResponse"] | null;
         };
         DiscoveryOrganizer: {
             displayName: string;
@@ -3374,6 +4602,8 @@ export interface components {
             groupsCompleted: number;
         };
         DiscoveryPage: {
+            /** @description Up to 3 featured Ekubs matching the filters, first page only; shown above the list */
+            featured: components["schemas"]["DiscoveryItem"][];
             data: components["schemas"]["DiscoveryItem"][];
             page: components["schemas"]["PageInfo"];
         };
@@ -3386,7 +4616,64 @@ export interface components {
         };
         DocumentTypeResponse: {
             /** @enum {string} */
-            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
+            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT" | "ID_BACK" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
+        };
+        DrawEntryResponse: {
+            membershipId: string;
+            displayName: string;
+        };
+        DrawnPositionResponse: {
+            membershipId: string;
+            displayName: string;
+            position: number;
+            /** @description SHA-256("<seed>:<membershipId>") */
+            ticket: string;
+        };
+        DrawResponse: {
+            id: string;
+            /** Format: date-time */
+            drawnAt: string;
+            /** @description 32 random bytes (hex), published so anyone can recompute the result */
+            seed: string;
+            /** @description The free turns that were drawn for */
+            positions: number[];
+            participants: components["schemas"]["DrawEntryResponse"][];
+            result: components["schemas"]["DrawnPositionResponse"][];
+        };
+        DrawsResponse: {
+            /** @enum {string} */
+            method: "PREDETERMINED_ROTATION" | "ORGANIZER_MANAGED" | "MEMBER_AGREED" | "RANDOM_DRAW";
+            howToCheck: string;
+            /** @description The caller may hold the draw now */
+            canDraw: boolean;
+            /** @description NOT_FULL | NOT_ALL_CONFIRMED | ALREADY_DRAWN */
+            waitingFor: string[];
+            /** @description Newest first */
+            draws: components["schemas"]["DrawResponse"][];
+        };
+        EarningsBucket: {
+            /** @description First day of the day, week or month */
+            start: string;
+            total: components["schemas"]["MoneyResponse"];
+            bySource: components["schemas"]["EarningsBySource"];
+            /** @description Set aside for members, not revenue */
+            guaranteeFundIn: components["schemas"]["MoneyResponse"];
+        };
+        EarningsBySource: {
+            SERVICE_FEES: components["schemas"]["MoneyResponse"];
+            SUBSCRIPTIONS: components["schemas"]["MoneyResponse"];
+            LATE_FEE_SHARE: components["schemas"]["MoneyResponse"];
+            FEATURED_LISTINGS: components["schemas"]["MoneyResponse"];
+        };
+        EarningsReport: {
+            /** @enum {string} */
+            period: "day" | "week" | "month";
+            from: string;
+            to: string;
+            total: components["schemas"]["MoneyResponse"];
+            bySource: components["schemas"]["EarningsBySource"];
+            guaranteeFundIn: components["schemas"]["MoneyResponse"];
+            series: components["schemas"]["EarningsBucket"][];
         };
         EligibilityCheckResponse: {
             code: string;
@@ -3415,6 +4702,43 @@ export interface components {
              * @enum {string}
              */
             exitAfterActivation: "NOT_ALLOWED";
+        };
+        FeaturedListingResponse: {
+            id: string;
+            groupId: string;
+            days: number;
+            amount: components["schemas"]["MoneyResponse"];
+            /** @enum {string} */
+            status: "AWAITING_PAYMENT" | "ACTIVE" | "EXPIRED" | "REJECTED" | "CANCELLED";
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            payments: components["schemas"]["ManualPaymentResponse"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        FeaturedOverview: {
+            /** @description null: not offered yet */
+            price: components["schemas"]["FeaturedPrice"] | null;
+            listings: components["schemas"]["FeaturedListingResponse"][];
+        };
+        FeaturedPrice: {
+            perDay: components["schemas"]["MoneyResponse"];
+            /** @example 50.00 ETB */
+            label: string | null;
+            disclosure: components["schemas"]["FeeDisclosure"];
+            maxDays: number;
+        };
+        FeaturedRequested: {
+            listing: components["schemas"]["FeaturedListingResponse"];
+            /** @description Send the amount to one of these */
+            payTo: components["schemas"]["ReceivingAccountResponse"][];
+        };
+        FeeDisclosure: {
+            en: string;
+            am: string;
+            om?: string;
         };
         FeeScheduleList: {
             /** @description Fee assessment is off in this release; schedules are records only */
@@ -3458,10 +4782,47 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        FileUrlResponse: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
         FireDrillResponse: {
             drillId: string;
             queue: string;
             jobId: string;
+        };
+        GoalDto: {
+            /** @example School fees for September */
+            name: string;
+            /**
+             * @description Target per member, ETB
+             * @example 12000.00
+             */
+            amount: string;
+        };
+        GoalProgressResponse: {
+            /** @description The goal's name */
+            name: string;
+            /**
+             * @description The member's own goal, or the group's
+             * @enum {string}
+             */
+            source: "MINE" | "GROUP";
+            target: components["schemas"]["MoneyResponse"];
+            /** @description Settled contributions so far */
+            saved: components["schemas"]["MoneyResponse"];
+            /** @description Still to save to reach the target (never negative) */
+            left: components["schemas"]["MoneyResponse"];
+            percent: number;
+            reached: boolean;
+        };
+        GoalResponse: {
+            name: string;
+            /** @description Target per member */
+            amount: components["schemas"]["MoneyResponse"];
+            /** @description One payout reaches the target */
+            payoutCoversGoal: boolean;
         };
         GroupApplicationItem: {
             id: string;
@@ -3518,11 +4879,34 @@ export interface components {
             memberCount: number;
             myMembership: components["schemas"]["MyMembershipSummary"] | null;
             progress: components["schemas"]["GroupProgress"] | null;
+            goal: components["schemas"]["GoalResponse"] | null;
+            /** @description The caller's progress, when they or the group set a goal */
+            myGoalProgress: components["schemas"]["GoalProgressResponse"] | null;
             /** Format: date-time */
             activatedAt: string | null;
             allowedActions: string[];
             /** @example W/"4" */
             etag: string;
+        };
+        GuaranteeCoverResponse: {
+            id: string;
+            obligationId: string;
+            groupId: string;
+            roundId: string;
+            amount: components["schemas"]["MoneyResponse"];
+            /** @enum {string} */
+            status: "PENDING_APPROVAL" | "EXECUTED" | "REJECTED";
+            reason: string;
+            approvalRequestId: string | null;
+            requestedById: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        GuaranteeFundOverview: {
+            balance: components["schemas"]["MoneyResponse"];
+            covers: components["schemas"]["GuaranteeCoverResponse"][];
         };
         HoldDto: {
             subjectUserId?: string;
@@ -3677,6 +5061,78 @@ export interface components {
             documentNumberMasked: string | null;
             duplicateElsewhere: boolean;
         };
+        KycHandoffConnectDto: {
+            token: string;
+        };
+        KycHandoffConnectResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "WAITING" | "CONNECTED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+            /** @description Photo type → file id */
+            files: {
+                [key: string]: string;
+            };
+            /** @description Photos still to take: ID_FRONT, ID_BACK, SELFIE… */
+            missing: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            connectedAt?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            /** @description Send as the x-handoff-key header on the phone's later calls */
+            deviceKey: string;
+        };
+        KycHandoffPhotoDto: {
+            /** @enum {string} */
+            type: "FAYDA_NATIONAL_ID" | "PASSPORT" | "KEBELE_ID" | "DRIVING_LICENSE" | "ID_BACK" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT";
+            fileId: string;
+        };
+        KycHandoffResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "WAITING" | "CONNECTED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+            /** @description Photo type → file id */
+            files: {
+                [key: string]: string;
+            };
+            /** @description Photos still to take: ID_FRONT, ID_BACK, SELFIE… */
+            missing: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            connectedAt?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+        };
+        KycHandoffStartResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "WAITING" | "CONNECTED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+            /** @description Photo type → file id */
+            files: {
+                [key: string]: string;
+            };
+            /** @description Photos still to take: ID_FRONT, ID_BACK, SELFIE… */
+            missing: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            connectedAt?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            /** @description One-time code to put in the QR; shown once */
+            token: string;
+        };
+        KycHandoffUploadDto: {
+            /** @enum {string} */
+            type: "FAYDA_NATIONAL_ID" | "PASSPORT" | "KEBELE_ID" | "DRIVING_LICENSE" | "ID_BACK" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT";
+            /** @enum {string} */
+            contentType: "image/jpeg" | "image/png" | "application/pdf";
+            sizeBytes: number;
+            /** @description Lower-case hex SHA-256 of the file */
+            sha256: string;
+        };
         KycQueueItem: {
             id: string;
             status: string;
@@ -3748,6 +5204,60 @@ export interface components {
             pin: string;
             device: components["schemas"]["DeviceDto"];
         };
+        ManualPaymentDecisionDto: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /** @description Required to reject; the payer sees it */
+            reason?: string;
+        };
+        ManualPaymentList: {
+            data: components["schemas"]["ManualPaymentResponse"][];
+        };
+        ManualPaymentPaidInto: {
+            providerCode: string;
+            accountMasked: string;
+        };
+        ManualPaymentPayer: {
+            id: string;
+            name: string;
+            phoneMasked: string | null;
+            kycLevel: string;
+            trust: components["schemas"]["TrustResponse"];
+        };
+        ManualPaymentResponse: {
+            id: string;
+            /** @enum {string} */
+            purpose: "SUBSCRIPTION_INVOICE" | "FEATURED_LISTING";
+            targetId: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            amount: components["schemas"]["MoneyResponse"];
+            providerCode: string;
+            externalReference: string | null;
+            /** @description Why it was not accepted */
+            rejectionReason: string | null;
+            /** Format: date-time */
+            paidAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MarkPayoutSentDto: {
+            /**
+             * @description How the money was sent
+             * @example TELEBIRR
+             */
+            providerCode: string;
+            /** @description The transfer’s transaction ID */
+            reference?: string;
+            /**
+             * Format: uuid
+             * @description Screenshot of the transfer
+             */
+            evidenceFileId?: string;
+            note?: string;
+        };
         MemberObligationLine: {
             id: string;
             roundNumber: number;
@@ -3777,6 +5287,8 @@ export interface components {
             joinedAt: string;
             /** @enum {string} */
             standing: "GOOD" | "LATE" | "DEFAULTED";
+            /** @description Across all their Ekubs */
+            trust: components["schemas"]["TrustResponse"];
             /** @description Organizer and group admins only */
             phoneMasked: string | null;
         };
@@ -3805,10 +5317,11 @@ export interface components {
             /** @enum {string} */
             kycLevel: "L0_PHONE" | "L1_BASIC" | "L2_VERIFIED";
             /** @enum {string} */
-            preferredLocale: "am" | "en";
+            preferredLocale: "am" | "en" | "om";
             profile: components["schemas"]["ProfileResponse"] | null;
             roles: string[];
             capabilities: components["schemas"]["CapabilitiesResponse"];
+            trust: components["schemas"]["TrustResponse"];
             /** Format: date-time */
             deletionScheduledFor: string | null;
             /** Format: date-time */
@@ -3830,6 +5343,12 @@ export interface components {
             role: string;
             status: string;
             position: number | null;
+        };
+        MyProxiesResponse: {
+            /** @description Members I help */
+            helping: components["schemas"]["ProxyRelationshipResponse"][];
+            /** @description People who help me */
+            helpedBy: components["schemas"]["ProxyRelationshipResponse"][];
         };
         MySubscriptionResponse: {
             subscription: components["schemas"]["SubscriptionResponse"] | null;
@@ -3878,14 +5397,31 @@ export interface components {
             settledAt: string | null;
             /** @enum {string} */
             operatingMode: "TRACKING" | "PROVIDER_COLLECTED" | "PARTNER_HELD";
+            /** @enum {string} */
+            collector: "RECIPIENT_DIRECT" | "ORGANIZER" | "PLATFORM" | "COMPANY";
+            /** @description Where to send the money (own, payable only) */
+            receivingAccounts: components["schemas"]["ReceivingAccountResponse"][];
             settlement: components["schemas"]["SettlementSummary"] | null;
             payment: components["schemas"]["PaymentSummary"] | null;
             paymentOptions: components["schemas"]["PaymentOption"][];
             allowedActions: ("PAY" | "RECORD_OFF_PLATFORM_PAYMENT" | "VIEW_RECEIPT")[];
         };
         OffPlatformDto: {
-            /** @enum {string} */
-            method: "CASH" | "MOBILE_MONEY_P2P" | "BANK_TRANSFER" | "OTHER";
+            /**
+             * @description CASH for cash; otherwise derived from providerCode
+             * @enum {string}
+             */
+            method?: "CASH" | "MOBILE_MONEY_P2P" | "BANK_TRANSFER" | "OTHER";
+            /**
+             * @description TELEBIRR | CBE_BIRR | MPESA_ET | BANK:<code>
+             * @example TELEBIRR
+             */
+            providerCode?: string;
+            /**
+             * @description The amount sent; must equal the amount due
+             * @example 2500.00
+             */
+            amount?: string;
             /** Format: date-time */
             paidAt: string;
             externalReference?: string;
@@ -4024,6 +5560,31 @@ export interface components {
             /** Format: date-time */
             recipientConfirmedAt: string | null;
         };
+        PayoutBreakdownResponse: {
+            contributions: components["schemas"]["MoneyResponse"];
+            lateFees: components["schemas"]["MoneyResponse"];
+            /** @description Everything collected for the round */
+            gross: components["schemas"]["MoneyResponse"];
+            serviceFee: components["schemas"]["MoneyResponse"];
+            /** @description Trusted-payer reward */
+            serviceFeeDiscount: components["schemas"]["MoneyResponse"];
+            lateFeeShare: components["schemas"]["MoneyResponse"];
+            guaranteeFund: components["schemas"]["MoneyResponse"];
+            /** @description What the recipient receives */
+            net: components["schemas"]["MoneyResponse"];
+        };
+        PayoutDestination: {
+            providerCode: string;
+            /** @description Full wallet or account number (audited view) */
+            accountNumber: string;
+            accountName: string;
+            amount: components["schemas"]["MoneyResponse"];
+        };
+        PayoutDestinationMasked: {
+            providerCode: string;
+            accountMasked: string;
+            accountName: string;
+        };
         PayoutEligibilityCheckResponse: {
             code: string;
             passed: boolean;
@@ -4058,6 +5619,20 @@ export interface components {
             approvals: components["schemas"]["CustomerApprovalResponse"][];
             allowedActions: ("CONFIRM_RECEIPT" | "CANCEL")[];
         };
+        PayToDto: {
+            /**
+             * Format: uuid
+             * @description One of your payout accounts (active, after its waiting period)
+             */
+            payoutAccountId: string;
+        };
+        PayToResponse: {
+            /** @example TELEBIRR */
+            providerCode: string;
+            /** @example +2519****4567 */
+            accountMasked: string;
+            accountName: string;
+        };
         PendingAttestationResponse: {
             id: string;
             obligationId: string;
@@ -4066,7 +5641,11 @@ export interface components {
             payer: string;
             amount: components["schemas"]["MoneyResponse"];
             method: string | null;
+            providerCode: string | null;
             externalReference: string | null;
+            hasEvidence: boolean;
+            /** @description Why to look twice, e.g. REFERENCE_REJECTED_BEFORE */
+            riskFlags: string[];
             /** Format: date-time */
             paidAt: string;
             /** Format: date-time */
@@ -4111,6 +5690,28 @@ export interface components {
             limits: Record<string, never>;
             isActive: boolean;
         };
+        PlatformFeeItem: {
+            /** @example 2% (min 10.00 ETB) */
+            label: string;
+            disclosure: components["schemas"]["FeeDisclosure"];
+            /** @description What this charge would be on one full round */
+            exampleAmount: components["schemas"]["MoneyResponse"] | null;
+        };
+        PlatformFeesExample: {
+            /** @description One full round: contribution × members */
+            pot: components["schemas"]["MoneyResponse"];
+            /** @description What the person whose turn it is receives */
+            youReceive: components["schemas"]["MoneyResponse"];
+        };
+        PlatformFeesResponse: {
+            /** @description Taken from each payout */
+            payoutServiceFee: components["schemas"]["PlatformFeeItem"] | null;
+            /** @description Set aside to cover defaults */
+            guaranteeFund: components["schemas"]["PlatformFeeItem"] | null;
+            /** @description The platform keeps this part of late fees */
+            lateFeeShare: components["schemas"]["PlatformFeeItem"] | null;
+            example: components["schemas"]["PlatformFeesExample"];
+        };
         PolicyNotesDto: {
             notes?: string;
         };
@@ -4147,6 +5748,9 @@ export interface components {
             /** @description Mandatory channel that cannot be switched off */
             locked: boolean;
         };
+        PreparePayoutDto: {
+            note?: string;
+        };
         ProfileResponse: {
             givenName: string;
             fatherName: string;
@@ -4161,6 +5765,37 @@ export interface components {
             reason: string;
             /** @enum {string} */
             consentRequirement?: "UNANIMOUS" | "SUPERMAJORITY";
+        };
+        ProxyPerson: {
+            userId: string;
+            name: string;
+            phoneMasked: string | null;
+        };
+        ProxyRelationshipResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "PENDING_CONSENT" | "ACTIVE" | "REVOKED";
+            /** @enum {string} */
+            relationship: "CHILD" | "SPOUSE" | "SIBLING" | "PARENT" | "RELATIVE" | "OTHER";
+            member: components["schemas"]["ProxyPerson"];
+            proxy: components["schemas"]["ProxyPerson"];
+            /** Format: date-time */
+            consentedAt?: string | null;
+            /** Format: date-time */
+            revokedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProxyRequestResponse: {
+            /** @description Use with the code to confirm */
+            id: string;
+            /** @enum {string} */
+            status: "PENDING_CONSENT";
+            challengeId: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            resendAvailableAt: string;
         };
         PushTokenDto: {
             /** @description FCM registration token of this device */
@@ -4211,6 +5846,16 @@ export interface components {
             amount: components["schemas"]["MoneyResponse"] | null;
             /** Format: date-time */
             issuedAt: string | null;
+        };
+        ReceivingAccountResponse: {
+            /** @enum {string} */
+            owner: "ORGANIZER" | "COMPANY";
+            id: string;
+            /** @example TELEBIRR */
+            providerCode: string;
+            /** @description Full number: shown only to a member who owes a payment */
+            accountNumber: string;
+            accountName: string;
         };
         RecipientRef: {
             membershipId: string;
@@ -4268,6 +5913,34 @@ export interface components {
             /** Format: date-time */
             finishedAt: string | null;
         };
+        ReferralCreditResponse: {
+            id: string;
+            amount: components["schemas"]["MoneyResponse"];
+            remaining: components["schemas"]["MoneyResponse"];
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReferralProgramme: {
+            enabled: boolean;
+            /** @description A reward for every this many people whose Ekub started */
+            qualifiedPerReward: number;
+            rewardAmount: components["schemas"]["MoneyResponse"];
+        };
+        ReferralSummaryResponse: {
+            /** @description Add as ?ref= to a public Ekub link you share */
+            code: string;
+            programme: components["schemas"]["ReferralProgramme"];
+            /** @description People who joined an Ekub through you */
+            joined: number;
+            /** @description Of those, people whose Ekub has started */
+            qualified: number;
+            /** @description More people until the next reward */
+            toNextReward: number | null;
+            /** @description Credit left for your next plan */
+            available: components["schemas"]["MoneyResponse"];
+            credits: components["schemas"]["ReferralCreditResponse"][];
+        };
         RefreshDto: {
             refreshToken: string;
         };
@@ -4312,7 +5985,7 @@ export interface components {
              */
             phone: string;
             /** @enum {string} */
-            locale?: "am" | "en";
+            locale?: "am" | "en" | "om";
             device: components["schemas"]["DeviceDto"];
         };
         RejectApplicationDto: {
@@ -4326,6 +5999,57 @@ export interface components {
         RemoveMemberDto: {
             /** @example NON_RESPONSIVE */
             reasonCode: string;
+            note?: string;
+        };
+        ReportTransferDto: {
+            /** @enum {string} */
+            purpose: "SUBSCRIPTION_INVOICE" | "FEATURED_LISTING";
+            /**
+             * Format: uuid
+             * @description The invoice or featured listing paid for
+             */
+            targetId: string;
+            /**
+             * Format: uuid
+             * @description The Digital Ekub account the money was sent to
+             */
+            companyAccountId: string;
+            /**
+             * @description The amount sent; must equal the amount due
+             * @example 500.00
+             */
+            amount?: string;
+            /** Format: date-time */
+            paidAt: string;
+            externalReference?: string;
+            /** Format: uuid */
+            evidenceFileId?: string;
+        };
+        RequestCoverDto: {
+            /**
+             * Format: uuid
+             * @description The missed contribution (obligation) to pay from the fund
+             */
+            obligationId: string;
+            /** @description Why; the second admin reads it */
+            reason: string;
+        };
+        RequestFeaturedDto: {
+            /** @description How many days to show it first */
+            days: number;
+        };
+        RequestProxyDto: {
+            /** @description The member's phone number */
+            memberPhone: string;
+            /** @enum {string} */
+            relationship: "CHILD" | "SPOUSE" | "SIBLING" | "PARENT" | "RELATIVE" | "OTHER";
+        };
+        RequestSwapDto: {
+            /**
+             * Format: uuid
+             * @description The member with the earlier turn you want
+             */
+            counterpartMembershipId: string;
             note?: string;
         };
         RequiredNoteDto: {
@@ -4357,6 +6081,10 @@ export interface components {
             note: string;
             adjustment?: components["schemas"]["AdjustmentDto"];
         };
+        RespondSwapDto: {
+            /** @description true to agree to trade turns */
+            accept: boolean;
+        };
         ReviewDto: {
             /**
              * @description ACTIONED/DISMISSED release a hold
@@ -4364,6 +6092,9 @@ export interface components {
              */
             status: "ACKNOWLEDGED" | "ACTIONED" | "DISMISSED";
             note: string;
+        };
+        RevokeProxyByStaffDto: {
+            reason: string;
         };
         RoleChangeDto: {
             /** @example SUPPORT_AGENT */
@@ -4389,12 +6120,18 @@ export interface components {
             collected: components["schemas"]["MoneyResponse"];
             settledCount: number;
             outstandingCount: number;
+            states: components["schemas"]["RoundStateCounts"];
             obligations: components["schemas"]["RoundObligationSummary"][];
         };
         RoundObligationSummary: {
             membershipId: string;
             displayName: string;
             status: string;
+            /**
+             * @description What to show next to the name: PAID, CHECKING (waiting for confirmation), LATE, DUE
+             * @enum {string|null}
+             */
+            state: "PAID" | "CHECKING" | "LATE" | "DUE" | "UPCOMING" | "EXCUSED" | null;
             isLate: boolean;
             /** Format: date-time */
             settledAt: string | null;
@@ -4416,6 +6153,15 @@ export interface components {
             collected: components["schemas"]["MoneyResponse"];
             settledCount: number;
             outstandingCount: number;
+            states: components["schemas"]["RoundStateCounts"];
+        };
+        RoundStateCounts: {
+            paid: number;
+            /** @description Recorded and waiting for confirmation */
+            checking: number;
+            late: number;
+            /** @description Not paid yet, not late */
+            due: number;
         };
         RoundSummary: {
             id: string;
@@ -4462,9 +6208,9 @@ export interface components {
             defaultAfterDays?: number;
             payoutOffsetDays?: number;
             /** @enum {string} */
-            payoutAllocationMethod?: "PREDETERMINED_ROTATION" | "ORGANIZER_MANAGED" | "MEMBER_AGREED";
+            payoutAllocationMethod?: "PREDETERMINED_ROTATION" | "ORGANIZER_MANAGED" | "MEMBER_AGREED" | "RANDOM_DRAW";
             /** @enum {string} */
-            contributionCollector?: "RECIPIENT_DIRECT" | "ORGANIZER" | "PLATFORM";
+            contributionCollector?: "RECIPIENT_DIRECT" | "ORGANIZER" | "PLATFORM" | "COMPANY";
             /** @enum {string} */
             shortfallPolicy?: "BLOCK_UNTIL_SETTLED" | "PAY_PRO_RATA_WITH_CONSENT" | "ORGANIZER_GUARANTEE";
             lateFee?: components["schemas"]["LateFeeDto"];
@@ -4475,6 +6221,8 @@ export interface components {
             cancellationPolicy?: components["schemas"]["PolicyNotesDto"];
             exitPolicy?: components["schemas"]["ExitPolicyDto"];
             agreement?: components["schemas"]["AgreementDto"];
+            /** @description ORGANIZER collector: the payout account members send the money to. null removes it. */
+            payTo?: components["schemas"]["PayToDto"] | null;
         };
         RulesResponse: {
             version: number;
@@ -4492,9 +6240,9 @@ export interface components {
             defaultAfterDays: number;
             payoutOffsetDays: number;
             /** @enum {string} */
-            payoutAllocationMethod: "PREDETERMINED_ROTATION" | "ORGANIZER_MANAGED" | "MEMBER_AGREED";
+            payoutAllocationMethod: "PREDETERMINED_ROTATION" | "ORGANIZER_MANAGED" | "MEMBER_AGREED" | "RANDOM_DRAW";
             /** @enum {string} */
-            contributionCollector: "RECIPIENT_DIRECT" | "ORGANIZER" | "PLATFORM";
+            contributionCollector: "RECIPIENT_DIRECT" | "ORGANIZER" | "PLATFORM" | "COMPANY";
             /** @enum {string} */
             shortfallPolicy: "BLOCK_UNTIL_SETTLED" | "PAY_PRO_RATA_WITH_CONSENT" | "ORGANIZER_GUARANTEE";
             lateFee: Record<string, never>;
@@ -4506,6 +6254,9 @@ export interface components {
             exitPolicy: components["schemas"]["ExitPolicyDto"];
             /** @description { locale, text, hash } */
             agreement: Record<string, never>;
+            payTo: components["schemas"]["PayToResponse"] | null;
+            /** @description Company-managed Ekubs only: every charge, shown before joining */
+            platformFees: components["schemas"]["PlatformFeesResponse"] | null;
         };
         RuleStateResponse: {
             rule: string;
@@ -4514,6 +6265,24 @@ export interface components {
             severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
             value: number;
             threshold: number;
+        };
+        SavingsCertificateResponse: {
+            id: string;
+            /** @example DE-7K2M9QXH4R */
+            number: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            revokedAt?: string | null;
+            /** @description SHA-256 of what the certificate states */
+            fingerprint: string;
+            /** @description The link in the QR code */
+            verifyUrl: string;
+            totals: components["schemas"]["CertificateTotals"];
+        };
+        SecondApproval: {
+            approvalId: string;
+            status: string;
         };
         SessionResponse: {
             id: string;
@@ -4536,6 +6305,32 @@ export interface components {
             paidAt: string;
             /** Format: date-time */
             confirmedAt: string | null;
+            /** @description Why it was not accepted */
+            rejectionReason: string | null;
+        };
+        SignAgreementDto: {
+            /** @description The agreement fingerprint the member read */
+            agreementHash: string;
+            /** @description The drawn signature, uploaded with purpose SIGNATURE (PNG) */
+            signatureFileId: string;
+            challengeId: string;
+            /** @description The 6-digit code sent by SMS */
+            code: string;
+        };
+        StaffApplicationItem: {
+            id: string;
+            status: string;
+            waitlistPosition: number | null;
+            message: string | null;
+            /** Format: date-time */
+            submittedAt: string;
+            applicant: components["schemas"]["ApplicantSummary"];
+            groupId: string;
+            groupName: string;
+        };
+        StaffApplicationPage: {
+            data: components["schemas"]["StaffApplicationItem"][];
+            page: components["schemas"]["PageInfo"];
         };
         StaffApprovalResponse: {
             approverId: string;
@@ -4551,6 +6346,39 @@ export interface components {
             password: string;
             /** @example 123456 */
             totp: string;
+        };
+        StaffManualPayment: {
+            id: string;
+            /** @enum {string} */
+            purpose: "SUBSCRIPTION_INVOICE" | "FEATURED_LISTING";
+            targetId: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            amount: components["schemas"]["MoneyResponse"];
+            providerCode: string;
+            externalReference: string | null;
+            /** @description Why it was not accepted */
+            rejectionReason: string | null;
+            /** Format: date-time */
+            paidAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            payer: components["schemas"]["ManualPaymentPayer"];
+            /** @description What was due */
+            expected: components["schemas"]["MoneyResponse"] | null;
+            /** @description The plan invoice or featured listing paid for */
+            target: {
+                [key: string]: unknown;
+            } | null;
+            paidInto: components["schemas"]["ManualPaymentPaidInto"];
+            riskFlags: string[];
+            hasEvidence: boolean;
+        };
+        StaffManualPaymentPage: {
+            data: components["schemas"]["StaffManualPayment"][];
+            page: components["schemas"]["PageInfo"];
         };
         StaffMeResponse: {
             userId: string;
@@ -4593,6 +6421,10 @@ export interface components {
             targetLevel: "L1_BASIC" | "L2_VERIFIED";
             documents: components["schemas"]["VerificationDocumentDto"][];
         };
+        SubscribeByTransferDto: {
+            /** Format: uuid */
+            planId: string;
+        };
         SubscribeDto: {
             /** Format: uuid */
             planId: string;
@@ -4601,6 +6433,12 @@ export interface components {
             /** @example +251911234567 */
             payerAccount?: string;
             returnUrl?: string;
+        };
+        SubscriptionByTransfer: {
+            subscription: components["schemas"]["SubscriptionResponse"];
+            invoice: components["schemas"]["InvoiceResponse"];
+            /** @description Send the invoice total to one of these */
+            payTo: components["schemas"]["ReceivingAccountResponse"][];
         };
         SubscriptionPaymentRef: {
             paymentId: string;
@@ -4634,6 +6472,50 @@ export interface components {
             reasonCode: string;
             note?: string;
         };
+        SwapDecisionDto: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /** @description Required to reject; shown to both members */
+            note?: string;
+        };
+        SwapGroupSummary: {
+            id: string;
+            name: string;
+            managedByPlatform: boolean;
+        };
+        SwapParty: {
+            membershipId: string;
+            displayName: string;
+            /** @description Their turn when the swap was asked for */
+            position: number;
+        };
+        SwapResponse: {
+            id: string;
+            groupId: string;
+            /** @enum {string} */
+            status: "AWAITING_MEMBER" | "AWAITING_APPROVAL" | "APPROVED" | "DECLINED" | "REJECTED" | "CANCELLED" | "EXPIRED";
+            /** @description The member with the later turn, who asked */
+            requester: components["schemas"]["SwapParty"];
+            /** @description The member with the earlier turn */
+            counterpart: components["schemas"]["SwapParty"];
+            note: string | null;
+            decisionNote: string | null;
+            /** @enum {string|null} */
+            decidedBy: "ORGANIZER" | "STAFF" | null;
+            /**
+             * @description Who approves this swap
+             * @enum {string}
+             */
+            approver: "ORGANIZER" | "STAFF";
+            /** @enum {string|null} */
+            youAre: "REQUESTER" | "COUNTERPART" | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
         TokensResponse: {
             accessToken: string;
             /** Format: date-time */
@@ -4656,10 +6538,26 @@ export interface components {
             creditTotal: components["schemas"]["MoneyResponse"];
             balance: components["schemas"]["MoneyResponse"];
         };
+        TrustResponse: {
+            /** @description null: nothing has come due yet */
+            score: number | null;
+            /** @enum {string} */
+            level: "NEW" | "EXCELLENT" | "GOOD" | "FAIR" | "LOW";
+            /** @description Contributions paid on time */
+            onTime: number;
+            /** @description Paid after the grace period, or overdue now */
+            late: number;
+            /** @description Defaulted contributions */
+            missed: number;
+            /** @description Shows the "Trusted payer" badge (levels set by an admin) */
+            trustedPayer: boolean;
+        };
         UpdateGroupDto: {
             name?: string;
             description?: string | null;
             rules?: components["schemas"]["RulesInputDto"];
+            /** @description Organizer only; null removes the goal */
+            goal?: components["schemas"]["GoalDto"] | null;
         };
         UpdateMeDto: {
             givenName?: string;
@@ -4673,14 +6571,14 @@ export interface components {
             dateOfBirth?: string | null;
             address?: components["schemas"]["AddressDto"];
             /** @enum {string} */
-            preferredLocale?: "am" | "en";
+            preferredLocale?: "am" | "en" | "om";
         };
         UpdatePreferencesDto: {
             items: components["schemas"]["PreferenceItem"][];
         };
         UploadIntentDto: {
             /** @enum {string} */
-            purpose: "KYC_DOCUMENT" | "DISPUTE_EVIDENCE" | "ATTESTATION_EVIDENCE";
+            purpose: "KYC_DOCUMENT" | "DISPUTE_EVIDENCE" | "ATTESTATION_EVIDENCE" | "SIGNATURE";
             /** @enum {string} */
             contentType: "image/jpeg" | "image/png" | "application/pdf";
             sizeBytes: number;
@@ -4703,11 +6601,11 @@ export interface components {
             status: string;
             kycLevel: string;
             /** @enum {string} */
-            preferredLocale: "am" | "en";
+            preferredLocale: "am" | "en" | "om";
         };
         VerificationDocumentDto: {
             /** @enum {string} */
-            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
+            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT" | "ID_BACK" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
             fileId: string;
             documentNumber?: string;
             /** @example 2022-03-01 */
@@ -4777,7 +6675,7 @@ export interface operations {
                 /** @description Opaque cursor from page.nextCursor */
                 cursor?: string;
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED" | "CANCELLED" | "EXECUTED";
-                type?: "FEE_SCHEDULE_ACTIVATION" | "ROLE_GRANT" | "LEDGER_ADJUSTMENT" | "OBLIGATION_WAIVER" | "REFUND" | "SYSTEM_CONFIG_CHANGE" | "GROUP_TERMINATION";
+                type?: "FEE_SCHEDULE_ACTIVATION" | "ROLE_GRANT" | "LEDGER_ADJUSTMENT" | "OBLIGATION_WAIVER" | "REFUND" | "SYSTEM_CONFIG_CHANGE" | "GROUP_TERMINATION" | "COMPANY_ACCOUNT_ACTIVATION" | "COMPANY_PAYOUT" | "GUARANTEE_COVER";
             };
             header?: never;
             path?: never;
@@ -4998,6 +6896,421 @@ export interface operations {
             };
         };
     };
+    AdminCollections_listAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAccountResponse"][];
+                };
+            };
+        };
+    };
+    AdminCollections_createAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCompanyAccountDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAccountResponse"];
+                };
+            };
+        };
+    };
+    AdminCollections_disableAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisableCompanyAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAccountResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCompanyEkubDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminGroupDetail"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_activate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminGroupDetail"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_applicationsOf: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                status?: "SUBMITTED" | "UNDER_REVIEW" | "WAITLISTED" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "EXPIRED";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffApplicationPage"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_publish: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminGroupDetail"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_allApplications: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                status?: "SUBMITTED" | "UNDER_REVIEW" | "WAITLISTED" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "EXPIRED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffApplicationPage"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_approve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyEkubs_reject: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectApplicationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPayoutQueueItem"][];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPayoutResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelPayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPayoutResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_destination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDestination"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_sent: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkPayoutSentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPayoutResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_prepare: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                roundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreparePayoutDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPayoutResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPayoutPreview"];
+                };
+            };
+        };
+    };
     AdminConfig_list: {
         parameters: {
             query?: never;
@@ -5035,6 +7348,78 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminCollections_listDeposits: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositPage"];
+                };
+            };
+        };
+    };
+    AdminCollections_decideDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositDecisionDto"];
+            };
+        };
+        responses: {
+            /** @description The payment record after the decision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCollections_depositEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUrlResponse"];
+                };
             };
         };
     };
@@ -5223,6 +7608,29 @@ export interface operations {
             };
         };
     };
+    AdminCompanyPayouts_report: {
+        parameters: {
+            query: {
+                period: "day" | "week" | "month";
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsReport"];
+                };
+            };
+        };
+    };
     AdminFeeSchedules_list: {
         parameters: {
             query?: never;
@@ -5299,6 +7707,8 @@ export interface operations {
                 status?: "DRAFT" | "PENDING_REVIEW" | "RECRUITING" | "READY" | "ACTIVE" | "SUSPENDED" | "COMPLETED" | "CLOSED" | "CANCELLED" | "TERMINATED";
                 visibility?: "PRIVATE" | "PUBLIC";
                 verificationStatus?: "UNVERIFIED" | "PENDING" | "VERIFIED" | "REVOKED";
+                /** @description true: only company-run Ekubs; false: only organizer-run */
+                managed?: boolean;
                 q?: string;
             };
             header?: never;
@@ -5423,6 +7833,71 @@ export interface operations {
         };
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCompanyPayouts_requestCover: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCoverDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuaranteeCoverResponse"];
+                };
+            };
+        };
+    };
+    AdminCompanyPayouts_guaranteeFund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuaranteeFundOverview"];
+                };
+            };
+        };
+    };
+    AdminKycFiles_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The decrypted file */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5694,6 +8169,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrialBalanceResponse"];
+                };
+            };
+        };
+    };
+    AdminManualPayments_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffManualPaymentPage"];
+                };
+            };
+        };
+    };
+    AdminManualPayments_decide: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualPaymentDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPaymentResponse"];
+                };
+            };
+        };
+    };
+    AdminManualPayments_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUrlResponse"];
                 };
             };
         };
@@ -6109,6 +8657,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+        };
+    };
+    AdminProxies_list: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyRelationshipResponse"][];
+                };
+            };
+        };
+    };
+    AdminProxies_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeProxyByStaffDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyRelationshipResponse"];
                 };
             };
         };
@@ -6532,6 +9126,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminSubscriptionPage"];
+                };
+            };
+        };
+    };
+    AdminSwaps_list: {
+        parameters: {
+            query?: {
+                status?: "AWAITING_MEMBER" | "AWAITING_APPROVAL" | "APPROVED" | "DECLINED" | "REJECTED" | "CANCELLED" | "EXPIRED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSwapResponse"][];
+                };
+            };
+        };
+    };
+    AdminSwaps_decide: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSwapResponse"];
                 };
             };
         };
@@ -7121,6 +9764,49 @@ export interface operations {
             };
         };
     };
+    CertificateVerification_verify: {
+        parameters: {
+            query: {
+                /** @description The tag from the QR code link */
+                t: string;
+            };
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateVerification"];
+                };
+            };
+        };
+    };
+    ManualPayments_companyAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAccountsToPay"];
+                };
+            };
+        };
+    };
     ContributionRecords_attest: {
         parameters: {
             query?: never;
@@ -7145,6 +9831,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContributionRecordResponse"];
+                };
+            };
+        };
+    };
+    ContributionRecords_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUrlResponse"];
                 };
             };
         };
@@ -7801,6 +10508,51 @@ export interface operations {
             };
         };
     };
+    EkubMembers_drawList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawsResponse"];
+                };
+            };
+        };
+    };
+    EkubMembers_drawHold: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawResponse"];
+                };
+            };
+        };
+    };
     EkubMembers_exit: {
         parameters: {
             query?: never;
@@ -7820,6 +10572,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ManualPayments_featured: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedOverview"];
+                };
+            };
+        };
+    };
+    ManualPayments_requestFeatured: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestFeaturedDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedRequested"];
+                };
             };
         };
     };
@@ -7971,6 +10772,99 @@ export interface operations {
             };
         };
     };
+    EkubMembers_setMyGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalProgressResponse"];
+                };
+            };
+        };
+    };
+    EkubMembers_clearMyGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Signatures_sign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignAgreementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgreementSignatureResponse"];
+                };
+            };
+        };
+    };
+    Signatures_sendCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChallengeResponse"];
+                };
+            };
+        };
+    };
     Payouts_listForGroup: {
         parameters: {
             query?: never;
@@ -8087,6 +10981,49 @@ export interface operations {
             };
         };
     };
+    Signatures_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgreementSignatureResponse"][];
+                };
+            };
+        };
+    };
+    Signatures_documentUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                signatureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewUrlResponse"];
+                };
+            };
+        };
+    };
     Ekubs_submit: {
         parameters: {
             query?: never;
@@ -8104,6 +11041,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupResponse"];
+                };
+            };
+        };
+    };
+    Swaps_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapResponse"][];
+                };
+            };
+        };
+    };
+    Swaps_request: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestSwapDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapResponse"];
                 };
             };
         };
@@ -8277,6 +11263,215 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvoiceResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_start: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycHandoffStartResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycHandoffResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycHandoffResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_complete: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-handoff-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycHandoffResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_addPhoto: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-handoff-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KycHandoffPhotoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycHandoffResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_uploadIntent: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-handoff-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KycHandoffUploadDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadIntentResponse"];
+                };
+            };
+        };
+    };
+    KycHandoff_connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KycHandoffConnectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycHandoffConnectResponse"];
+                };
+            };
+        };
+    };
+    ManualPayments_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPaymentList"];
+                };
+            };
+        };
+    };
+    ManualPayments_report: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTransferDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPaymentResponse"];
                 };
             };
         };
@@ -8601,6 +11796,97 @@ export interface operations {
             };
         };
     };
+    Proxies_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProxiesResponse"];
+                };
+            };
+        };
+    };
+    Proxies_request: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestProxyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyRequestResponse"];
+                };
+            };
+        };
+    };
+    Proxies_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmProxyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyRelationshipResponse"];
+                };
+            };
+        };
+    };
+    Proxies_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProxyRelationshipResponse"];
+                };
+            };
+        };
+    };
     ReceiptVerification_verify: {
         parameters: {
             query?: never;
@@ -8758,6 +12044,32 @@ export interface operations {
             };
         };
     };
+    ManualPayments_subscribeByTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscribeByTransferDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionByTransfer"];
+                };
+            };
+        };
+    };
     Subscriptions_me: {
         parameters: {
             query?: never;
@@ -8796,6 +12108,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubscriptionResponse"];
+                };
+            };
+        };
+    };
+    Swaps_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapResponse"];
+                };
+            };
+        };
+    };
+    Swaps_decide: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapResponse"];
+                };
+            };
+        };
+    };
+    Swaps_respond: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespondSwapDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapResponse"];
                 };
             };
         };
@@ -9051,6 +12443,108 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Referrals_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralSummaryResponse"];
+                };
+            };
+        };
+    };
+    SavingsCertificates_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsCertificateResponse"][];
+                };
+            };
+        };
+    };
+    SavingsCertificates_issue: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsCertificateResponse"];
+                };
+            };
+        };
+    };
+    SavingsCertificates_documentUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewUrlResponse"];
+                };
+            };
+        };
+    };
+    SavingsCertificates_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsCertificateResponse"];
+                };
             };
         };
     };

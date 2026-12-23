@@ -976,6 +976,17 @@ export class GroupApplicationPage {
   @ApiProperty({ type: PageInfo }) page!: PageInfo;
 }
 
+/** Staff view of an applicant: the same, plus which Ekub they asked to join. */
+export class StaffApplicationItem extends GroupApplicationItem {
+  @ApiProperty() groupId!: string;
+  @ApiProperty() groupName!: string;
+}
+
+export class StaffApplicationPage {
+  @ApiProperty({ type: [StaffApplicationItem] }) data!: StaffApplicationItem[];
+  @ApiProperty({ type: PageInfo }) page!: PageInfo;
+}
+
 export class RecipientSummary {
   @ApiProperty() membershipId!: string;
   @ApiProperty() displayName!: string;

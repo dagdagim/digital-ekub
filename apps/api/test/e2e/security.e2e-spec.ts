@@ -308,6 +308,7 @@ const EXPECTED: Record<string, RouteSpec> = {
   'POST /admin/swaps/:id/decision': { access: 'perm:groups:manage_turns', admin: true },
   'POST /admin/company-ekubs': { access: 'perm:groups:manage_company', admin: true },
   'POST /admin/company-ekubs/:id/publish': { access: 'perm:groups:manage_company', admin: true },
+  'GET /admin/company-ekubs/applications': { access: 'perm:groups:read', admin: true },
   'GET /admin/company-ekubs/:id/applications': { access: 'perm:groups:read', admin: true },
   'POST /admin/company-ekubs/applications/:applicationId/approve': {
     access: 'perm:groups:manage_company',

@@ -68,7 +68,9 @@ String _camel(String s) {
 
 String _doc(String? text, {String indent = ''}) {
   if (text == null || text.trim().isEmpty) return '';
-  return '${text.trim().split('\n').map((l) => '$indent/// ${l.trim()}').join('\n')}\n';
+  // API descriptions may hold placeholders such as `<seed>`; Dart docs would read them as HTML.
+  final safe = text.trim().replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return '${safe.split('\n').map((l) => '$indent/// ${l.trim()}').join('\n')}\n';
 }
 
 String? _refName(Map<String, dynamic> s) {

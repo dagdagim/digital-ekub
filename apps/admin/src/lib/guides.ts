@@ -13,6 +13,14 @@ const LIST_TIP: Record<string, string> = {
   approvals: 'Press a change to read what it does and who asked for it.',
   config: 'Press a setting to change it. A second person must approve the change.',
   alerts: 'Press an alert to say that you are on it, or that it is solved.',
+  'manual-payments':
+    'Open our account statement beside this list. Approve a transfer only when you find the same ID and amount.',
+  deposits:
+    'Open our account statement beside this list. Approve a payment only when you find the same ID and amount.',
+  'company-applications': 'Look at the ID check and the Ekubs they finished before you let them join.',
+  'company-payouts': 'Press “Look first” on a round, then start its payout.',
+  swaps: 'Both members already agreed. Approve unless it puts a pot at risk.',
+  proxies: 'End a helper at once if the member says they did not agree.',
 };
 
 const RECORD_TIP: Record<string, GuideStep[]> = {

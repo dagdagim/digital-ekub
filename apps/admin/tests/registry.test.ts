@@ -126,11 +126,13 @@ describe('sections', () => {
         for (const op of [...actions, ...views]) reached.add(`${op.method} ${op.path}`);
       }
     }
-    // Session endpoints are used by the shell itself.
+    // Session endpoints are used by the shell itself; a sealed ID photo opens from the link its
+    // view-url answer gives (see file-links.ts), never from a page.
     const own = [
       'GET /api/v1/admin/auth/me',
       'POST /api/v1/admin/auth/step-up',
       'POST /api/v1/admin/auth/logout',
+      'GET /api/v1/admin/kyc-files/{token}',
     ];
     const missing = Object.keys(OPERATIONS).filter((k) => !reached.has(k) && !own.includes(k));
     expect(missing).toEqual([]);
@@ -209,6 +211,23 @@ describe('a record', () => {
     expect(groups.when!['revoke-verification']!({ status: 'ACTIVE', verificationStatus: 'UNVERIFIED' })).toBe(
       false,
     );
+  });
+
+  it('offers company-Ekub and hand-checked money actions only where they work', () => {
+    const groups = section('groups')!;
+    expect(groups.when!.publish!({ status: 'DRAFT', managedByPlatform: true })).toBe(true);
+    expect(groups.when!.publish!({ status: 'DRAFT', managedByPlatform: false })).toBe(false);
+    expect(groups.when!.activate!({ status: 'RECRUITING', managedByPlatform: true })).toBe(true);
+    expect(groups.when!.activate!({ status: 'ACTIVE', managedByPlatform: true })).toBe(false);
+    const manual = section('manual-payments')!;
+    expect(manual.when!.decision!({ status: 'PENDING' })).toBe(true);
+    expect(manual.when!.decision!({ status: 'APPROVED' })).toBe(false);
+    expect(manual.when!['evidence-url']!({ hasEvidence: false })).toBe(false);
+    expect(section('deposits')!.when!.decision!({ status: 'PENDING_ATTESTATION' })).toBe(true);
+    const payouts = section('company-payouts')!;
+    expect(payouts.rowKey).toBe('roundId');
+    expect(payouts.when!['{roundId}']!({ stage: 'READY' })).toBe(true);
+    expect(payouts.when!['{roundId}']!({ stage: 'COLLECTING' })).toBe(false);
   });
 
   it('shows facts first, links other records, and keeps every field somewhere', () => {

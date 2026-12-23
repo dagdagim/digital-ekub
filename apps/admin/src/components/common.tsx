@@ -2,7 +2,8 @@
 
 import { useQueries } from '@tanstack/react-query';
 import { ApiError, call } from '@digital-ekub/web-kit/client';
-import { ActionForm, Notice } from '@digital-ekub/web-kit/ui';
+import { ActionForm, Notice, Value } from '@digital-ekub/web-kit/ui';
+import { fileHref } from '@/lib/file-links';
 import { actionLabel, allowed, operation, type Operation } from '@/lib/operations';
 import { QUEUES, type Queue } from '@/lib/queues';
 import type { Section } from '@/lib/sections';
@@ -99,8 +100,25 @@ export function StaffAction({
   );
 }
 
-/** Where the new record is, when the action made one. */
+/**
+ * What the action answered. A look-up shows its answer; a short-lived file link opens through
+ * this portal; an action that made a record links to it.
+ */
 function ResultLink({ op, result }: { op: Operation; result: unknown }) {
+  if (op.method === 'GET') {
+    const url = (result as { url?: unknown } | null)?.url;
+    if (typeof url === 'string') {
+      return (
+        <p>
+          <a href={fileHref(url)} target="_blank" rel="noopener noreferrer">
+            Open it
+          </a>{' '}
+          <span className="muted">(the link works for a short time)</span>
+        </p>
+      );
+    }
+    return result == null ? null : <Value value={result} />;
+  }
   const id = (result as { id?: string } | null)?.id;
   const made = !op.path.includes('{') && op.method === 'POST' && id;
   const page =
