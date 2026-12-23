@@ -6,6 +6,11 @@ export interface Principal {
   sessionId: string;
   kind: UserKind;
   audience: SessionAudience;
+  /**
+   * Set when a relative acts for this member (X-On-Behalf-Of, see ProxyAllowed): `userId` is then
+   * the member, and this names the signed-in proxy.
+   */
+  onBehalf?: { proxyUserId: string; relationshipId: string };
 }
 
 export const TOKEN_AUDIENCE: Record<SessionAudience, string> = {

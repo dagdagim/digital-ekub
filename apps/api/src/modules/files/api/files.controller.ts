@@ -8,8 +8,9 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { IsIn, IsInt, IsString, Matches, Max, Min } from 'class-validator';
+import { AppError } from '../../../common/errors/app-error';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
-import { Authenticated, CurrentPrincipal } from '../../auth/api/decorators';
+import { Authenticated, CurrentPrincipal, ProxyAllowed } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { CUSTOMER_UPLOAD_PURPOSES, CustomerUploadPurpose, FilesService } from '../application/files.service';
 import { ALLOWED_CONTENT_TYPES } from '../domain/file-inspection';
@@ -62,6 +63,7 @@ export class FilesController {
   constructor(private readonly files: FilesService) {}
 
   @Post('upload-intents')
+  @ProxyAllowed()
   @Authenticated()
   @RateLimit({ name: 'upload-intent', limit: 20, windowSeconds: 3600, by: 'user' })
   @ApiCreatedResponse({ type: UploadIntentResponse })
@@ -69,10 +71,13 @@ export class FilesController {
     @CurrentPrincipal() principal: Principal,
     @Body() dto: UploadIntentDto,
   ): Promise<UploadIntentResponse> {
+    // A helper uploads payment proof for the member, never ID photos or signatures.
+    if (principal.onBehalf && dto.purpose !== 'ATTESTATION_EVIDENCE') throw new AppError('PROXY_NOT_ALLOWED');
     return this.files.createUploadIntent(principal, dto);
   }
 
   @Post(':id/finalize')
+  @ProxyAllowed()
   @Authenticated()
   @HttpCode(202)
   @ApiAcceptedResponse({ type: FileResponse })
@@ -84,6 +89,7 @@ export class FilesController {
   }
 
   @Get(':id')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: FileResponse })
   get(

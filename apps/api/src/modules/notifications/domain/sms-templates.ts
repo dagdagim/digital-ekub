@@ -14,7 +14,9 @@ export type CriticalTemplateKey =
   | 'SECURITY_SESSION_REUSE'
   | 'SECURITY_PHONE_CHANGED'
   | 'SECURITY_PAYOUT_ACCOUNT_ADDED'
-  | 'INVITATION_DIRECT';
+  | 'INVITATION_DIRECT'
+  | 'PROXY_CONSENT_REQUEST'
+  | 'PROXY_ACTIVE';
 
 type Vars = Record<string, string>;
 
@@ -61,6 +63,22 @@ const TEMPLATES: Record<CriticalTemplateKey, Localised> = {
     en: () =>
       'Digital Ekub: a new payout account was added. It can receive payouts after a waiting period. Not you? Contact support.',
     am: () => 'Digital Ekub፦ አዲስ የክፍያ መቀበያ ሂሳብ ተጨምሯል። እርስዎ ካልሆኑ ድጋፍ ያግኙ።',
+  },
+  PROXY_CONSENT_REQUEST: {
+    en: (v) =>
+      `Digital Ekub: ${v.name} (${v.phone}) asks to manage your Ekub payments for you. If you agree, give them the code in the next message. If not, ignore it.`,
+    am: (v) =>
+      `Digital Ekub፦ ${v.name} (${v.phone}) የእቁብ ክፍያዎን በእርስዎ ስም ለማስተዳደር ጠይቀዋል። ከተስማሙ በሚቀጥለው መልእክት ያለውን ኮድ ይስጧቸው። ካልተስማሙ ይተዉት።`,
+    om: (v) =>
+      `Digital Ekub: ${v.name} (${v.phone}) kaffaltii Ekub keessanii isiniif bulchuuf gaafataniiru. Yoo walii galtan, koodii ergaa itti aanu keessa jiru kennaafii. Yoo hin taane, dhiisaa.`,
+  },
+  PROXY_ACTIVE: {
+    en: (v) =>
+      `Digital Ekub: ${v.name} now manages your Ekub payments for you. Payouts still go only to your own account. To stop this, call support.`,
+    am: (v) =>
+      `Digital Ekub፦ ${v.name} አሁን የእቁብ ክፍያዎን በእርስዎ ስም ያስተዳድራሉ። የሚከፈልዎ ገንዘብ ወደ ራስዎ ሂሳብ ብቻ ይገባል። ለማቆም ድጋፍ ይደውሉ።`,
+    om: (v) =>
+      `Digital Ekub: ${v.name} amma kaffaltii Ekub keessanii isiniif bulchu. Maallaqni isinii kaffalamu herrega keessan qofatti gala. Dhaabsisuuf deeggarsa bilbilaa.`,
   },
   INVITATION_DIRECT: {
     en: (v) => `${v.organizer} invited you to the Ekub "${v.group}" on Digital Ekub: ${v.link}`,

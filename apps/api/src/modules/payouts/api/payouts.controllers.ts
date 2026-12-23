@@ -25,7 +25,13 @@ import { clientInfo } from '../../../common/http/client-info';
 import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
-import { AdminApi, Authenticated, CurrentPrincipal, RequirePermission } from '../../auth/api/decorators';
+import {
+  AdminApi,
+  Authenticated,
+  CurrentPrincipal,
+  ProxyAllowed,
+  RequirePermission,
+} from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { MoneyResponse } from '../../ekub/api/dto';
 import { PayoutsService } from '../application/payouts.service';
@@ -298,6 +304,7 @@ export class PayoutsController {
   }
 
   @Get('ekubs/:id/payouts')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: [PayoutRequestResponse] })
   listForGroup(

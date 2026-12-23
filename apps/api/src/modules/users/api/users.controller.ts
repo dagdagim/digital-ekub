@@ -11,7 +11,7 @@ import type { Request, Response } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
 import { requireIfMatch } from '../../../common/http/etag';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
-import { Authenticated, CurrentPrincipal, RequireStepUp } from '../../auth/api/decorators';
+import { Authenticated, CurrentPrincipal, ProxyAllowed, RequireStepUp } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { PhoneChangeService } from '../application/phone-change.service';
 import { ProfileService } from '../application/profile.service';
@@ -34,6 +34,7 @@ export class UsersController {
   ) {}
 
   @Get('me')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: MeResponse })
   async me(

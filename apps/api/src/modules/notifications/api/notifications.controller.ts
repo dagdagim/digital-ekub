@@ -21,7 +21,7 @@ import {
 } from 'class-validator';
 import type { NotificationChannel } from '@prisma/client';
 import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
-import { Authenticated, CurrentPrincipal } from '../../auth/api/decorators';
+import { Authenticated, CurrentPrincipal, ProxyAllowed } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { NotificationsService } from '../application/notifications.service';
 import { CATEGORIES } from '../domain/catalog';
@@ -96,6 +96,7 @@ export class NotificationsController {
   constructor(private readonly notifications: NotificationsService) {}
 
   @Get('notifications')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: InboxResponse })
   inbox(@CurrentPrincipal() principal: Principal, @Query() q: InboxQuery): Promise<InboxResponse> {

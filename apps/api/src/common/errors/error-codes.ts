@@ -79,6 +79,7 @@ export const ErrorCodes = {
   GROUP_ALREADY_ACTIVE: { status: 422, title: 'Group is already active' },
   AGREEMENT_HASH_MISMATCH: { status: 422, title: 'Agreement changed; review it again' },
   SIGNATURE_REQUIRED: { status: 422, title: 'Sign the agreement to confirm' },
+  PROXY_NOT_ALLOWED: { status: 403, title: 'A proxy cannot do this for the member' },
   ROLE_CHANGE_NOT_ALLOWED: { status: 422, title: 'Role change not allowed' },
   EXIT_NOT_PERMITTED_BY_POLICY: { status: 422, title: 'Leaving is not permitted by the group rules' },
   REMOVAL_NOT_PERMITTED: { status: 422, title: 'Member cannot be removed now' },

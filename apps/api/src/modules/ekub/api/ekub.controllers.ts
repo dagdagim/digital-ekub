@@ -27,7 +27,13 @@ import { requireIfMatch } from '../../../common/http/etag';
 import { pageLimit, PageQuery } from '../../../common/http/pagination';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
-import { AdminApi, Authenticated, CurrentPrincipal, RequirePermission } from '../../auth/api/decorators';
+import {
+  AdminApi,
+  Authenticated,
+  CurrentPrincipal,
+  ProxyAllowed,
+  RequirePermission,
+} from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { ActivationService } from '../application/activation.service';
 import { AdminGroupsService } from '../application/admin-groups.service';
@@ -116,6 +122,7 @@ export class EkubsController {
   }
 
   @Get()
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: GroupPage })
   list(@CurrentPrincipal() p: Principal, @Query() q: ListGroupsQuery): R<GroupPage> {
@@ -125,6 +132,7 @@ export class EkubsController {
   }
 
   @Get(':id')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: GroupResponse })
   async get(
@@ -223,6 +231,7 @@ export class EkubMembersController {
   ) {}
 
   @Get('draws')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: DrawsResponse })
   drawList(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): R<DrawsResponse> {
@@ -399,6 +408,7 @@ export class EkubMembersController {
   }
 
   @Get('rounds')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: [RoundResponse] })
   roundsList(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): R<RoundResponse[]> {
@@ -582,6 +592,7 @@ export class RoundsController {
   constructor(private readonly rounds: RoundsService) {}
 
   @Get(':id')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: RoundDetailResponse })
   get(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): R<RoundDetailResponse> {

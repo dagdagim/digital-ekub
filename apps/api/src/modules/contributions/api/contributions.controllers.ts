@@ -29,7 +29,7 @@ import { clientInfo } from '../../../common/http/client-info';
 import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
-import { Authenticated, CurrentPrincipal, Public } from '../../auth/api/decorators';
+import { Authenticated, CurrentPrincipal, ProxyAllowed, Public } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { MoneyResponse } from '../../ekub/api/dto';
 import { ContributionsService } from '../application/contributions.service';
@@ -336,6 +336,7 @@ export class ContributionsController {
   constructor(private readonly contributions: ContributionsService) {}
 
   @Get()
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: ObligationPage })
   list(@CurrentPrincipal() p: Principal, @Query() q: ListContributionsQuery): Promise<ObligationPage> {
@@ -351,6 +352,7 @@ export class ContributionsController {
   }
 
   @Get(':id')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: ObligationResponse })
   get(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<ObligationResponse> {
@@ -359,6 +361,7 @@ export class ContributionsController {
 
   /** Custodial modes: starts a provider collection; amount and fee are computed server-side. */
   @Post(':id/pay')
+  @ProxyAllowed()
   @Authenticated()
   @Idempotent()
   @HttpCode(202)
@@ -376,6 +379,7 @@ export class ContributionsController {
 
   /** TRACKING mode: the payer records a payment made outside the platform. */
   @Post(':id/off-platform')
+  @ProxyAllowed()
   @Authenticated()
   @Idempotent()
   @RateLimit({ name: 'contribution-offplatform', limit: 10, windowSeconds: 60, by: 'user' })
@@ -390,6 +394,7 @@ export class ContributionsController {
   }
 
   @Get(':id/receipt')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: ReceiptResponse })
   receipt(
@@ -449,6 +454,7 @@ export class GroupContributionsController {
   constructor(private readonly contributions: ContributionsService) {}
 
   @Get(':id/contributions')
+  @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: MemberObligationPage })
   list(

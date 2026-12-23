@@ -71,6 +71,7 @@ enum OtpPurpose {
   PHONE_CHANGE
   STEP_UP
   SIGN_AGREEMENT // confirms a drawn signature on an Ekub agreement
+  PROXY_CONSENT // the member agrees that a relative manages their Ekubs
 }
 
 enum VerificationStatus {

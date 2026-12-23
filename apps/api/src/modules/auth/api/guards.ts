@@ -9,17 +9,19 @@ import { REDIS_CACHE } from '../../../common/redis/redis.module';
 import { addSeconds, Clock } from '../../../common/time/clock';
 import { PermissionService } from '../../access-control/application/permission.service';
 import { PERMISSIONS } from '../../access-control/domain/catalog';
+import { AuditService } from '../../audit/audit.service';
 import { TokenService } from '../application/token.service';
 import type { Principal } from '../domain/principal';
 import {
   IS_ADMIN_API,
   IS_AUTHENTICATED_ONLY,
   IS_PUBLIC,
+  PROXY_ALLOWED,
   REQUIRED_PERMISSIONS,
   REQUIRES_STEP_UP,
 } from './decorators';
 
-type AuthedRequest = Request & { principal?: Principal };
+type AuthedRequest = Request & { principal?: Principal; id?: unknown };
 
 export const revokedSessionKey = (sid: string) => `sess:revoked:${sid}`;
 
@@ -37,6 +39,8 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokens: TokenService,
     @Inject(REDIS_CACHE) private readonly redis: Redis,
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -64,8 +68,55 @@ export class AuthGuard implements CanActivate {
     if (await this.redis.exists(revokedSessionKey(principal.sessionId)))
       throw new AppError('SESSION_REVOKED');
 
-    req.principal = principal;
+    const onBehalfOf = req.headers['x-on-behalf-of'];
+    req.principal =
+      onBehalfOf === undefined
+        ? principal
+        : await this.actAs(
+            principal,
+            onBehalfOf,
+            this.reflector.getAllAndOverride<boolean>(PROXY_ALLOWED, handlers),
+            req,
+          );
     return true;
+  }
+
+  /**
+   * A relative acting for a member: only on routes marked ProxyAllowed, only with an ACTIVE
+   * relationship (checked on every request, so a revocation applies at once). The request then
+   * runs as the member, and both people are written to the audit log.
+   */
+  private async actAs(
+    proxy: Principal,
+    header: string | string[],
+    allowed: boolean | undefined,
+    req: AuthedRequest,
+  ): Promise<Principal> {
+    if (proxy.kind !== 'CUSTOMER' || typeof header !== 'string' || !/^[0-9a-f-]{36}$/i.test(header)) {
+      throw new AppError('PROXY_NOT_ALLOWED');
+    }
+    if (!allowed) throw new AppError('PROXY_NOT_ALLOWED');
+    const relationship = await this.prisma.proxyRelationship.findFirst({
+      where: { proxyUserId: proxy.userId, memberUserId: header, status: 'ACTIVE' },
+      select: { id: true },
+    });
+    if (!relationship) throw new AppError('PROXY_NOT_ALLOWED');
+    const route = (req.route as { path?: string } | undefined)?.path ?? req.path;
+    await this.audit.recordStandalone({
+      actorType: 'CUSTOMER',
+      actorId: proxy.userId,
+      action: 'proxy.acted',
+      resourceType: 'user',
+      resourceId: header,
+      outcome: 'SUCCESS',
+      changes: { relationshipId: relationship.id, request: `${req.method} ${route}` },
+      requestId: typeof req.id === 'string' ? req.id : null,
+    });
+    return {
+      ...proxy,
+      userId: header,
+      onBehalf: { proxyUserId: proxy.userId, relationshipId: relationship.id },
+    };
   }
 }
 
