@@ -1,0 +1,2489 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Oromo (`om`).
+class AppLocalizationsOm extends AppLocalizations {
+  AppLocalizationsOm([String locale = 'om']) : super(locale);
+
+  @override
+  String get appTitle => 'Digital Ekub';
+
+  @override
+  String get signIn => 'Seeni';
+
+  @override
+  String get createAccount => 'Herrega bani';
+
+  @override
+  String get resetPin => 'PIN keessan haaromsaa';
+
+  @override
+  String get forgotPin => 'PIN dagattanii?';
+
+  @override
+  String get phoneLabel => 'Lakkoofsa bilbilaa';
+
+  @override
+  String get phoneHint => '09xx xxx xxx';
+
+  @override
+  String get pinLabel => 'PIN';
+
+  @override
+  String get newPinLabel => 'PIN lakkoofsa 6 filadhaa';
+
+  @override
+  String get confirmPinLabel => 'PIN irra deebi\'aa galchaa';
+
+  @override
+  String get otpLabel => 'Koodii SMS';
+
+  @override
+  String get otpSent => 'Koodii lakkoofsa 6 SMS\'n isiniif erginee jirra.';
+
+  @override
+  String get newDeviceOtp => 'Bilbilli kun herrega keessaniif haaraa dha. Koodii SMS\'n ergine galchaa.';
+
+  @override
+  String get verify => 'Mirkaneessi';
+
+  @override
+  String get continueLabel => 'Itti fufi';
+
+  @override
+  String get savePin => 'PIN olkaa\'i';
+
+  @override
+  String get acceptTerms => 'Haala tajaajilaa fi beeksisa iccitii nan fudhadha';
+
+  @override
+  String get language => 'Afaan';
+
+  @override
+  String get pinChanged => 'PIN keessan jijjiirameera. PIN haaraan seenaa.';
+
+  @override
+  String get sessionEnded => 'Herrega irraa baatanii jirtu. Maaloo irra deebi\'aa seenaa.';
+
+  @override
+  String get invalidPhone => 'Lakkoofsa bilbila harkaa Itoophiyaa galchaa, fakkeenyaaf 0911 234 567.';
+
+  @override
+  String get invalidPin => 'Lakkoofsa 6 galchaa.';
+
+  @override
+  String get pinsDiffer => 'PIN lamaan wal hin fakkaatan.';
+
+  @override
+  String get invalidOtp => 'Koodii lakkoofsa 6 galchaa.';
+
+  @override
+  String get mustAcceptTerms => 'Itti fufuuf haala tajaajilaa fudhadhaa.';
+
+  @override
+  String get navHome => 'Mana';
+
+  @override
+  String get navEkubs => 'Ekubota';
+
+  @override
+  String get navInbox => 'Ergaawwan';
+
+  @override
+  String get navProfile => 'Ani';
+
+  @override
+  String get retry => 'Irra deebi\'ii yaali';
+
+  @override
+  String get cancel => 'Dhiisi';
+
+  @override
+  String get confirm => 'Mirkaneessi';
+
+  @override
+  String get save => 'Olkaa\'i';
+
+  @override
+  String get close => 'Cufi';
+
+  @override
+  String get send => 'Ergi';
+
+  @override
+  String get seeAll => 'Hunda ilaali';
+
+  @override
+  String get emptyList => 'Ammaaf wanti tokkollee hin jiru.';
+
+  @override
+  String get offlineBanner => 'Interneetii hin qabdan. Odeeffannoo olkaa\'ame argisiisaa jirra.';
+
+  @override
+  String get signOut => 'Ba\'i';
+
+  @override
+  String get signOutEverywhere => 'Meeshaalee hunda irraa ba\'i';
+
+  @override
+  String get noteLabel => 'Yaada (dirqama miti)';
+
+  @override
+  String get dateLabel => 'Guyyaa';
+
+  @override
+  String get statusLabel => 'Haala';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Akkam, $name';
+  }
+
+  @override
+  String get homeGreetingNoName => 'Akkam';
+
+  @override
+  String get overdue => 'Yeroon darbe';
+
+  @override
+  String get dueNow => 'Amma kaffalamuu qaba';
+
+  @override
+  String get toConfirm => 'Kaffaltiiwwan mirkanaa\'uu qaban';
+
+  @override
+  String get toConfirmHint =>
+      'Miseensi tokko kaffaltii appii alatti raawwatame galmeesseera. Yoo maallaqa argattan qofa mirkaneessaa.';
+
+  @override
+  String get myEkubs => 'Ekubota koo';
+
+  @override
+  String get ekubsTitle => 'Ekubota koo';
+
+  @override
+  String get joinWithCode => 'Affeerraan makami';
+
+  @override
+  String organizedBy(String name) {
+    return 'Qindeessaa: $name';
+  }
+
+  @override
+  String membersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'miseensota $count', one: 'miseensa 1');
+    return '$_temp0';
+  }
+
+  @override
+  String roundNumber(String number) {
+    return 'Marsaa $number';
+  }
+
+  @override
+  String get payNow => 'Kaffali';
+
+  @override
+  String get nothingToPay => 'Ammaaf kan kaffalamu hin jiru';
+
+  @override
+  String trackNow(String number, String total) {
+    return 'Marsaa $number kan $total keessaa';
+  }
+
+  @override
+  String trackRounds(String total) {
+    return 'Marsaalee $total';
+  }
+
+  @override
+  String trackMine(String number) {
+    return 'Carraan keessan marsaa $number';
+  }
+
+  @override
+  String get payoutPerRound => 'Maallaqa marsaa tokkoon kennamu';
+
+  @override
+  String get rounds => 'Marsaalee';
+
+  @override
+  String get members => 'Miseensota';
+
+  @override
+  String get payments => 'Kaffaltiiwwan';
+
+  @override
+  String get announcements => 'Beeksisota';
+
+  @override
+  String get rules => 'Seerota';
+
+  @override
+  String get recipient => 'Kan fudhatu';
+
+  @override
+  String get collected => 'Kan walitti qabame';
+
+  @override
+  String get actionConfirm => 'Miseensummaa mirkaneessi';
+
+  @override
+  String get actionExit => 'Ekub kana keessaa ba\'i';
+
+  @override
+  String get actionInvite => 'Miseensota affeeri';
+
+  @override
+  String get actionSubmit => 'Ilaalchaaf ergi';
+
+  @override
+  String get actionActivate => 'Ekub jalqabi';
+
+  @override
+  String get actionPostAnnouncement => 'Beeksisa maxxansi';
+
+  @override
+  String get actionCancel => 'Ekub haqi';
+
+  @override
+  String get confirmMembershipHint => 'Mirkaneessuudhaan seerota Ekub kanaa akkuma agarsiifametti fudhattu.';
+
+  @override
+  String get exitHint => 'Ekubni osoo hin jalqabin qofa ba\'uu dandeessu.';
+
+  @override
+  String get announcementTitle => 'Mata-duree';
+
+  @override
+  String get announcementBody => 'Ergaa';
+
+  @override
+  String contributionTitle(String number) {
+    return 'Kaffaltii marsaa $number';
+  }
+
+  @override
+  String get contributionsTitle => 'Kaffaltiiwwan';
+
+  @override
+  String get amountDue => 'Hanga kaffalamu';
+
+  @override
+  String get lateFee => 'Adabbii tursiisaa';
+
+  @override
+  String get totalDue => 'Waliigala kaffalamu';
+
+  @override
+  String get dueAt => 'Yeroo dhumaa';
+
+  @override
+  String get graceEndsAt => 'Yeroon dabalataa kan xumuramu';
+
+  @override
+  String payWith(String provider) {
+    return '${provider}n kaffali';
+  }
+
+  @override
+  String get payerAccount => 'Herrega kaffalu (lakkoofsa bilbilaa)';
+
+  @override
+  String get recordOffPlatform => 'Appii alatti kaffaleera';
+
+  @override
+  String get offPlatformHint =>
+      'Ekubni kun maallaqa appii alatti walitti qaba. Akkuma waliigaltanitti walitti qabaaf kaffalaa, achii asitti galmeessaa; kan fudhatu ykn qindeessaan ni mirkaneessa.';
+
+  @override
+  String get paidAt => 'Guyyaa kaffalame';
+
+  @override
+  String get methodLabel => 'Akkamitti kaffaltan';
+
+  @override
+  String get methodCash => 'Maallaqa harkaa';
+
+  @override
+  String get methodBank => 'Dabarsa baankii';
+
+  @override
+  String get methodMobileMoney => 'Maallaqa moobaayilaa';
+
+  @override
+  String get referenceLabel => 'Lakkoofsa ragaa (dirqama miti)';
+
+  @override
+  String get paymentStarted =>
+      'Kaffaltiin jalqabeera. Appii kaffaltii keessatti xumuraa; fuulli kun yeroo kaffaltiin xumuramu ni haaromfama.';
+
+  @override
+  String get paymentRecorded => 'Galmeeffameera. Erga mirkanaa\'ee booda ni lakkaa\'ama.';
+
+  @override
+  String get receipt => 'Nagahee';
+
+  @override
+  String get receiptNumber => 'Lakkoofsa nagahee';
+
+  @override
+  String get confirmReceived => 'Argadheera';
+
+  @override
+  String get denyReceived => 'Hin arganne';
+
+  @override
+  String payoutTitle(String number) {
+    return 'Maallaqa marsaa $number';
+  }
+
+  @override
+  String get confirmPayout => 'Maallaqa argadheera';
+
+  @override
+  String get reportPayoutMissing => 'Hin arganne';
+
+  @override
+  String get inboxTitle => 'Ergaawwan';
+
+  @override
+  String get markAllRead => 'Hunda akka dubbifameetti mallatteessi';
+
+  @override
+  String get joinTitle => 'Affeerraan makami';
+
+  @override
+  String get invitationCode => 'Koodii affeerraa ykn liinkii';
+
+  @override
+  String get preview => 'Dursa ilaali';
+
+  @override
+  String get acceptAndJoin => 'Fudhadhuu makami';
+
+  @override
+  String get agreementTitle => 'Waliigaltee';
+
+  @override
+  String get profileTitle => 'Ani';
+
+  @override
+  String kycLevel(String level) {
+    return 'Sadarkaa mirkaneessaa $level';
+  }
+
+  @override
+  String get sessions => 'Seensota banaman';
+
+  @override
+  String get devices => 'Meeshaalee amanamoo';
+
+  @override
+  String get thisDevice => 'Meeshaa kana';
+
+  @override
+  String get endSession => 'Xumuri';
+
+  @override
+  String get forgetDevice => 'Irraanfadhu';
+
+  @override
+  String get payoutAccounts => 'Herregoota maallaqa fudhatan';
+
+  @override
+  String get organizerDashboard => 'Fuula qindeessaa';
+
+  @override
+  String get outstanding => 'Kaffaltiiwwan hafan';
+
+  @override
+  String get stepUpTitle => 'Isin ta\'uu keessan mirkaneessaa';
+
+  @override
+  String get stepUpHint => 'Itti fufuuf PIN keessan galchaa.';
+
+  @override
+  String get errorOffline =>
+      'Digital Ekub argachuu hin dandeenye. Interneetii keessan ilaalaa. Irra deebi\'anii yaaluun nagaa dha: wanti tokkollee si\'a lama hin raawwatamu.';
+
+  @override
+  String get errorTimeout =>
+      'Digital Ekub deebii kennuuf yeroo dheeraa fudhate. Irra deebi\'anii yaaluun nagaa dha: wanti tokkollee si\'a lama hin raawwatamu.';
+
+  @override
+  String get errorUnknown => 'Wanti tokko dogoggoreera. Maaloo irra deebi\'aa yaalaa.';
+
+  @override
+  String get errorInvalidCredentials => 'Lakkoofsa bilbilaa ykn PIN dogoggoraa.';
+
+  @override
+  String get errorAccountLocked => 'Yaaliin dogoggoraa baay\'ateera. Herregni keessan yeroof cufameera.';
+
+  @override
+  String get errorAccountSuspended => 'Herregni kun dhaabbateera. Deeggarsa qunnamaa.';
+
+  @override
+  String get errorOtpInvalid => 'Koodiin sun sirrii miti.';
+
+  @override
+  String get errorOtpExpired => 'Yeroon koodii sanaa darbeera. Haaraa gaafadhaa.';
+
+  @override
+  String get errorOtpAttempts => 'Koodiiwwan dogoggoraa baay\'ataniiru. Haaraa gaafadhaa.';
+
+  @override
+  String get errorOtpResend => 'Koodii biraa gaafachuu dura xiqqoo eegaa.';
+
+  @override
+  String get errorPhoneRegistered => 'Lakkoofsi bilbilaa kun herrega qaba. Kanaa mannaa seenaa.';
+
+  @override
+  String get errorWeakPin => 'PIN sun salphaatti tilmaamama. Lakkoofsota irra deddeebi\'an ykn walitti aanan dhiisaa.';
+
+  @override
+  String get errorInvalidPhone => 'Lakkoofsi bilbilaa sun sirrii miti.';
+
+  @override
+  String get errorRateLimited => 'Yaaliin baay\'ateera. Daqiiqaa muraasa eegaatii irra deebi\'aa yaalaa.';
+
+  @override
+  String get errorStepExpired => 'Yeroon tarkaanfii kanaa darbeera. Maaloo jalqabaa jalqabaa.';
+
+  @override
+  String get errorSessionRevoked => 'Herrega irraa baatanii jirtu. Maaloo irra deebi\'aa seenaa.';
+
+  @override
+  String get errorKycLevel => 'Dura eenyummaa keessan sadarkaa olaanaatti mirkaneessaa.';
+
+  @override
+  String get errorGroupFull => 'Ekubni kun guuteera.';
+
+  @override
+  String get errorAlreadyMember => 'Duraanuu miseensa Ekub kanaa ti.';
+
+  @override
+  String get errorInvitationNotFound => 'Affeerraan sun hin argamne.';
+
+  @override
+  String get errorInvitationExpired => 'Yeroon affeerraa sanaa darbeera. Qindeessaa haaraa gaafadhaa.';
+
+  @override
+  String get errorAgreementChanged => 'Erga isin bantanii seerotni jijjiiramaniiru. Irra deebi\'aa ilaalaa.';
+
+  @override
+  String get errorAlreadySettled => 'Kaffaltiin kun duraanuu kaffalameera.';
+
+  @override
+  String get errorPaymentInProgress => 'Kaffaltiin kanaaf godhamu duraanuu adeemsa irra jira.';
+
+  @override
+  String get errorProviderUnavailable => 'Tajaajilli kaffaltii sun amma hin jiru. Booda yaalaa.';
+
+  @override
+  String get errorExitNotAllowed => 'Seerotni Ekub kanaa amma ba\'uu hin hayyaman.';
+
+  @override
+  String get errorUnavailable => 'Digital Ekub hojiin baay\'ateera. Yeroo muraasa booda yaalaa.';
+
+  @override
+  String get errorValidation => 'Iddoowwan mallattoo qaban ilaalaa.';
+
+  @override
+  String get errorNotFound => 'Kun hin argamne. Haqamee ta\'uu danda\'a.';
+
+  @override
+  String get errorForbidden => 'Kana gochuu hin dandeessan.';
+
+  @override
+  String get errorInProgress => 'Kun duraanuu hojjetamaa jira. Yeroo muraasa booda ilaalaa.';
+
+  @override
+  String get errorPayoutsPaused => 'Maallaqni kennamu yeroof dhaabbateera. Maallaqni keessan nagaa dha.';
+
+  @override
+  String get errorAttestationClosed => 'Kaffaltiin kun asitti mirkanaa\'uu hin danda\'u.';
+
+  @override
+  String get ruleFrequency => 'Hammam yeroo';
+
+  @override
+  String get ruleMaxMembers => 'Miseensota';
+
+  @override
+  String get ruleStart => 'Kan jalqabu';
+
+  @override
+  String get ruleGrace => 'Yeroo dabalataa';
+
+  @override
+  String ruleGraceHours(String hours) {
+    return 'Sa\'aatii $hours';
+  }
+
+  @override
+  String get rulePayoutOrder => 'Tartiiba maallaqa fudhachuu';
+
+  @override
+  String get ruleCollector => 'Kan walitti qabu';
+
+  @override
+  String get ruleShortfall => 'Yoo marsaan hir\'ate';
+
+  @override
+  String get ruleMinKyc => 'Mirkaneessa xiqqaa';
+
+  @override
+  String get onboardSkip => 'Darbi';
+
+  @override
+  String get onboardNext => 'Itti aanu';
+
+  @override
+  String get onboardHaveAccount => 'Duraanuu herrega qaba';
+
+  @override
+  String onboardStep(String number, String total) {
+    return 'Fuula $number kan $total keessaa';
+  }
+
+  @override
+  String get onboardCircleTitle => 'Namoota amanattan waliin qusadhaa';
+
+  @override
+  String get onboardCircleBody =>
+      'Ekubni garee miseensotaa marsaa hundatti hanga walfakkaataa galchanii ti. Seerotni si\'a tokko waliigalamu, namni hundis ni arga.';
+
+  @override
+  String get onboardRecordTitle => 'Kaffaltiin hundi ni galmeeffama';
+
+  @override
+  String get onboardRecordBody =>
+      'Kaffalaa, achii nagahee keessan dabalaa. Walitti qabaan ni mirkaneessa, gareenis eenyu marsaa kana akka kaffale ni arga.';
+
+  @override
+  String get onboardPotTitle => 'Namni hundi si\'a tokko maallaqa fudhata';
+
+  @override
+  String get onboardPotBody =>
+      'Marsaa hundatti miseensa tokko, tartiiba gareen waliigaleen. Carraa fi wanti hin eegamne hin jiru.';
+
+  @override
+  String get guideLoginTitle => 'Bilbila keessaniin seenaa';
+
+  @override
+  String get guideLoginBody => 'Lakkoofsa bilbilaa ittiin galmoofte fi PIN lakkoofsa 6 keessan galchaa.';
+
+  @override
+  String get guideLoginNewPhoneTitle => 'Bilbilli haaraan koodii argata';
+
+  @override
+  String get guideLoginNewPhoneBody =>
+      'Yeroo jalqabaaf bilbila tokko irratti yoo seentan, isin ta\'uu keessan mirkaneessuuf koodii SMS\'n ni ergina.';
+
+  @override
+  String get guideLoginForgotTitle => 'PIN dagattanii?';
+
+  @override
+  String get guideLoginForgotBody =>
+      'Liinkii qabduu gadii fayyadamaa. Koodii SMS\'n ergina, isinis PIN haaraa filattu.';
+
+  @override
+  String get guideRegisterTitle => 'Lakkoofsa bilbila keessaniin jalqabaa';
+
+  @override
+  String get guideRegisterBody =>
+      'Lakkoofsi kun kan keessan ta\'uu mirkaneessuuf koodii SMS\'n ni ergina. Tarkaanfii gaggabaaboo sadii qofa.';
+
+  @override
+  String get guideRegisterPinTitle => 'Achii PIN filadhaa';
+
+  @override
+  String get guideRegisterPinBody =>
+      'Lakkoofsa jaha isin qofti beektan. Seenuu fi kaffaltii mirkaneessuuf itti fayyadamtu.';
+
+  @override
+  String get guideResetTitle => 'PIN haaraa filadhaa';
+
+  @override
+  String get guideResetBody =>
+      'Lakkoofsa bilbila keessanii galchaa. Koodii SMS booda PIN haaraa filattu; Ekubotni fi maallaqni keessan akkuma jiranitti hafu.';
+
+  @override
+  String get guidePayTitle => 'Kan isin irra jiru';
+
+  @override
+  String get guidePayBody =>
+      'Hanga marsaa kanaa fi yeroo inni kaffalamuu qabu. Adabbiin tursiisaa kan dabalamu erga yeroon dabalataa xumuramee qofa.';
+
+  @override
+  String get guidePayHowTitle => 'Karaa barbaaddaniin kaffalaa';
+
+  @override
+  String get guidePayHowBody =>
+      'Waallettii keessan mallattoo isaatiin filadhaatii lakkoofsa bilbila isaa galchaa. Achii appii waallettii sanaa keessatti kaffaltii hayyamaa.';
+
+  @override
+  String get guidePayReceiptTitle => 'Nagahee keessan';
+
+  @override
+  String get guidePayReceiptBody =>
+      'Erga kaffaltiin mirkanaa\'ee nagaheen asitti mul\'ata. Irra deebi\'anii yaaluun nagaa dha: wanti tokkollee si\'a lama hin kaffalamu.';
+
+  @override
+  String get reportProblem => 'Rakkoo gabaasi';
+
+  @override
+  String get payWithWhich => 'Ittiin kaffali';
+
+  @override
+  String feeNote(String fee) {
+    return 'Kaffaltiin tajaajilaa $fee ni dabalama.';
+  }
+
+  @override
+  String get openPaymentPage => 'Fuula kaffaltii bani';
+
+  @override
+  String get guidePaymentsTitle => 'Kaffaltiiwwan keessan hunda';
+
+  @override
+  String get guidePaymentsBody =>
+      'Waan ilaaluu barbaaddan filadhaa: amma kan kaffalamu, kan yeroon darbe, kan hojjetamaa jiru ykn kan kaffalame.';
+
+  @override
+  String get guidePaymentsRowTitle => 'Kaffaluuf tokko banaa';
+
+  @override
+  String get guidePaymentsRowBody => 'Tarreen tokko marsaa Ekub tokkoo ti. Kaffaluuf ykn nagahee ilaaluuf tuqaa.';
+
+  @override
+  String get processing => 'Hojjetamaa jira';
+
+  @override
+  String get paidWord => 'Kaffalameera';
+
+  @override
+  String get all => 'Hunda';
+
+  @override
+  String get paymentsNone => 'Asitti wanti tokkollee hin jiru.';
+
+  @override
+  String get guideDiscoverTitle => 'Ekub barbaadaa';
+
+  @override
+  String get guideDiscoverBody =>
+      'Maqaan barbaadaa, ykn hammam yeroo kaffaluu akka barbaaddan filadhaa. Qindeessitootni mirkanaa\'an mallattoo cuquliisaa qabu.';
+
+  @override
+  String get guideDiscoverCardTitle => 'Ilaalcha tokkoon walbira qabaa';
+
+  @override
+  String get guideDiscoverCardBody =>
+      'Kan kaffaltan, maallaqa walii galaa halluu keelloon, iddoowwan hafan fi guyyaa jalqabaa. Seerota guutuuf tokko tuqaa.';
+
+  @override
+  String get discoverTitle => 'Ekub barbaadi';
+
+  @override
+  String get discoverSearch => 'Maqaan barbaadi';
+
+  @override
+  String get discoverVerified => 'Qindeessaa mirkanaa\'e';
+
+  @override
+  String get myRequests => 'Gaaffiiwwan keessan';
+
+  @override
+  String get requestWaiting => 'Qindeessaa eeggachaa jira';
+
+  @override
+  String requestWaitlist(String number) {
+    return 'Tarree eegumsaa irra, lakkoofsa $number';
+  }
+
+  @override
+  String get requestWithdrawn => 'Gaaffiin deebi\'eera.';
+
+  @override
+  String get requestWithdraw => 'Deebisi';
+
+  @override
+  String get discoverOpen => 'Makamuuf banaa';
+
+  @override
+  String get discoverNone => 'Ekubni walsimu hin jiru';
+
+  @override
+  String get discoverNoneBody => 'Maqaa biraa yaalaa ykn calalii tokko haqaa.';
+
+  @override
+  String get youPay => 'Kan kaffaltan';
+
+  @override
+  String get potLabel => 'Maallaqa walii galaa';
+
+  @override
+  String placesLeft(String left, String total) {
+    return 'Iddoowwan $total keessaa $left hafaniiru';
+  }
+
+  @override
+  String startsOn(String date) {
+    return '$date jalqaba';
+  }
+
+  @override
+  String get guideJoinPotTitle => 'Kan argattan';
+
+  @override
+  String get guideJoinPotBody =>
+      'Maallaqa walii galaa yeroo carraa keessanii argattan, fi kan marsaa hundatti kaffaltan.';
+
+  @override
+  String get guideJoinRulesTitle => 'Seerota';
+
+  @override
+  String get guideJoinRulesBody =>
+      'Isaanii fi waliigaltee dubbisaa. Makamuuf gaafachuun isaan fudhachuu keessan agarsiisa.';
+
+  @override
+  String get guideJoinCheckTitle => 'Makamuu dandeessuu?';
+
+  @override
+  String get guideJoinCheckBody =>
+      'Ulaagaa hunda isiniif ni ilaalla. Yoo hundi mallattoo qabaate, makamuuf gaafachuu dandeessu; qindeessaan deebii kenna.';
+
+  @override
+  String get canIJoin => 'Makamuu dandeessuu?';
+
+  @override
+  String get askToJoin => 'Makamuuf gaafadhu';
+
+  @override
+  String get verifyId => 'Waraqaa eenyummaa koo mirkaneessi';
+
+  @override
+  String get applyHint => 'Qindeessaan maqaa keessan, sadarkaa mirkaneessaa fi Ekubota meeqa akka xumurtan ni arga.';
+
+  @override
+  String get applyMessage => 'Ergaa qindeessaaf';
+
+  @override
+  String get optional => 'dirqama miti';
+
+  @override
+  String get applySent => 'Gaaffiin ergameera. Qindeessaan deebii ni kenna.';
+
+  @override
+  String get orderJoin => 'Tartiiba miseensotni itti makamaniin';
+
+  @override
+  String get orderMine => 'Qindeessaan tartiiba murteessa';
+
+  @override
+  String get orderAgreed => 'Miseensotni irratti waliigalu';
+
+  @override
+  String get collectTurn => 'Kallattiin nama carraan isaa ta\'eef kaffalama';
+
+  @override
+  String get collectOrganizer => 'Qindeessaan walitti qaba';
+
+  @override
+  String get shortWait => 'Maallaqni hanga namni hundi kaffalutti eega';
+
+  @override
+  String get shortPart => 'Yoo miseensotni waliigalan, kan gale ni kennama';
+
+  @override
+  String get shortCover => 'Qindeessaan hir\'ina guuta';
+
+  @override
+  String get guideDisputesTitle => 'Rakkoowwan haqaan furaman';
+
+  @override
+  String get guideDisputesBody =>
+      'Kaffaltiin, maallaqni walii galaa ykn Ekubni yoo dogoggore asitti gabaasaa. Gareen keenya dhimma hunda ni qorata.';
+
+  @override
+  String get guideDisputesNewTitle => 'Rakkoo gabaasaa';
+
+  @override
+  String get guideDisputesNewBody => 'Waan ta\'e himaa, suuraa akka SMS ykn nagahee dabalaa. Asitti deebii kennina.';
+
+  @override
+  String get disputesTitle => 'Rakkoowwan';
+
+  @override
+  String get disputeNew => 'Rakkoo gabaasi';
+
+  @override
+  String get disputesIntro =>
+      'Kaffaltii, maallaqa walii galaa ykn Ekub irratti rakkoon jiraa? Nutti himaa, nis qoranna.';
+
+  @override
+  String get disputesNone => 'Rakkoon gabaafame hin jiru';
+
+  @override
+  String get disputesNoneBody => 'Wanti tokko yoo dogoggore asitti gabaasaa.';
+
+  @override
+  String get disputeByYou => 'Isiniin kan gabaafame';
+
+  @override
+  String get disputeAboutYou => 'Waa\'ee keessan';
+
+  @override
+  String atLeastChars(int count) {
+    return 'Yoo xiqqaate qubee $count barreessaa.';
+  }
+
+  @override
+  String get disputeSent => 'Ergameera. Asitti deebii kennina.';
+
+  @override
+  String get disputeWhat => 'Waa\'ee maalii?';
+
+  @override
+  String get disputeWhichEkub => 'Ekub kamii?';
+
+  @override
+  String get disputeNoEkub => 'Ekub tokko qofa miti';
+
+  @override
+  String get disputeTell => 'Maaltu ta\'e?';
+
+  @override
+  String get disputeTellHint => 'Guyyaa, hanga fi maqaan baay\'ee nu gargaaru.';
+
+  @override
+  String get disputePhoto => 'Suuraa';
+
+  @override
+  String get disputePhotoHint => 'Akka SMS kaffaltii ykn nagahee.';
+
+  @override
+  String get saving => 'Olkaa\'aa jira…';
+
+  @override
+  String get guideDisputeTalkTitle => 'Marii';
+
+  @override
+  String get guideDisputeTalkBody =>
+      'Ergaawwan keessan mirga irra, kan keenya bitaa irra jiru. Murtoon keenya gubbaa irratti magariisaan mul\'ata.';
+
+  @override
+  String get guideDisputeActTitle => 'Itti dabalaa';
+
+  @override
+  String get guideDisputeActBody =>
+      'Hanga dhimmichi cufamutti yeroo kamiyyuu ergaa barreessuu ykn faayilii dabaluu dandeessu.';
+
+  @override
+  String disputeAnswerBy(String date) {
+    return 'Hanga ${date}tti deebii kennuuf yaalla';
+  }
+
+  @override
+  String get disputeDecision => 'Murtoo keenya';
+
+  @override
+  String get you => 'Isin';
+
+  @override
+  String get otherSide => 'Digital Ekub';
+
+  @override
+  String get disputeFiles => 'Faayiloota';
+
+  @override
+  String get fileYours => 'Isiniin kan dabalame';
+
+  @override
+  String get fileTheirs => 'Warra biraan kan dabalame';
+
+  @override
+  String get disputeWrite => 'Barreessi';
+
+  @override
+  String get disputeAddFile => 'Faayilii dabali';
+
+  @override
+  String get disputeWithdraw => 'Deebisi';
+
+  @override
+  String get message => 'Ergaa';
+
+  @override
+  String get sent => 'Ergameera.';
+
+  @override
+  String get disputeWithdrawHint => 'Dhimmicha cufnee qorachuu dhiifna. Booda irra deebi\'anii gabaasuu dandeessu.';
+
+  @override
+  String get fileWhat => 'Faayiliin kun maali?';
+
+  @override
+  String get disputeAddToCase => 'Dhimmichatti dabali';
+
+  @override
+  String get confirmedPlace => 'Iddoon keessan mirkanaa\'eera.';
+
+  @override
+  String get activateHint =>
+      'Marsaan jalqabaa jalqaba, miseensotnis kaffaluu danda\'u. Seerotni sagalee malee hin jijjiiraman.';
+
+  @override
+  String get activated => 'Ekubni jalqabeera.';
+
+  @override
+  String get actionOpen => 'Makamuuf bani';
+
+  @override
+  String get openHint => 'Miseensotni isin affeertan ni makamu. Hanga inni jalqabutti seerota jijjiiruu dandeessu.';
+
+  @override
+  String get submitHint => 'Akka warri biroo argatanii makamuuf gaafatan ni tarreeffama.';
+
+  @override
+  String get submitted => 'Xumurameera. Miseensotni amma makamuu danda\'u.';
+
+  @override
+  String get left => 'Ekub keessaa baatanii jirtu.';
+
+  @override
+  String get cancelHint => 'Ekubni nama hundaaf xumurama. Miseensotni sababa isaa ni beeksifamu.';
+
+  @override
+  String get reason => 'Sababa';
+
+  @override
+  String get cancelled => 'Ekubni haqameera.';
+
+  @override
+  String get announceHint => 'Miseensi hundi ergaawwan isaa keessatti argata.';
+
+  @override
+  String get invitationReady => 'Affeerraan qophaa\'eera';
+
+  @override
+  String get invitationShare => 'Koodii ykn liinkii kana namoota affeertaniif ergaa.';
+
+  @override
+  String get copied => 'Garagalfameera.';
+
+  @override
+  String get copy => 'Garagalchi';
+
+  @override
+  String get inviteCode => 'Koodii qooddachuuf';
+
+  @override
+  String get inviteCodeBody => 'Namni koodii qabu kamiyyuu, hanga lakkoofsa filattanitti makamuu danda\'a.';
+
+  @override
+  String get invitePhone => 'Nama tokko bilbilaan';
+
+  @override
+  String get invitePhoneBody => 'Nama lakkoofsa kana qabu qofatu fayyadamuu danda\'a. SMS ni argata.';
+
+  @override
+  String get inviteCreate => 'Affeerraa uumi';
+
+  @override
+  String get actionPositions => 'Tartiiba maallaqa fudhachuu kaa\'i';
+
+  @override
+  String get positionsJoinHint => 'Miseensotni tartiiba itti makamaniin carraa argatu.';
+
+  @override
+  String get positionsJoin => 'Tartiiba makamuu fayyadami';
+
+  @override
+  String get positionsSet => 'Tartiibni olkaa\'ameera.';
+
+  @override
+  String get choose => 'Filadhu';
+
+  @override
+  String get positionsTwice => 'Carraan tokko miseensa tokkoof qofa kennama.';
+
+  @override
+  String get positionsSave => 'Tartiiba olkaa\'i';
+
+  @override
+  String get proposeNothing => 'Yoo xiqqaate gatii tokko jijjiiraa.';
+
+  @override
+  String get proposeSent => 'Yaadni ergameera. Miseensotni amma sagalee kennuu danda\'u.';
+
+  @override
+  String get actionProposeRule => 'Jijjiirraa seeraa yaadi';
+
+  @override
+  String get proposeHint => 'Jijjiirraan kan hojii irra oolu yoo miseensotni gahaan fudhatan qofa.';
+
+  @override
+  String get eachPays => 'Miseensi hundi kaffala';
+
+  @override
+  String get birr => 'birr';
+
+  @override
+  String get extraTime => 'Yeroo dabalataa';
+
+  @override
+  String get hoursUnit => 'sa\'aatii';
+
+  @override
+  String get potAfter => 'Maallaqni kan kennamu booda';
+
+  @override
+  String get daysUnit => 'guyyaa';
+
+  @override
+  String get whoMustAgree => 'Eenyutu waliigaluu qaba';
+
+  @override
+  String get consentAll => 'Miseensa hunda';
+
+  @override
+  String get consentMost => 'Miseensota harka sadii keessaa lama';
+
+  @override
+  String get proposeSend => 'Sagaleef ergi';
+
+  @override
+  String roleChanged(String name, String role) {
+    return '$name amma $role dha.';
+  }
+
+  @override
+  String removeMemberTitle(String name) {
+    return '$name haqamuu?';
+  }
+
+  @override
+  String get removeMemberHint => 'Ekub keessaa ba\'anii ergaan beeksifamu.';
+
+  @override
+  String get removeMember => 'Haqi';
+
+  @override
+  String get memberRemoved => 'Miseensi haqameera.';
+
+  @override
+  String requestAccepted(String name) {
+    return '$name amma makamuu danda\'a.';
+  }
+
+  @override
+  String get declineRequest => 'Gaaffii kana didduu?';
+
+  @override
+  String get decline => 'Didi';
+
+  @override
+  String get requestDeclined => 'Gaaffiin didameera.';
+
+  @override
+  String get guideFormPotTitle => 'Akka walitti ida\'amu ilaalaa';
+
+  @override
+  String get guideFormPotBody =>
+      'Akkuma deebii kennitaniin, kun maallaqa walii galaa marsaa hundaa fi yeroo marsaan jalqabaa fi dhumaa ta\'u agarsiisa.';
+
+  @override
+  String get guideFormBasicsTitle => 'Gaaffiiwwan ijoo';
+
+  @override
+  String get guideFormBasicsBody =>
+      'Maqaa, miseensi tokko hammam akka kaffalu, miseensota meeqa fi hammam yeroo. Kanumatu caalaa.';
+
+  @override
+  String get guideFormMoreTitle => 'Qindaa\'ina dabalataa';
+
+  @override
+  String get guideFormMoreBody =>
+      'Yeroon dhumaa, adabbiin tursiisaa fi tartiibni maallaqa fudhachuu deebii Ekubota baay\'ee ta\'u qabu. Jijjiiruuf kana banaa.';
+
+  @override
+  String get guideFormAgreementTitle => 'Waliigaltee';
+
+  @override
+  String get guideFormAgreementBody =>
+      'Deebii keessan irraa isiniif barreeffame. Miseensi hundi barreeffama kana sirritti dubbisee fudhata. Jijjiiruu dandeessu.';
+
+  @override
+  String get ekubEditTitle => 'Ekub gulaali';
+
+  @override
+  String get ekubNewTitle => 'Ekub haaraa';
+
+  @override
+  String get errName => 'Maqaa yoo xiqqaate qubee 3 qabu kennaa.';
+
+  @override
+  String get errAmount => 'Hanga birriin galchaa, fakkeenyaaf 500.';
+
+  @override
+  String get errMembers => 'Lakkoofsa 2 hanga 500 galchaa.';
+
+  @override
+  String get errStartDate => 'Guyyaa boruu irraa jalqabu filadhaa.';
+
+  @override
+  String get errTime => 'Yeroo filadhaa.';
+
+  @override
+  String get errDailySameDay => 'Ekub guyyaa guyyaaf kaffaltiin guyyuma sana kaffalamuu qaba.';
+
+  @override
+  String errDaysRange(String max) {
+    return 'Guyyaa 0 fi $max gidduu.';
+  }
+
+  @override
+  String errRange(String min, String max) {
+    return '$min fi $max gidduu.';
+  }
+
+  @override
+  String get errPercent => 'Dhibbeentaa 0 fi 100 gidduu.';
+
+  @override
+  String get errMinAge => 'Umurii 18 fi 100 gidduu.';
+
+  @override
+  String get errAgreement => 'Akka namni hundi waan tokko irratti waliigaluuf yoo xiqqaate qubee 50 barreessaa.';
+
+  @override
+  String get errCheckFields => 'Maaloo iddoowwan diimaan mallatteeffaman ilaalaa.';
+
+  @override
+  String get saved => 'Olkaa\'ameera.';
+
+  @override
+  String get ekubCreated => 'Ekubni keessan qophaa\'eera. Amma miseensota affeeraa.';
+
+  @override
+  String get errPlanLimit => 'Karoorri keessan kana hin hayyamu. Fuula keessan irraa karoora guddaa filadhaa.';
+
+  @override
+  String get errOutOfRange => 'Gatiin kun kan hayyamamuun ala.';
+
+  @override
+  String get errCheckThis => 'Maaloo kana ilaalaa.';
+
+  @override
+  String get firstPaymentDue => 'Kaffaltii jalqabaa';
+
+  @override
+  String get lastRoundStarts => 'Marsaan dhumaa kan jalqabu';
+
+  @override
+  String get formBasics => 'Bu\'uuraalee';
+
+  @override
+  String get ekubName => 'Maqaa';
+
+  @override
+  String get ekubNameHint => 'Fakkeenyaaf \"Daldaltoota Merkaatoo\" ykn \"Ekub Maatii\"';
+
+  @override
+  String get ekubPurpose => 'Maaliif akka ta\'e';
+
+  @override
+  String get whoCanFind => 'Eenyutu makamuu danda\'a';
+
+  @override
+  String get visPrivate => 'Namoota ani affeeru qofa';
+
+  @override
+  String get visPrivateBody => 'Miseensotni koodii affeerraa keessaniin makamu.';
+
+  @override
+  String get visPublic => 'Namni kamiyyuu gaafachuu danda\'a';
+
+  @override
+  String get visPublicBody =>
+      'Ekub barbaadi keessatti tarreeffama. Gaaffii hunda isintu fudhata. Mirkaneessa eenyummaa guutuu barbaada.';
+
+  @override
+  String get formMoney => 'Maallaqa fi yeroo';
+
+  @override
+  String get memberCount => 'Miseensota';
+
+  @override
+  String get memberCountHint => 'Lakkoofsa marsaaleetis';
+
+  @override
+  String get firstRoundStarts => 'Marsaan jalqabaa kan jalqabu';
+
+  @override
+  String get payBefore => 'Dura kaffali';
+
+  @override
+  String get whoCollects => 'Maallaqni eessa deema';
+
+  @override
+  String get collectTurnBody => 'Miseensotni nama carraan isaa ta\'eef kaffalu. Namni maallaqa qabatu hin jiru.';
+
+  @override
+  String get collectOrganizerBody => 'Miseensotni isiniif kaffalu, isinis maallaqa walii galaa dabarsitu.';
+
+  @override
+  String get formMore => 'Qindaa\'ina dabalataa';
+
+  @override
+  String get formMoreHint => 'Yeroo dhumaa, adabbii tursiisaa, tartiiba maallaqa fudhachuu';
+
+  @override
+  String get daysToPay => 'Guyyaa kaffaluuf';
+
+  @override
+  String get unpaidAfter => 'Akka hin kaffalamneetti kan lakkaa\'amu booda';
+
+  @override
+  String get orderJoinBody => 'Kan dursee makame dursee fudhata.';
+
+  @override
+  String get orderMineBody => 'Eenyu marsaa kam akka fudhatu isintu filata.';
+
+  @override
+  String get orderAgreedBody => 'Miseensotni tartiiba irratti waliin waliigalu.';
+
+  @override
+  String get ifUnpaid => 'Yoo namni tokko hin kaffalle';
+
+  @override
+  String get shortWaitBody => 'Maallaqni kan kennamu yoo namni hundi kaffale qofa. Baay\'ee nagaa dha.';
+
+  @override
+  String get shortPartBody => 'Yoo miseensotni waliigalan, kan fudhatu waan gale argata.';
+
+  @override
+  String get shortCoverBody => 'Kutaa hafe isintu kaffaltee booda walitti qabdu.';
+
+  @override
+  String get feeNone => 'Hin jiru';
+
+  @override
+  String get feeFixed => 'Murtaa\'aa';
+
+  @override
+  String get feePercent => 'Dhibbeentaa';
+
+  @override
+  String get feeAmount => 'Adabbii tursiisaa';
+
+  @override
+  String get levelBasic => 'Mirkaneessa eenyummaa bu\'uuraa';
+
+  @override
+  String get levelFull => 'Mirkaneessa eenyummaa guutuu';
+
+  @override
+  String get minAge => 'Umurii xiqqaa';
+
+  @override
+  String get yearsUnit => 'waggaa';
+
+  @override
+  String get approveEach => 'Miseensa hunda osoo hin makamin dura nan raggaasisa';
+
+  @override
+  String get whatAppDoes => 'Appiin maal hojjeta';
+
+  @override
+  String get modeTracking => 'Galmee qabata';
+
+  @override
+  String get modeTrackingBody =>
+      'Maallaqni akkuma duraan isin gidduu socha\'a. Appiin eenyu akka kaffalee fi eenyu akka fudhate galmeessa.';
+
+  @override
+  String get modeCollect => 'Walitti qabee ni kenna';
+
+  @override
+  String get modeCollectBody => 'Miseensotni appiin kaffalu, maallaqni walii galaas herrega kan fudhatuutti ergama.';
+
+  @override
+  String get agreementEmpty => 'Hanga fi miseensota guutaa, waliigalteen isiniif ni barreeffama.';
+
+  @override
+  String get agreementOwn => 'Kana ofii keessaniin barreessitan.';
+
+  @override
+  String get agreementAuto => 'Deebii keessan irraa barreeffame. Akkuma jijjiirtaniin ni haaromfama.';
+
+  @override
+  String get agreementRewrite => 'Deebii koo irraa irra deebi\'ii barreessi';
+
+  @override
+  String get rulesLocked => 'Ekubni jalqabeera, kanaaf seerotni kun sagalee miseensotaatiin qofa jijjiiramu.';
+
+  @override
+  String get couldNotSave => 'Olkaa\'uu hin dandeenye';
+
+  @override
+  String get ekubCreateHint => 'Hanga Ekubni jalqabutti waan hunda jijjiiruu dandeessu.';
+
+  @override
+  String get guideEkubPotTitle => 'Maallaqa walii galaa';
+
+  @override
+  String get guideEkubPotBody =>
+      'Kan miseensi tokko marsaa hundatti argatu. Saanduqotni marsaalee dha: kan mallattoo qaban kennamaniiru, kan adiin amma, kan marsaan marfame carraa keessan.';
+
+  @override
+  String get guideEkubActionsTitle => 'Tarkaanfii keessan itti aanu';
+
+  @override
+  String get guideEkubActionsBody =>
+      'Wanti tokko yoo isin eeggate, akka iddoo mirkaneessuu ykn miseensota affeeruu, qabduun isaa asitti mul\'ata.';
+
+  @override
+  String get guideEkubTabsTitle => 'Waa\'ee Ekub kanaa hunda';
+
+  @override
+  String get guideEkubTabsBody =>
+      'Marsaalee, kaffaltiiwwan keessan, miseensota, beeksisota fi seerota namni hundi irratti waliigale gidduu sochoosaa.';
+
+  @override
+  String get guideEkubMoreTitle => 'Dabalata';
+
+  @override
+  String get guideEkubMoreBody =>
+      'Gulaaluun, tartiibni maallaqa fudhachuu, beeksisni, ba\'uu fi rakkoo gabaasuun baafata kana keessa jiru.';
+
+  @override
+  String get actionEdit => 'Bal\'ina gulaali';
+
+  @override
+  String get organizerTools => 'Gabaasaalee fi kan irra jiru';
+
+  @override
+  String get more => 'Dabalata';
+
+  @override
+  String get confirmNeeded => 'Waliigaltee dubbisaatii iddoo keessan mirkaneessaa.';
+
+  @override
+  String get roundsNone => 'Ammaaf marsaan hin jiru';
+
+  @override
+  String get roundsNoneBody => 'Marsaaleen yeroo Ekubni jalqabu mul\'atu.';
+
+  @override
+  String get myPayments => 'Kaffaltiiwwan koo';
+
+  @override
+  String get payoutsTitle => 'Maallaqa kenname';
+
+  @override
+  String get memberNotConfirmed => 'Ammaaf hin mirkanoofne';
+
+  @override
+  String get makeMember => 'Miseensa godhi';
+
+  @override
+  String get makeAdmin => 'Gargaaraa godhi';
+
+  @override
+  String get joinRequests => 'Gaaffiiwwan makamuu';
+
+  @override
+  String get joinRequestsNone => 'Gaaffiin eeggatu hin jiru.';
+
+  @override
+  String ekubsFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ekubota $count xumuramaniiru',
+      one: 'Ekub 1 xumurameera',
+      zero: 'Ekubni xumurame hin jiru',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accept => 'Fudhadhu';
+
+  @override
+  String get invitationsOpen => 'Affeerraawwan banaa';
+
+  @override
+  String get invitationCodeLabel => 'Koodii';
+
+  @override
+  String invitationUses(String used, String max) {
+    return '$max keessaa $used fayyadamameera';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return '$date xumurama';
+  }
+
+  @override
+  String get invitationRevoked => 'Affeerraan deebi\'eera.';
+
+  @override
+  String get withdraw => 'Deebisi';
+
+  @override
+  String get announcementsNone => 'Ammaaf beeksisni hin jiru.';
+
+  @override
+  String get ruleChanges => 'Jijjiirraawwan yaadaman';
+
+  @override
+  String get ruleChanged => 'Jijjiirraa';
+
+  @override
+  String get votes => 'Sagalee';
+
+  @override
+  String votesTally(String accepted, String rejected, String eligible) {
+    return '$accepted eeyyee · $rejected lakki · $eligible keessaa';
+  }
+
+  @override
+  String get expiresAt => 'Sagaleen kan xumuramu';
+
+  @override
+  String get yourVote => 'Sagalee keessan';
+
+  @override
+  String get voteSaved => 'Sagaleen keessan olkaa\'ameera.';
+
+  @override
+  String get guideEkubsStartTitle => 'Karaa jalqabuu sadii';
+
+  @override
+  String get guideEkubsStartBody =>
+      'Ekub ofii keessanii uumaa, koodii affeerraan makamaa, ykn Ekub ummataa barbaadaatii makamuuf gaafadhaa.';
+
+  @override
+  String get guideEkubsListTitle => 'Ekubota keessan';
+
+  @override
+  String get guideEkubsListBody =>
+      'Tokkoon tokkoon isaa haala isaa, miseensota isaa fi miseensi tokko hammam akka kaffalu agarsiisa.';
+
+  @override
+  String get ekubCreate => 'Uumi';
+
+  @override
+  String get joinShort => 'Makami';
+
+  @override
+  String get organizeLockedBody =>
+      'Ekub uumuuf dura waraqaa eenyummaa keessan mirkaneessaa. Daqiiqaa muraasa qofa fudhata.';
+
+  @override
+  String get ekubsNone => 'Ammaaf Ekubni hin jiru';
+
+  @override
+  String get ekubsNoneBody => 'Tokko uumaa, koodiin makamaa ykn tokko barbaadaatii makamuuf gaafadhaa.';
+
+  @override
+  String get guideRoundTitle => 'Marsaa kana';
+
+  @override
+  String get guideRoundBody => 'Eenyu maallaqa walii galaa akka fudhatu, hammam akka gale fi yeroo dhumaa.';
+
+  @override
+  String get guideRoundPaidTitle => 'Eenyutu kaffale';
+
+  @override
+  String get guideRoundPaidBody => 'Mallattoon kaffalamuu agarsiisa; diimni tursiisuu agarsiisa.';
+
+  @override
+  String potGoesTo(String name) {
+    return 'Maallaqni walii galaa gara $name deema';
+  }
+
+  @override
+  String collectedOf(String amount) {
+    return '$amount keessaa walitti qabame';
+  }
+
+  @override
+  String paidCount(String paid, String total) {
+    return '$total keessaa $paid kaffalaniiru';
+  }
+
+  @override
+  String get payoutRequest => 'Maallaqa walii galaa kenni';
+
+  @override
+  String get whoPaid => 'Eenyutu kaffale';
+
+  @override
+  String paidOn(String date) {
+    return '$date kaffalame';
+  }
+
+  @override
+  String get lateWord => 'Tursiise';
+
+  @override
+  String get notYet => 'Ammaaf hin jiru';
+
+  @override
+  String get handedOverHow => 'Akkamitti dabarfame?';
+
+  @override
+  String get handedOverHint => 'Kan fudhatu akka argate mirkaneessuu ni gaafatama.';
+
+  @override
+  String get payoutRequestSend => 'Kennaa maallaqaa galmeessi';
+
+  @override
+  String get guideHomeWelcomeTitle => 'Baga gara Digital Ekub dhuftan';
+
+  @override
+  String get guideHomeWelcomeBody =>
+      'Daawwannaan gabaabaan kun isin naanneessa. Darbuu dandeessu, yeroo kamiyyuu qabduu ? tiin irra deebi\'anii banuu dandeessu.';
+
+  @override
+  String get guideHomePayTitle => 'Kan amma kaffaltan';
+
+  @override
+  String get guideHomePayBody =>
+      'Kaffaltiin keessan itti aanu hanga fi yeroo isaa waliin halluu keelloon asitti mul\'ata. Kaffaluuf Kaffali tuqaa.';
+
+  @override
+  String get guideHomeEkubsTitle => 'Ekubota keessan';
+
+  @override
+  String get guideHomeEkubsBody =>
+      'Ekubota isin keessa jirtan hunda. Marsaalee, miseensota fi carraa eenyuu akka ta\'e ilaaluuf tokko tuqaa.';
+
+  @override
+  String get guideHomeNavTitle => 'Naanna\'aa';
+
+  @override
+  String get guideHomeNavBody => 'Sarara gadii fayyadamaa: Mana, Ekubota keessan, ergaawwan keessan fi fuula keessan.';
+
+  @override
+  String get guideInboxTitle => 'Ergaawwan keessan';
+
+  @override
+  String get guideInboxBody => 'Yaadachiisni, nagaheen fi oduun Ekubota keessanii asitti dhufu.';
+
+  @override
+  String get guideInboxReadTitle => 'Tarree qulqulleessaa';
+
+  @override
+  String get guideInboxReadBody => 'Erga ilaaltanii booda hunda akka dubbifameetti mallatteessaa.';
+
+  @override
+  String get guideJoinCodeTitle => 'Affeerraa keessan';
+
+  @override
+  String get guideJoinCodeBody =>
+      'Koodii qindeessaan isiniif erge barreessaa, ykn liinkii maxxansaa. Achii Dursa ilaali tuqaa.';
+
+  @override
+  String get guideJoinReadTitle => 'Osoo hin makamin dura dubbisaa';
+
+  @override
+  String get guideJoinReadBody =>
+      'Hanga, maallaqa walii galaa fi waliigaltee ni argitu. Makamuun akkuma agarsiifametti fudhachuu keessan agarsiisa.';
+
+  @override
+  String get joinAgreeHint => 'Makamuudhaan seerota fi waliigaltee olii fudhattu.';
+
+  @override
+  String get guideOrgTitle => 'Ekub isin qindeessitan hunda';
+
+  @override
+  String get guideOrgBody =>
+      'Marsaa kanatti hammam akka gale, fi waan isin barbaachisu: kaffaltii tursiise, gaaffii makamuu, maallaqa kennamu.';
+
+  @override
+  String get guideOrgNewTitle => 'Kan biraa jalqabaa';
+
+  @override
+  String get guideOrgNewBody =>
+      'Asitti Ekub haaraa uumaa. Karoorri keessan meeqa yeroo tokkotti qindeessuu akka dandeessan murteessa.';
+
+  @override
+  String get orgNone => 'Ammaaf Ekub hin qindeessitan';
+
+  @override
+  String get orgNoneBody => 'Tokko uumaatii namoota waliin qusattan affeeraa.';
+
+  @override
+  String needsLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kaffaltiiwwan tursiisan $count',
+      one: 'kaffaltii tursiise 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needsRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gaaffiiwwan makamuu $count',
+      one: 'gaaffii makamuu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needsPayouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'maallaqa raggaasifamuu qaban $count',
+      one: 'maallaqa raggaasifamuu qabu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String needsDisputes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rakkoowwan banaa $count',
+      one: 'rakkoo banaa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noRoundRunning => 'Marsaan hojii irra jiru hin jiru';
+
+  @override
+  String get nothingNeedsYou => 'Wanti isin barbaadu hin jiru';
+
+  @override
+  String get guideOwesTitle => 'Eenyutu ammallee irra jira';
+
+  @override
+  String get guideOwesBody => 'Miseensota maallaqni ammallee irra jiru, warra tursiisan dursee.';
+
+  @override
+  String get guideReportsTitle => 'Gabaasaalee';
+
+  @override
+  String get guideReportsBody =>
+      'Shaanxii kaffaltiiwwanii, marsaalee ykn miseensotaa, sekondii muraasa keessatti qophaa\'a.';
+
+  @override
+  String get whoOwes => 'Eenyutu ammallee irra jira';
+
+  @override
+  String get nobodyOwes => 'Namni hundi kaffaleera.';
+
+  @override
+  String daysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'guyyaa $count tursiise',
+      one: 'guyyaa 1 tursiise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saysPaid => 'Akka kaffale ibsa';
+
+  @override
+  String get reportsTitle => 'Gabaasaalee';
+
+  @override
+  String get whatHappened => 'Waan ta\'e';
+
+  @override
+  String get evApplicationApproved => 'Gaaffiin makamuu fudhatame';
+
+  @override
+  String get evApplicationRejected => 'Gaaffiin makamuu didame';
+
+  @override
+  String get evApplicationSubmitted => 'Gaaffii makamuu haaraa';
+
+  @override
+  String get evContributionConfirmed => 'Kaffaltiin mirkanaa\'e';
+
+  @override
+  String get evPaymentStarted => 'Kaffaltiin jalqabe';
+
+  @override
+  String get evRecordedOffPlatform => 'Kaffaltiin harkaan galmeeffame';
+
+  @override
+  String get evActivated => 'Ekubni jalqabe';
+
+  @override
+  String get evAnnouncement => 'Beeksisni maxxanfame';
+
+  @override
+  String get evCreated => 'Ekubni uumame';
+
+  @override
+  String get evPositions => 'Tartiibni maallaqa fudhachuu kaa\'ame';
+
+  @override
+  String get evRuleApplied => 'Jijjiirraan seeraa hojii irra oole';
+
+  @override
+  String get evRuleProposed => 'Jijjiirraan seeraa yaadame';
+
+  @override
+  String get evSubmitted => 'Makamuuf banname';
+
+  @override
+  String get evUpdated => 'Bal\'inni jijjiirame';
+
+  @override
+  String get evInvitationAccepted => 'Affeerraan fayyadamame';
+
+  @override
+  String get evInvitationCreated => 'Affeerraan uumame';
+
+  @override
+  String get evInvitationRevoked => 'Affeerraan deebi\'e';
+
+  @override
+  String get evMemberConfirmed => 'Miseensi mirkanaa\'e';
+
+  @override
+  String get evMemberLeft => 'Miseensi ba\'e';
+
+  @override
+  String get evMemberRemoved => 'Miseensi haqame';
+
+  @override
+  String get evRoleChanged => 'Gaheen jijjiirame';
+
+  @override
+  String get evDefaulted => 'Miseensi kaffaltii hin raawwanne';
+
+  @override
+  String get reportsHint => 'Faayilii shaanxii Excel ykn Google Sheets keessatti banuu dandeessan.';
+
+  @override
+  String get reportPayments => 'Kaffaltiiwwan';
+
+  @override
+  String get reportRounds => 'Marsaalee';
+
+  @override
+  String get reportMembers => 'Miseensota';
+
+  @override
+  String get reportCreate => 'Gabaasa qopheessi';
+
+  @override
+  String get reportReady => 'Gabaasni qophaa\'eera';
+
+  @override
+  String get reportReadyHint => 'Liinkiin buusuu yeroo gabaabaaf qofa hojjeta.';
+
+  @override
+  String get reportFailed => 'Gabaasni qophaa\'uu hin dandeenye. Irra deebi\'aa yaalaa.';
+
+  @override
+  String get reportMaking => 'Gabaasa qopheessaa jira…';
+
+  @override
+  String get reportDownload => 'Buusi';
+
+  @override
+  String get guidePayoutTitle => 'Maallaqa walii galaa marsaa kanaa';
+
+  @override
+  String get guidePayoutBody => 'Hammam akka kennamu fi eenyuuf.';
+
+  @override
+  String get guidePayoutConfirmTitle => 'Ga\'ee?';
+
+  @override
+  String get guidePayoutConfirmBody =>
+      'Maallaqni walii galaa kan keessan yoo ta\'e, yeroo isin ga\'u ykn akka hin geenye nutti himaa. Deebiin lamaanuu isin eega.';
+
+  @override
+  String get approvals => 'Raggaasisoota';
+
+  @override
+  String payoutAttemptFailed(String number) {
+    return 'Yaaliin erguu $number hin milkoofne.';
+  }
+
+  @override
+  String get payoutCancel => 'Kennaa kana haqi';
+
+  @override
+  String get payoutCancelHint => 'Gaaffiin ni deebi\'a. Booda irra deebi\'anii gaafachuu dandeessu.';
+
+  @override
+  String get guideDetailsNameTitle => 'Maqaa keessan akka waraqaa eenyummaa irratti';
+
+  @override
+  String get guideDetailsNameBody =>
+      'Mirkaneessi eenyummaa odeeffannoo kana waraqaa keessan waliin wal bira qaba, kanaaf sirritti barreessaa.';
+
+  @override
+  String get guideDetailsPhoneTitle => 'Lakkoofsa bilbila keessanii';
+
+  @override
+  String get guideDetailsPhoneBody => 'Asitti jijjiiraa. Lakkoofsi haaraan dura koodii SMS argata.';
+
+  @override
+  String get guideDetailsCloseTitle => 'Herrega cufuu';
+
+  @override
+  String get guideDetailsCloseBody => 'Herregni keessan yeroo eegumsaa booda haqama. Hanga sanaatti eeguu dandeessu.';
+
+  @override
+  String get detailsTitle => 'Odeeffannoo keessan';
+
+  @override
+  String get detailsNameTitle => 'Maqaa keessan';
+
+  @override
+  String get detailsNameHint => 'Akkuma waraqaa eenyummaa irratti jirutti barreessaa.';
+
+  @override
+  String get givenName => 'Maqaa';
+
+  @override
+  String get nameNeeded => 'Maaloo kana galchaa.';
+
+  @override
+  String get fatherName => 'Maqaa abbaa';
+
+  @override
+  String get grandfatherName => 'Maqaa akaakayyuu';
+
+  @override
+  String get displayName => 'Maqaa warri biroo argan';
+
+  @override
+  String get displayNameHint => 'Fakkeenyaaf \"Abebe K.\" Maqaa keessan fayyadamuuf duwwaa dhiisaa.';
+
+  @override
+  String get birthDate => 'Guyyaa dhalootaa';
+
+  @override
+  String get notSet => 'Hin kaa\'amne';
+
+  @override
+  String get addressTitle => 'Teessoo';
+
+  @override
+  String get addrRegion => 'Naannoo';
+
+  @override
+  String get addrCity => 'Magaalaa';
+
+  @override
+  String get addrSubCity => 'Magaalaa xiqqaa';
+
+  @override
+  String get addrWoreda => 'Aanaa';
+
+  @override
+  String get addrKebele => 'Ganda';
+
+  @override
+  String get change => 'Jijjiiri';
+
+  @override
+  String get phoneChanged => 'Lakkoofsi bilbila keessanii jijjiirameera.';
+
+  @override
+  String get phoneChangeTitle => 'Lakkoofsa bilbilaa jijjiiri';
+
+  @override
+  String get phoneChangeHint => 'Lakkoofsa haaraatti koodii ergina. Sana booda isaan seentu.';
+
+  @override
+  String get newPhone => 'Lakkoofsa bilbilaa haaraa';
+
+  @override
+  String closeScheduled(String date) {
+    return 'Herregni keessan $date ni cufama.';
+  }
+
+  @override
+  String get closeKeepHint => 'Yaada jijjiirattanii? Herrega keessan eegaa, wanti tokkollee hin badu.';
+
+  @override
+  String get closeKept => 'Herregni keessan banaa ta\'ee hafa.';
+
+  @override
+  String get closeKeep => 'Herrega koo eegi';
+
+  @override
+  String get closeAccount => 'Herrega koo cufi';
+
+  @override
+  String get closeAccountHint => 'Dura Ekubota keessan hunda keessaa ba\'uu qabdu.';
+
+  @override
+  String get closeAccountConfirm => 'Herregni keessan yeroo eegumsaa booda ni cufama. Hanga sanaatti eeguu dandeessu.';
+
+  @override
+  String get guidePrefsTitle => 'Akkamitti akka isin qunnamnu filadhaa';
+
+  @override
+  String get guidePrefsBody => 'Gosa ergaa hundaaf beeksisa appii fi SMS banaa ykn cufaa.';
+
+  @override
+  String get guidePrefsLockedTitle => 'Tokko tokko yeroo hunda dhufu';
+
+  @override
+  String get guidePrefsLockedBody =>
+      'Ergaawwan mallattoo cufaa qaban herregaa fi maallaqa keessan eegu, kanaaf cufamuu hin danda\'an.';
+
+  @override
+  String get prefsTitle => 'Beeksisota';
+
+  @override
+  String get prefsLockedNote =>
+      'Ergaawwan mallattoo cufaa qaban yeroo hunda dhufu, sababni isaas herregaa fi maallaqa keessan eegu.';
+
+  @override
+  String get channelPush => 'Appii';
+
+  @override
+  String get channelSms => 'SMS';
+
+  @override
+  String get channelInbox => 'Ergaawwan';
+
+  @override
+  String get catSecurity => 'Nageenya';
+
+  @override
+  String get catSecurityBody => 'Seensa, PIN fi jijjiirraa bilbilaa';
+
+  @override
+  String get catPayment => 'Kaffaltiiwwan';
+
+  @override
+  String get catPaymentBody => 'Nagahee fi maallaqa isiniif kenname';
+
+  @override
+  String get catRound => 'Yaadachiisota';
+
+  @override
+  String get catRoundBody => 'Yeroo kaffaltiin ga\'u ykn tursiisu';
+
+  @override
+  String get catGroup => 'Ekubota keessan';
+
+  @override
+  String get catGroupBody => 'Beeksisota, miseensota fi sagalee';
+
+  @override
+  String get catNews => 'Oduu fi carraawwan';
+
+  @override
+  String get catNewsBody => 'Yeroo yeroon, Digital Ekub irraa';
+
+  @override
+  String get guideAccountsListTitle => 'Maallaqni keessan eessa deema';
+
+  @override
+  String get guideAccountsListBody =>
+      'Waallettii fi herregoota baankii keessanii, tokkoon tokkoon mallattoo isaa waliin. Kan urjii qabu maallaqa keessan fudhata.';
+
+  @override
+  String get guideAccountsAddTitle => 'Tokko dabalaa';
+
+  @override
+  String get guideAccountsAddBody =>
+      'telebirr, CBE Birr, M-Pesa ykn baankii keessan mallattoo isaatiin filadhaatii lakkoofsa galchaa.';
+
+  @override
+  String get guideAccountsNameTitle => 'Maqaan wal simuu qaba';
+
+  @override
+  String get guideAccountsNameBody =>
+      'Akka maallaqni isin qofa ga\'uuf, maqaan herrega irra jiru waraqaa eenyummaa keessan waliin wal simuu isaa ni ilaalla.';
+
+  @override
+  String get accountAdd => 'Herrega dabali';
+
+  @override
+  String get accountsIntro => 'Yeroo carraan keessan ta\'u maallaqa walii galaa eessatti akka ergine.';
+
+  @override
+  String get accountsEmpty => 'Ammaaf herregni hin jiru';
+
+  @override
+  String get accountsEmptyBody => 'Maallaqa keessan fudhachuuf telebirr, CBE Birr, M-Pesa ykn herrega baankii dabalaa.';
+
+  @override
+  String get accountDefault => 'Maallaqa keessan fudhata';
+
+  @override
+  String get accountCooling => 'Dhiyootti ni hojjeta';
+
+  @override
+  String get accountRemove => 'Herrega haqi';
+
+  @override
+  String get accountNameMatched => 'Maqaan mirkanaa\'eera';
+
+  @override
+  String get accountNameMismatch => 'Maqaan waraqaa eenyummaa keessan waliin hin walsimu';
+
+  @override
+  String get accountNameChecking => 'Maqaa ilaalaa jira';
+
+  @override
+  String get accountRemoveHint => 'Maallaqni walii galaa si\'a kana booda asitti hin ergamu.';
+
+  @override
+  String get accountRemoved => 'Herregni haqameera.';
+
+  @override
+  String get accountPickProvider => 'Maallaqni eessa akka deemu filadhaa.';
+
+  @override
+  String get accountCbeForWallet =>
+      'Kun lakkoofsa herrega baankii CBE fakkaata. CBE Birr lakkoofsa bilbila keessanii fayyadama; herrega baankiitiif Baankii Daldalaa Itoophiyaa filadhaa.';
+
+  @override
+  String get accountPhoneForBank =>
+      'Kun lakkoofsa bilbilaa fakkaata. Lakkoofsa herrega baankii galchaa, ykn waallettii filadhaa.';
+
+  @override
+  String get accountBankNumber => 'Lakkoofsa herregaa, lakkoofsota 8 hanga 20, galchaa.';
+
+  @override
+  String get accountWalletPhone => 'Lakkoofsa bilbila waallettii galchaa, fakkeenyaaf 0911 234 567.';
+
+  @override
+  String get accountHolderInvalid => 'Maqaa herrega irra jiru galchaa.';
+
+  @override
+  String get accountDuplicate => 'Herrega kana duraanuu dabaltanii jirtu.';
+
+  @override
+  String get accountWallets => 'Waallettii moobaayilaa';
+
+  @override
+  String get accountBanks => 'Baankiiwwan';
+
+  @override
+  String get accountNumberLabel => 'Lakkoofsa herregaa';
+
+  @override
+  String get accountWalletLabel => 'Lakkoofsa bilbila waallettii';
+
+  @override
+  String get accountHolderLabel => 'Maqaa herrega irra jiru';
+
+  @override
+  String get accountHolderHint => 'Akkuma waallettiin ykn baankiin agarsiisutti';
+
+  @override
+  String get accountMakeDefault => 'Maallaqa koo asitti ergi';
+
+  @override
+  String get accountSave => 'Herrega dabali';
+
+  @override
+  String get guideProfileIdTitle => 'Isinii fi mirkaneessa eenyummaa keessan';
+
+  @override
+  String get guideProfileIdBody =>
+      'Mallattoon maqaa keessan jala jiru mirkaneessa eenyummaa keessan agarsiisa. Waraqaa eenyummaa erguuf tuqaa.';
+
+  @override
+  String get guideProfileMoneyTitle => 'Herrega keessan';
+
+  @override
+  String get guideProfileMoneyBody =>
+      'Odeeffannoo keessan, maallaqni keessan eessatti akka ergamu, kaffaltiiwwan, ergaawwan fi nageenya.';
+
+  @override
+  String get guideProfileHelpTitle => 'Gargaarsa fi gorsa';
+
+  @override
+  String get guideProfileHelpBody => 'Rakkoo gabaasaa, gorsota kana banaa ykn cufaa, afaanis jijjiiraa.';
+
+  @override
+  String get addYourName => 'Maqaa keessan dabalaa';
+
+  @override
+  String get verifyFullCta => 'Ekub kamittuu makamuuf mirkaneessa eenyummaa guutuu argadhaa';
+
+  @override
+  String get verifyCta => 'Ekub keessatti makamuu fi uumuuf waraqaa eenyummaa keessan mirkaneessaa';
+
+  @override
+  String get groupAccount => 'Herrega';
+
+  @override
+  String get kycTitle => 'Mirkaneessa eenyummaa';
+
+  @override
+  String get groupOrganise => 'Qindeessi';
+
+  @override
+  String get planTitle => 'Karoora keessan';
+
+  @override
+  String get organizeLocked => 'Ekub qindeessuuf waraqaa eenyummaa keessan mirkaneessaa';
+
+  @override
+  String get groupHelp => 'Gargaarsa';
+
+  @override
+  String get tipsOn => 'Gorsota agarsiisi';
+
+  @override
+  String get tipsOnBody => 'Yeroo jalqabaaf fuula hunda yoo bantan daawwannaa gabaabaa';
+
+  @override
+  String get liteMode => 'Haala salphaa';
+
+  @override
+  String get liteModeBody => 'Daataa xiqqaa fayyadama: tarree xixiqqaa, suuraa salphaa, sochii fi mallattoo malee';
+
+  @override
+  String get tipsReset => 'Gorsota hunda irra deebi\'ii agarsiisi';
+
+  @override
+  String get tipsResetDone => 'Gorsotni fuula hunda irratti irra deebi\'anii ni mul\'atu.';
+
+  @override
+  String get signOutEverywhereHint => 'Bilbila fi barbaadduu hunda irraa, kana dabalatee, ni baatu.';
+
+  @override
+  String get guideSecurityTitle => 'Eessatti akka seentan';
+
+  @override
+  String get guideSecurityBody => 'Bilbila ykn barbaadduu herrega keessanitti seene hunda. Kan hin beekne xumuraa.';
+
+  @override
+  String get guideSecurityDevicesTitle => 'Meeshaalee amanamoo';
+
+  @override
+  String get guideSecurityDevicesBody =>
+      'Bilbilota seenuuf koodii SMS hin barbaachisne. Kan itti hin fayyadamne irraanfadhaa.';
+
+  @override
+  String get guidePlanTitle => 'Karoora keessan';
+
+  @override
+  String get guidePlanBody =>
+      'Ekubota meeqa yeroo tokkotti qindeessuu akka dandeessan, fi tokkoon tokkoon isaanii miseensota meeqa qabaachuu akka danda\'u.';
+
+  @override
+  String get guidePlansTitle => 'Dabalata barbaadduu?';
+
+  @override
+  String get guidePlansBody => 'Karoora guddaa filadhaatii waallettii keessaniin kaffalaa.';
+
+  @override
+  String get planYours => 'Karoora keessan';
+
+  @override
+  String planAllows(String groups, String members) {
+    return 'Yeroo tokkotti hanga Ekubota $groups, tokkoon tokkoon isaanii miseensota $members';
+  }
+
+  @override
+  String planEnds(String date) {
+    return '$date xumurama';
+  }
+
+  @override
+  String planRenews(String date) {
+    return '$date haaromfama';
+  }
+
+  @override
+  String get planCancel => 'Karoora haqi';
+
+  @override
+  String get plansTitle => 'Karoorota';
+
+  @override
+  String get plansNone => 'Ammaaf karoorri jiru hin jiru.';
+
+  @override
+  String get invoicesTitle => 'Kaffaltii gaafatamu';
+
+  @override
+  String invoicePaid(String date) {
+    return '$date kaffalame';
+  }
+
+  @override
+  String invoiceDue(String date) {
+    return '$date kaffalamuu qaba';
+  }
+
+  @override
+  String get planCancelHint => 'Karoorri keessan hanga dhuma yeroo kaffaltaniitti itti fufa.';
+
+  @override
+  String get perMonth => 'ji\'atti';
+
+  @override
+  String get perQuarter => 'ji\'a 3 hundatti';
+
+  @override
+  String get perYear => 'waggaatti';
+
+  @override
+  String get planCurrent => 'Karoora ammaa';
+
+  @override
+  String planChoose(String name) {
+    return '$name filadhu';
+  }
+
+  @override
+  String get paymentStartedTitle => 'Kaffaltiin jalqabeera';
+
+  @override
+  String get guideKycLevelTitle => 'Sadarkaa keessan';
+
+  @override
+  String get guideKycLevelBody =>
+      'Mirkaneessi bu\'uuraa Ekubota dhuunfaa keessatti makamuu fi qindeessuu isin hayyama; mirkaneessi guutuun gosa Ekub hunda bana.';
+
+  @override
+  String get guideKycPhotoTitle => 'Suuraa waraqaa eenyummaa keessanii ergaa';
+
+  @override
+  String get guideKycPhotoBody =>
+      'Ifa gaarii keessatti, diriirsitanii, golee afran hunda agarsiisaa kaasaa. Mirkaneessa guutuuf suuraa fuula keessanii dabalaa.';
+
+  @override
+  String get guideKycWaitTitle => 'Achii ni ilaalla';
+
+  @override
+  String get guideKycWaitBody => 'Yeroo baay\'ee guyyaa tokko keessatti. Yeroo xumuramu ergaa isiniif ergina.';
+
+  @override
+  String get kycYourLevel => 'Sadarkaa keessan';
+
+  @override
+  String get kycFullAllows => 'Gosa Ekub hunda keessatti makamuu fi qindeessuu dandeessu.';
+
+  @override
+  String get kycBasicAllows =>
+      'Ekubota dhuunfaa keessatti makamuu fi qindeessuu dandeessu. Mirkaneessi guutuun kan ummataas bana.';
+
+  @override
+  String get kycPhoneAllows =>
+      'Bilbila keessan qofatu mirkanaa\'e. Ekub keessatti makamuuf waraqaa eenyummaa keessan ergaa.';
+
+  @override
+  String get kycWaitingTitle => 'Waraqaa eenyummaa keessan ilaalaa jirra';
+
+  @override
+  String get kycWaitingBody => 'Yeroo baay\'ee guyyaa tokko keessatti. Yeroo xumuramu ergaa isiniif ergina.';
+
+  @override
+  String get kycRejectedTitle => 'Waraqaa eenyummaa keessan fudhachuu hin dandeenye';
+
+  @override
+  String get kycInfoTitle => 'Xiqqoo dabalataa nu barbaachisa';
+
+  @override
+  String get kycRejectedBody => 'Yaada armaan gadii dubbisaatii irra deebi\'aa ergaa.';
+
+  @override
+  String get kycHistory => 'Mirkaneessota duraanii';
+
+  @override
+  String get kycSent => 'Ergameera. Isin beeksifna.';
+
+  @override
+  String get kycSendTitle => 'Waraqaa eenyummaa keessan ergaa';
+
+  @override
+  String get kycWhichDoc => 'Sanada kami?';
+
+  @override
+  String get kycDocNumber => 'Lakkoofsa sanadaa';
+
+  @override
+  String get kycIdPhoto => 'Suuraa waraqaa eenyummaa';
+
+  @override
+  String get kycIdPhotoHint => 'Diriiraa, ifa gaarii keessatti, golee afran hunda agarsiisaa.';
+
+  @override
+  String get kycSelfie => 'Suuraa fuula keessanii';
+
+  @override
+  String get kycSelfieHint => 'Kaameraa ilaalaa, koofiyaa ykn kofoo aduu malee.';
+
+  @override
+  String get kycSubmit => 'Ilaalchaaf ergi';
+
+  @override
+  String get kycMissingBoth => 'Suuraa waraqaa eenyummaa fi kan fuula keessanii dabalaa.';
+
+  @override
+  String get kycMissing => 'Suuraa waraqaa eenyummaa keessanii dabalaa.';
+
+  @override
+  String get photoUnavailable => 'Kaameraan ykn suuraaleen banamuu hin dandeenye. Hayyama appii ilaalaa.';
+
+  @override
+  String get uploadPreparing => 'Qopheessaa jira…';
+
+  @override
+  String get uploadSending => 'Ergaa jira…';
+
+  @override
+  String get uploadChecking => 'Faayilii ilaalaa jira…';
+
+  @override
+  String get uploadReady => 'Qophaa\'eera';
+
+  @override
+  String get photoTake => 'Suuraa kaasi';
+
+  @override
+  String get photoRetake => 'Irra deebi\'ii kaasi';
+
+  @override
+  String get photoChoose => 'Galmee suuraa irraa';
+
+  @override
+  String guideStep(String number, String total) {
+    return '$total keessaa $number';
+  }
+
+  @override
+  String get guideClose => 'Cufi';
+
+  @override
+  String get guideSkip => 'Darbi';
+
+  @override
+  String get guideBack => 'Duubatti';
+
+  @override
+  String get guideDone => 'Hubadheera';
+
+  @override
+  String get guideNext => 'Itti aanu';
+
+  @override
+  String get guideTurnOff => 'Gorsota irra deebi\'ii hin agarsiisin';
+
+  @override
+  String get guideHelp => 'Fuulli kun akkamitti akka hojjetu';
+
+  @override
+  String get linkFailed => 'Liinkiin banamuu hin dandeenye.';
+
+  @override
+  String get uploadType => 'Suuraa (JPG ykn PNG) ykn PDF fayyadamaa.';
+
+  @override
+  String get uploadSize => 'Faayiliin baay\'ee guddaa dha. Daangaan 10 MB.';
+
+  @override
+  String get uploadTransfer => 'Erguun hin milkoofne. Interneetii keessan ilaalaatii irra deebi\'aa yaalaa.';
+
+  @override
+  String get uploadSlow => 'Ilaalchi yeroo dheeraa fudhachaa jira. Daqiiqaa tokko booda yaalaa.';
+
+  @override
+  String get uploadRejected => 'Faayiliin kun fudhatamuu hin dandeenye. Kan biraa yaalaa.';
+
+  @override
+  String get levelPhone => 'Bilbilli mirkanaa\'eera';
+
+  @override
+  String get docFayda => 'Waraqaa eenyummaa biyyaalessaa Fayda';
+
+  @override
+  String get docKebele => 'Waraqaa eenyummaa gandaa';
+
+  @override
+  String get docPassport => 'Paaspoortii';
+
+  @override
+  String get docDriving => 'Hayyama konkolaachisummaa';
+
+  @override
+  String get docSelfie => 'Suuraa fuulaa';
+
+  @override
+  String get freqDaily => 'Guyyaa guyyaan';
+
+  @override
+  String get freqWeekly => 'Torbaniin';
+
+  @override
+  String get freqBiweekly => 'Torban 2 hundatti';
+
+  @override
+  String get freqMonthly => 'Ji\'aan';
+
+  @override
+  String get roleOrganizer => 'Qindeessaa';
+
+  @override
+  String get roleAdmin => 'Gargaaraa';
+
+  @override
+  String get roleMember => 'Miseensa';
+
+  @override
+  String get topicNotRecorded => 'Kaffaltiin koo hin mul\'atu';
+
+  @override
+  String get topicAmount => 'Hanga dogoggoraa';
+
+  @override
+  String get topicPayout => 'Maallaqa koo hin arganne';
+
+  @override
+  String get topicUnauthorised => 'Kaffaltii ani hin raawwanne';
+
+  @override
+  String get topicOrganizer => 'Rakkoo qindeessaa waliin';
+
+  @override
+  String get topicMemberDefault => 'Miseensi tokko hin kaffalu';
+
+  @override
+  String get topicRefund => 'Maallaqni akka naaf deebi\'u barbaada';
+
+  @override
+  String get topicAccess => 'Herrega kootti seenuu hin danda\'u';
+
+  @override
+  String get topicOther => 'Kan biraa';
+
+  @override
+  String get methodOther => 'Karaa biraa';
+}

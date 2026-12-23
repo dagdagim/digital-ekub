@@ -19,10 +19,37 @@ String formatMoney(MoneyResponse m, [String locale = 'en']) {
   return '${negative ? '-' : ''}$grouped$santim $currency';
 }
 
-/// Date and time in the app language, in local time.
-String formatDateTime(DateTime t, String locale) => DateFormat.yMMMd(locale).add_jm().format(t.toLocal());
+/// Gregorian months in Afaan Oromo: the intl package has no Oromo date data.
+const _oromoMonths = [
+  'Amajjii',
+  'Guraandhala',
+  'Bitootessa',
+  'Ebla',
+  'Caamsaa',
+  'Waxabajjii',
+  'Adooleessa',
+  'Hagayya',
+  'Fulbaana',
+  'Onkoloolessa',
+  'Sadaasa',
+  'Muddee',
+];
 
-String formatDate(DateTime t, String locale) => DateFormat.yMMMd(locale).format(t.toLocal());
+/// Date and time in the app language, in local time.
+String formatDateTime(DateTime t, String locale) {
+  final local = t.toLocal();
+  if (locale == 'om') {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${formatDate(local, locale)}, ${two(local.hour)}:${two(local.minute)}';
+  }
+  return DateFormat.yMMMd(locale).add_jm().format(local);
+}
+
+String formatDate(DateTime t, String locale) {
+  final local = t.toLocal();
+  if (locale == 'om') return '${local.day} ${_oromoMonths[local.month - 1]} ${local.year}';
+  return DateFormat.yMMMd(locale).format(local);
+}
 
 /// `ROUND_STARTED` → `Round started`.
 String humanize(String code) {

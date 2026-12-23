@@ -36,10 +36,10 @@ export class RegisterDto {
   @MaxLength(20)
   phone!: string;
 
-  @ApiPropertyOptional({ enum: ['am', 'en'] })
+  @ApiPropertyOptional({ enum: ['am', 'en', 'om'] })
   @IsOptional()
-  @IsIn(['am', 'en'])
-  locale?: 'am' | 'en';
+  @IsIn(['am', 'en', 'om'])
+  locale?: 'am' | 'en' | 'om';
 
   @ApiProperty({ type: DeviceDto })
   @ValidateNested()
@@ -127,7 +127,7 @@ export class UserSummaryResponse {
   @ApiProperty({ type: String, nullable: true, example: '+2519****4567' }) phoneMasked!: string | null;
   @ApiProperty() status!: string;
   @ApiProperty() kycLevel!: string;
-  @ApiProperty({ enum: ['am', 'en'] }) preferredLocale!: string;
+  @ApiProperty({ enum: ['am', 'en', 'om'] }) preferredLocale!: string;
 }
 
 export class AuthResponse {

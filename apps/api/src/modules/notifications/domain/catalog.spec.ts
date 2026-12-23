@@ -19,11 +19,14 @@ const SAMPLE: Record<string, string> = new Proxy(
 describe('notification template catalog', () => {
   const entries = Object.entries(TEMPLATES as Record<string, TemplateDef>);
 
-  it.each(entries)('%s has both locales and declares exactly the variables it uses', (_key, def) => {
+  it.each(entries)('%s has all three locales and declares exactly the variables it uses', (_key, def) => {
     for (const part of [def.title, def.body, def.sms].filter((x) => x !== undefined)) {
       expect(part.en.trim()).not.toHaveLength(0);
       expect(part.am.trim()).not.toHaveLength(0);
-      for (const text of [part.en, part.am]) {
+      expect(part.om.trim()).not.toHaveLength(0);
+      // Afaan Oromo uses exactly the placeholders the English text uses.
+      expect(new Set(placeholders(part.om))).toEqual(new Set(placeholders(part.en)));
+      for (const text of [part.en, part.am, part.om]) {
         for (const p of placeholders(text)) expect(def.vars as readonly string[]).toContain(p);
       }
     }
@@ -32,9 +35,9 @@ describe('notification template catalog', () => {
     for (const v of def.vars) expect(used).toContain(v);
   });
 
-  it.each(entries)('%s SMS fits in two segments in both locales', (_key, def) => {
+  it.each(entries)('%s SMS fits in two segments in every locale', (_key, def) => {
     if (!def.sms) return;
-    for (const text of [def.sms.en, def.sms.am]) {
+    for (const text of [def.sms.en, def.sms.am, def.sms.om]) {
       expect(smsSegments(render(text, SAMPLE))).toBeLessThanOrEqual(2);
     }
   });

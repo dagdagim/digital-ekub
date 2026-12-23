@@ -181,14 +181,18 @@ describe('the draw', () => {
 });
 
 describe('Afaan Oromo', () => {
-  it('falls back to English until a reviewed translation exists', () => {
-    expect(textFor({ en: 'Hello', am: 'ሰላም' }, 'om')).toBe('Hello');
-    expect(textFor({ en: 'Hello', am: 'ሰላም', om: 'Akkam' }, 'om')).toBe('Akkam');
-    expect(textFor({ en: 'Hello', am: 'ሰላም' }, 'am')).toBe('ሰላም');
+  it('picks the text in the reader language', () => {
+    const text = { en: 'Hello', am: 'ሰላም', om: 'Akkam' };
+    expect(textFor(text, 'om')).toBe('Akkam');
+    expect(textFor(text, 'am')).toBe('ሰላም');
+    expect(textFor(text, 'en')).toBe('Hello');
   });
 
-  it('sign-in codes are sent in Afaan Oromo', () => {
+  it('sign-in codes and security SMS are sent in Afaan Oromo', () => {
     expect(renderCriticalSms('OTP_CODE', 'om', { code: '123456', minutes: '5' })).toContain('123456');
     expect(renderCriticalSms('ALREADY_REGISTERED', 'om')).toContain('Digital Ekub');
+    expect(renderCriticalSms('SECURITY_PIN_CHANGED', 'om')).toContain('PIN keessan');
+    const invite = { organizer: 'Abebe', group: 'Merkato', link: 'https://x.test/i/abc' };
+    expect(renderCriticalSms('INVITATION_DIRECT', 'om', invite)).toContain('affeereera');
   });
 });

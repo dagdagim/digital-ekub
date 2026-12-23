@@ -60,7 +60,7 @@ class SessionController extends Notifier<SessionStatus> {
   }
 }
 
-/// The app language: Amharic by default, English on request (docs/16: l10n am/en).
+/// The app language: Amharic by default, English or Afaan Oromo on request.
 final initialLocaleProvider = Provider<Locale?>((ref) => null);
 
 final localeProvider = NotifierProvider<LocaleController, Locale?>(LocaleController.new);

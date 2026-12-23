@@ -33,7 +33,7 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
   final _confirm = TextEditingController();
   final _code = TextEditingController();
   var _step = _Step.start;
-  var _locale = 'am';
+  late var _locale = ref.read(localeProvider)?.languageCode ?? 'am';
   var _acceptTerms = false;
   var _busy = false;
   String? _phoneE164;
@@ -308,6 +308,7 @@ class _AuthFlowScreenState extends ConsumerState<AuthFlowScreen> {
           items: const [
             DropdownMenuItem(value: 'am', child: Text('አማርኛ')),
             DropdownMenuItem(value: 'en', child: Text('English')),
+            DropdownMenuItem(value: 'om', child: Text('Afaan Oromoo')),
           ],
           onChanged: (v) => setState(() => _locale = v ?? 'am'),
         ),

@@ -216,6 +216,20 @@ describe('profile', () => {
       .send({ fatherName: 'Changed' })
       .expect(422);
     expect(locked.body.code).toBe('FIELD_LOCKED_BY_VERIFICATION');
+    // Afaan Oromo is a supported language; anything else is refused.
+    await t.http
+      .patch(api('/users/me'))
+      .set(bearer(u.accessToken))
+      .set('If-Match', created.body.etag)
+      .send({ preferredLocale: 'fr' })
+      .expect(400);
+    const oromo = await t.http
+      .patch(api('/users/me'))
+      .set(bearer(u.accessToken))
+      .set('If-Match', created.body.etag)
+      .send({ preferredLocale: 'om' })
+      .expect(200);
+    expect(oromo.body.preferredLocale).toBe('om');
     const audit = await t.prisma.auditLog.findFirst({
       where: { actorId: u.userId, action: 'user.profile_updated' },
     });

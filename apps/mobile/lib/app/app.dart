@@ -9,6 +9,7 @@ import '../features/data.dart';
 import '../features/launch/onboarding_screen.dart';
 import '../features/launch/splash.dart';
 import '../l10n/app_localizations.dart';
+import 'oromo_localizations.dart';
 import '../shared/theme/theme.dart';
 import 'launch.dart';
 import 'lite_mode.dart';
@@ -83,10 +84,7 @@ class _EkubAppState extends ConsumerState<EkubApp> {
   ThemeData _lite(ThemeData theme) => ref.watch(liteModeProvider)
       ? theme.copyWith(
           pageTransitionsTheme: const PageTransitionsTheme(
-            builders: {
-              TargetPlatform.android: _InstantTransitions(),
-              TargetPlatform.iOS: _InstantTransitions(),
-            },
+            builders: {TargetPlatform.android: _InstantTransitions(), TargetPlatform.iOS: _InstantTransitions()},
           ),
         )
       : theme;
@@ -102,7 +100,11 @@ class _EkubAppState extends ConsumerState<EkubApp> {
       builder: _launch,
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+        ...oromoFallbackDelegates,
+      ],
       localeResolutionCallback: (locale, supported) =>
           supported.firstWhere((s) => s.languageCode == locale?.languageCode, orElse: () => const Locale('am')),
       theme: _lite(buildTheme(Brightness.light)),

@@ -1,8 +1,10 @@
+import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/lite_mode.dart';
+import '../../app/providers.dart';
 import '../../app/session.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
@@ -12,6 +14,26 @@ import '../data.dart';
 /// organising, help with problems, tips and language.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  /// Switches the app language at once, then tells the server so SMS and notifications follow it.
+  /// Best effort: offline, the app still switches and the server keeps the old language for now.
+  static Future<void> _setLanguage(WidgetRef ref, String code) async {
+    await ref.read(localeProvider.notifier).set(Locale(code));
+    try {
+      final me = await ref.read(meProvider.future);
+      if (me.preferredLocale == code) return;
+      await ref
+          .read(apiProvider)
+          .users
+          .update(
+            body: UpdateMeDto(preferredLocale: code),
+            ifMatch: me.etag,
+          );
+      ref.invalidate(meProvider);
+    } on Object {
+      // Not saved on the server this time; the next change tries again.
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -225,9 +247,10 @@ class ProfileScreen extends ConsumerWidget {
                   segments: const [
                     ButtonSegment(value: 'am', label: Text('አማ')),
                     ButtonSegment(value: 'en', label: Text('EN')),
+                    ButtonSegment(value: 'om', label: Text('OM')),
                   ],
                   selected: {locale},
-                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                  onSelectionChanged: (s) => _setLanguage(ref, s.first),
                 ),
               ),
             ]),

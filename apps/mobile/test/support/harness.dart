@@ -1,5 +1,6 @@
 import 'package:digital_ekub/app/app.dart';
 import 'package:digital_ekub/app/env.dart';
+import 'package:digital_ekub/app/oromo_localizations.dart';
 import 'package:digital_ekub/app/providers.dart';
 import 'package:digital_ekub/app/session.dart';
 import 'package:digital_ekub/core/auth/device.dart';
@@ -36,7 +37,11 @@ Widget screen(Widget child, FakeApi api, {SecretStore? store}) => ProviderScope(
   child: MaterialApp(
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+      ...oromoFallbackDelegates,
+    ],
     home: child,
   ),
 );

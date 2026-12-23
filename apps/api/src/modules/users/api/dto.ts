@@ -90,10 +90,10 @@ export class UpdateMeDto {
   @Type(() => AddressDto)
   address?: AddressDto;
 
-  @ApiPropertyOptional({ enum: ['am', 'en'] })
+  @ApiPropertyOptional({ enum: ['am', 'en', 'om'] })
   @IsOptional()
-  @IsIn(['am', 'en'])
-  preferredLocale?: 'am' | 'en';
+  @IsIn(['am', 'en', 'om'])
+  preferredLocale?: 'am' | 'en' | 'om';
 }
 
 export class AddressResponse {
@@ -142,7 +142,7 @@ export class MeResponse {
   @ApiProperty({ nullable: true, type: String, example: '+2519****4567' }) phoneMasked!: string | null;
   @ApiProperty() status!: string;
   @ApiProperty({ enum: ['L0_PHONE', 'L1_BASIC', 'L2_VERIFIED'] }) kycLevel!: string;
-  @ApiProperty({ enum: ['am', 'en'] }) preferredLocale!: string;
+  @ApiProperty({ enum: ['am', 'en', 'om'] }) preferredLocale!: string;
   @ApiProperty({ type: ProfileResponse, nullable: true }) profile!: ProfileResponse | null;
   @ApiProperty({ type: [String] }) roles!: string[];
   @ApiProperty({ type: CapabilitiesResponse }) capabilities!: CapabilitiesResponse;
