@@ -89,7 +89,11 @@ class ReadCacheInterceptor extends Interceptor {
 
   static bool _never() => false;
 
-  static String _key(RequestOptions o) => o.uri.toString();
+  /// One copy per account: a relative's answers (X-On-Behalf-Of) are kept apart from the customer's.
+  static String _key(RequestOptions o) {
+    final who = o.headers['X-On-Behalf-Of'];
+    return who is String ? '$who ${o.uri}' : o.uri.toString();
+  }
 
   /// Entries are `{"t": savedAtMillis, "d": body}`; older entries (the body alone) have no age.
   static ({int? savedAt, Object? data}) _decode(String raw) {

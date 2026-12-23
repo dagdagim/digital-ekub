@@ -2592,4 +2592,91 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get certWithdrawn => 'ሰርተፊኬቱ ተሰርዟል።';
+
+  @override
+  String get helpTitle => 'ዘመድን ያግዙ';
+
+  @override
+  String get helpIntro => 'የራሳቸው መለያ ላላቸው ወላጅ ወይም ዘመድ እቁብ ይክፈሉ እና ይከታተሉ። ወደ ስልካቸው በምንልከው ኮድ ይስማማሉ።';
+
+  @override
+  String get helpBackFirst => 'የሚያግዙትን ለመቀየር ወደ ራስዎ መለያ ይመለሱ።';
+
+  @override
+  String get helpPeopleIHelp => 'የማግዛቸው ሰዎች';
+
+  @override
+  String get helpNobody => 'እስካሁን ማንም የለም';
+
+  @override
+  String get helpAdd => 'አዲስ ሰው ያግዙ';
+
+  @override
+  String get helpHelpedBy => 'የሚያግዙኝ ሰዎች';
+
+  @override
+  String get helpWaiting => 'ኮዳቸውን በመጠበቅ ላይ';
+
+  @override
+  String get helpStop => 'ማገዝ አቁም';
+
+  @override
+  String helpStopBody(String name) {
+    return 'ከዚህ በኋላ የ$nameን እቁቦች ማየትም ሆነ መክፈል አይችሉም።';
+  }
+
+  @override
+  String helpActFor(String name) {
+    return 'ለ$name ይስሩ';
+  }
+
+  @override
+  String get helpRemove => 'አስወግድ';
+
+  @override
+  String get helpTheirCode => 'የእነሱ ኮድ';
+
+  @override
+  String get helpPhone => 'የስልክ ቁጥራቸው';
+
+  @override
+  String get helpPhoneHint => 'አስቀድመው የዲጂታል እቁብ መለያ ሊኖራቸው ይገባል።';
+
+  @override
+  String get helpTheyAre => 'እነሱ';
+
+  @override
+  String get helpSendCode => 'ኮድ ላክላቸው';
+
+  @override
+  String get helpCodeHint => 'ወደ ስልካቸው ባለ 6 አሃዝ ኮድ ልከናል። እንዲያግዟቸው ከተስማሙ ብቻ ኮዱን ይጠይቋቸው።';
+
+  @override
+  String get helpConfirmed => 'ተጠናቋል። አሁን ለእነሱ መስራት ይችላሉ።';
+
+  @override
+  String helpActing(String name) {
+    return '$nameን እያገዙ ነው';
+  }
+
+  @override
+  String get helpBack => 'የእኔ መለያ';
+
+  @override
+  String get relParent => 'እናቴ ወይም አባቴ';
+
+  @override
+  String get relChild => 'ልጄ';
+
+  @override
+  String get relSpouse => 'ባለቤቴ';
+
+  @override
+  String get relSibling => 'ወንድሜ ወይም እህቴ';
+
+  @override
+  String get relRelative => 'ሌላ ዘመድ';
+
+  @override
+  String get relOther => 'የማግዘው ሌላ ሰው';
 }

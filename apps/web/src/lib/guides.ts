@@ -209,6 +209,21 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: 'helping',
+    path: '/helping',
+    steps: [
+      {
+        title: 'Help a relative',
+        body: 'Pay and follow Ekubs for a parent or relative who has their own account. They agree with a code we send to their phone.',
+      },
+      {
+        target: '.helping-list',
+        title: 'Act for them',
+        body: 'Press “Act for” to see their Ekubs and pay for them. A bar at the top shows whose account you are in, with the way back.',
+      },
+    ],
+  },
+  {
     id: 'discover',
     path: '/discover',
     steps: [

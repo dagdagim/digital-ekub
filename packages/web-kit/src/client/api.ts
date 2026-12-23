@@ -73,9 +73,38 @@ const SESSION_ENDED = new Set([
  * Calls the API through the BFF (`/bff/api/v1/...`). A STEP_UP_REQUIRED answer opens the
  * step-up dialog and repeats the call once; an ended session goes back to the sign-in page.
  */
+/**
+ * The relative a customer is acting for (proxies). Held in memory only: a reload or a new tab is
+ * the customer's own account again, and nothing about it is stored in the browser.
+ */
+export interface ActingFor {
+  userId: string;
+  name: string;
+}
+let acting: ActingFor | null = null;
+const actingListeners = new Set<() => void>();
+
+export function actingFor(): ActingFor | null {
+  return acting;
+}
+
+/** Start (or, with null, stop) acting for a relative; every call then carries X-On-Behalf-Of. */
+export function setActingFor(who: ActingFor | null): void {
+  acting = who && /^[0-9a-f-]{36}$/i.test(who.userId) ? who : null;
+  for (const l of actingListeners) l();
+}
+
+/** For useSyncExternalStore: re-render when the customer starts or stops acting for someone. */
+export function onActingForChange(listener: () => void): () => void {
+  actingListeners.add(listener);
+  return () => actingListeners.delete(listener);
+}
+
 export async function call<T = unknown>(method: string, path: string, opts: CallOptions = {}): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     const headers: Record<string, string> = { accept: 'application/json' };
+    // Sign-in steps (the PIN step-up, sign-out) are always the customer's own.
+    if (acting && !/^\/(api\/v1\/)?auth\//.test(path)) headers['x-on-behalf-of'] = acting.userId;
     if (method !== 'GET') headers['x-csrf-token'] = csrfToken();
     if (opts.body !== undefined) headers['content-type'] = 'application/json';
     if (opts.idempotencyKey) headers['idempotency-key'] = opts.idempotencyKey;

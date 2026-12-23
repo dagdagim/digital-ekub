@@ -2661,4 +2661,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certWithdrawn => 'Certificate withdrawn.';
+
+  @override
+  String get helpTitle => 'Help a relative';
+
+  @override
+  String get helpIntro =>
+      'Pay and follow Ekubs for a parent or relative who has their own account. They agree with a code we send to their phone.';
+
+  @override
+  String get helpBackFirst => 'Go back to your own account to change who you help.';
+
+  @override
+  String get helpPeopleIHelp => 'People I help';
+
+  @override
+  String get helpNobody => 'Nobody yet';
+
+  @override
+  String get helpAdd => 'Help someone new';
+
+  @override
+  String get helpHelpedBy => 'People who help me';
+
+  @override
+  String get helpWaiting => 'Waiting for their code';
+
+  @override
+  String get helpStop => 'Stop helping';
+
+  @override
+  String helpStopBody(String name) {
+    return 'You will no longer see or pay for $name\'s Ekubs.';
+  }
+
+  @override
+  String helpActFor(String name) {
+    return 'Act for $name';
+  }
+
+  @override
+  String get helpRemove => 'Remove';
+
+  @override
+  String get helpTheirCode => 'Their code';
+
+  @override
+  String get helpPhone => 'Their phone number';
+
+  @override
+  String get helpPhoneHint => 'They must already have a Digital Ekub account.';
+
+  @override
+  String get helpTheyAre => 'They are';
+
+  @override
+  String get helpSendCode => 'Send them a code';
+
+  @override
+  String get helpCodeHint =>
+      'We sent a 6-digit code to their phone. Ask them for it, and only if they agree that you help them.';
+
+  @override
+  String get helpConfirmed => 'Done. You can now act for them.';
+
+  @override
+  String helpActing(String name) {
+    return 'You are helping $name';
+  }
+
+  @override
+  String get helpBack => 'My account';
+
+  @override
+  String get relParent => 'My mother or father';
+
+  @override
+  String get relChild => 'My son or daughter';
+
+  @override
+  String get relSpouse => 'My husband or wife';
+
+  @override
+  String get relSibling => 'My brother or sister';
+
+  @override
+  String get relRelative => 'Another relative';
+
+  @override
+  String get relOther => 'Someone else I help';
 }

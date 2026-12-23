@@ -41,6 +41,22 @@ void main() {
     expect(reachable, [true, false]);
   });
 
+  test('a relative\'s answers are kept apart from the customer\'s own', () async {
+    var online = true;
+    api.on(
+      'GET /api/v1/ekubs',
+      (r) => !online ? const Reply.offline() : Reply(200, {'for': r.header('X-On-Behalf-Of') ?? 'me'}),
+    );
+    final relative = Options(headers: {'X-On-Behalf-Of': '3f0c2a5e-8d1b-4c7a-9e2f-1a2b3c4d5e6f'});
+    await dio.get<Object?>('/api/v1/ekubs');
+    await dio.get<Object?>('/api/v1/ekubs', options: relative);
+    online = false;
+    expect((await dio.get<Object?>('/api/v1/ekubs')).data, {'for': 'me'});
+    expect((await dio.get<Object?>('/api/v1/ekubs', options: relative)).data, {
+      'for': '3f0c2a5e-8d1b-4c7a-9e2f-1a2b3c4d5e6f',
+    });
+  });
+
   test('errors from the API are not hidden by the cache', () async {
     cache.values['https://api.test/api/v1/ekubs'] = '{"data":[1]}';
     api.on('GET /api/v1/ekubs', (_) => Reply.problem(403, 'FORBIDDEN'));

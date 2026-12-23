@@ -5033,6 +5033,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Certificate withdrawn.'**
   String get certWithdrawn;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help a relative'**
+  String get helpTitle;
+
+  /// No description provided for @helpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay and follow Ekubs for a parent or relative who has their own account. They agree with a code we send to their phone.'**
+  String get helpIntro;
+
+  /// No description provided for @helpBackFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to your own account to change who you help.'**
+  String get helpBackFirst;
+
+  /// No description provided for @helpPeopleIHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'People I help'**
+  String get helpPeopleIHelp;
+
+  /// No description provided for @helpNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet'**
+  String get helpNobody;
+
+  /// No description provided for @helpAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Help someone new'**
+  String get helpAdd;
+
+  /// No description provided for @helpHelpedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'People who help me'**
+  String get helpHelpedBy;
+
+  /// No description provided for @helpWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for their code'**
+  String get helpWaiting;
+
+  /// No description provided for @helpStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop helping'**
+  String get helpStop;
+
+  /// No description provided for @helpStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see or pay for {name}\'s Ekubs.'**
+  String helpStopBody(String name);
+
+  /// No description provided for @helpActFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Act for {name}'**
+  String helpActFor(String name);
+
+  /// No description provided for @helpRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get helpRemove;
+
+  /// No description provided for @helpTheirCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Their code'**
+  String get helpTheirCode;
+
+  /// No description provided for @helpPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Their phone number'**
+  String get helpPhone;
+
+  /// No description provided for @helpPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They must already have a Digital Ekub account.'**
+  String get helpPhoneHint;
+
+  /// No description provided for @helpTheyAre.
+  ///
+  /// In en, this message translates to:
+  /// **'They are'**
+  String get helpTheyAre;
+
+  /// No description provided for @helpSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send them a code'**
+  String get helpSendCode;
+
+  /// No description provided for @helpCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to their phone. Ask them for it, and only if they agree that you help them.'**
+  String get helpCodeHint;
+
+  /// No description provided for @helpConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. You can now act for them.'**
+  String get helpConfirmed;
+
+  /// No description provided for @helpActing.
+  ///
+  /// In en, this message translates to:
+  /// **'You are helping {name}'**
+  String helpActing(String name);
+
+  /// No description provided for @helpBack.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get helpBack;
+
+  /// No description provided for @relParent.
+  ///
+  /// In en, this message translates to:
+  /// **'My mother or father'**
+  String get relParent;
+
+  /// No description provided for @relChild.
+  ///
+  /// In en, this message translates to:
+  /// **'My son or daughter'**
+  String get relChild;
+
+  /// No description provided for @relSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'My husband or wife'**
+  String get relSpouse;
+
+  /// No description provided for @relSibling.
+  ///
+  /// In en, this message translates to:
+  /// **'My brother or sister'**
+  String get relSibling;
+
+  /// No description provided for @relRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'Another relative'**
+  String get relRelative;
+
+  /// No description provided for @relOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else I help'**
+  String get relOther;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

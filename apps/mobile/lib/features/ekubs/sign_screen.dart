@@ -21,7 +21,7 @@ const minInk = 60.0;
 
 /// The signed copies of an Ekub's agreement: the member's own, or everyone's for the organizer.
 final signaturesProvider = FutureProvider.autoDispose.family<List<AgreementSignatureResponse>, String>(
-  (ref, id) => ref.watch(apiProvider).signatures.list(id: id),
+  (ref, id) => sessionApi(ref).signatures.list(id: id),
 );
 
 /// Signing the Ekub's agreement: draw a signature, then type the code sent by SMS. Signing

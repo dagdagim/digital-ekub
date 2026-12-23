@@ -15,6 +15,7 @@ const MAX_BODY_BYTES = 1_000_000;
 const EARLY_REFRESH_MS = 20_000;
 
 const REQUEST_HEADERS = ['content-type', 'accept', 'idempotency-key', 'if-match', 'accept-language'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RESPONSE_HEADERS = [
   'content-type',
   'etag',
@@ -92,6 +93,9 @@ export async function proxy(
       const v = req.headers.get(h);
       if (v) headers[h] = v;
     }
+    // A customer acting for a relative (the API checks the relationship on every request).
+    const onBehalfOf = req.headers.get('x-on-behalf-of');
+    if (onBehalfOf && UUID.test(onBehalfOf)) headers['x-on-behalf-of'] = onBehalfOf;
     return fetchImpl(`${cfg.apiUrl()}/${path}${req.nextUrl.search}`, {
       method: req.method,
       headers,

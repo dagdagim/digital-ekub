@@ -175,6 +175,21 @@ describe('proxy', () => {
     expect(new TextDecoder().decode(init.body as ArrayBuffer)).toBe('{"amount":"10.00"}');
   });
 
+  it('forwards a well-formed on-behalf-of id and drops anything else', async () => {
+    const send = async (value: string) => {
+      const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => json(200, {}));
+      await proxy(
+        request('api/v1/admin/users', { cookies: fresh(), headers: { 'x-on-behalf-of': value } }),
+        ['api', 'v1', 'admin', 'users'],
+        fetchImpl as never,
+      );
+      return (fetchImpl.mock.calls[0]![1].headers as Record<string, string>)['x-on-behalf-of'];
+    };
+    expect(await send('3f0c2a5e-8d1b-4c7a-9e2f-1a2b3c4d5e6f')).toBe('3f0c2a5e-8d1b-4c7a-9e2f-1a2b3c4d5e6f');
+    expect(await send('3f0c2a5e-8d1b-4c7a-9e2f-1a2b3c4d5e6f, admin')).toBeUndefined();
+    expect(await send('*')).toBeUndefined();
+  });
+
   it('refuses a mutation without the CSRF header', async () => {
     const fetchImpl = vi.fn();
     const res = await proxy(

@@ -15,6 +15,7 @@ import {
 } from '@digital-ekub/web-kit/ui';
 import { useApi } from '@/lib/api';
 import { GUIDES } from '@/lib/guides';
+import { ActingBanner } from './ActingBanner';
 import { useMe } from './Providers';
 
 interface Place {
@@ -90,7 +91,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" className="content" tabIndex={-1}>
-        <div className="content-inner">{children}</div>
+        <div className="content-inner">
+          <ActingBanner />
+          {children}
+        </div>
       </main>
       <nav className="tabbar" aria-label="Main, phone">
         {tabs.map((p) => (
@@ -152,6 +156,7 @@ function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
   const links: Place[] = [
     { href: '/profile', label: 'Profile and ID', icon: 'user' },
     { href: '/payout-accounts', label: 'Payout accounts', icon: 'bank' },
+    { href: '/helping', label: 'Help a relative', icon: 'users' },
     { href: '/security', label: 'Devices and sign-ins', icon: 'shield' },
     { href: '/disputes', label: 'Disputes', icon: 'scale' },
     { href: '/subscription', label: 'Subscription', icon: 'card' },

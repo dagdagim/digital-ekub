@@ -2698,4 +2698,93 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get certWithdrawn => 'Ragaan haqameera.';
+
+  @override
+  String get helpTitle => 'Firoo gargaari';
+
+  @override
+  String get helpIntro =>
+      'Maatii ykn firoo herrega mataa isaanii qabaniif Iqqub kaffali, hordofi. Koodii bilbila isaaniitti erginuun walii galu.';
+
+  @override
+  String get helpBackFirst => 'Nama gargaartu jijjiiruuf gara herrega keetii deebi\'i.';
+
+  @override
+  String get helpPeopleIHelp => 'Namoota ani gargaaru';
+
+  @override
+  String get helpNobody => 'Hanga ammaatti namni hin jiru';
+
+  @override
+  String get helpAdd => 'Nama haaraa gargaari';
+
+  @override
+  String get helpHelpedBy => 'Namoota na gargaaran';
+
+  @override
+  String get helpWaiting => 'Koodii isaanii eegaa jira';
+
+  @override
+  String get helpStop => 'Gargaaruu dhaabi';
+
+  @override
+  String helpStopBody(String name) {
+    return 'Kana booda Iqqubota $name arguu ykn kaffaluu hin dandeessu.';
+  }
+
+  @override
+  String helpActFor(String name) {
+    return '${name}f hojjedhu';
+  }
+
+  @override
+  String get helpRemove => 'Haqi';
+
+  @override
+  String get helpTheirCode => 'Koodii isaanii';
+
+  @override
+  String get helpPhone => 'Lakkoofsa bilbila isaanii';
+
+  @override
+  String get helpPhoneHint => 'Duraan herrega Digital Ekub qabaachuu qabu.';
+
+  @override
+  String get helpTheyAre => 'Isaan';
+
+  @override
+  String get helpSendCode => 'Koodii itti ergi';
+
+  @override
+  String get helpCodeHint =>
+      'Koodii lakkoofsa 6 bilbila isaaniitti ergineerra. Akka isaan gargaartu yoo walii galan qofa gaafadhu.';
+
+  @override
+  String get helpConfirmed => 'Xumurameera. Amma isaaniif hojjechuu dandeessa.';
+
+  @override
+  String helpActing(String name) {
+    return '$name gargaaraa jirta';
+  }
+
+  @override
+  String get helpBack => 'Herrega koo';
+
+  @override
+  String get relParent => 'Haadha koo ykn abbaa koo';
+
+  @override
+  String get relChild => 'Ilma koo ykn intala koo';
+
+  @override
+  String get relSpouse => 'Abbaa manaa ykn haadha manaa koo';
+
+  @override
+  String get relSibling => 'Obboleessa ykn obboleettii koo';
+
+  @override
+  String get relRelative => 'Firoo biraa';
+
+  @override
+  String get relOther => 'Nama biraa ani gargaaru';
 }

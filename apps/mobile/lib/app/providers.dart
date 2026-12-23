@@ -11,6 +11,7 @@ import '../core/net/read_cache.dart';
 import '../core/push/push.dart';
 import '../core/security/pinning.dart';
 import '../core/storage/secret_store.dart';
+import 'acting.dart';
 import 'env.dart';
 import 'lite_mode.dart';
 import 'session.dart';
@@ -79,6 +80,7 @@ final apiStackProvider = Provider<ApiStack>((ref) {
     InterceptorsWrapper(
       onRequest: (options, handler) {
         options.headers['Accept-Language'] = ref.read(localeProvider)?.languageCode ?? 'am';
+        options.headers.addAll(onBehalfHeaders(ref.read(actingForProvider), options.uri.path));
         handler.next(options);
       },
     ),
@@ -105,5 +107,7 @@ final commandsProvider = Provider<Commands>((ref) => Commands(CommandKeys(ref.wa
 /// are rebuilt when the session changes, so one customer never sees another's data.
 EkubApi sessionApi(Ref ref) {
   ref.watch(sessionProvider);
+  // Acting for a relative is another account: nothing read for one is shown for the other.
+  ref.watch(actingForProvider);
   return ref.watch(apiProvider);
 }

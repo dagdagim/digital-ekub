@@ -10,7 +10,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 
 final certificatesProvider = FutureProvider.autoDispose<List<SavingsCertificateResponse>>(
-  (ref) => ref.watch(apiProvider).savingsCertificates.mine(),
+  (ref) => sessionApi(ref).savingsCertificates.mine(),
 );
 
 String _birr(String amount, String locale) => formatMoney(MoneyResponse(amount: amount, currency: 'ETB'), locale);
