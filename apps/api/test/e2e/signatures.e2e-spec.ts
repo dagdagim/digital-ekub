@@ -35,6 +35,8 @@ beforeAll(async () => {
   storage = t.app.get(OBJECT_STORAGE);
 });
 afterAll(async () => {
+  // The last test turns signing on; later suites share the database and expect the default.
+  await t.prisma.systemConfig.deleteMany({ where: { key: 'agreements.signature_required' } });
   await t.close();
 });
 beforeEach(async () => {

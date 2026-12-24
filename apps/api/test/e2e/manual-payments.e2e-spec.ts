@@ -100,6 +100,8 @@ describe('organizer-managed Ekub (members transfer to the organizer)', () => {
   let accountId: string;
 
   beforeAll(async () => {
+    // Runs before the file's beforeEach: start from a clean sign-up allowance.
+    await resetRateLimits(t);
     const organizer = await verifiedUser(t);
     accountId = await activePayoutAccount(t, organizer);
     g = await running(organizer, {
@@ -338,6 +340,8 @@ describe('company-managed Ekub (members transfer to a company account; staff app
   let operator: StaffUser;
 
   beforeAll(async () => {
+    // Runs before the file's beforeEach: start from a clean sign-up allowance.
+    await resetRateLimits(t);
     admin = await createStaff(t, 'SUPER_ADMIN');
     approver = await createStaff(t, 'FINANCE_APPROVER');
     operator = await createStaff(t, 'FINANCE_OPERATOR');

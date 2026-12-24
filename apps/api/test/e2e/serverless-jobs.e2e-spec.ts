@@ -19,6 +19,9 @@ describe('Serverless job mode (Vercel)', () => {
   });
   afterAll(async () => {
     await runner.idle();
+    // The fire drill below opens a "dlq:ops" alert; later suites share the database and expect
+    // their own drill to raise (and send) a fresh one.
+    await t.prisma.operationalAlert.deleteMany({ where: { dedupeKey: 'dlq:ops' } });
     await t.close();
   });
   beforeEach(() => resetRateLimits(t));
