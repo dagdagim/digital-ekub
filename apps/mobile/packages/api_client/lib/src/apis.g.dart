@@ -3157,6 +3157,23 @@ class VerificationApi {
 
   final Dio _dio;
 
+  /// `POST /api/v1/users/me/verification/liveness`
+  Future<LivenessCheckResponse> startLiveness({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/verification/liveness',
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'Verification_startLiveness',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return LivenessCheckResponse.fromJson(asJsonMap(response.data));
+  }
+
   /// `GET /api/v1/users/me/verification`
   Future<VerificationStatusResponse> status({CancelToken? cancelToken}) async {
     final response = await _dio.request<Object?>(

@@ -35,6 +35,7 @@ import {
   KycDecisionDto,
   KycQueuePage,
   KycQueueQuery,
+  LivenessCheckResponse,
   SubmitVerificationDto,
   VerificationResponse,
   VerificationStatusResponse,
@@ -66,6 +67,19 @@ export class VerificationController {
     @Req() req: Request,
   ): Promise<VerificationResponse> {
     return this.kyc.submit(principal, dto, clientInfo(req));
+  }
+
+  /** Starts a live face check: the moves to show, chosen at random, and until when it counts. */
+  @Post('liveness')
+  @RequirePermission('kyc:submit_own')
+  // Each attempt is a new check; a few dozen a day is plenty for a person, too few for a bot.
+  @RateLimit({ name: 'kyc-liveness', limit: 30, windowSeconds: 86_400, by: 'user' })
+  @ApiCreatedResponse({ type: LivenessCheckResponse })
+  startLiveness(
+    @CurrentPrincipal() principal: Principal,
+    @Req() req: Request,
+  ): Promise<LivenessCheckResponse> {
+    return this.kyc.startLivenessCheck(principal, clientInfo(req));
   }
 }
 

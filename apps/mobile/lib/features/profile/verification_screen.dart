@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/lite_mode.dart';
@@ -9,10 +12,14 @@ import '../../core/auth/device.dart';
 import '../../core/security/secure_screen.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
+import '../../shared/sharpness.dart';
 import '../../shared/upload.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
+import 'liveness/liveness_engine.dart';
+import 'liveness/liveness_screen.dart';
+import 'liveness/move_guide.dart';
 
 /// The document rules of the API (kyc/domain/requirements.ts, as on the web); the API checks them.
 const _identity = {
@@ -22,9 +29,6 @@ const _identity = {
 
 /// Cards whose back is photographed too, for the full check.
 const _cards = {'FAYDA_NATIONAL_ID', 'KEBELE_ID', 'DRIVING_LICENSE'};
-
-/// The face photos of the full check, in the order they are taken: straight, left, right.
-const _faces = ['SELFIE', 'SELFIE_LEFT', 'SELFIE_RIGHT'];
 
 /// The Fayda FAN: 16 digits, however it is spaced.
 bool fanLooksRight(String v) => RegExp(r'^\d{16}$').hasMatch(v.replaceAll(RegExp(r'[\s-]'), ''));
@@ -173,7 +177,7 @@ class _FormState extends ConsumerState<_Form> {
   late var _doc = _identity[_level]!.first;
   final _number = TextEditingController();
   String? _idFile, _backFile;
-  final _faceFiles = <String, String>{};
+  LivenessResult? _live;
   var _busy = false;
   String? _error;
 
@@ -190,13 +194,19 @@ class _FormState extends ConsumerState<_Form> {
   bool get _isFan => _doc == 'FAYDA_NATIONAL_ID';
   bool get _numberOk => !_needsNumber ? true : (_isFan ? fanLooksRight(_number.text) : _number.text.trim().isNotEmpty);
   bool get _ready =>
-      _idFile != null &&
-      (!_needsBack || _backFile != null) &&
-      (!_needsSelfie || _faces.every(_faceFiles.containsKey)) &&
-      _numberOk;
+      _idFile != null && (!_needsBack || _backFile != null) && (!_needsSelfie || _live != null) && _numberOk;
 
   Future<void> _submit() async {
     final l = context.l10n;
+    final live = _live;
+    // The API takes a face check for half an hour; an older one is done again.
+    if (_needsSelfie && live != null && !DateTime.now().isBefore(live.expiresAt)) {
+      setState(() {
+        _live = null;
+        _error = l.kycLiveExpired;
+      });
+      return;
+    }
     final body = SubmitVerificationDto(
       targetLevel: _level,
       documents: [
@@ -206,10 +216,13 @@ class _FormState extends ConsumerState<_Form> {
           documentNumber: _number.text.trim().isEmpty ? null : _number.text.replaceAll(RegExp(r'[\s-]'), ''),
         ),
         if (_needsBack && _backFile != null) VerificationDocumentDto(type: 'ID_BACK', fileId: _backFile!),
-        if (_needsSelfie)
-          for (final f in _faces)
-            if (_faceFiles[f] != null) VerificationDocumentDto(type: f, fileId: _faceFiles[f]!),
+        if (_needsSelfie && live != null) ...[
+          VerificationDocumentDto(type: 'SELFIE', fileId: live.selfieFileId),
+          for (final (move, fileId) in live.frames)
+            VerificationDocumentDto(type: 'LIVENESS_FRAME', fileId: fileId, livenessMove: move),
+        ],
       ],
+      livenessCheckId: _needsSelfie ? live?.checkId : null,
     );
     setState(() {
       _busy = true;
@@ -283,6 +296,7 @@ class _FormState extends ConsumerState<_Form> {
           label: _needsBack ? l.kycIdFront : l.kycIdPhoto,
           hint: l.kycIdPhotoHint,
           purpose: 'KYC_DOCUMENT',
+          checkSharpness: true,
           onReady: (id) => setState(() => _idFile = id),
         ),
         if (_needsBack) ...[
@@ -292,26 +306,26 @@ class _FormState extends ConsumerState<_Form> {
             label: l.kycIdBack,
             hint: l.kycIdBackHint,
             purpose: 'KYC_DOCUMENT',
+            checkSharpness: true,
             onReady: (id) => setState(() => _backFile = id),
           ),
         ],
         if (_needsSelfie) ...[
           const SizedBox(height: Space.s4),
-          Text(l.kycFaceTurnHint, style: t.bodySmall),
-          for (final (face, label) in [
-            ('SELFIE', l.kycFaceStraight),
-            ('SELFIE_LEFT', l.kycFaceLeft),
-            ('SELFIE_RIGHT', l.kycFaceRight),
-          ]) ...[
-            const SizedBox(height: Space.s3),
-            PhotoSlot(
-              key: Key('kyc.face.$face'),
-              label: label,
-              purpose: 'KYC_DOCUMENT',
-              selfie: true,
-              onReady: (id) => setState(() => id == null ? _faceFiles.remove(face) : _faceFiles[face] = id),
-            ),
-          ],
+          LiveCheckCard(
+            result: _live,
+            onStart: () async {
+              if (!await ensureAccess(context, ref, PhoneAccess.camera)) return;
+              if (!context.mounted) return;
+              final r = await ref.read(livenessRunnerProvider)(context);
+              if (r != null && mounted) {
+                setState(() {
+                  _live = r;
+                  _error = null;
+                });
+              }
+            },
+          ),
         ],
         if (_error != null) ...[const SizedBox(height: Space.s3), NoticeBox(text: _error!, tone: NoticeTone.bad)],
         const SizedBox(height: Space.s4),
@@ -339,12 +353,19 @@ class PhotoSlot extends ConsumerStatefulWidget {
     required this.onReady,
     this.hint,
     this.selfie = false,
+    this.checkSharpness = false,
   });
 
   final String label;
   final String? hint;
   final String purpose;
   final bool selfie;
+
+  /// Judge the photo before sending it: a blurry one is held back and the customer is asked
+  /// to take it again; after [blurryTries] blurry photos in a row the last one is sent anyway.
+  final bool checkSharpness;
+
+  static const blurryTries = 2;
 
   /// The file id once the photo is uploaded and checked; null when it is removed.
   final ValueChanged<String?> onReady;
@@ -358,6 +379,10 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
   UploadStep? _step;
   String? _error;
 
+  /// The photo is being judged for blur, was blurry and held back, or was sent though blurry.
+  var _judging = false, _blurry = false, _sentBlurry = false;
+  var _blurryCount = 0;
+
   Future<void> _pick(bool camera) async {
     final l = context.l10n;
     // Asks the phone first; when it will not ask again, explains and offers its settings.
@@ -365,15 +390,40 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
     if (!mounted) return;
     PickedFile? file;
     try {
-      file = await pickPhoto(camera: camera, lite: ref.read(liteModeProvider));
+      file = await ref.read(photoPickerProvider)(camera: camera, lite: ref.read(liteModeProvider));
     } on Object {
       if (mounted) setState(() => _error = l.photoUnavailable);
       return;
     }
     if (file == null || !mounted) return;
+    _sentBlurry = false;
+    if (widget.checkSharpness) {
+      setState(() {
+        _file = file;
+        _error = null;
+        _step = null;
+        _blurry = false;
+        _judging = true;
+      });
+      widget.onReady(null);
+      final blurry = await ref.read(blurryPhotoProvider)(file.bytes);
+      if (!mounted || _file != file) return;
+      _judging = false;
+      if (blurry) {
+        _blurryCount++;
+        if (_blurryCount < PhotoSlot.blurryTries) {
+          setState(() => _blurry = true);
+          unawaited(HapticFeedback.mediumImpact());
+          return;
+        }
+        _sentBlurry = true;
+      }
+      _blurryCount = 0;
+    }
     setState(() {
       _file = file;
       _error = null;
+      _blurry = false;
       _step = UploadStep.preparing;
     });
     widget.onReady(null);
@@ -408,7 +458,7 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
       padding: const EdgeInsets.all(Space.s3),
       decoration: BoxDecoration(
         color: c.surface2,
-        border: Border.all(color: _error != null ? c.bad : (ready ? c.good : c.line)),
+        border: Border.all(color: _error != null ? c.bad : (_blurry ? c.warn : (ready ? c.good : c.line))),
         borderRadius: BorderRadius.circular(Radii.md),
       ),
       child: Row(
@@ -433,6 +483,20 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
                 Text(widget.label, style: t.titleSmall),
                 if (_error != null)
                   Text(_error!, style: t.bodySmall?.copyWith(color: c.bad))
+                else if (_judging)
+                  Row(
+                    children: [
+                      const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const SizedBox(width: Space.s2),
+                      Flexible(child: Text(l.photoCheckingSharp, style: t.bodySmall)),
+                    ],
+                  )
+                else if (_blurry)
+                  Text(
+                    l.photoBlurry,
+                    key: const Key('photo.blurry'),
+                    style: t.bodySmall?.copyWith(color: c.warn, fontWeight: FontWeight.w600),
+                  )
                 else if (_step != null)
                   Row(
                     children: [
@@ -455,25 +519,122 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
                   )
                 else if (widget.hint != null)
                   Text(widget.hint!, style: t.bodySmall),
+                if (_sentBlurry && _error == null)
+                  Text(l.photoBlurryAccepted, key: const Key('photo.blurrySent'), style: t.bodySmall),
                 const SizedBox(height: Space.s2),
                 Wrap(
                   spacing: Space.s2,
                   runSpacing: Space.s1,
                   children: [
                     OutlinedButton.icon(
-                      onPressed: _step != null && !ready ? null : () => _pick(true),
+                      onPressed: _judging || (_step != null && !ready) ? null : () => _pick(true),
                       icon: const Icon(Icons.photo_camera_outlined, size: 18),
                       label: Text(file == null ? l.photoTake : l.photoRetake),
                       style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
                     ),
                     TextButton.icon(
-                      onPressed: _step != null && !ready ? null : () => _pick(false),
+                      onPressed: _judging || (_step != null && !ready) ? null : () => _pick(false),
                       icon: const Icon(Icons.photo_library_outlined, size: 18),
                       label: Text(l.photoChoose),
                       style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                     ),
                   ],
                 ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The live face check on the ID form: what it is and a button to start it; once done, the
+/// face photo it kept and a way to do it again.
+class LiveCheckCard extends StatelessWidget {
+  const LiveCheckCard({super.key, required this.result, required this.onStart});
+
+  final LivenessResult? result;
+  final VoidCallback onStart;
+
+  static const _ink = Color(0xFF16181D);
+  static const _gold = Color(0xFFFFC72C);
+  static const _green = Color(0xFF8FDCAE);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final r = result;
+    return Container(
+      key: const Key('kyc.live'),
+      padding: const EdgeInsets.all(Space.s4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.lg),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2B2E36), _ink],
+        ),
+        border: Border.all(color: (r == null ? _gold : _green).withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 76,
+            height: 92,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.elliptical(38, 46)),
+              color: Colors.white.withValues(alpha: 0.05),
+              border: Border.all(color: (r == null ? _gold : _green).withValues(alpha: 0.6), width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: r == null
+                ? const Center(child: MoveGuide(move: LiveMove.turnLeft, size: 62))
+                : Image.memory(r.preview, fit: BoxFit.cover, gaplessPlayback: true),
+          ),
+          const SizedBox(width: Space.s4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    if (r != null) ...[
+                      const Icon(Icons.check_circle, color: _green, size: 18),
+                      const SizedBox(width: Space.s1),
+                    ],
+                    Flexible(
+                      child: Text(
+                        r == null ? l.kycLiveTitle : l.kycLiveDone,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.s1),
+                if (r == null)
+                  Text(
+                    l.kycLiveBody,
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.35),
+                  ),
+                const SizedBox(height: Space.s3),
+                r == null
+                    ? FilledButton(
+                        key: const Key('kyc.live.start'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _gold,
+                          foregroundColor: _ink,
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: onStart,
+                        child: Text(l.kycLiveStart),
+                      )
+                    : TextButton(
+                        key: const Key('kyc.live.again'),
+                        style: TextButton.styleFrom(foregroundColor: _gold, padding: EdgeInsets.zero),
+                        onPressed: onStart,
+                        child: Text(l.kycLiveAgain),
+                      ),
               ],
             ),
           ),

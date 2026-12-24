@@ -123,6 +123,7 @@ export class KycReviewService {
         })
       ).map((d) => d.documentNumberHash),
     );
+    const live = await this.prisma.livenessCheck.findUnique({ where: { verificationId: v.id } });
     const p = v.user.profile;
     return {
       id: v.id,
@@ -150,8 +151,16 @@ export class KycReviewService {
           expiresOn: d.expiresOn ? d.expiresOn.toISOString().slice(0, 10) : null,
           documentNumberMasked: number ? `****${number.slice(-4)}` : null,
           duplicateElsewhere: !!d.documentNumberHash && duplicateHashes.has(d.documentNumberHash),
+          livenessMove: d.livenessMove,
         };
       }),
+      liveCheck: live
+        ? {
+            moves: live.moves,
+            startedAt: live.createdAt,
+            submittedAt: live.usedAt ?? v.submittedAt ?? live.createdAt,
+          }
+        : null,
       reviews: v.reviews.map((r) => ({
         action: r.action,
         reviewerId: r.reviewerId,

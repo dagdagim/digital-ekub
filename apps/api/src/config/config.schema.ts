@@ -160,6 +160,12 @@ export const configSchema = z
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
 
     KYC_MIN_AGE_YEARS: z.coerce.number().int().min(16).max(21).default(18),
+    /**
+     * The full ID check must include the live face check (the app's moves, followed live). Off:
+     * the three face photos (straight, left, right) of older apps and the web handoff are still
+     * accepted, and reviewers see that no live check was done.
+     */
+    KYC_LIVENESS_REQUIRED: bool,
     PAYOUT_ACCOUNT_COOLDOWN_HOURS: z.coerce.number().int().min(0).default(72),
     PAYOUT_ACCOUNT_MAX: z.coerce.number().int().min(1).max(20).default(5),
     ACCOUNT_DELETION_COOLING_DAYS: z.coerce.number().int().min(1).default(14),

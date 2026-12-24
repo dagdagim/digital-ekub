@@ -38,6 +38,8 @@ export function IdCheck({
   const documents = (record.documents ?? []) as Row[];
   const reviews = (record.reviews ?? []) as Row[];
   const selfie = documents.some((d) => d.type === 'SELFIE');
+  const live = (record.liveCheck ?? null) as Row | null;
+  const moves = Array.isArray(live?.moves) ? (live.moves as string[]) : [];
   const facts: Array<[string, unknown]> = [
     ['First name', a.givenName],
     ['Father’s name', a.fatherName],
@@ -53,6 +55,20 @@ export function IdCheck({
         <Notice tone="bad" title="This ID is already used by another account">
           Look carefully before you approve. One person may have only one account.
         </Notice>
+      )}
+      {live ? (
+        <Notice tone="good" title="Live face check done in the app">
+          The app followed their face while they did {moves.length} moves the system picked at random:{' '}
+          {moves.map((m) => code(m).toLowerCase()).join(', ')}. One photo of each move is below, all taken
+          after the check began.
+        </Notice>
+      ) : (
+        selfie && (
+          <Notice tone="warn" title="No live face check">
+            These face photos were taken without the live check (from the website or an older app). Look
+            closely that they are of a real person, not a photo of a photo or a screen.
+          </Notice>
+        )
       )}
       <div className="id-check">
         <section className="panel" aria-label="Photos they sent">
@@ -86,6 +102,9 @@ export function IdCheck({
               <li>The photo is clear, and the ID is not out of date.</li>
               <li>The name and the date of birth are the same.</li>
               {selfie && <li>The face in the selfie is the face on the ID.</li>}
+              {live && (
+                <li>Each live check photo shows its move, and it is the same person in all of them.</li>
+              )}
             </ul>
           </div>
         </section>
@@ -132,7 +151,8 @@ function Photo({
   const [turn, setTurn] = useState(0);
   const [large, setLarge] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const name = code(String(doc.type));
+  const move = text(doc.livenessMove);
+  const name = move ? `${code(String(doc.type))}: ${code(move).toLowerCase()}` : code(String(doc.type));
   const show = async () => {
     if (!viewOp) return;
     setError(null);

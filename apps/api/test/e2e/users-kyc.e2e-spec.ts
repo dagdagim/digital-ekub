@@ -466,3 +466,123 @@ describe('KYC submission and staff review', () => {
     expect(status.body.currentLevel).toBe('L0_PHONE');
   });
 });
+
+describe('live face check (full ID check)', () => {
+  async function applicant() {
+    const u = await registerUser(t);
+    await t.prisma.userProfile.create({
+      data: {
+        userId: u.userId,
+        givenName: 'Hana',
+        fatherName: 'Tesfaye',
+        dateOfBirth: new Date('1990-05-05'),
+      },
+    });
+    return u;
+  }
+  const start = (u: RegisteredUser) =>
+    t.http.post(api('/users/me/verification/liveness')).set(bearer(u.accessToken)).expect(201);
+
+  async function idDocs(u: RegisteredUser) {
+    const passport = await upload(u, sampleJpeg(), 'image/jpeg');
+    return [{ type: 'PASSPORT', fileId: passport.id, documentNumber: `EP${Date.now() % 10_000_000}` }];
+  }
+  async function faceDocs(u: RegisteredUser, moves: string[]) {
+    const selfie = await upload(u, sampleJpeg(), 'image/jpeg');
+    const frames = [];
+    for (const m of moves) {
+      const f = await upload(u, sampleJpeg(), 'image/jpeg');
+      frames.push({ type: 'LIVENESS_FRAME', fileId: f.id, livenessMove: m });
+    }
+    return [{ type: 'SELFIE', fileId: selfie.id }, ...frames];
+  }
+  const submit = (u: RegisteredUser, body: object) =>
+    t.http.post(api('/users/me/verification')).set(bearer(u.accessToken)).set(idem()).send(body);
+
+  it('random moves; frames in order are accepted once, and the reviewer sees the check', async () => {
+    const u = await applicant();
+    const check = await start(u);
+    expect(check.body.moves).toHaveLength(4);
+    expect(new Date(check.body.expiresAt).getTime()).toBeGreaterThan(Date.now());
+    const docs = [...(await idDocs(u)), ...(await faceDocs(u, check.body.moves))];
+
+    // Frames out of order do not match the check.
+    const shuffled = docs.map((d) => ({ ...d }));
+    const frames = shuffled.filter((d) => d.type === 'LIVENESS_FRAME') as Array<{ livenessMove: string }>;
+    [frames[0]!.livenessMove, frames[1]!.livenessMove] = [frames[1]!.livenessMove, frames[0]!.livenessMove];
+    const wrong = await submit(u, {
+      targetLevel: 'L2_VERIFIED',
+      livenessCheckId: check.body.id,
+      documents: shuffled,
+    });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.errors[0]).toMatchObject({ field: 'documents', code: 'LIVENESS_FRAMES_MISMATCH' });
+
+    const ok = await submit(u, {
+      targetLevel: 'L2_VERIFIED',
+      livenessCheckId: check.body.id,
+      documents: docs,
+    });
+    expect(ok.status).toBe(201);
+    const row = await t.prisma.livenessCheck.findUniqueOrThrow({ where: { id: check.body.id } });
+    expect(row.verificationId).toBe(ok.body.id);
+
+    const reviewer = await createStaff(t, 'COMPLIANCE_OFFICER');
+    const detail = await t.http
+      .get(api(`/admin/kyc/${ok.body.id}`))
+      .set(bearer(reviewer.accessToken))
+      .expect(200);
+    expect(detail.body.liveCheck.moves).toEqual(check.body.moves);
+    expect(
+      detail.body.documents
+        .filter((d: { type: string }) => d.type === 'LIVENESS_FRAME')
+        .map((d: { livenessMove: string }) => d.livenessMove),
+    ).toEqual(check.body.moves);
+  });
+
+  it('a check is used once, belongs to its customer, and its photos must be newer than it', async () => {
+    const u = await applicant();
+    const other = await applicant();
+    // Photos uploaded before the check began cannot be cited by it.
+    const early = await faceDocs(u, ['BLINK', 'TURN_LEFT', 'SMILE', 'LOOK_UP']);
+    const check = await start(u);
+    const docs = [
+      ...(await idDocs(u)),
+      ...early.map((d, i) => (i === 0 ? d : { ...d, livenessMove: check.body.moves[i - 1] })),
+    ];
+    const old = await submit(u, {
+      targetLevel: 'L2_VERIFIED',
+      livenessCheckId: check.body.id,
+      documents: docs,
+    });
+    expect(old.body.errors[0]).toMatchObject({ field: 'livenessCheckId', code: 'FRAME_BEFORE_CHECK' });
+
+    const theirs = await submit(other, {
+      targetLevel: 'L2_VERIFIED',
+      livenessCheckId: check.body.id,
+      documents: [...(await idDocs(other)), ...(await faceDocs(other, check.body.moves))],
+    });
+    expect(theirs.body.errors[0]).toMatchObject({ field: 'livenessCheckId', code: 'NOT_FOUND' });
+
+    // Frames need a check; a basic check takes no live check.
+    const noCheck = await submit(u, {
+      targetLevel: 'L2_VERIFIED',
+      documents: [...(await idDocs(u)), ...(await faceDocs(u, check.body.moves))],
+    });
+    expect(noCheck.body.errors[0]).toMatchObject({ code: 'LIVENESS_CHECK_MISSING' });
+    const basic = await submit(u, {
+      targetLevel: 'L1_BASIC',
+      livenessCheckId: check.body.id,
+      documents: await idDocs(u),
+    });
+    expect(basic.body.errors[0]).toMatchObject({ field: 'livenessCheckId', code: 'NOT_FOR_LEVEL' });
+
+    await t.prisma.livenessCheck.update({ where: { id: check.body.id }, data: { usedAt: new Date() } });
+    const used = await submit(u, {
+      targetLevel: 'L2_VERIFIED',
+      livenessCheckId: check.body.id,
+      documents: [...(await idDocs(u)), ...(await faceDocs(u, check.body.moves))],
+    });
+    expect(used.body.errors[0]).toMatchObject({ field: 'livenessCheckId', code: 'USED' });
+  });
+});

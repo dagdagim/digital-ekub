@@ -3304,4 +3304,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAllClear => 'All paid up';
+
+  @override
+  String get photoCheckingSharp => 'Checking the photo is clear…';
+
+  @override
+  String get photoBlurry => 'This photo is blurry. Hold the phone still, in good light, and take it again.';
+
+  @override
+  String get photoBlurryAccepted => 'Still a little blurry, but we will use this one. Our team will look at it.';
+
+  @override
+  String get kycLiveTitle => 'Live face check';
+
+  @override
+  String get kycLiveBody =>
+      'Your camera follows your face while you do a few simple moves. It shows us it is really you, not a photo or a video.';
+
+  @override
+  String get kycLiveStart => 'Start the face check';
+
+  @override
+  String get kycLiveDone => 'Face check done';
+
+  @override
+  String get kycLiveAgain => 'Do it again';
+
+  @override
+  String get kycLiveExpired => 'The face check is too old now. Please do it again.';
+
+  @override
+  String get liveTitle => 'Live face check';
+
+  @override
+  String liveStep(String step, String total) {
+    return '$step of $total';
+  }
+
+  @override
+  String get liveStarting => 'Starting the camera…';
+
+  @override
+  String get liveSending => 'Sending your face check securely…';
+
+  @override
+  String get liveStartFailed => 'The face check could not start. Check your internet and try again.';
+
+  @override
+  String get liveCameraFailed => 'The camera could not start. Close other apps that use it and try again.';
+
+  @override
+  String get liveSendFailed => 'Your face check could not be sent. Try again.';
+
+  @override
+  String get livePrivate => 'Only you see the camera here. The photos go encrypted to our ID team.';
+
+  @override
+  String get liveStraight => 'Look straight at the camera';
+
+  @override
+  String get liveTurnLeft => 'Turn your head to the left';
+
+  @override
+  String get liveTurnRight => 'Turn your head to the right';
+
+  @override
+  String get liveLookUp => 'Look up';
+
+  @override
+  String get liveLookDown => 'Look down';
+
+  @override
+  String get liveOpenMouth => 'Open your mouth';
+
+  @override
+  String get liveBlink => 'Blink your eyes';
+
+  @override
+  String get liveSmile => 'Smile';
+
+  @override
+  String get liveHintFindFace => 'Put your face inside the oval';
+
+  @override
+  String get liveHintOneFace => 'Only your face, please';
+
+  @override
+  String get liveHintCloser => 'Come a little closer';
+
+  @override
+  String get liveHintCenter => 'Move your face to the middle';
+
+  @override
+  String get liveHintHoldStill => 'Hold still for a moment';
+
+  @override
+  String get liveHintStraightFirst => 'Face the camera first';
+
+  @override
+  String get liveHintHold => 'Good, hold it…';
+
+  @override
+  String get liveStruggle => 'Take your time. Good light on your face helps.';
 }

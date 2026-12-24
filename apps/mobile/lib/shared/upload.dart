@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:api_client/api_client.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../app/lite_mode.dart';
@@ -34,6 +35,12 @@ class PickedFile {
   final String contentType;
   final String name;
 }
+
+/// Takes or picks a photo ([pickPhoto]); replaced in tests, where there is no camera.
+final photoPickerProvider = Provider<Future<PickedFile?> Function({required bool camera, bool lite})>(
+  (ref) =>
+      ({required camera, lite = false}) => pickPhoto(camera: camera, lite: lite),
+);
 
 /// Takes a photo with the camera or picks one from the gallery, made small enough to send
 /// quickly (documents stay readable at 2400 px; at 1600 px in Lite mode, about a third of the

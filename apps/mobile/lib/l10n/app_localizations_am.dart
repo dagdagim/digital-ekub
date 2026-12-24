@@ -3227,4 +3227,105 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get homeAllClear => 'ሁሉም ተከፍሏል';
+
+  @override
+  String get photoCheckingSharp => 'ፎቶው ግልጽ መሆኑን እያረጋገጥን ነው…';
+
+  @override
+  String get photoBlurry => 'ፎቶው ደብዝዟል። ስልኩን ሳያንቀሳቅሱ፣ በቂ ብርሃን ባለበት እንደገና ያንሱ።';
+
+  @override
+  String get photoBlurryAccepted => 'አሁንም ትንሽ ደብዝዟል፣ ግን ይህንኑ እንጠቀማለን። ቡድናችን ያየዋል።';
+
+  @override
+  String get kycLiveTitle => 'የቀጥታ የፊት ማረጋገጫ';
+
+  @override
+  String get kycLiveBody => 'ጥቂት ቀላል እንቅስቃሴዎችን ሲያደርጉ ካሜራው ፊትዎን ይከተላል። ፎቶ ወይም ቪዲዮ ሳይሆን በእርግጥ እርስዎ መሆንዎን ያሳየናል።';
+
+  @override
+  String get kycLiveStart => 'የፊት ማረጋገጫውን ይጀምሩ';
+
+  @override
+  String get kycLiveDone => 'የፊት ማረጋገጫው ተጠናቋል';
+
+  @override
+  String get kycLiveAgain => 'እንደገና ያድርጉ';
+
+  @override
+  String get kycLiveExpired => 'የፊት ማረጋገጫው ጊዜው አልፏል። እባክዎ እንደገና ያድርጉት።';
+
+  @override
+  String get liveTitle => 'የቀጥታ የፊት ማረጋገጫ';
+
+  @override
+  String liveStep(String step, String total) {
+    return '$step ከ $total';
+  }
+
+  @override
+  String get liveStarting => 'ካሜራውን በማስጀመር ላይ…';
+
+  @override
+  String get liveSending => 'የፊት ማረጋገጫዎን በጥንቃቄ በመላክ ላይ…';
+
+  @override
+  String get liveStartFailed => 'የፊት ማረጋገጫው መጀመር አልቻለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።';
+
+  @override
+  String get liveCameraFailed => 'ካሜራው መጀመር አልቻለም። የሚጠቀሙበትን ሌሎች መተግበሪያዎች ዘግተው እንደገና ይሞክሩ።';
+
+  @override
+  String get liveSendFailed => 'የፊት ማረጋገጫዎ መላክ አልተቻለም። እንደገና ይሞክሩ።';
+
+  @override
+  String get livePrivate => 'ካሜራውን እዚህ የሚያዩት እርስዎ ብቻ ነዎት። ፎቶዎቹ ተመስጥረው ለመታወቂያ ቡድናችን ይላካሉ።';
+
+  @override
+  String get liveStraight => 'በቀጥታ ወደ ካሜራው ይመልከቱ';
+
+  @override
+  String get liveTurnLeft => 'ራስዎን ወደ ግራ ያዙሩ';
+
+  @override
+  String get liveTurnRight => 'ራስዎን ወደ ቀኝ ያዙሩ';
+
+  @override
+  String get liveLookUp => 'ወደ ላይ ይመልከቱ';
+
+  @override
+  String get liveLookDown => 'ወደ ታች ይመልከቱ';
+
+  @override
+  String get liveOpenMouth => 'አፍዎን ይክፈቱ';
+
+  @override
+  String get liveBlink => 'ዓይንዎን ያርገብግቡ';
+
+  @override
+  String get liveSmile => 'ፈገግ ይበሉ';
+
+  @override
+  String get liveHintFindFace => 'ፊትዎን በክቡ ውስጥ ያድርጉ';
+
+  @override
+  String get liveHintOneFace => 'እባክዎ የእርስዎ ፊት ብቻ';
+
+  @override
+  String get liveHintCloser => 'ትንሽ ይቅረቡ';
+
+  @override
+  String get liveHintCenter => 'ፊትዎን ወደ መሃል ያምጡ';
+
+  @override
+  String get liveHintHoldStill => 'ለአፍታ ሳይንቀሳቀሱ ይቆዩ';
+
+  @override
+  String get liveHintStraightFirst => 'መጀመሪያ ወደ ካሜራው ይዙሩ';
+
+  @override
+  String get liveHintHold => 'ጥሩ፣ እንደዚያው ይቆዩ…';
+
+  @override
+  String get liveStruggle => 'አይቸኩሉ። ፊትዎ ላይ ጥሩ ብርሃን መኖሩ ይረዳል።';
 }

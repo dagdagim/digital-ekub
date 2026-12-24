@@ -80,6 +80,7 @@ const EXPECTED: Record<string, RouteSpec> = {
   'DELETE /users/me/payout-accounts/:id': { access: 'perm:payout_account:manage_own' },
   'GET /users/me/verification': { access: 'authenticated' },
   'POST /users/me/verification': { access: 'perm:kyc:submit_own' },
+  'POST /users/me/verification/liveness': { access: 'perm:kyc:submit_own' },
   'POST /users/me/savings-certificates': { access: 'authenticated' },
   'GET /users/me/savings-certificates': { access: 'authenticated' },
   'GET /users/me/savings-certificates/:id/document-url': { access: 'authenticated' },

@@ -3702,6 +3702,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/verification/liveness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Verification_startLiveness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4616,7 +4632,7 @@ export interface components {
         };
         DocumentTypeResponse: {
             /** @enum {string} */
-            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT" | "ID_BACK" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
+            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT" | "LIVENESS_FRAME" | "ID_BACK" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
         };
         DrawEntryResponse: {
             membershipId: string;
@@ -5046,6 +5062,8 @@ export interface components {
             decidedAt: string | null;
             applicant: components["schemas"]["KycApplicantDetail"];
             documents: components["schemas"]["KycDocumentDetail"][];
+            /** @description The live face check, when the app did one; null for photos only */
+            liveCheck: components["schemas"]["KycLiveCheckDetail"] | null;
             reviews: components["schemas"]["KycReviewEntry"][];
         };
         KycDecisionDto: {
@@ -5060,6 +5078,8 @@ export interface components {
             expiresOn: string | null;
             documentNumberMasked: string | null;
             duplicateElsewhere: boolean;
+            /** @description LIVENESS_FRAME: the move it shows */
+            livenessMove: string | null;
         };
         KycHandoffConnectDto: {
             token: string;
@@ -5133,6 +5153,13 @@ export interface components {
             /** @description Lower-case hex SHA-256 of the file */
             sha256: string;
         };
+        KycLiveCheckDetail: {
+            moves: ("TURN_LEFT" | "TURN_RIGHT" | "LOOK_UP" | "LOOK_DOWN" | "OPEN_MOUTH" | "BLINK" | "SMILE")[];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            submittedAt: string;
+        };
         KycQueueItem: {
             id: string;
             status: string;
@@ -5188,6 +5215,12 @@ export interface components {
             description: string;
             lines: components["schemas"]["JournalLineDto"][];
             reason: string;
+        };
+        LivenessCheckResponse: {
+            id: string;
+            moves: ("TURN_LEFT" | "TURN_RIGHT" | "LOOK_UP" | "LOOK_DOWN" | "OPEN_MOUTH" | "BLINK" | "SMILE")[];
+            /** Format: date-time */
+            expiresAt: string;
         };
         LoginChallengeResponse: {
             challengeId: string;
@@ -6420,6 +6453,8 @@ export interface components {
             /** @enum {string} */
             targetLevel: "L1_BASIC" | "L2_VERIFIED";
             documents: components["schemas"]["VerificationDocumentDto"][];
+            /** @description The live face check whose frames are among the documents */
+            livenessCheckId?: string;
         };
         SubscribeByTransferDto: {
             /** Format: uuid */
@@ -6605,13 +6640,18 @@ export interface components {
         };
         VerificationDocumentDto: {
             /** @enum {string} */
-            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT" | "ID_BACK" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
+            type: "FAYDA_NATIONAL_ID" | "KEBELE_ID" | "PASSPORT" | "DRIVING_LICENSE" | "SELFIE" | "SELFIE_LEFT" | "SELFIE_RIGHT" | "LIVENESS_FRAME" | "ID_BACK" | "PROOF_OF_ADDRESS" | "TRADE_LICENSE";
             fileId: string;
             documentNumber?: string;
             /** @example 2022-03-01 */
             issuedOn?: string;
             /** @example 2032-03-01 */
             expiresOn?: string;
+            /**
+             * @description LIVENESS_FRAME only: the move it shows
+             * @enum {string}
+             */
+            livenessMove?: "TURN_LEFT" | "TURN_RIGHT" | "LOOK_UP" | "LOOK_DOWN" | "OPEN_MOUTH" | "BLINK" | "SMILE";
         };
         VerificationResponse: {
             id: string;
@@ -12589,6 +12629,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerificationResponse"];
+                };
+            };
+        };
+    };
+    Verification_startLiveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivenessCheckResponse"];
                 };
             };
         };

@@ -1664,7 +1664,7 @@ class DocumentTypeResponse {
   factory DocumentTypeResponse.fromJson(Map<String, dynamic> json) =>
       DocumentTypeResponse(type: json['type'] as String);
 
-  /// One of: FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT, DRIVING_LICENSE, SELFIE, SELFIE_LEFT, SELFIE_RIGHT, ID_BACK, PROOF_OF_ADDRESS, TRADE_LICENSE.
+  /// One of: FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT, DRIVING_LICENSE, SELFIE, SELFIE_LEFT, SELFIE_RIGHT, LIVENESS_FRAME, ID_BACK, PROOF_OF_ADDRESS, TRADE_LICENSE.
   final String type;
 
   /// JSON for a request body. Absent (null) optional fields are left out.
@@ -2935,6 +2935,28 @@ class LateFeeDto {
 
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {'type': type, 'amount': ?amount, 'basisPoints': ?basisPoints};
+}
+
+@immutable
+class LivenessCheckResponse {
+  const LivenessCheckResponse({required this.id, required this.moves, required this.expiresAt});
+
+  factory LivenessCheckResponse.fromJson(Map<String, dynamic> json) => LivenessCheckResponse(
+    id: json['id'] as String,
+    moves: (json['moves'] as List).map((e) => e as String).toList(),
+    expiresAt: DateTime.parse(json['expiresAt'] as String),
+  );
+
+  final String id;
+  final List<String> moves;
+  final DateTime expiresAt;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'moves': moves.map((e) => e).toList(),
+    'expiresAt': expiresAt.toUtc().toIso8601String(),
+  };
 }
 
 @immutable
@@ -6175,23 +6197,32 @@ class StepUpResponse {
 
 @immutable
 class SubmitVerificationDto {
-  const SubmitVerificationDto({required this.targetLevel, required this.documents});
+  const SubmitVerificationDto({
+    required this.targetLevel,
+    required this.documents,
+    this.livenessCheckId,
+  });
 
   factory SubmitVerificationDto.fromJson(Map<String, dynamic> json) => SubmitVerificationDto(
     targetLevel: json['targetLevel'] as String,
     documents: (json['documents'] as List)
         .map((e) => VerificationDocumentDto.fromJson(asJsonMap(e)))
         .toList(),
+    livenessCheckId: json['livenessCheckId'] == null ? null : json['livenessCheckId'] as String,
   );
 
   /// One of: L1_BASIC, L2_VERIFIED.
   final String targetLevel;
   final List<VerificationDocumentDto> documents;
 
+  /// The live face check whose frames are among the documents
+  final String? livenessCheckId;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'targetLevel': targetLevel,
     'documents': documents.map((e) => e.toJson()).toList(),
+    'livenessCheckId': ?livenessCheckId,
   };
 }
 
@@ -6772,6 +6803,7 @@ class VerificationDocumentDto {
     this.documentNumber,
     this.issuedOn,
     this.expiresOn,
+    this.livenessMove,
   });
 
   factory VerificationDocumentDto.fromJson(Map<String, dynamic> json) => VerificationDocumentDto(
@@ -6780,14 +6812,19 @@ class VerificationDocumentDto {
     documentNumber: json['documentNumber'] == null ? null : json['documentNumber'] as String,
     issuedOn: json['issuedOn'] == null ? null : json['issuedOn'] as String,
     expiresOn: json['expiresOn'] == null ? null : json['expiresOn'] as String,
+    livenessMove: json['livenessMove'] == null ? null : json['livenessMove'] as String,
   );
 
-  /// One of: FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT, DRIVING_LICENSE, SELFIE, SELFIE_LEFT, SELFIE_RIGHT, ID_BACK, PROOF_OF_ADDRESS, TRADE_LICENSE.
+  /// One of: FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT, DRIVING_LICENSE, SELFIE, SELFIE_LEFT, SELFIE_RIGHT, LIVENESS_FRAME, ID_BACK, PROOF_OF_ADDRESS, TRADE_LICENSE.
   final String type;
   final String fileId;
   final String? documentNumber;
   final String? issuedOn;
   final String? expiresOn;
+
+  /// LIVENESS_FRAME only: the move it shows
+  /// One of: TURN_LEFT, TURN_RIGHT, LOOK_UP, LOOK_DOWN, OPEN_MOUTH, BLINK, SMILE.
+  final String? livenessMove;
 
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
@@ -6796,6 +6833,7 @@ class VerificationDocumentDto {
     'documentNumber': ?documentNumber,
     'issuedOn': ?issuedOn,
     'expiresOn': ?expiresOn,
+    'livenessMove': ?livenessMove,
   };
 }
 

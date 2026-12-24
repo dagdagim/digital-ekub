@@ -6173,6 +6173,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All paid up'**
   String get homeAllClear;
+
+  /// No description provided for @photoCheckingSharp.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the photo is clear…'**
+  String get photoCheckingSharp;
+
+  /// No description provided for @photoBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is blurry. Hold the phone still, in good light, and take it again.'**
+  String get photoBlurry;
+
+  /// No description provided for @photoBlurryAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Still a little blurry, but we will use this one. Our team will look at it.'**
+  String get photoBlurryAccepted;
+
+  /// No description provided for @kycLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live face check'**
+  String get kycLiveTitle;
+
+  /// No description provided for @kycLiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera follows your face while you do a few simple moves. It shows us it is really you, not a photo or a video.'**
+  String get kycLiveBody;
+
+  /// No description provided for @kycLiveStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the face check'**
+  String get kycLiveStart;
+
+  /// No description provided for @kycLiveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Face check done'**
+  String get kycLiveDone;
+
+  /// No description provided for @kycLiveAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it again'**
+  String get kycLiveAgain;
+
+  /// No description provided for @kycLiveExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The face check is too old now. Please do it again.'**
+  String get kycLiveExpired;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live face check'**
+  String get liveTitle;
+
+  /// No description provided for @liveStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{step} of {total}'**
+  String liveStep(String step, String total);
+
+  /// No description provided for @liveStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the camera…'**
+  String get liveStarting;
+
+  /// No description provided for @liveSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your face check securely…'**
+  String get liveSending;
+
+  /// No description provided for @liveStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The face check could not start. Check your internet and try again.'**
+  String get liveStartFailed;
+
+  /// No description provided for @liveCameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not start. Close other apps that use it and try again.'**
+  String get liveCameraFailed;
+
+  /// No description provided for @liveSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face check could not be sent. Try again.'**
+  String get liveSendFailed;
+
+  /// No description provided for @livePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see the camera here. The photos go encrypted to our ID team.'**
+  String get livePrivate;
+
+  /// No description provided for @liveStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Look straight at the camera'**
+  String get liveStraight;
+
+  /// No description provided for @liveTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head to the left'**
+  String get liveTurnLeft;
+
+  /// No description provided for @liveTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head to the right'**
+  String get liveTurnRight;
+
+  /// No description provided for @liveLookUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up'**
+  String get liveLookUp;
+
+  /// No description provided for @liveLookDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Look down'**
+  String get liveLookDown;
+
+  /// No description provided for @liveOpenMouth.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your mouth'**
+  String get liveOpenMouth;
+
+  /// No description provided for @liveBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink your eyes'**
+  String get liveBlink;
+
+  /// No description provided for @liveSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'Smile'**
+  String get liveSmile;
+
+  /// No description provided for @liveHintFindFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your face inside the oval'**
+  String get liveHintFindFace;
+
+  /// No description provided for @liveHintOneFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your face, please'**
+  String get liveHintOneFace;
+
+  /// No description provided for @liveHintCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Come a little closer'**
+  String get liveHintCloser;
+
+  /// No description provided for @liveHintCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your face to the middle'**
+  String get liveHintCenter;
+
+  /// No description provided for @liveHintHoldStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still for a moment'**
+  String get liveHintHoldStill;
+
+  /// No description provided for @liveHintStraightFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Face the camera first'**
+  String get liveHintStraightFirst;
+
+  /// No description provided for @liveHintHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Good, hold it…'**
+  String get liveHintHold;
+
+  /// No description provided for @liveStruggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time. Good light on your face helps.'**
+  String get liveStruggle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

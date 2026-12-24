@@ -3965,6 +3965,7 @@
                   "SELFIE",
                   "SELFIE_LEFT",
                   "SELFIE_RIGHT",
+                  "LIVENESS_FRAME",
                   "ID_BACK",
                   "PROOF_OF_ADDRESS",
                   "TRADE_LICENSE"
@@ -3982,6 +3983,19 @@
               },
               "expiresOn": {
                 "type": "string"
+              },
+              "livenessMove": {
+                "type": "string",
+                "enum": [
+                  "TURN_LEFT",
+                  "TURN_RIGHT",
+                  "LOOK_UP",
+                  "LOOK_DOWN",
+                  "OPEN_MOUTH",
+                  "BLINK",
+                  "SMILE"
+                ],
+                "description": "LIVENESS_FRAME only: the move it shows"
               }
             },
             "required": [
@@ -3989,6 +4003,10 @@
               "fileId"
             ]
           }
+        },
+        "livenessCheckId": {
+          "type": "string",
+          "description": "The live face check whose frames are among the documents"
         }
       },
       "required": [
@@ -3996,6 +4014,23 @@
         "documents"
       ]
     }
+  },
+  "POST /api/v1/users/me/verification/liveness": {
+    "method": "POST",
+    "path": "/api/v1/users/me/verification/liveness",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [
+      "kyc:submit_own"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
   },
   "PUT /api/v1/devices/current/push-token": {
     "method": "PUT",

@@ -3342,4 +3342,110 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get homeAllClear => 'Hundi kaffalameera';
+
+  @override
+  String get photoCheckingSharp => 'Suuraan ifa ta\'uu isaa mirkaneessaa jirra…';
+
+  @override
+  String get photoBlurry =>
+      'Suuraan kun ifa miti. Bilbila osoo hin sochoosin, iddoo ifa gahaa qabutti irra deebi\'ii kaasi.';
+
+  @override
+  String get photoBlurryAccepted => 'Ammas xiqqoo ifa miti, garuu kanatti fayyadamna. Gareen keenya ni ilaala.';
+
+  @override
+  String get kycLiveTitle => 'Mirkaneessa fuulaa kallattii';
+
+  @override
+  String get kycLiveBody =>
+      'Yeroo sochii salphaa muraasa gootu kaameraan fuula kee hordofa. Suuraa ykn viidiyoo osoo hin taane dhuguma ati ta\'uu kee nutti agarsiisa.';
+
+  @override
+  String get kycLiveStart => 'Mirkaneessa fuulaa jalqabi';
+
+  @override
+  String get kycLiveDone => 'Mirkaneessi fuulaa xumurameera';
+
+  @override
+  String get kycLiveAgain => 'Irra deebi\'ii godhi';
+
+  @override
+  String get kycLiveExpired => 'Mirkaneessi fuulaa yeroon isaa darbeera. Maaloo irra deebi\'ii godhi.';
+
+  @override
+  String get liveTitle => 'Mirkaneessa fuulaa kallattii';
+
+  @override
+  String liveStep(String step, String total) {
+    return '$step keessaa $total';
+  }
+
+  @override
+  String get liveStarting => 'Kaameraa jalqabsiisaa jira…';
+
+  @override
+  String get liveSending => 'Mirkaneessa fuula keetii nageenyaan ergaa jira…';
+
+  @override
+  String get liveStartFailed =>
+      'Mirkaneessi fuulaa jalqabuu hin dandeenye. Interneetii kee ilaalii irra deebi\'ii yaali.';
+
+  @override
+  String get liveCameraFailed =>
+      'Kaameraan jalqabuu hin dandeenye. Appiiwwan biroo itti fayyadaman cufii irra deebi\'ii yaali.';
+
+  @override
+  String get liveSendFailed => 'Mirkaneessi fuula keetii erguu hin dandeenye. Irra deebi\'ii yaali.';
+
+  @override
+  String get livePrivate =>
+      'Kaameraa asitti kan argitu ati qofa. Suuraawwan iccitiidhaan garee eenyummaa keenyaaf ergamu.';
+
+  @override
+  String get liveStraight => 'Kallattiin gara kaameraa ilaali';
+
+  @override
+  String get liveTurnLeft => 'Mataa kee gara bitaatti garagalchi';
+
+  @override
+  String get liveTurnRight => 'Mataa kee gara mirgaatti garagalchi';
+
+  @override
+  String get liveLookUp => 'Gara olii ilaali';
+
+  @override
+  String get liveLookDown => 'Gara gadii ilaali';
+
+  @override
+  String get liveOpenMouth => 'Afaan kee bani';
+
+  @override
+  String get liveBlink => 'Ija kee cufii bani';
+
+  @override
+  String get liveSmile => 'Seeqi';
+
+  @override
+  String get liveHintFindFace => 'Fuula kee geengoo keessa galchi';
+
+  @override
+  String get liveHintOneFace => 'Maaloo fuula kee qofa';
+
+  @override
+  String get liveHintCloser => 'Xiqqoo dhihaadhu';
+
+  @override
+  String get liveHintCenter => 'Fuula kee gara giddugaleessaatti fidi';
+
+  @override
+  String get liveHintHoldStill => 'Yeroo muraasaaf osoo hin sochoin turi';
+
+  @override
+  String get liveHintStraightFirst => 'Dura gara kaameraatti garagali';
+
+  @override
+  String get liveHintHold => 'Gaarii, akkasumatti turi…';
+
+  @override
+  String get liveStruggle => 'Hin ariifatin. Ifni gaariin fuula kee irratti ni gargaara.';
 }

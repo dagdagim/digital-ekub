@@ -11318,6 +11318,35 @@
           "kyc:submit_own"
         ]
       }
+    },
+    "/api/v1/users/me/verification/liveness": {
+      "post": {
+        "operationId": "Verification_startLiveness",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessCheckResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ],
+        "x-permissions": [
+          "kyc:submit_own"
+        ]
+      }
     }
   },
   "info": {
@@ -14764,6 +14793,7 @@
               "SELFIE",
               "SELFIE_LEFT",
               "SELFIE_RIGHT",
+              "LIVENESS_FRAME",
               "ID_BACK",
               "PROOF_OF_ADDRESS",
               "TRADE_LICENSE"
@@ -16419,6 +16449,16 @@
               "$ref": "#/components/schemas/KycDocumentDetail"
             }
           },
+          "liveCheck": {
+            "nullable": true,
+            "description": "The live face check, when the app did one; null for photos only",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KycLiveCheckDetail"
+              }
+            ]
+          },
           "reviews": {
             "type": "array",
             "items": {
@@ -16434,6 +16474,7 @@
           "decidedAt",
           "applicant",
           "documents",
+          "liveCheck",
           "reviews"
         ]
       },
@@ -16486,6 +16527,11 @@
           },
           "duplicateElsewhere": {
             "type": "boolean"
+          },
+          "livenessMove": {
+            "type": "string",
+            "nullable": true,
+            "description": "LIVENESS_FRAME: the move it shows"
           }
         },
         "required": [
@@ -16494,7 +16540,8 @@
           "issuedOn",
           "expiresOn",
           "documentNumberMasked",
-          "duplicateElsewhere"
+          "duplicateElsewhere",
+          "livenessMove"
         ]
       },
       "KycHandoffConnectDto": {
@@ -16743,6 +16790,39 @@
           "sha256"
         ]
       },
+      "KycLiveCheckDetail": {
+        "type": "object",
+        "properties": {
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TURN_LEFT",
+                "TURN_RIGHT",
+                "LOOK_UP",
+                "LOOK_DOWN",
+                "OPEN_MOUTH",
+                "BLINK",
+                "SMILE"
+              ]
+            }
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "moves",
+          "startedAt",
+          "submittedAt"
+        ]
+      },
       "KycQueueItem": {
         "type": "object",
         "properties": {
@@ -16965,6 +17045,38 @@
           "description",
           "lines",
           "reason"
+        ]
+      },
+      "LivenessCheckResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TURN_LEFT",
+                "TURN_RIGHT",
+                "LOOK_UP",
+                "LOOK_DOWN",
+                "OPEN_MOUTH",
+                "BLINK",
+                "SMILE"
+              ]
+            }
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "moves",
+          "expiresAt"
         ]
       },
       "LoginChallengeResponse": {
@@ -21455,6 +21567,10 @@
             "items": {
               "$ref": "#/components/schemas/VerificationDocumentDto"
             }
+          },
+          "livenessCheckId": {
+            "type": "string",
+            "description": "The live face check whose frames are among the documents"
           }
         },
         "required": [
@@ -22113,6 +22229,7 @@
               "SELFIE",
               "SELFIE_LEFT",
               "SELFIE_RIGHT",
+              "LIVENESS_FRAME",
               "ID_BACK",
               "PROOF_OF_ADDRESS",
               "TRADE_LICENSE"
@@ -22132,6 +22249,19 @@
           "expiresOn": {
             "type": "string",
             "example": "2032-03-01"
+          },
+          "livenessMove": {
+            "type": "string",
+            "enum": [
+              "TURN_LEFT",
+              "TURN_RIGHT",
+              "LOOK_UP",
+              "LOOK_DOWN",
+              "OPEN_MOUTH",
+              "BLINK",
+              "SMILE"
+            ],
+            "description": "LIVENESS_FRAME only: the move it shows"
           }
         },
         "required": [

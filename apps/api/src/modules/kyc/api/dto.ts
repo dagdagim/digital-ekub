@@ -14,7 +14,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PageInfo, PageQuery } from '../../../common/http/pagination';
-import { KYC_REASON_CODES } from '../domain/requirements';
+import { KYC_REASON_CODES, LIVENESS_MOVES } from '../domain/requirements';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -42,6 +42,11 @@ export class VerificationDocumentDto {
   @IsOptional()
   @Matches(DATE)
   expiresOn?: string;
+
+  @ApiPropertyOptional({ enum: LIVENESS_MOVES, description: 'LIVENESS_FRAME only: the move it shows' })
+  @IsOptional()
+  @IsIn(LIVENESS_MOVES)
+  livenessMove?: string;
 }
 
 export class SubmitVerificationDto {
@@ -52,10 +57,21 @@ export class SubmitVerificationDto {
   @ApiProperty({ type: [VerificationDocumentDto] })
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(6)
+  @ArrayMaxSize(12)
   @ValidateNested({ each: true })
   @Type(() => VerificationDocumentDto)
   documents!: VerificationDocumentDto[];
+
+  @ApiPropertyOptional({ description: 'The live face check whose frames are among the documents' })
+  @IsOptional()
+  @IsUUID()
+  livenessCheckId?: string;
+}
+
+export class LivenessCheckResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: LIVENESS_MOVES, isArray: true }) moves!: string[];
+  @ApiProperty() expiresAt!: Date;
 }
 
 export class ReasonResponse {
@@ -129,6 +145,14 @@ export class KycDocumentDetail {
   @ApiProperty({ nullable: true, type: String }) expiresOn!: string | null;
   @ApiProperty({ nullable: true, type: String }) documentNumberMasked!: string | null;
   @ApiProperty() duplicateElsewhere!: boolean;
+  @ApiProperty({ nullable: true, type: String, description: 'LIVENESS_FRAME: the move it shows' })
+  livenessMove!: string | null;
+}
+
+export class KycLiveCheckDetail {
+  @ApiProperty({ enum: LIVENESS_MOVES, isArray: true }) moves!: string[];
+  @ApiProperty() startedAt!: Date;
+  @ApiProperty() submittedAt!: Date;
 }
 
 export class KycReviewEntry {
@@ -147,6 +171,12 @@ export class KycCaseResponse {
   @ApiProperty({ nullable: true, type: Date }) decidedAt!: Date | null;
   @ApiProperty({ type: KycApplicantDetail }) applicant!: KycApplicantDetail;
   @ApiProperty({ type: [KycDocumentDetail] }) documents!: KycDocumentDetail[];
+  @ApiProperty({
+    type: KycLiveCheckDetail,
+    nullable: true,
+    description: 'The live face check, when the app did one; null for photos only',
+  })
+  liveCheck!: KycLiveCheckDetail | null;
   @ApiProperty({ type: [KycReviewEntry] }) reviews!: KycReviewEntry[];
 }
 

@@ -31,8 +31,11 @@ Widget app(FakeApi api, SecretStore store, {SessionStatus session = SessionStatu
 );
 
 /// One screen, signed in, in English.
-Widget screen(Widget child, FakeApi api, {SecretStore? store}) => ProviderScope(
-  overrides: overrides(api, store ?? MemorySecretStore(), session: SessionStatus.signedIn),
+Widget screen(Widget child, FakeApi api, {SecretStore? store, List<Override> extra = const []}) => ProviderScope(
+  overrides: [
+    ...overrides(api, store ?? MemorySecretStore(), session: SessionStatus.signedIn),
+    ...extra,
+  ],
   retry: (_, _) => null,
   child: MaterialApp(
     locale: const Locale('en'),

@@ -18,8 +18,45 @@ export interface LevelRequirement {
 /** Identity documents that are cards: front and back are both photographed. */
 export const CARD_DOCUMENTS: DocumentType[] = ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'DRIVING_LICENSE'];
 
-/** The face photos of a full verification: straight, then turned left and right (a liveness check). */
+/**
+ * The face photos of older apps and the web handoff: straight, then turned left and right. The
+ * full check still accepts them unless KYC_LIVENESS_REQUIRED is on; the live check replaces them.
+ */
 export const FACE_PHOTOS: DocumentType[] = ['SELFIE', 'SELFIE_LEFT', 'SELFIE_RIGHT'];
+
+/** Moves of the live face check. The phone follows the face live and keeps a frame of each. */
+export const LIVENESS_MOVES = [
+  'TURN_LEFT',
+  'TURN_RIGHT',
+  'LOOK_UP',
+  'LOOK_DOWN',
+  'OPEN_MOUTH',
+  'BLINK',
+  'SMILE',
+] as const;
+export type LivenessMove = (typeof LIVENESS_MOVES)[number];
+
+/** Moves asked in one check. Enough that a recording cannot guess them, short enough to finish. */
+export const LIVENESS_MOVE_COUNT = 4;
+
+/**
+ * Picks the moves of one check: always one head turn (it shows the face in profile to the
+ * reviewer), the rest at random, in random order. [rand] returns an integer in [0, n).
+ */
+export function pickLivenessMoves(rand: (n: number) => number): LivenessMove[] {
+  const turn: LivenessMove = rand(2) === 0 ? 'TURN_LEFT' : 'TURN_RIGHT';
+  const rest = LIVENESS_MOVES.filter((m) => m !== 'TURN_LEFT' && m !== 'TURN_RIGHT');
+  const picked: LivenessMove[] = [turn];
+  while (picked.length < LIVENESS_MOVE_COUNT) {
+    const [m] = rest.splice(rand(rest.length), 1);
+    picked.push(m!);
+  }
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = rand(i + 1);
+    [picked[i], picked[j]] = [picked[j]!, picked[i]!];
+  }
+  return picked;
+}
 
 /** The Fayda FAN (the number printed on the card) is 16 digits. */
 export const FAN_PATTERN = /^\d{16}$/;
@@ -34,7 +71,7 @@ export const LEVEL_REQUIREMENTS: Record<Exclude<KycLevel, 'L0_PHONE'>, LevelRequ
   L2_VERIFIED: {
     identityDocuments: ['FAYDA_NATIONAL_ID', 'PASSPORT'],
     documentNumberRequired: true,
-    additional: FACE_PHOTOS,
+    additional: ['SELFIE'],
     cardBackRequired: true,
   },
 };
@@ -61,12 +98,38 @@ export function requiredDocumentsFor(level: Exclude<KycLevel, 'L0_PHONE'>): stri
     `ONE_OF:${r.identityDocuments.join('|')}`,
     ...(r.cardBackRequired ? [`ID_BACK_IF:${CARD_DOCUMENTS.join('|')}`] : []),
     ...r.additional,
+    ...(level === 'L2_VERIFIED' ? ['FACE_MOVEMENT'] : []),
   ];
 }
 
 export interface SubmittedDocument {
   type: DocumentType;
   documentNumber?: string;
+  livenessMove?: string;
+}
+
+/**
+ * Proof that the face moved: the live check's frames (one per move, in the check's order) or,
+ * from older apps and the web, a photo turned left and one turned right. Returns the problem
+ * code, or null. [moves] are the moves of the cited live check, null when none is cited.
+ */
+export function faceMovementProblem(
+  docs: SubmittedDocument[],
+  moves: readonly string[] | null,
+  liveRequired: boolean,
+): string | null {
+  const frames = docs.filter((d) => d.type === 'LIVENESS_FRAME');
+  if (docs.some((d) => d.type !== 'LIVENESS_FRAME' && d.livenessMove)) return 'MOVE_ON_OTHER_DOCUMENT';
+  if (moves) {
+    if (frames.length !== moves.length || frames.some((f, i) => f.livenessMove !== moves[i]))
+      return 'LIVENESS_FRAMES_MISMATCH';
+    return null;
+  }
+  if (frames.length) return 'LIVENESS_CHECK_MISSING';
+  if (liveRequired) return 'LIVENESS_REQUIRED';
+  return docs.some((d) => d.type === 'SELFIE_LEFT') && docs.some((d) => d.type === 'SELFIE_RIGHT')
+    ? null
+    : 'FACE_MOVEMENT';
 }
 
 /** Returns the unmet requirement codes, empty when satisfied. */
