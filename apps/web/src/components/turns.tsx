@@ -13,21 +13,43 @@ type Group = Data<'/api/v1/ekubs/{id}'>;
 type Swap = Data<'/api/v1/ekubs/{id}/swaps'>[number];
 type Trust = Data<'/api/v1/ekubs/{id}/members'>[number]['trust'];
 
-/** A member's payment record across all their Ekubs, with the "Trusted payer" badge. */
+/** 4.5 → "4.5", 5 → "5". */
+export const starsText = (stars: number) => (Number.isInteger(stars) ? String(stars) : stars.toFixed(1));
+
+/** Five stars filled to the nearest half: gold on a sunken track. */
+export function Stars({ value }: { value: number | null }) {
+  const pct = value === null ? 0 : (Math.min(5, Math.max(0, value)) / 5) * 100;
+  return (
+    <span className="stars" aria-hidden="true">
+      <span className="stars-track">★★★★★</span>
+      <span className="stars-fill" style={{ width: `${pct}%` }}>
+        ★★★★★
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A member's payment record across all their Ekubs as five stars (up with each on-time payment,
+ * down with each late or missed one), with the "Trusted payer" badge when they earned it.
+ */
 export function TrustBadge({ trust }: { trust: Trust }) {
   const t = useT();
   const record = trustRecord(trust, t);
-  if (trust.trustedPayer) {
-    return (
-      <span className="badge good trust" title={record}>
-        <Icon name="shield" /> {t('Trusted payer')}
-      </span>
-    );
-  }
+  const stars = trust.stars ?? null;
+  const label =
+    stars === null
+      ? `${t(TRUST_LEVEL.NEW!)}. ${record}`
+      : `${t('{stars} out of 5 stars', { stars: starsText(stars) })}. ${record}`;
   return (
-    <span className={`trust level-${trust.level.toLowerCase()}`} title={record}>
-      {t(TRUST_LEVEL[trust.level] ?? trust.level)}
-      {trust.score !== null && ` · ${trust.score}`}
+    <span className={`trust level-${trust.level.toLowerCase()}`} title={record} role="img" aria-label={label}>
+      <Stars value={stars} />
+      <b>{stars === null ? t('New') : starsText(stars)}</b>
+      {trust.trustedPayer && (
+        <span className="badge good">
+          <Icon name="shield" /> {t('Trusted payer')}
+        </span>
+      )}
     </span>
   );
 }

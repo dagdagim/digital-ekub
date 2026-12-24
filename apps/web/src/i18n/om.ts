@@ -1385,4 +1385,7 @@ export const om: Readonly<Record<string, string>> = {
   'Drawn at random': 'Carraadhaan',
   'An open draw once everyone has confirmed. Anyone can check it.':
     "Erga hundi mirkaneessanii booda carraa ifaa. Namni kamiyyuu mirkaneessuu danda'a.",
+  // Trust stars
+  '{stars} out of 5 stars': 'Urjii 5 keessaa {stars}',
+  "Organizer's payment record": 'Seenaa kaffaltii qindeessaa',
 };

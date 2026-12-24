@@ -8,6 +8,7 @@ import { Async, EmptyState, Icon, Money, PageHead } from '@/components/ui';
 import { useApi, type Data } from '@/lib/api';
 import { refFrom } from '@/lib/share';
 import { useT } from '@/i18n/I18n';
+import { TrustBadge } from '@/components/turns';
 
 /** Public Ekubs open to join (only when public Ekub is enabled, docs/17 D-03). */
 export default function Discover() {
@@ -87,6 +88,9 @@ function EkubCard({ g, suffix }: { g: Item; suffix: string }) {
           </strong>
           <span>
             {t('By {name} · starts {date}', { name: g.organizer.displayName, date: formatDay(g.startDate) })}
+          </span>
+          <span className="organizer-record">
+            <TrustBadge trust={g.organizer.trust} />
           </span>
         </span>
         <span className="ekub-card-pot">

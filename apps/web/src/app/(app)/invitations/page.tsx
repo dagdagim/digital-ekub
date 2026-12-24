@@ -7,6 +7,7 @@ import { Card, Icon, Money, Notice, PageHead, Stat, Stats, StatusBadge } from '@
 import { errorText, useCommand } from '@/lib/api';
 import { invitationSecret, TOKEN_FRAGMENT } from '@/lib/invite';
 import { useT } from '@/i18n/I18n';
+import { TrustBadge } from '@/components/turns';
 
 /**
  * Joining with an invitation: preview the Ekub and its agreement first, then accept that exact
@@ -120,6 +121,9 @@ export default function Invitations() {
                       <Icon name="shield" /> {t('verified')}
                     </span>
                   )}
+                </span>
+                <span className="organizer-record">
+                  {t("Organizer's payment record")} <TrustBadge trust={data.organizer.trust} />
                 </span>
               </div>
             </div>

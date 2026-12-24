@@ -7,6 +7,7 @@ import { useApi } from '@/lib/api';
 import { ekubShareLink, refFrom, telegramShare } from '@/lib/share';
 import { ShareBox } from '@/components/ShareBox';
 import { useT } from '@/i18n/I18n';
+import { TrustBadge } from '@/components/turns';
 
 /** A public Ekub seen from outside: what it asks, and whether you can join. */
 export default function DiscoverItem() {
@@ -26,6 +27,9 @@ export default function DiscoverItem() {
             meta={
               <>
                 <span>{t('Organised by {name}', { name: g.organizer.displayName })}</span>
+                <span className="organizer-record">
+                  {t("Organizer's payment record")} <TrustBadge trust={g.organizer.trust} />
+                </span>
                 {g.goal && (
                   <span className="goal-chip">
                     <Icon name="star" /> {t('Saving for: {name}', { name: g.goal.name })} ·{' '}

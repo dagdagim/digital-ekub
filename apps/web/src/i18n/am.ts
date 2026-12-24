@@ -1329,4 +1329,7 @@ export const am: Readonly<Record<string, string>> = {
   // Create form: draw
   'Drawn at random': 'በዕጣ',
   'An open draw once everyone has confirmed. Anyone can check it.': 'ሁሉም ካረጋገጡ በኋላ ግልጽ ዕጣ። ማንም ሊያረጋግጠው ይችላል።',
+  // Trust stars
+  '{stars} out of 5 stars': 'ከ5 ኮከቦች {stars}',
+  "Organizer's payment record": 'የአደራጁ የክፍያ ታሪክ',
 };

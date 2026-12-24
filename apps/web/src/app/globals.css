@@ -2392,19 +2392,50 @@ button.link.danger {
 /* ================================================================ turns: draw, swaps, trust */
 .trust {
   margin-left: var(--s-2);
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--ink-3);
+  vertical-align: middle;
 }
-.trust.level-excellent,
-.trust.level-good {
-  color: var(--good);
+.trust b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
-.trust.level-low {
-  color: var(--bad);
+.trust.level-new b {
+  color: var(--ink-3);
+  font-weight: 500;
 }
-.badge.trust {
-  margin-left: var(--s-2);
+.stars {
+  position: relative;
+  display: inline-block;
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+.stars-track {
+  color: var(--sunken);
+}
+.stars-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--gold);
+  text-shadow: 0 0 0.5px var(--gold-text);
+}
+.organizer-record {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+.organizer-record .trust {
+  margin-left: 0;
 }
 .draw-result {
   list-style: none;
