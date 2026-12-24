@@ -1,0 +1,121 @@
+[
+  {
+    "id": "n1",
+    "who": "narrator",
+    "at": 0.25,
+    "text": "ይሄ አበበ ነው። ለሱቅ እየቆጠበ ነው።",
+    "en": "This is Abebe. He's saving for a shop."
+  },
+  {
+    "id": "a1",
+    "who": "abebe",
+    "at": 2.3,
+    "text": "አምስት መቶ… ስድስት መቶ! ማንም አያገኘውም!",
+    "en": "Five hundred… six hundred! Nobody will find it!"
+  },
+  {
+    "id": "k1",
+    "who": "brother",
+    "at": 6.85,
+    "text": "ፍራሽ ስር? ኦልድ ስኩል! ጫማ ልግዛበት።",
+    "en": "Under the mattress? Old school! I'll buy shoes with it."
+  },
+  { "id": "a2", "who": "abebe", "at": 10.3, "text": "አቦ… ብሬ የታለ?!", "en": "Come on… where's my money?!" },
+  {
+    "id": "z1",
+    "who": "collector",
+    "at": 13.25,
+    "text": "ደብተሬ! ደብተሬ የት ገባ?!",
+    "en": "My notebook! Where did my notebook go?!"
+  },
+  { "id": "m1", "who": "member1", "at": 15.35, "text": "ዛሬ የኔ ተራ ነው!", "en": "Today is my turn!" },
+  { "id": "m2", "who": "member2", "at": 16.1, "text": "አቦ! የኔ ነው!", "en": "Come on! It's mine!" },
+  {
+    "id": "a3",
+    "who": "abebe",
+    "at": 17.35,
+    "text": "እኔ ሶስት ወር ከፍያለሁ!",
+    "en": "I've paid for three months!"
+  },
+  {
+    "id": "z2",
+    "who": "collector",
+    "at": 18.6,
+    "text": "ተረጋጉ! ነገ እደውልላችኋለሁ።",
+    "en": "Calm down! I'll call you tomorrow."
+  },
+  { "id": "a4", "who": "abebe", "at": 21.75, "text": "ሄሎ? እትዬ ዘነቡ?", "en": "Hello? Aunt Zenebu?" },
+  {
+    "id": "o1",
+    "who": "operator",
+    "at": 24.0,
+    "text": "የደወሉላቸው ደንበኛ ስልክ ዝግ ነው።",
+    "en": "The number you called is switched off."
+  },
+  { "id": "h1", "who": "abebe", "at": 25.9, "text": "ሁስ!", "en": "Huss! (a tired sigh)" },
+  { "id": "n2", "who": "narrator", "at": 28.2, "text": "ከዲጂታል እቁብ በኋላ…", "en": "After Digital Ekub…" },
+  {
+    "id": "s1",
+    "who": "selam",
+    "at": 29.7,
+    "text": "አበበ ምን ሆንክ? ዲጂታል እቁብ አታውቅም?",
+    "en": "Abebe, what's wrong? Don't you know Digital Ekub?"
+  },
+  { "id": "a5", "who": "abebe", "at": 32.62, "text": "ዲጂታል ምን?", "en": "Digital what?" },
+  {
+    "id": "s2",
+    "who": "selam",
+    "at": 33.45,
+    "text": "እቁብ በስልክህ! ደብተር አይጠፋም፣ ስልክ አይዘጋም!",
+    "en": "Ekub on your phone! No notebook gets lost, no phone gets switched off!"
+  },
+  { "id": "a6", "who": "abebe", "at": 36.75, "text": "ተቀላቀልኩ!", "en": "I joined!" },
+  {
+    "id": "a7",
+    "who": "abebe",
+    "at": 37.6,
+    "text": "ከፈልኩ! በስልኬ፣ በሰከንድ!",
+    "en": "Paid! On my phone, in a second!"
+  },
+  {
+    "id": "n3",
+    "who": "narrator",
+    "at": 40.05,
+    "text": "በሰዓቱ ስትከፍል፣ ደረጃህ ይጨምራል።",
+    "en": "Pay on time, and your rating goes up."
+  },
+  {
+    "id": "a8",
+    "who": "abebe",
+    "at": 42.1,
+    "text": "አምስት ኮከብ! ታማኝ ነኝ!",
+    "en": "Five stars! I'm trustworthy!"
+  },
+  {
+    "id": "n4",
+    "who": "narrator",
+    "at": 44.35,
+    "text": "ቀጥታ እጣ። ሁሉም በስልኩ ያያል።",
+    "en": "A live draw. Everyone watches on their phone."
+  },
+  { "id": "m3", "who": "member1", "at": 46.4, "text": "ማን ይሆን?", "en": "Who will it be?" },
+  { "id": "s3", "who": "selam", "at": 48.0, "text": "አበበ!", "en": "Abebe!" },
+  { "id": "a9", "who": "abebe", "at": 48.95, "text": "እኔ?! ደረሰኝ!", "en": "Me?! I won!" },
+  { "id": "a10", "who": "abebe", "at": 50.95, "text": "የራሴ ሱቅ!", "en": "My own shop!" },
+  { "id": "e1", "who": "mother", "at": 51.8, "text": "ልጄ… ኮራሁብህ!", "en": "My son… I'm proud of you!" },
+  {
+    "id": "k2",
+    "who": "brother",
+    "at": 53.85,
+    "text": "ወንድሜ… ጫማ ትገዛልኛለህ?",
+    "en": "Bro… will you buy me shoes?"
+  },
+  { "id": "a11", "who": "abebe", "at": 56.1, "text": "መጀመሪያ እቁብ ግባ!", "en": "Join an ekub first!" },
+  {
+    "id": "n5",
+    "who": "narrator",
+    "at": 57.6,
+    "text": "እቁብህ በስልክህ። ዲጂታል እቁብ።",
+    "en": "Your ekub on your phone. Digital Ekub."
+  }
+]

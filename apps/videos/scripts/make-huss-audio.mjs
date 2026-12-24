@@ -12,18 +12,26 @@
 import { mkdirSync } from 'node:fs';
 import {
   add,
+  bandNoise,
+  bass808,
   clap,
+  crash,
+  hat,
   hz,
   human,
+  kebero,
   kick,
+  krar,
   m,
   pad,
   partials,
   reverb,
+  riser,
   rnd,
   setSeed,
-  shaker,
+  snare,
   SR,
+  sweep,
   track,
   writeWav,
 } from './synth.mjs';
@@ -34,102 +42,6 @@ const out = (name) => `huss/${name}.wav`;
 const BPM = 120;
 const BEAT = 60 / BPM;
 const TOTAL_BEATS = 104;
-
-// ------------------------------------------------------------------ voices
-
-/** A plucked string: Karplus–Strong, a little bright, like a krar. */
-function krar(f, len = 1.2, bright = 0.5) {
-  const n = Math.round(len * SR);
-  const out = new Float32Array(n);
-  const p = Math.max(2, Math.round(SR / f));
-  const buf = new Float32Array(p);
-  for (let i = 0; i < p; i++) buf[i] = rnd() * 2 - 1;
-  let idx = 0;
-  for (let i = 0; i < n; i++) {
-    const a = buf[idx];
-    const b = buf[(idx + 1) % p];
-    const y = (a * (1 - bright * 0.5) + b * (1 + bright * 0.5)) * 0.4985;
-    buf[idx] = y;
-    out[i] = a * Math.min(1, i / 30);
-    idx = (idx + 1) % p;
-  }
-  return out;
-}
-
-/** An 808-style bass: a sine that drops into its note, softly clipped. */
-function bass808(f, len) {
-  const n = Math.round(len * SR);
-  const out = new Float32Array(n);
-  let ph = 0;
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    const fr = f * (1 + 0.6 * Math.exp(-t / 0.03));
-    ph += (2 * Math.PI * fr) / SR;
-    const env = Math.min(1, t / 0.004) * Math.exp(-t / (len * 0.55));
-    out[i] = Math.tanh(1.8 * Math.sin(ph)) * env;
-  }
-  return out;
-}
-
-/** A kebero-like hand drum: a low skin with a slap on top. */
-function kebero(low = true) {
-  const n = Math.round(0.3 * SR);
-  const out = new Float32Array(n);
-  let ph = 0;
-  const f0 = low ? 120 : 210;
-  const slap = shaker(0.05, 0.6);
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    ph += (2 * Math.PI * f0 * (1 + 0.5 * Math.exp(-t / 0.02))) / SR;
-    out[i] = Math.sin(ph) * Math.exp(-t / (low ? 0.12 : 0.07)) + (slap[i] ?? 0) * 0.5;
-  }
-  return out;
-}
-
-const hat = (open = false) => shaker(open ? 0.22 : 0.045, 0.93);
-
-/** A rising noise sweep into a hit. */
-function riser(len) {
-  const n = Math.round(len * SR);
-  const out = new Float32Array(n);
-  let lp = 0;
-  for (let i = 0; i < n; i++) {
-    const t = i / len / SR;
-    const a = 0.02 + 0.5 * t * t;
-    lp += (rnd() * 2 - 1 - lp) * a;
-    out[i] = lp * t * t;
-  }
-  return out;
-}
-
-/** A snare: a short tone and noise. */
-function snare() {
-  const n = Math.round(0.22 * SR);
-  const out = new Float32Array(n);
-  const s = shaker(0.22, 0.75);
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    out[i] = s[i] * 0.9 + Math.sin(2 * Math.PI * 190 * t) * Math.exp(-t / 0.04) * 0.5;
-  }
-  return out;
-}
-
-/** A crash cymbal: bright noise with a long fade. */
-function crash(len = 2.2) {
-  const n = Math.round(len * SR);
-  const out = new Float32Array(n);
-  let a = 0;
-  let b = 0;
-  for (let i = 0; i < n; i++) {
-    const x = rnd() * 2 - 1;
-    const y = 0.95 * (b + x - a);
-    a = x;
-    b = y;
-    const t = i / SR;
-    out[i] = y * Math.exp(-t / (len / 3.5)) * Math.min(1, t / 0.002);
-  }
-  return out;
-}
 
 // ------------------------------------------------------------------ the music bed
 
@@ -310,37 +222,6 @@ function fx(name, seconds, draw, peak = -3) {
   const tr = track(seconds);
   draw(tr);
   writeWav(out(name), tr, peak, Math.min(0.08, seconds / 4));
-}
-
-/** A sweep: f(t) from f0 to f1 with an envelope, through a sine. */
-function sweep(seconds, f0, f1, env, shape = (x) => x) {
-  const n = Math.round(seconds * SR);
-  const o = new Float32Array(n);
-  let ph = 0;
-  for (let i = 0; i < n; i++) {
-    const x = i / n;
-    ph += (2 * Math.PI * (f0 + (f1 - f0) * shape(x))) / SR;
-    o[i] = Math.sin(ph) * env(x, i / SR);
-  }
-  return o;
-}
-
-/** Noise through a band that moves: a whoosh, a scratch. */
-function bandNoise(seconds, center, q, env) {
-  const n = Math.round(seconds * SR);
-  const o = new Float32Array(n);
-  let low = 0;
-  let band = 0;
-  for (let i = 0; i < n; i++) {
-    const x = i / n;
-    const f = 2 * Math.sin((Math.PI * Math.min(center(x), SR / 6)) / SR);
-    const input = rnd() * 2 - 1;
-    low += f * band;
-    const high = input - low - q * band;
-    band += f * high;
-    o[i] = band * env(x);
-  }
-  return o;
 }
 
 function effects() {

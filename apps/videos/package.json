@@ -7,7 +7,10 @@
     "studio": "remotion studio src/index.ts",
     "audio": "node scripts/make-audio.mjs",
     "render": "node render.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "huss2:voices": "python scripts/make-huss2-voices.py",
+    "huss2:audio": "node scripts/make-huss2-audio.mjs",
+    "huss2:script": "python scripts/make-huss2-script.py"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.551",

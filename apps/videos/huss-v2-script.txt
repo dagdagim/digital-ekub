@@ -1,0 +1,145 @@
+ሁስ! v2 — Life BEFORE vs AFTER Digital Ekub
+Dialogue script with timings, for recording real voices (60 s, 30 fps)
+========================================================================
+
+HOW TO RECORD
+- One file per line, named by its ID (e.g. a1.wav), mono, 44.1 or 48 kHz, no music.
+- Keep each take within its SLOT (the time until the next line starts) or the lines
+  will overlap. Lines marked OVERLAP are meant to step on each other (an argument).
+- Trim silence at the start; the line plays at its START time.
+- Put the files in apps/videos/public/audio/huss2/voice/ (replacing the generated ones),
+  run  python scripts/make-huss2-voices.py --measure-only  to re-time the mouths,
+  then render huss-v2 again. huss-v2-novoice.mp4 has everything but the voices.
+
+CAST
+- ተራኪ (Narrator): calm, warm, a little wry; like a TV documentary voice
+- አበበ (Abebe): young man from Addis, quick, expressive, funny
+- ወንድሙ (His younger brother): cheeky teenager, fast, full of himself
+- እትዬ ዘነቡ (Etiye Zenebu, the old ekub's collector): older woman, flustered, then sly
+- አቶ ቀበደ (Ato Kebede, a member): older man, gruff, indignant
+- ትግስት (Tigist, a member): young woman, sharp, impatient
+- ስልክ (Phone operator recording): flat recorded voice; make it sound like a phone line
+- ሰላም (Selam, Abebe's friend): bright, confident, teasing
+- እናቱ (Abebe's mother): older woman, slow, moved, proud
+
+========================================================================
+
+[0:00.00]  BEFORE (ከዲጂታል እቁብ በፊት) — night, rain. Abebe's room: he hides his savings under the mattress.
+------------------------------------------------------------------------
+n1   0:00.25 – 0:02.22   slot  2.0 s
+     ተራኪ (Narrator):  ይሄ አበበ ነው። ለሱቅ እየቆጠበ ነው።
+     "This is Abebe. He's saving for a shop."
+a1   0:02.30 – 0:06.11   slot  4.5 s
+     አበበ (Abebe):  አምስት መቶ… ስድስት መቶ! ማንም አያገኘውም!
+     "Five hundred… six hundred! Nobody will find it!"
+k1   0:06.85 – 0:10.21   slot  3.5 s
+     ወንድሙ (His younger brother):  ፍራሽ ስር? ኦልድ ስኩል! ጫማ ልግዛበት።
+     "Under the mattress? Old school! I'll buy shoes with it."
+a2   0:10.30 – 0:12.11   slot  2.9 s
+     አበበ (Abebe):  አቦ… ብሬ የታለ?!
+     "Come on… where's my money?!"
+
+[0:12.20]  Rainy courtyard: the old ekub's meeting. Slow motion: the collector's notebook falls into a puddle.
+------------------------------------------------------------------------
+z1   0:13.25 – 0:15.31   slot  2.1 s
+     እትዬ ዘነቡ (Etiye Zenebu):  ደብተሬ! ደብተሬ የት ገባ?!
+     "My notebook! Where did my notebook go?!"
+m1   0:15.35 – 0:16.33   slot  0.8 s OVERLAP
+     አቶ ቀበደ (Ato Kebede):  ዛሬ የኔ ተራ ነው!
+     "Today is my turn!"
+m2   0:16.10 – 0:17.59   slot  1.2 s OVERLAP
+     ትግስት (Tigist):  አቦ! የኔ ነው!
+     "Come on! It's mine!"
+a3   0:17.35 – 0:18.56   slot  1.2 s
+     አበበ (Abebe):  እኔ ሶስት ወር ከፍያለሁ!
+     "I've paid for three months!"
+z2   0:18.60 – 0:20.90   slot  3.1 s
+     እትዬ ዘነቡ (Etiye Zenebu):  ተረጋጉ! ነገ እደውልላችኋለሁ።
+     "Calm down! I'll call you tomorrow."
+
+[0:20.95]  Night street in the rain: Abebe calls the collector. Insert: she switches her phone off.
+------------------------------------------------------------------------
+a4   0:21.75 – 0:23.68   slot  2.2 s
+     አበበ (Abebe):  ሄሎ? እትዬ ዘነቡ?
+     "Hello? Aunt Zenebu?"
+o1   0:24.00 – 0:25.85   slot  1.9 s
+     ስልክ (Phone operator recording):  የደወሉላቸው ደንበኛ ስልክ ዝግ ነው።
+     "The number you called is switched off."
+
+[0:25.90]  "ሁስ!" — freeze frame. Music cuts. Caption: ከዲጂታል እቁብ በፊት.
+------------------------------------------------------------------------
+h1   0:25.90 – 0:26.27   slot  2.3 s
+     አበበ (Abebe):  ሁስ!
+     "Huss! (a tired sigh)"
+
+[0:27.70]  The turn: his phone lights up with Digital Ekub. Whoosh into the screen.
+------------------------------------------------------------------------
+n2   0:28.20 – 0:29.50   slot  1.5 s
+     ተራኪ (Narrator):  ከዲጂታል እቁብ በኋላ…
+     "After Digital Ekub…"
+
+[0:29.60]  AFTER (ከዲጂታል እቁብ በኋላ) — sunny café street: Selam shows him the app.
+------------------------------------------------------------------------
+s1   0:29.70 – 0:32.56   slot  2.9 s
+     ሰላም (Selam):  አበበ ምን ሆንክ? ዲጂታል እቁብ አታውቅም?
+     "Abebe, what's wrong? Don't you know Digital Ekub?"
+a5   0:32.62 – 0:33.37   slot  0.8 s
+     አበበ (Abebe):  ዲጂታል ምን?
+     "Digital what?"
+s2   0:33.45 – 0:36.50   slot  3.3 s
+     ሰላም (Selam):  እቁብ በስልክህ! ደብተር አይጠፋም፣ ስልክ አይዘጋም!
+     "Ekub on your phone! No notebook gets lost, no phone gets switched off!"
+
+[0:36.60]  Phone close-up: he joins and pays.
+------------------------------------------------------------------------
+a6   0:36.75 – 0:37.43   slot  0.9 s
+     አበበ (Abebe):  ተቀላቀልኩ!
+     "I joined!"
+a7   0:37.60 – 0:39.93   slot  2.4 s
+     አበበ (Abebe):  ከፈልኩ! በስልኬ፣ በሰከንድ!
+     "Paid! On my phone, in a second!"
+
+[0:40.00]  Golden hour: five trust stars fill.
+------------------------------------------------------------------------
+n3   0:40.05 – 0:42.06   slot  2.1 s
+     ተራኪ (Narrator):  በሰዓቱ ስትከፍል፣ ደረጃህ ይጨምራል።
+     "Pay on time, and your rating goes up."
+a8   0:42.10 – 0:44.21   slot  2.2 s
+     አበበ (Abebe):  አምስት ኮከብ! ታማኝ ነኝ!
+     "Five stars! I'm trustworthy!"
+
+[0:44.25]  The group's live draw on their phones — his name wins.
+------------------------------------------------------------------------
+n4   0:44.35 – 0:46.22   slot  2.0 s
+     ተራኪ (Narrator):  ቀጥታ እጣ። ሁሉም በስልኩ ያያል።
+     "A live draw. Everyone watches on their phone."
+m3   0:46.40 – 0:46.96   slot  1.6 s
+     አቶ ቀበደ (Ato Kebede):  ማን ይሆን?
+     "Who will it be?"
+s3   0:48.00 – 0:48.41   slot  1.0 s
+     ሰላም (Selam):  አበበ!
+     "Abebe!"
+a9   0:48.95 – 0:50.63   slot  2.0 s
+     አበበ (Abebe):  እኔ?! ደረሰኝ!
+     "Me?! I won!"
+
+[0:50.80]  His own shop opens; his mother; his brother again.
+------------------------------------------------------------------------
+a10  0:50.95 – 0:51.63   slot  0.8 s
+     አበበ (Abebe):  የራሴ ሱቅ!
+     "My own shop!"
+e1   0:51.80 – 0:53.70   slot  2.1 s
+     እናቱ (Abebe's mother):  ልጄ… ኮራሁብህ!
+     "My son… I'm proud of you!"
+k2   0:53.85 – 0:56.02   slot  2.2 s
+     ወንድሙ (His younger brother):  ወንድሜ… ጫማ ትገዛልኛለህ?
+     "Bro… will you buy me shoes?"
+a11  0:56.10 – 0:57.15   slot  1.5 s
+     አበበ (Abebe):  መጀመሪያ እቁብ ግባ!
+     "Join an ekub first!"
+
+[0:57.30]  End card: logo, እቁብህ በስልክህ — Digital Ekub.
+------------------------------------------------------------------------
+n5   0:57.60 – 0:59.32   slot  2.4 s
+     ተራኪ (Narrator):  እቁብህ በስልክህ። ዲጂታል እቁብ።
+     "Your ekub on your phone. Digital Ekub."

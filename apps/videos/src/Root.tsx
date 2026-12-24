@@ -4,6 +4,8 @@ import { GUIDES } from './howto/all';
 import { CreateEkub, CREATE_EKUB_FRAMES } from './howto/CreateEkub';
 import { framesOf, HowTo } from './kit/HowTo';
 import { Huss } from './huss/Huss';
+import { HussV2 } from './huss2/Movie';
+import { HUSS2_FRAMES } from './huss2/timeline';
 import { HUSS_FRAMES } from './huss/timeline';
 import { Promo, PROMO_FRAMES } from './promo/Promo';
 import { FPS, H, W } from './theme';
@@ -13,6 +15,9 @@ loadFonts();
 // Specs hold functions (the screens), so each guide gets its own component instead of props.
 const HussMusic = () => <Huss music />;
 const HussSfx = () => <Huss music={false} />;
+const HussV2Full = () => <HussV2 />;
+const HussV2NoVoice = () => <HussV2 voices={false} />;
+const HussV2Sfx = () => <HussV2 music={false} />;
 
 const VIEWS = new Map(GUIDES.map((spec) => [spec.id, () => <HowTo spec={spec} />]));
 
@@ -49,6 +54,31 @@ export function Root() {
         id="huss-sfx"
         component={HussSfx}
         durationInFrames={HUSS_FRAMES}
+        fps={FPS}
+        width={W}
+        height={H}
+      />
+      {/* v2: the BEFORE/AFTER mini-movie, with voices; without (to record real ones); without music. */}
+      <Composition
+        id="huss-v2"
+        component={HussV2Full}
+        durationInFrames={HUSS2_FRAMES}
+        fps={FPS}
+        width={W}
+        height={H}
+      />
+      <Composition
+        id="huss-v2-novoice"
+        component={HussV2NoVoice}
+        durationInFrames={HUSS2_FRAMES}
+        fps={FPS}
+        width={W}
+        height={H}
+      />
+      <Composition
+        id="huss-v2-sfx"
+        component={HussV2Sfx}
+        durationInFrames={HUSS2_FRAMES}
         fps={FPS}
         width={W}
         height={H}
