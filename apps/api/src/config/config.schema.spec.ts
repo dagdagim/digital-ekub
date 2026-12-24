@@ -1,5 +1,5 @@
 import { configSchema } from './config.schema';
-import { loadConfig } from './config.service';
+import { loadConfig, withVercelAliases } from './config.service';
 import { ProviderRegistry } from '../modules/payments/infrastructure/providers/provider.registry';
 import type { SandboxPaymentAdapter } from '../modules/payments/infrastructure/providers/sandbox.adapter';
 import type { AppConfigService } from './config.service';
@@ -77,5 +77,17 @@ describe('SEC-08 boot guards', () => {
       code: 'SANDBOX',
     } as unknown as SandboxPaymentAdapter);
     expect(() => registry.onModuleInit()).toThrow(/Refusing to start/);
+  });
+});
+
+describe('Vercel marketplace variable names', () => {
+  it('uses REDIS_URL or KV_URL for the cache only on Vercel and only when REDIS_CACHE_URL is unset', () => {
+    const v = { DEPLOY_TARGET: 'vercel', REDIS_URL: 'rediss://a.upstash.io:6379' };
+    expect(withVercelAliases(v).REDIS_CACHE_URL).toBe('rediss://a.upstash.io:6379');
+    expect(withVercelAliases({ DEPLOY_TARGET: 'vercel', KV_URL: 'rediss://b' }).REDIS_CACHE_URL).toBe(
+      'rediss://b',
+    );
+    expect(withVercelAliases({ ...v, REDIS_CACHE_URL: 'rediss://own' }).REDIS_CACHE_URL).toBe('rediss://own');
+    expect(withVercelAliases({ REDIS_URL: 'redis://x' }).REDIS_CACHE_URL).toBeUndefined();
   });
 });

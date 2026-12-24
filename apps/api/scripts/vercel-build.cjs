@@ -15,7 +15,9 @@ run('npx prisma generate');
 
 const isProduction = process.env.VERCEL_ENV === 'production';
 if (isProduction || process.env.MIGRATE_ON_PREVIEW === 'true') {
-  const url = process.env.DATABASE_DIRECT_URL || process.env.DATABASE_URL;
+  // Neon via the Vercel marketplace names its direct connection DATABASE_URL_UNPOOLED.
+  const url =
+    process.env.DATABASE_DIRECT_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL (or DATABASE_DIRECT_URL) is required to migrate');
   run('npx prisma migrate deploy', { DATABASE_URL: url });
 } else {

@@ -5,8 +5,19 @@ import { AppConfig, configSchema } from './config.schema';
 
 export class ConfigValidationError extends Error {}
 
+/**
+ * On Vercel the marketplace integrations name their variables themselves: Upstash Redis sets
+ * REDIS_URL (older stores KV_URL). Accept those when REDIS_CACHE_URL is not set, so nobody has to
+ * copy a secret from one variable into another.
+ */
+export function withVercelAliases(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  if (env.DEPLOY_TARGET !== 'vercel' || env.REDIS_CACHE_URL) return env;
+  const redis = env.REDIS_URL || env.KV_URL;
+  return redis ? { ...env, REDIS_CACHE_URL: redis } : env;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const parsed = configSchema.safeParse(env);
+  const parsed = configSchema.safeParse(withVercelAliases(env));
   if (!parsed.success) {
     const details = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new ConfigValidationError(`Invalid configuration:\n${details}`);
