@@ -38,6 +38,7 @@ export class AgreementSignatureResponse {
   @ApiProperty() otpVerifiedAt!: Date;
   @ApiProperty({ description: 'INTERNAL, or the e-signature provider that sealed it' }) provider!: string;
   @ApiProperty({ description: 'The signed PDF has been made' }) documentReady!: boolean;
+  @ApiProperty({ description: 'The signed copy shows the signer’s verified face photo' }) facePhoto!: boolean;
 }
 
 /** Sign the Ekub agreement: draw, confirm with an SMS code, get a signed PDF. */

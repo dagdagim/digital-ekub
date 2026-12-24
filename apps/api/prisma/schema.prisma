@@ -2589,6 +2589,7 @@ model AgreementSignature {
   providerReference String?  @map("provider_reference") @db.VarChar(200)
   documentFileId    String?  @unique @map("document_file_id") @db.Uuid // the signed PDF
   documentSha256    String?  @map("document_sha256") @db.Char(64)
+  faceFileId        String?  @map("face_file_id") @db.Uuid // verified face photo shown on the signed copy
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)

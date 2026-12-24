@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { SignaturesService } from '../../src/modules/ekub/application/signatures.service';
 import { MemoryObjectStorage, OBJECT_STORAGE } from '../../src/modules/files/infrastructure/object-storage';
-import { sampleJpeg, samplePng, sha256 } from '../fixtures/files';
+import { realJpeg, sampleJpeg, samplePng, sha256 } from '../fixtures/files';
 import {
   accept,
   codeInvite,
@@ -45,13 +45,21 @@ beforeEach(async () => {
 const api = (p: string) => `/api/v1${p}`;
 
 async function drawnSignature(u: RegisteredUser): Promise<string> {
-  const body = samplePng({ text: `signature-${Math.random()}` });
+  return uploaded(u, samplePng({ text: `signature-${Math.random()}` }), 'image/png', 'SIGNATURE');
+}
+
+async function uploaded(
+  u: RegisteredUser,
+  body: Buffer,
+  contentType: string,
+  purpose: string,
+): Promise<string> {
   const intent = await t.http
     .post(api('/files/upload-intents'))
     .set(bearer(u.accessToken))
-    .send({ purpose: 'SIGNATURE', contentType: 'image/png', sizeBytes: body.length, sha256: sha256(body) })
+    .send({ purpose, contentType, sizeBytes: body.length, sha256: sha256(body) })
     .expect(201);
-  await storage.putPresigned(intent.body.uploadUrl, body, 'image/png');
+  await storage.putPresigned(intent.body.uploadUrl, body, contentType);
   await t.http
     .post(api(`/files/${intent.body.fileId}/finalize`))
     .set(bearer(u.accessToken))
@@ -126,6 +134,8 @@ describe('agreement signatures', () => {
       agreementHash: g.hash,
       provider: 'INTERNAL',
       documentReady: true,
+      // No approved ID check with a face photo: the card says so instead.
+      facePhoto: false,
     });
     expect((await getGroup(t, member, g.id)).myMembership.status).toBe('CONFIRMED');
 
@@ -192,6 +202,53 @@ describe('agreement signatures', () => {
         ? true
         : null,
     );
+  });
+
+  it('the signed copy shows the face photo of the approved live check, beside the signature', async () => {
+    const { g, member } = await joined();
+    // An approved full check: an older one with turned photos, and a newer one with the live check.
+    const older = await uploaded(member, realJpeg({ exif: 'older' }), 'image/jpeg', 'KYC_DOCUMENT');
+    const liveSelfie = await uploaded(member, realJpeg({ exif: 'live' }), 'image/jpeg', 'KYC_DOCUMENT');
+    const approved = (fileId: string, decidedAt: Date) =>
+      t.prisma.identityVerification.create({
+        data: {
+          userId: member.userId,
+          targetLevel: 'L2_VERIFIED',
+          status: 'APPROVED',
+          submittedAt: decidedAt,
+          decidedAt,
+          documents: { create: [{ type: 'SELFIE', fileId }] },
+        },
+      });
+    const live = await approved(liveSelfie, new Date(Date.now() - 86_400_000));
+    await approved(older, new Date());
+    await t.prisma.livenessCheck.create({
+      data: {
+        userId: member.userId,
+        moves: ['BLINK', 'TURN_LEFT', 'SMILE', 'LOOK_UP'],
+        expiresAt: new Date(),
+        usedAt: new Date(),
+        verificationId: live.id,
+      },
+    });
+
+    const signatureFileId = await drawnSignature(member);
+    const { challengeId, code } = await smsCode(member, g.id);
+    const signed = await t.http
+      .post(api(`/ekubs/${g.id}/members/me/sign`))
+      .set(bearer(member.accessToken))
+      .set(idem())
+      .send({ agreementHash: g.hash, signatureFileId, challengeId, code })
+      .expect(200);
+    expect(signed.body).toMatchObject({ facePhoto: true, documentReady: true });
+
+    // The live check's selfie wins over the newer one without it; it is decrypted into the PDF.
+    const row = await t.prisma.agreementSignature.findUniqueOrThrow({ where: { id: signed.body.id } });
+    expect(row.faceFileId).toBe(liveSelfie);
+    const file = await t.prisma.fileObject.findUniqueOrThrow({ where: { id: row.documentFileId! } });
+    const pdf = (await storage.read('private', file.objectKey, 5 * 1024 * 1024)).toString('latin1');
+    expect(pdf).toContain('/DCTDecode'); // the JPEG face photo
+    expect(pdf).toContain('/FlateDecode'); // the PNG signature
   });
 
   it('when the admin requires signatures, plain "I agree" is refused and signing still works', async () => {

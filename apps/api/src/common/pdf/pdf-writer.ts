@@ -1,7 +1,7 @@
 import fontkit from '@pdf-lib/fontkit';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFFont, PDFImage, PDFPage, rgb, StandardFonts } from 'pdf-lib';
 import * as QRCode from 'qrcode';
 
 /** Same relative path from src/common/pdf and dist/common/pdf. */
@@ -18,6 +18,7 @@ function ethiopicFont(): Buffer | null {
 const INK = rgb(0.11, 0.11, 0.12);
 const MUTED = rgb(0.38, 0.38, 0.42);
 const RULE = rgb(0.82, 0.82, 0.85);
+const PAPER = rgb(0.988, 0.982, 0.965);
 
 /**
  * A small A4 document writer for the generated PDFs (signed agreements, certificates): text that
@@ -138,6 +139,118 @@ export class PdfWriter {
     const h = image.height * scale;
     const { page, top } = this.block(h + 8);
     page.drawImage(image, { x: this.margin, y: top - h, width: w, height: h });
+  }
+
+  /**
+   * The signature card of a signed document: the signer's face photo on the left; on the right
+   * their drawn signature on a signature line, their name and the date, and a line about where
+   * the photo comes from. Without a photo, a framed note says so.
+   */
+  async signatureCard(input: {
+    photo: Buffer | null;
+    signaturePng: Buffer;
+    name: string;
+    date: string;
+    caption: string;
+  }): Promise<void> {
+    const height = 168;
+    const { page, top } = this.block(height);
+    const x = this.margin;
+    const pad = 14;
+    page.drawRectangle({
+      x,
+      y: top - height + 8,
+      width: this.width,
+      height: height - 8,
+      color: PAPER,
+      borderColor: RULE,
+      borderWidth: 0.8,
+    });
+
+    // The face photo, kept in its own shape (a portrait from the phone), framed.
+    const boxH = height - 8 - pad * 2;
+    const boxTop = top - pad;
+    let photoW = boxH * 0.75;
+    const image = input.photo ? await this.embedPhoto(input.photo) : null;
+    if (image) {
+      photoW = Math.min(Math.max((boxH * image.width) / image.height, boxH * 0.56), boxH * 0.9);
+      page.drawImage(image, { x: x + pad, y: boxTop - boxH, width: photoW, height: boxH });
+      page.drawRectangle({
+        x: x + pad,
+        y: boxTop - boxH,
+        width: photoW,
+        height: boxH,
+        borderColor: INK,
+        borderWidth: 0.6,
+      });
+    } else {
+      page.drawRectangle({
+        x: x + pad,
+        y: boxTop - boxH,
+        width: photoW,
+        height: boxH,
+        color: rgb(0.95, 0.95, 0.96),
+        borderColor: RULE,
+        borderWidth: 0.6,
+      });
+      let ny = boxTop - boxH / 2 + 6;
+      for (const line of this.wrap('No verified face photo', this.latin, 8.5, photoW - 12)) {
+        const w = this.latin.widthOfTextAtSize(line, 8.5);
+        page.drawText(line, {
+          x: x + pad + (photoW - w) / 2,
+          y: ny,
+          size: 8.5,
+          font: this.latin,
+          color: MUTED,
+        });
+        ny -= 11;
+      }
+    }
+
+    // The signature, standing on its line; name and date under the line.
+    const rx = x + pad + photoW + 22;
+    const rw = x + this.width - pad - rx;
+    const sig = await this.doc.embedPng(input.signaturePng);
+    const lineY = boxTop - 78;
+    const scale = Math.min(rw / sig.width, 66 / sig.height, 1);
+    page.drawImage(sig, { x: rx, y: lineY + 3, width: sig.width * scale, height: sig.height * scale });
+    page.drawLine({ start: { x: rx, y: lineY }, end: { x: rx + rw, y: lineY }, thickness: 0.8, color: INK });
+
+    let y = lineY - 17;
+    const nameFont = this.fontFor(input.name, true);
+    for (const line of this.wrap(this.safe(input.name, nameFont), nameFont, 12.5, rw)) {
+      page.drawText(line, { x: rx, y, size: 12.5, font: nameFont, color: INK });
+      y -= 16;
+    }
+    const dateFont = this.fontFor(input.date);
+    page.drawText(this.safe(input.date, dateFont), {
+      x: rx,
+      y: y + 1,
+      size: 9.5,
+      font: dateFont,
+      color: INK,
+    });
+    y -= 15;
+    const capFont = this.fontFor(input.caption);
+    for (const line of this.wrap(this.safe(input.caption, capFont), capFont, 8.5, rw)) {
+      page.drawText(line, { x: rx, y, size: 8.5, font: capFont, color: MUTED });
+      y -= 11;
+    }
+  }
+
+  /** A JPEG or PNG by its first bytes (not by what it was called); null for anything else. */
+  private async embedPhoto(bytes: Buffer): Promise<PDFImage | null> {
+    // A copy that starts at offset 0: pdf-lib's JPEG reader looks at the whole underlying
+    // ArrayBuffer, and small or sliced Buffers sit part-way into a shared one.
+    const own = new Uint8Array(bytes);
+    try {
+      if (own[0] === 0xff && own[1] === 0xd8) return await this.doc.embedJpg(own);
+      if (bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])))
+        return await this.doc.embedPng(own);
+    } catch {
+      // An image pdf-lib cannot read: the card says there is no photo.
+    }
+    return null;
   }
 
   /**

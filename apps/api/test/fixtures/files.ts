@@ -70,6 +70,21 @@ export function sampleJpeg(opts: { exif?: string } = {}): Buffer {
   ]);
 }
 
+/** A tiny decodable 12×16 baseline JPEG, made by a real encoder, for code that must draw the picture (PDFs). */
+const DECODABLE_JPEG_BODY = Buffer.from(
+  '/9j/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAQAAwDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALQAjX//2Q==',
+  'base64',
+).subarray(2);
+
+/** Like sampleJpeg (EXIF included), but a real picture that PDF and image libraries can decode. */
+export function realJpeg(opts: { exif?: string } = {}): Buffer {
+  return Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    segment(0xe1, Buffer.from(`Exif\0\0${opts.exif ?? 'GPS 9.03N 38.74E'}`, 'latin1')),
+    DECODABLE_JPEG_BODY,
+  ]);
+}
+
 /** Minimal one-page PDF; `extra` is injected into the catalog dictionary. */
 export function samplePdf(opts: { catalogExtra?: string; trailer?: string; stream?: Buffer } = {}): Buffer {
   const stream = opts.stream ?? Buffer.from('BT /F1 12 Tf 72 712 Td (Ekub) Tj ET', 'latin1');

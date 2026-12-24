@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { AgreementSignature } from '@prisma/client';
+import type { AgreementSignature, Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import { Money } from '../../../common/money/money';
 import { AppError } from '../../../common/errors/app-error';
@@ -24,6 +24,7 @@ import { Actor, MembershipEngine } from './membership-engine';
 
 const SIGNABLE_GROUP = ['DRAFT', 'RECRUITING', 'READY'];
 const MAX_SIGNATURE_BYTES = 1024 * 1024;
+const MAX_FACE_BYTES = 8 * 1024 * 1024;
 
 export interface SignInput {
   agreementHash: string;
@@ -36,7 +37,9 @@ export interface SignInput {
  * Signing an Ekub agreement: the member draws a signature (an uploaded PNG), confirms it with a
  * code sent by SMS to their own phone, and that confirms their membership. The server records
  * time, device and a keyed hash of the IP, then builds a signed PDF that the signer and the
- * group's organisers can download. Sealing goes through a provider port (built-in by default).
+ * group's organisers can download. The PDF shows the signer's verified face photo beside the
+ * signature (the selfie of their approved ID check, from the live face check when they did one),
+ * chosen when they sign. Sealing goes through a provider port (built-in by default).
  */
 @Injectable()
 export class SignaturesService {
@@ -115,6 +118,7 @@ export class SignaturesService {
       }
       const profile = await tx.userProfile.findUnique({ where: { userId: principal.userId } });
       if (!profile) throw new AppError('PROFILE_INCOMPLETE', 'Add your full name first');
+      const face = await verifiedFace(tx, principal.userId);
 
       await this.engine.confirm(tx, membership, rules, rules.agreementHash, actor);
       const created = await tx.agreementSignature.create({
@@ -133,6 +137,7 @@ export class SignaturesService {
           userAgent: client.userAgent?.slice(0, 300) ?? null,
           ipHash: client.ip ? hmacSha256Hex(this.config.hmacPepper, `ip:${client.ip}`) : null,
           provider: this.provider.name,
+          faceFileId: face,
         },
       });
       await this.audit.record(tx, {
@@ -143,7 +148,12 @@ export class SignaturesService {
         resourceId: created.id,
         groupId,
         outcome: 'SUCCESS',
-        changes: { agreementHash: rules.agreementHash, membershipId: membership.id, otpVerified: true },
+        changes: {
+          agreementHash: rules.agreementHash,
+          membershipId: membership.id,
+          otpVerified: true,
+          facePhoto: face !== null,
+        },
         ...clientAudit(client),
       });
       await this.outbox.add(tx, {
@@ -216,6 +226,7 @@ export class SignaturesService {
       this.prisma.fileObject.findUniqueOrThrow({ where: { id: signature.signatureFileId } }),
     ]);
     const png = await this.storage.read('private', sigFile.objectKey, MAX_SIGNATURE_BYTES);
+    const face = await this.facePhoto(signature);
     const pdf = await agreementPdf({
       signature,
       groupName: group.name,
@@ -223,6 +234,7 @@ export class SignaturesService {
       spec: rulesFromRow(rules),
       phoneMasked: user.phoneE164 ? maskPhone(user.phoneE164) : null,
       signaturePng: png,
+      face,
     });
     const sha256 = createHash('sha256').update(pdf).digest('hex');
     const seal = await this.provider.seal(sealInput(signature, sha256));
@@ -250,6 +262,66 @@ export class SignaturesService {
       });
     });
   }
+
+  /**
+   * The face photo chosen at signing, and where it comes from, for the PDF. A photo that can no
+   * longer be read (deleted with the account's data, say) leaves the card without one.
+   */
+  private async facePhoto(signature: AgreementSignature): Promise<FaceOnDocument | null> {
+    if (!signature.faceFileId) return null;
+    try {
+      const file = await this.prisma.fileObject.findUniqueOrThrow({ where: { id: signature.faceFileId } });
+      const bytes = await this.files.readForDocument(file, MAX_FACE_BYTES);
+      const doc = await this.prisma.verificationDocument.findFirst({
+        where: { fileId: file.id },
+        select: { verificationId: true, verification: { select: { decidedAt: true } } },
+      });
+      const live = doc
+        ? (await this.prisma.livenessCheck.count({ where: { verificationId: doc.verificationId } })) > 0
+        : false;
+      return { bytes, live, approvedAt: doc?.verification.decidedAt ?? null };
+    } catch (err) {
+      this.logger.warn({ err, signatureId: signature.id }, 'face photo not available for the signed copy');
+      return null;
+    }
+  }
+}
+
+interface FaceOnDocument {
+  bytes: Buffer;
+  /** Taken in the live face check. */
+  live: boolean;
+  approvedAt: Date | null;
+}
+
+/**
+ * The signer's verified face: the selfie of their most recently approved ID check, preferring
+ * one that came with the live face check. Null when no approved check has a face photo.
+ */
+async function verifiedFace(tx: Prisma.TransactionClient, userId: string): Promise<string | null> {
+  const selfies = await tx.verificationDocument.findMany({
+    where: {
+      type: 'SELFIE',
+      verification: { userId, status: 'APPROVED' },
+      file: { scanStatus: 'CLEAN', purgedAt: null },
+    },
+    select: { fileId: true, verificationId: true, verification: { select: { decidedAt: true } } },
+  });
+  if (!selfies.length) return null;
+  const live = new Set(
+    (
+      await tx.livenessCheck.findMany({
+        where: { verificationId: { in: selfies.map((s) => s.verificationId) } },
+        select: { verificationId: true },
+      })
+    ).map((c) => c.verificationId),
+  );
+  selfies.sort(
+    (a, b) =>
+      Number(live.has(b.verificationId)) - Number(live.has(a.verificationId)) ||
+      (b.verification.decidedAt?.getTime() ?? 0) - (a.verification.decidedAt?.getTime() ?? 0),
+  );
+  return selfies[0]!.fileId;
 }
 
 function sealInput(s: AgreementSignature, documentSha256: string) {
@@ -266,6 +338,7 @@ function view(s: AgreementSignature) {
     otpVerifiedAt: s.otpVerifiedAt,
     provider: s.provider,
     documentReady: s.documentFileId !== null,
+    facePhoto: s.faceFileId !== null,
   };
 }
 
@@ -285,6 +358,18 @@ function addis(d: Date): string {
   return `${local.toISOString().slice(0, 16).replace('T', ' ')} (Addis Ababa, UTC+3)`;
 }
 
+/** "24 December 2026, 14:05 (Addis Ababa)", or only the day. */
+function longDate(d: Date, withTime = true): string {
+  const local = new Date(d.getTime() + 3 * 3600_000);
+  const day = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(local);
+  return withTime ? `${day}, ${local.toISOString().slice(11, 16)} (Addis Ababa)` : day;
+}
+
 async function agreementPdf(input: {
   signature: AgreementSignature;
   groupName: string;
@@ -292,6 +377,7 @@ async function agreementPdf(input: {
   spec: RulesSpec;
   phoneMasked: string | null;
   signaturePng: Buffer;
+  face: FaceOnDocument | null;
 }): Promise<Buffer> {
   const { signature: s, spec } = input;
   const w = await PdfWriter.create({
@@ -324,7 +410,18 @@ async function agreementPdf(input: {
   w.rule();
 
   w.paragraph('Signature', { bold: true, size: 11.5 });
-  await w.png(input.signaturePng, 220, 90);
+  const face = input.face;
+  await w.signatureCard({
+    photo: face?.bytes ?? null,
+    signaturePng: input.signaturePng,
+    name: s.signerName,
+    date: `Signed ${longDate(s.signedAt)}`,
+    caption: face
+      ? `Face photo from ${face.live ? 'the live face check of ' : ''}the ID check${
+          face.approvedAt ? ` approved on ${longDate(face.approvedAt, false)}` : ''
+        }.`
+      : 'No approved ID check with a face photo when this was signed.',
+  });
   w.row('Signed by', s.signerName);
   w.row('Signed at', addis(s.signedAt));
   w.row(

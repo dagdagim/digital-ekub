@@ -186,6 +186,19 @@ export class FilesService {
   }
 
   /**
+   * The bytes of a CLEAN private file, decrypted when it is sealed. Only for documents the API
+   * builds itself (such as a signed agreement); never sent to anyone as they are.
+   */
+  async readForDocument(file: FileObject, maxBytes: number): Promise<Buffer> {
+    if (file.scanStatus !== 'CLEAN' || file.purgedAt || file.bucket !== this.storage.bucketName('private')) {
+      throw new AppError('FILE_NOT_READY');
+    }
+    if (!file.encrypted) return this.storage.read('private', file.objectKey, maxBytes);
+    const sealed = await this.storage.read('private', file.objectKey, file.sizeBytes + 64);
+    return Buffer.from(this.cipher.decryptBytes(sealed, fileAad(file.id)));
+  }
+
+  /**
    * 60-second link for one staff member to look at a file. Sealed files (ID photos, face scans)
    * get a signed path the staff portal opens through its own proxy, so the request carries the
    * staff session; anything else gets the usual storage link.
