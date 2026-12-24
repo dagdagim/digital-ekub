@@ -3770,4 +3770,13 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get tgUnlinked => 'Telegram addaan cite';
+
+  @override
+  String get appearance => 'Bifa';
+
+  @override
+  String get themeLight => 'Ifaa';
+
+  @override
+  String get themeDark => 'Dukkana';
 }

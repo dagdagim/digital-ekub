@@ -1261,5 +1261,8 @@
   "@tgLinkedSince": {"placeholders": {"date": {"type": "String"}}},
   "tgUnlink": "Unlink Telegram",
   "tgUnlinkConfirm": "The bot stops sending you messages. You can link it again any time.",
-  "tgUnlinked": "Telegram unlinked"
+  "tgUnlinked": "Telegram unlinked",
+  "appearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

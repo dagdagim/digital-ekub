@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'app/env.dart';
 import 'app/launch.dart';
 import 'app/lite_mode.dart';
+import 'app/theme_mode.dart';
 import 'app/phone_permissions.dart';
 import 'app/providers.dart';
 import 'app/session.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
   final cacheDir = await getApplicationSupportDirectory();
   final guides = await GuideMemory.load(secrets.read);
   final lite = await secrets.read(LiteModeController.storageKey) != null;
+  final themeMode = ThemeModeController.parse(await secrets.read(ThemeModeController.storageKey));
   final permissionsAsked = await secrets.read(PermissionsAskedController.storageKey) != null;
   // Android builds start Firebase from android/app/google-services.json; elsewhere push needs the
   // FCM_* dart-defines. Without either, push is off and screens refresh when opened.
@@ -57,6 +59,7 @@ Future<void> main() async {
         guidesOnProvider.overrideWithValue(true),
         initialGuidesProvider.overrideWithValue(guides),
         initialLiteModeProvider.overrideWithValue(lite),
+        initialThemeModeProvider.overrideWithValue(themeMode),
       ],
       // Retry reads only when the network failed; an answer from the API is final.
       retry: (count, error) => count < 3 && ApiProblem.from(error).isTransport ? Duration(seconds: 1 << count) : null,

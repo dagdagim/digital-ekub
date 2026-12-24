@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/lite_mode.dart';
+import '../../app/theme_mode.dart';
 import '../../app/phone_permissions.dart';
 import '../../app/providers.dart';
 import '../../app/session.dart';
@@ -292,6 +293,29 @@ class ProfileScreen extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.tipsResetDone)));
                   }
                 },
+              ),
+              ListRow(
+                leading: const LeadIcon(Icons.contrast),
+                title: Text(l.appearance),
+                trailing: SegmentedButton<ThemeMode>(
+                  key: const Key('profile.theme'),
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  segments: [
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      icon: const Icon(Icons.light_mode_outlined, size: 18),
+                      tooltip: l.themeLight,
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      icon: const Icon(Icons.dark_mode_outlined, size: 18),
+                      tooltip: l.themeDark,
+                    ),
+                  ],
+                  selected: {ref.watch(themeModeProvider)},
+                  onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+                ),
               ),
               ListRow(
                 leading: const LeadIcon(Icons.translate),

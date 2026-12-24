@@ -3725,4 +3725,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tgUnlinked => 'Telegram unlinked';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

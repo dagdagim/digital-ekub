@@ -3644,4 +3644,13 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get tgUnlinked => 'ቴሌግራም ተላቋል';
+
+  @override
+  String get appearance => 'ገጽታ';
+
+  @override
+  String get themeLight => 'ብሩህ';
+
+  @override
+  String get themeDark => 'ጨለማ';
 }

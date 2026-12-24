@@ -1151,5 +1151,8 @@
   "tgLinkedSince": "{date} irraa jalqabee walqabateera",
   "tgUnlink": "Telegram addaan kuti",
   "tgUnlinkConfirm": "Bootiin ergaa isinii erguu dhaaba. Yeroo kamiyyuu irra deebi'uu walqabsiisuu dandeessu.",
-  "tgUnlinked": "Telegram addaan cite"
+  "tgUnlinked": "Telegram addaan cite",
+  "appearance": "Bifa",
+  "themeLight": "Ifaa",
+  "themeDark": "Dukkana"
 }

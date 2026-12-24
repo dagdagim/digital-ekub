@@ -1151,5 +1151,8 @@
   "tgLinkedSince": "ከ{date} ጀምሮ ተገናኝቷል",
   "tgUnlink": "ቴሌግራምን ያላቅቁ",
   "tgUnlinkConfirm": "ቦቱ መልእክቶችን መላክ ያቆማል። በማንኛውም ጊዜ እንደገና ማገናኘት ይችላሉ።",
-  "tgUnlinked": "ቴሌግራም ተላቋል"
+  "tgUnlinked": "ቴሌግራም ተላቋል",
+  "appearance": "ገጽታ",
+  "themeLight": "ብሩህ",
+  "themeDark": "ጨለማ"
 }

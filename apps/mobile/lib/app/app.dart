@@ -17,6 +17,7 @@ import 'phone_permissions.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'session.dart';
+import 'theme_mode.dart';
 
 /// The app: the Digital Ekub theme (shared/theme, the same tokens as the web), Amharic and English,
 /// routing by session, the step-up PIN prompt and push while signed in.
@@ -123,6 +124,8 @@ class _EkubAppState extends ConsumerState<EkubApp> {
           supported.firstWhere((s) => s.languageCode == locale?.languageCode, orElse: () => const Locale('am')),
       theme: _lite(buildTheme(Brightness.light)),
       darkTheme: _lite(buildTheme(Brightness.dark)),
+      // Light unless the member picked dark in Profile (not the phone's setting).
+      themeMode: ref.watch(themeModeProvider),
     );
   }
 }
