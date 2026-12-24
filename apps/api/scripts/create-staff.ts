@@ -48,6 +48,18 @@ async function main(): Promise<void> {
   if (chosen !== null && (chosen.length < 12 || chosen.length > 256))
     throw new Error('the password must be 12 to 256 characters');
 
+  // A remote database (production) needs its own encryption key: without it the local
+  // development key would be used, and the two-factor secret could not be read at sign-in.
+  const dbHost = (() => {
+    try {
+      return new URL(process.env.DATABASE_URL ?? '').hostname;
+    } catch {
+      return '';
+    }
+  })();
+  if (!['localhost', '127.0.0.1', '::1', ''].includes(dbHost) && !process.env.FIELD_ENCRYPTION_KEY)
+    throw new Error('FIELD_ENCRYPTION_KEY must be set (the same as on the server) for a remote database');
+
   const config = new AppConfigService(loadConfig());
   const prisma = new PrismaService(config);
   const cipher = new FieldCipher(config);
@@ -94,6 +106,7 @@ async function main(): Promise<void> {
       `staff account ready: ${email} (${role.key})`,
       ...(chosen === null ? [`password: ${password}`] : ['password: the one you chose (not shown)']),
       `totp:     ${authenticator.keyuri(email, 'Digital Ekub Admin', totpSecret)}`,
+      `key for typing into an authenticator app: ${totpSecret}`,
       'Store these in the password manager now; they are not shown again.',
       '',
     ].join('\n'),
