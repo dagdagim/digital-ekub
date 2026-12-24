@@ -36,6 +36,8 @@ export const configSchema = z
     DEPLOY_TARGET: z.enum(['container', 'vercel']).default('container'),
     /** Bearer secret for the scheduled job run endpoint (DEPLOY_TARGET=vercel). */
     JOBS_RUN_SECRET: z.string().min(32).optional(),
+    /** Vercel Cron's own bearer (daily backstop run); accepted alongside JOBS_RUN_SECRET. */
+    CRON_SECRET: z.string().min(32).optional(),
 
     DATABASE_URL: z.string().url(),
     /** BullMQ Redis; not used when DEPLOY_TARGET=vercel. */

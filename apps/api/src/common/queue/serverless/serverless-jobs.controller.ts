@@ -18,13 +18,16 @@ export const TICK_BUDGET_MS = 240_000;
 @Controller('internal/jobs')
 @RateLimit({ name: 'jobs-run-ip', limit: 30, windowSeconds: 300, by: 'ip' })
 export class ServerlessJobsController {
-  private readonly secret: Buffer;
+  /** `Bearer <secret>` for each configured secret: QStash sends JOBS_RUN_SECRET, Vercel Cron CRON_SECRET. */
+  private readonly accepted: Buffer[];
 
   constructor(
     private readonly runner: ServerlessJobRunner,
     config: AppConfigService,
   ) {
-    this.secret = Buffer.from(`Bearer ${config.get('JOBS_RUN_SECRET') ?? ''}`);
+    this.accepted = [config.get('JOBS_RUN_SECRET'), config.get('CRON_SECRET')]
+      .filter((s): s is string => typeof s === 'string' && s.length >= 32)
+      .map((s) => Buffer.from(`Bearer ${s}`));
   }
 
   @Public()
@@ -42,13 +45,12 @@ export class ServerlessJobsController {
 
   private run(auth: string | undefined): Promise<RunSummary> {
     const given = Buffer.from(auth ?? '');
-    if (
-      this.secret.length <= 'Bearer '.length ||
-      given.length !== this.secret.length ||
-      !timingSafeEqual(given, this.secret)
-    ) {
-      throw new AppError('UNAUTHENTICATED');
+    // Every candidate is compared (no early exit), each in constant time.
+    let ok = false;
+    for (const secret of this.accepted) {
+      if (given.length === secret.length && timingSafeEqual(given, secret)) ok = true;
     }
+    if (!ok) throw new AppError('UNAUTHENTICATED');
     return this.runner.tick(TICK_BUDGET_MS);
   }
 }
