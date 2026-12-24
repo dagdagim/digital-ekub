@@ -7,6 +7,7 @@ import { ConfirmPlace } from '@/components/SignAgreement';
 import { Action, Async, Avatar, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { GROUP_ACTIONS } from '@/lib/operations';
+import { useT } from '@/i18n/I18n';
 
 type Group = Data<'/api/v1/ekubs/{id}'>;
 
@@ -33,7 +34,9 @@ export const FORWARD = ['CONFIRM', 'ACTIVATE', 'SUBMIT', 'INVITE'];
 
 /** One action on an Ekub, with everything the page already knows filled in. */
 export function GroupAction({ g, action, primary }: { g: Group; action: string; primary: boolean }) {
-  const { label, op } = GROUP_ACTIONS[action]!;
+  const t = useT();
+  const { op } = GROUP_ACTIONS[action]!;
+  const label = t(GROUP_ACTIONS[action]!.label);
   const common = { opKey: op, params: { id: g.id }, initial: g, label, primary };
   switch (action) {
     case 'EDIT_DETAILS':
@@ -42,16 +45,16 @@ export function GroupAction({ g, action, primary }: { g: Group; action: string; 
         return (
           <Action
             {...common}
-            label="Edit name and description"
+            label={t('Edit name and description')}
             prefill={{ name: 'name', description: 'description' }}
             copy={{
               fields: {
-                name: { label: 'Name', hide: g.myMembership?.role !== 'ORGANIZER' },
-                description: { label: 'What it is for' },
+                name: { label: t('Name'), hide: g.myMembership?.role !== 'ORGANIZER' },
+                description: { label: t('What it is for') },
                 rules: { hide: true },
               },
             }}
-            doneText="Saved."
+            doneText={t('Saved.')}
           />
         );
       return (
@@ -63,18 +66,22 @@ export function GroupAction({ g, action, primary }: { g: Group; action: string; 
       return <ConfirmPlace g={g} primary={primary} label={label} />;
     case 'INVITE':
       return (
-        <Action {...common} doneText="Invitation ready." renderResult={(r) => <InviteResult result={r} />} />
+        <Action
+          {...common}
+          doneText={t('Invitation ready.')}
+          renderResult={(r) => <InviteResult result={r} />}
+        />
       );
     case 'SUBMIT':
-      return <Action {...common} label={g.visibility === 'PRIVATE' ? 'Open for joining' : label} />;
+      return <Action {...common} label={g.visibility === 'PRIVATE' ? t('Open for joining') : label} />;
     case 'ASSIGN_POSITIONS':
       if (g.rules.payoutAllocationMethod !== 'PREDETERMINED_ROTATION') return <OrderForm id={g.id} />;
       return (
         <Action
           {...common}
-          label="Set the order by joining date"
+          label={t('Set the order by joining date')}
           given={{ method: 'PREDETERMINED_ROTATION', order: 'JOIN_ORDER' }}
-          doneText="The order is set."
+          doneText={t('The order is set.')}
         />
       );
   }
@@ -83,11 +90,12 @@ export function GroupAction({ g, action, primary }: { g: Group; action: string; 
 
 /** Who takes the pot in which round, chosen by the organizer. */
 function OrderForm({ id }: { id: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [rounds, setRounds] = useState<Record<string, number>>({});
   const q = useApi('/api/v1/ekubs/{id}/members', { params: { id } }, { enabled: open });
   const save = useCommand('post', '/api/v1/ekubs/{id}/positions', { onSuccess: () => setOpen(false) });
-  if (!open) return <button onClick={() => setOpen(true)}>Set who takes the pot when</button>;
+  if (!open) return <button onClick={() => setOpen(true)}>{t('Set who takes the pot when')}</button>;
   return (
     <Async q={q}>
       {(members) => {
@@ -105,27 +113,27 @@ function OrderForm({ id }: { id: string }) {
         return (
           <form className="action-form order-form" onSubmit={submit}>
             <div className="action-head">
-              <h3>Who takes the pot when</h3>
+              <h3>{t('Who takes the pot when')}</h3>
             </div>
             {members.map((m, i) => (
               <label key={m.membershipId}>
                 <Avatar name={m.displayName} />
                 <span>{m.displayName}</span>
                 <select
-                  aria-label={`Round for ${m.displayName}`}
+                  aria-label={t('Round for {name}', { name: m.displayName })}
                   value={chosen[i] || ''}
                   onChange={(e) => setRounds((s) => ({ ...s, [m.membershipId]: Number(e.target.value) }))}
                 >
-                  <option value="">Choose…</option>
+                  <option value="">{t('Choose…')}</option>
                   {members.map((_, n) => (
                     <option key={n} value={n + 1}>
-                      Round {n + 1}
+                      {t('Round {n}', { n: n + 1 })}
                     </option>
                   ))}
                 </select>
               </label>
             ))}
-            {twice && <Notice tone="warn">Two members have the same round.</Notice>}
+            {twice && <Notice tone="warn">{t('Two members have the same round.')}</Notice>}
             {save.error && (
               <Notice tone="bad" role="alert">
                 {errorText(save.error)}
@@ -137,10 +145,10 @@ function OrderForm({ id }: { id: string }) {
                 className="primary"
                 disabled={twice || chosen.includes(0) || save.isPending}
               >
-                Save the order
+                {t('Save the order')}
               </button>
               <button type="button" className="ghost" onClick={() => setOpen(false)}>
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           </form>

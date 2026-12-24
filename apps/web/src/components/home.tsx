@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Icon } from '@/components/ui';
+import { useT } from '@/i18n/I18n';
 
 /** Six members of a drawn Ekub, by the first letter of an Ethiopian name. */
 const MEMBERS = ['ሀ', 'መ', 'ሰ', 'ዮ', 'ት', 'ብ'];
@@ -46,20 +47,22 @@ export function RoundDrawing() {
 
 /** The first thing someone sees before they are in any Ekub. */
 export function Welcome({ canOrganize }: { canOrganize: boolean }) {
+  const t = useT();
   return (
     <section className="sun welcome" aria-labelledby="welcome-title">
       <div className="welcome-copy">
-        <h2 id="welcome-title">Find your circle</h2>
+        <h2 id="welcome-title">{t('Find your circle')}</h2>
         <p>
-          Everyone puts in the same amount each round, and each round one member takes the whole pot. Join
-          people you know with the code they sent you.
+          {t(
+            'Everyone puts in the same amount each round, and each round one member takes the whole pot. Join people you know with the code they sent you.',
+          )}
         </p>
         <div className="welcome-actions">
           <Link href="/invitations" className="button primary">
-            Join with a code
+            {t('Join with a code')}
           </Link>
           <Link href={canOrganize ? '/ekubs/new' : '/discover'} className="button ghost">
-            {canOrganize ? 'Start your own' : 'Find a public Ekub'}
+            {canOrganize ? t('Start your own') : t('Find a public Ekub')}
           </Link>
         </div>
       </div>

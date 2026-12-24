@@ -7,6 +7,7 @@ import { SetupSteps, Welcome, type SetupStep } from '@/components/home';
 import { Action, Async, Icon, Loading, Money, PageHead } from '@/components/ui';
 import { useMe } from '@/components/Providers';
 import { useApi, type Data } from '@/lib/api';
+import { useT } from '@/i18n/I18n';
 
 type Obligation = Data<'/api/v1/contributions'>['data'][number];
 type Ekub = Data<'/api/v1/ekubs'>['data'][number];
@@ -18,6 +19,7 @@ const ORDER = ['ACTIVE', 'READY', 'RECRUITING', 'PENDING_REVIEW', 'DRAFT'];
 /** One answer to "do I have to do anything?", then your Ekubs. */
 export default function Home() {
   const me = useMe();
+  const t = useT();
   const due = useApi('/api/v1/contributions', { query: { status: 'DUE', limit: 20 } });
   const overdue = useApi('/api/v1/contributions', { query: { status: 'OVERDUE', limit: 20 } });
   const ekubs = useApi('/api/v1/ekubs', { query: { limit: 20 } });
@@ -35,17 +37,17 @@ export default function Home() {
   const steps: SetupStep[] = [
     {
       done: me.kycLevel !== 'L0_PHONE',
-      title: 'Verify your identity',
-      body: 'Your name and a photo of your Fayda national ID, so members know who is joining.',
+      title: t('Verify your identity'),
+      body: t('Your name and a photo of your Fayda national ID, so members know who is joining.'),
       href: '/profile',
-      cta: 'Verify',
+      cta: t('Verify'),
     },
     {
       done: payoutAccounts.isSuccess && payoutAccounts.data.length > 0,
-      title: 'Add a payout account',
-      body: 'The mobile money or bank account your pot goes to when it is your turn.',
+      title: t('Add a payout account'),
+      body: t('The mobile money or bank account your pot goes to when it is your turn.'),
       href: '/payout-accounts',
-      cta: 'Add account',
+      cta: t('Add account'),
     },
   ];
   const setupLeft = payoutAccounts.isSuccess && steps.some((s) => !s.done);
@@ -54,11 +56,11 @@ export default function Home() {
   return (
     <>
       <PageHead
-        title={`Selam${name ? `, ${name}` : ''}`}
+        title={name ? t('Selam, {name}', { name }) : t('Selam')}
         actions={
           !isNew && me.capabilities.canOrganize ? (
             <Link href="/ekubs/new" className="button">
-              <Icon name="plus" /> Create an Ekub
+              <Icon name="plus" /> {t('Create an Ekub')}
             </Link>
           ) : undefined
         }
@@ -83,8 +85,8 @@ export default function Home() {
       {!isNew && (
         <section className="home-ekubs" aria-labelledby="home-ekubs">
           <div className="section-head">
-            <h2 id="home-ekubs">My Ekubs</h2>
-            {(ekubs.data?.data.length ?? 0) > 4 && <Link href="/ekubs">See all</Link>}
+            <h2 id="home-ekubs">{t('My Ekubs')}</h2>
+            {(ekubs.data?.data.length ?? 0) > 4 && <Link href="/ekubs">{t('See all')}</Link>}
           </div>
           <Async q={ekubs} lines={4}>
             {(d) => (
@@ -98,7 +100,7 @@ export default function Home() {
         </section>
       )}
 
-      {setupLeft && <SetupSteps steps={steps} title="Before your first pot" />}
+      {setupLeft && <SetupSteps steps={steps} title={t('Before your first pot')} />}
     </>
   );
 }
@@ -108,29 +110,32 @@ function ToPay({ owed }: { owed: Obligation[] }) {
   const [first, ...rest] = owed as [Obligation, ...Obligation[]];
   const late = first.status === 'OVERDUE' || first.isLate;
   const total = sumMoney(owed.map((o) => o.totalDue));
+  const t = useT();
   return (
     <>
       <section className="sun now-panel" aria-labelledby="now-title">
         <h2 id="now-title">
-          {late ? 'You are late with' : 'You pay next'} <span className="now-group">{first.group.name}</span>
+          {late ? t('You are late with') : t('You pay next')}{' '}
+          <span className="now-group">{first.group.name}</span>
         </h2>
         <Money value={first.totalDue} size="xl" />
         <div className="now-foot">
           <p>
-            Round {first.roundNumber} · {late ? 'was due' : 'due'} {formatDue(first.dueAt)}
+            {t('Round {n}', { n: first.roundNumber })} ·{' '}
+            {t(late ? 'was due {date}' : 'due {date}', { date: formatDue(first.dueAt) })}
           </p>
           <Link href={`/contributions/${first.id}`} className="button primary">
-            Pay this round
+            {t('Pay this round')}
           </Link>
         </div>
       </section>
       {rest.length > 0 && (
-        <section className="panel" aria-label="Other payments due">
+        <section className="panel" aria-label={t('Other payments due')}>
           <div className="panel-head">
-            <h2>Also due</h2>
+            <h2>{t('Also due')}</h2>
             {total && (
               <span className="muted">
-                <Money value={total} /> in all
+                <Money value={total} /> {t('in all')}
               </span>
             )}
           </div>
@@ -152,19 +157,20 @@ function ToPay({ owed }: { owed: Obligation[] }) {
 /** Nothing to pay: say so, and what comes next in the Ekub that matters most. */
 function PaidUp({ next }: { next?: Ekub }) {
   const mine = next?.myMembership?.position;
+  const t = useT();
   return (
     <section className="sun now-panel calm" aria-labelledby="now-title">
       <h2 id="now-title" className="now-big">
-        {next?.status === 'ACTIVE' && !isAhead(next) ? 'You are all paid up' : 'Nothing to pay yet'}
+        {next?.status === 'ACTIVE' && !isAhead(next) ? t('You are all paid up') : t('Nothing to pay yet')}
       </h2>
       {next && (
         <div className="now-foot">
           <p>
-            <strong>{next.name}:</strong> {lower(ekubLine(next, null))}
-            {mine ? `. Your turn for the pot is round ${mine}.` : '.'}
+            <strong>{next.name}:</strong> {lower(ekubLine(next, null, t))}
+            {mine ? `. ${t('Your turn for the pot is round {n}.', { n: mine })}` : '.'}
           </p>
           <Link href={`/ekubs/${next.id}`} className="button primary">
-            Open
+            {t('Open')}
           </Link>
         </div>
       )}
@@ -177,11 +183,12 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 /** Cash and transfers other members say they paid you. Hidden while there are none. */
 function ToConfirm() {
   const q = useApi('/api/v1/contribution-records/pending-attestation');
+  const t = useT();
   if (q.isPending || (q.isSuccess && q.data.length === 0)) return null;
   return (
     <section className="panel" aria-labelledby="confirm-title">
       <div className="panel-head">
-        <h2 id="confirm-title">Did this money reach you?</h2>
+        <h2 id="confirm-title">{t('Did this money reach you?')}</h2>
       </div>
       <div className="panel-body flush-sides">
         <Async q={q}>
@@ -191,10 +198,10 @@ function ToConfirm() {
                 <div key={r.id} className="confirm-item">
                   <div className="spread">
                     <div className="list-main">
-                      <span className="list-title">{r.payer} says they paid you</span>
+                      <span className="list-title">{t('{name} says they paid you', { name: r.payer })}</span>
                       <span className="list-meta">
                         <span>{r.group.name}</span>
-                        <span>Round {r.roundNumber}</span>
+                        <span>{t('Round {n}', { n: r.roundNumber })}</span>
                         <span>{formatDue(r.paidAt)}</span>
                         {r.method && <span>{r.method.replace(/_/g, ' ').toLowerCase()}</span>}
                         {r.externalReference && <span className="mono">{r.externalReference}</span>}
@@ -205,7 +212,7 @@ function ToConfirm() {
                   <Action
                     opKey="POST /api/v1/contribution-records/{id}/attest"
                     params={{ id: r.id }}
-                    label="Confirm or dispute"
+                    label={t('Confirm or dispute')}
                     primary
                   />
                 </div>

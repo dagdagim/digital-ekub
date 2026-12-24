@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { humanizeCode, timesMoney } from '@digital-ekub/web-kit/format';
 import { Icon, Money, Value } from '@digital-ekub/web-kit/ui';
 import { useApi, type Data } from '@/lib/api';
+import { useLocale, useT, type T } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 import { RoundTrack } from './track';
 
 type Ekub = Data<'/api/v1/ekubs'>['data'][number];
@@ -38,12 +40,20 @@ export function formatDue(iso: string): string {
 }
 
 const FREQUENCY: Record<string, string> = {
-  DAILY: 'Daily',
-  WEEKLY: 'Weekly',
-  BIWEEKLY: 'Every two weeks',
-  MONTHLY: 'Monthly',
+  DAILY: msg('Daily'),
+  WEEKLY: msg('Weekly'),
+  BIWEEKLY: msg('Every two weeks'),
+  MONTHLY: msg('Monthly'),
 };
-export const frequencyText = (f: string) => FREQUENCY[f] ?? humanizeCode(f);
+/** Mid-sentence: "100 ETB weekly". */
+const PER: Record<string, string> = {
+  DAILY: msg('daily'),
+  WEEKLY: msg('weekly'),
+  BIWEEKLY: msg('every two weeks'),
+  MONTHLY: msg('monthly'),
+};
+export const frequencyText = (f: string, t: T) => t(FREQUENCY[f] ?? humanizeCode(f));
+export const perText = (f: string, t: T) => t(PER[f] ?? humanizeCode(f).toLowerCase());
 
 /** Started, but its first round is still ahead. */
 export const isAhead = (g: { status: string; startDate: string }, now = Date.now()) =>
@@ -51,21 +61,24 @@ export const isAhead = (g: { status: string; startDate: string }, now = Date.now
   g.startDate.slice(0, 10) > new Date(now + 3 * 3_600_000).toISOString().slice(0, 10);
 
 /** One line on where this Ekub is, and what it waits for. */
-export function ekubLine(g: Ekub, currentRound: number | null): string {
+export function ekubLine(g: Ekub, currentRound: number | null, t: T): string {
   switch (g.status) {
     case 'DRAFT':
-      return 'A draft only you can see';
+      return t('A draft only you can see');
     case 'PENDING_REVIEW':
-      return 'Being reviewed before people can join';
+      return t('Being reviewed before people can join');
     case 'RECRUITING': {
       const left = Math.max(g.maxMembers - g.memberCount, 0);
-      return left === 0 ? 'Full, ready to start' : `${left} ${left === 1 ? 'place' : 'places'} left to fill`;
+      if (left === 0) return t('Full, ready to start');
+      return left === 1 ? t('1 place left to fill') : t('{n} places left to fill', { n: left });
     }
     case 'READY':
-      return `Starts ${formatDay(g.startDate)}`;
+      return t('Starts {date}', { date: formatDay(g.startDate) });
     case 'ACTIVE':
-      if (!currentRound && isAhead(g)) return `First round ${formatDay(g.startDate)}`;
-      return currentRound ? `Round ${currentRound} of ${g.maxMembers}` : 'Running';
+      if (!currentRound && isAhead(g)) return t('First round {date}', { date: formatDay(g.startDate) });
+      return currentRound
+        ? t('Round {n} of {total}', { n: currentRound, total: g.maxMembers })
+        : t('Running');
     default:
       return humanizeCode(g.status);
   }
@@ -76,6 +89,7 @@ const ENDED = ['CANCELLED', 'CLOSED', 'COMPLETED', 'TERMINATED'];
 
 /** One Ekub: what it is called, the pot, what you pay, and the round line with your turn on it. */
 export function EkubCard({ g }: { g: Ekub }) {
+  const t = useT();
   // The list does not say which round is running; only a running Ekub needs the extra request.
   const detail = useApi('/api/v1/ekubs/{id}', { params: { id: g.id } }, { enabled: g.status === 'ACTIVE' });
   const current = detail.data?.progress?.currentRound ?? null;
@@ -88,14 +102,14 @@ export function EkubCard({ g }: { g: Ekub }) {
         <span className="ekub-card-name">
           <strong>{g.name}</strong>
           <span>
-            {ekubLine(g, current)}
-            {g.myMembership?.role === 'ORGANIZER' && ' · you organise it'}
+            {ekubLine(g, current, t)}
+            {g.myMembership?.role === 'ORGANIZER' && ` · ${t('you organise it')}`}
           </span>
         </span>
         <span className="ekub-card-pot">
           <Money value={timesMoney(g.contribution, g.maxMembers)} size="lg" />
           <span>
-            <Money value={g.contribution} /> {frequencyText(g.frequency).toLowerCase()}
+            <Money value={g.contribution} /> {perText(g.frequency, t)}
           </span>
         </span>
       </span>
@@ -106,6 +120,7 @@ export function EkubCard({ g }: { g: Ekub }) {
 
 /** One payment owed: which Ekub and round, when, how much. */
 export function ObligationRow({ o }: { o: Obligation }) {
+  const t = useT();
   const late = o.status === 'OVERDUE' || (o.isLate && !o.settledAt);
   return (
     <Link href={`/contributions/${o.id}`} className="list-row">
@@ -115,11 +130,11 @@ export function ObligationRow({ o }: { o: Obligation }) {
       <span className="list-main">
         <span className="list-title">{o.group.name}</span>
         <span className="list-meta">
-          <span>Round {o.roundNumber}</span>
+          <span>{t('Round {n}', { n: o.roundNumber })}</span>
           <span className={late ? 'late' : undefined}>
             {o.settledAt
-              ? `Paid ${formatDue(o.settledAt)}`
-              : `${late ? 'Was due' : 'Due'} ${formatDue(o.dueAt)}`}
+              ? t('Paid {date}', { date: formatDue(o.settledAt) })
+              : t(late ? 'Was due {date}' : 'Due {date}', { date: formatDue(o.dueAt) })}
           </span>
         </span>
       </span>
@@ -133,38 +148,39 @@ export function ObligationRow({ o }: { o: Obligation }) {
 
 /** How a payment was proved. */
 export const EVIDENCE: Record<string, string> = {
-  PROVIDER_VERIFIED: 'Confirmed by the payment provider',
-  PARTNER_VERIFIED: 'Confirmed by the partner bank',
-  MUTUAL_ATTESTATION: 'Confirmed by both sides',
+  PROVIDER_VERIFIED: msg('Confirmed by the payment provider'),
+  PARTNER_VERIFIED: msg('Confirmed by the partner bank'),
+  MUTUAL_ATTESTATION: msg('Confirmed by both sides'),
 };
 
 /** Rule codes as sentences a member would say. */
 const PAYOUT_ORDER: Record<string, string> = {
-  PREDETERMINED_ROTATION: 'Fixed before the start, in the order people joined',
-  ORGANIZER_MANAGED: 'Set by the organizer; every member confirms it',
-  MEMBER_AGREED: 'Agreed between the members; everyone confirms it',
-  RANDOM_DRAW: 'Drawn at random, in the open; anyone can check the draw',
+  PREDETERMINED_ROTATION: msg('Fixed before the start, in the order people joined'),
+  ORGANIZER_MANAGED: msg('Set by the organizer; every member confirms it'),
+  MEMBER_AGREED: msg('Agreed between the members; everyone confirms it'),
+  RANDOM_DRAW: msg('Drawn at random, in the open; anyone can check the draw'),
 };
 const COLLECTOR: Record<string, string> = {
-  RECIPIENT_DIRECT: 'The member whose turn it is collects directly',
-  ORGANIZER: 'The organizer collects and hands over the pot',
-  PLATFORM: 'Collected through Digital Ekub',
-  COMPANY: 'Run by Digital Ekub: members pay Digital Ekub, which pays out each round',
+  RECIPIENT_DIRECT: msg('The member whose turn it is collects directly'),
+  ORGANIZER: msg('The organizer collects and hands over the pot'),
+  PLATFORM: msg('Collected through Digital Ekub'),
+  COMPANY: msg('Run by Digital Ekub: members pay Digital Ekub, which pays out each round'),
 };
 const KYC_LEVEL: Record<string, string> = {
-  L0_PHONE: 'A confirmed phone number',
-  L1_BASIC: 'A checked ID (basic)',
-  L2_VERIFIED: 'A checked ID (full)',
+  L0_PHONE: msg('A confirmed phone number'),
+  L1_BASIC: msg('A checked ID (basic)'),
+  L2_VERIFIED: msg('A checked ID (full)'),
 };
 
 /** The agreement members accept, as words. */
 export function Agreement({ rules }: { rules: Rules }) {
+  const t = useT();
   const a = rules.agreement as { text?: unknown; locale?: unknown; hash?: unknown };
   if (typeof a?.text !== 'string') return null;
   return (
     <blockquote className="agreement">
       {a.text}
-      <footer>Agreement, rules version {rules.version}</footer>
+      <footer>{t('Agreement, rules version {n}', { n: rules.version })}</footer>
     </blockquote>
   );
 }
@@ -179,66 +195,75 @@ export function RulesSummary({
 }) {
   const deadline = rules.deadline as { offsetDays?: number; localTime?: string } | undefined;
   const lateFee = rules.lateFee as { type?: string } | undefined;
+  const t = useT();
+  const code = (map: Record<string, string>, c: string) => t(map[c] ?? humanizeCode(c));
   return (
     <>
       <Agreement rules={rules} />
       <dl className="fields">
         <div className="field">
-          <dt>Each member pays</dt>
+          <dt>{t('Each member pays')}</dt>
           <dd>
-            <Money value={rules.contribution} /> · {frequencyText(rules.frequency).toLowerCase()}
+            <Money value={rules.contribution} /> · {perText(rules.frequency, t)}
           </dd>
         </div>
         {payoutPerRound && (
           <div className="field">
-            <dt>Pot each round</dt>
+            <dt>{t('Pot each round')}</dt>
             <dd>
               <Money value={payoutPerRound} />
             </dd>
           </div>
         )}
         <div className="field">
-          <dt>Members and rounds</dt>
+          <dt>{t('Members and rounds')}</dt>
           <dd>
-            Up to {rules.maxMembers} members · {rules.numberOfRounds} rounds
+            {t('Up to {members} members · {rounds} rounds', {
+              members: rules.maxMembers,
+              rounds: rules.numberOfRounds,
+            })}
           </dd>
         </div>
         <div className="field">
-          <dt>Starts</dt>
+          <dt>{t('Starts')}</dt>
           <dd>{formatDay(rules.startDate)}</dd>
         </div>
         {deadline?.localTime && (
           <div className="field">
-            <dt>Payment deadline</dt>
+            <dt>{t('Payment deadline')}</dt>
             <dd>
-              {deadline.offsetDays ?? 0} day{deadline.offsetDays === 1 ? '' : 's'} into each round, by{' '}
-              {deadline.localTime} · late after {rules.gracePeriodHours} more hours
+              {t(
+                deadline.offsetDays === 1
+                  ? '1 day into each round, by {time} · late after {hours} more hours'
+                  : '{days} days into each round, by {time} · late after {hours} more hours',
+                { days: deadline.offsetDays ?? 0, time: deadline.localTime, hours: rules.gracePeriodHours },
+              )}
             </dd>
           </div>
         )}
         <div className="field">
-          <dt>Payout order</dt>
-          <dd>{PAYOUT_ORDER[rules.payoutAllocationMethod] ?? humanizeCode(rules.payoutAllocationMethod)}</dd>
+          <dt>{t('Payout order')}</dt>
+          <dd>{code(PAYOUT_ORDER, rules.payoutAllocationMethod)}</dd>
         </div>
         <div className="field">
-          <dt>Who collects</dt>
-          <dd>{COLLECTOR[rules.contributionCollector] ?? humanizeCode(rules.contributionCollector)}</dd>
+          <dt>{t('Who collects')}</dt>
+          <dd>{code(COLLECTOR, rules.contributionCollector)}</dd>
         </div>
         <div className="field">
-          <dt>Late fee</dt>
-          <dd>{lateFee?.type === 'NONE' || !lateFee?.type ? 'None' : humanizeCode(lateFee.type)}</dd>
+          <dt>{t('Late fee')}</dt>
+          <dd>{lateFee?.type === 'NONE' || !lateFee?.type ? t('None') : humanizeCode(lateFee.type)}</dd>
         </div>
         <div className="field">
-          <dt>Members need</dt>
+          <dt>{t('Members need')}</dt>
           <dd>
-            {KYC_LEVEL[rules.minKycLevel] ?? humanizeCode(rules.minKycLevel)}
-            {rules.requiresJoinApproval ? ' · organizer approves each request' : ''}
+            {code(KYC_LEVEL, rules.minKycLevel)}
+            {rules.requiresJoinApproval ? ` · ${t('organizer approves each request')}` : ''}
           </dd>
         </div>
       </dl>
       {rules.platformFees && <PlatformFees fees={rules.platformFees} />}
       <details className="all-rules">
-        <summary>All rules</summary>
+        <summary>{t('All rules')}</summary>
         <Value value={rules} />
       </details>
     </>
@@ -249,27 +274,29 @@ type Fees = NonNullable<Rules['platformFees']>;
 
 /** Company-run Ekubs: every charge Digital Ekub takes, with what it means for one full round. */
 function PlatformFees({ fees }: { fees: Fees }) {
+  const t = useT();
+  const locale = useLocale();
   const rows = [
-    { name: 'Service fee, from each payout', item: fees.payoutServiceFee },
-    { name: 'Guarantee fund, covers members who stop paying', item: fees.guaranteeFund },
-    { name: 'Share of late fees', item: fees.lateFeeShare },
+    { name: t('Service fee, from each payout'), item: fees.payoutServiceFee },
+    { name: t('Guarantee fund, covers members who stop paying'), item: fees.guaranteeFund },
+    { name: t('Share of late fees'), item: fees.lateFeeShare },
   ].filter((r) => r.item);
   return (
     <section className="platform-fees" aria-labelledby="fees-title">
-      <h3 id="fees-title">What Digital Ekub charges</h3>
+      <h3 id="fees-title">{t('What Digital Ekub charges')}</h3>
       {rows.length === 0 ? (
-        <p>Nothing: no fees in this Ekub.</p>
+        <p>{t('Nothing: no fees in this Ekub.')}</p>
       ) : (
         <dl className="fields">
           {rows.map((r) => (
             <div className="field" key={r.name}>
               <dt>{r.name}</dt>
               <dd>
-                {r.item!.disclosure.en || r.item!.label}
+                {disclosure(r.item!.disclosure, locale) || r.item!.label}
                 {r.item!.exampleAmount && (
                   <span className="muted">
                     {' '}
-                    · <Money value={r.item!.exampleAmount} /> on one full round
+                    · <Money value={r.item!.exampleAmount} /> {t('on one full round')}
                   </span>
                 )}
               </dd>
@@ -278,7 +305,8 @@ function PlatformFees({ fees }: { fees: Fees }) {
         </dl>
       )}
       <p className="muted">
-        One full round: a pot of <Money value={fees.example.pot} />; the member whose turn it is receives{' '}
+        {t('One full round: a pot of')} <Money value={fees.example.pot} />
+        {t('; the member whose turn it is receives')}{' '}
         <strong>
           <Money value={fees.example.youReceive} />
         </strong>
@@ -286,4 +314,9 @@ function PlatformFees({ fees }: { fees: Fees }) {
       </p>
     </section>
   );
+}
+
+/** The server writes each charge in all three languages; English when one is missing. */
+function disclosure(d: Record<string, string | undefined>, locale: string): string {
+  return d[locale] || d.en || '';
 }

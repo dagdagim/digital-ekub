@@ -140,7 +140,7 @@ export function ActionForm({
   const [busy, setBusy] = useState(false);
   const key = useRef<string>(newIdempotencyKey());
   const form = useRef<HTMLFormElement>(null);
-  const label = labelText ?? actionLabel(op);
+  const label = t(labelText ?? actionLabel(op));
   const danger = DANGER.test(op.path);
 
   const clearError = (name: string) =>
@@ -196,7 +196,7 @@ export function ActionForm({
       }
       throw err;
     }
-    if (danger && !window.confirm(`${label}: are you sure?`)) return;
+    if (danger && !window.confirm(t('{action}: are you sure?', { action: label }))) return;
     setBusy(true);
     try {
       const path = fillPath(op.path, { ...params, ...pathValues });

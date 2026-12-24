@@ -6,6 +6,8 @@ import { formatDue } from '@/components/ekub';
 import { Card, Icon, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data, type GetPath } from '@/lib/api';
 import { drawWaitingText, SWAP_REASON, TRUST_LEVEL, trustRecord } from '@/lib/turns';
+import { useT, type T } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 type Group = Data<'/api/v1/ekubs/{id}'>;
 type Swap = Data<'/api/v1/ekubs/{id}/swaps'>[number];
@@ -13,17 +15,18 @@ type Trust = Data<'/api/v1/ekubs/{id}/members'>[number]['trust'];
 
 /** A member's payment record across all their Ekubs, with the "Trusted payer" badge. */
 export function TrustBadge({ trust }: { trust: Trust }) {
-  const record = trustRecord(trust);
+  const t = useT();
+  const record = trustRecord(trust, t);
   if (trust.trustedPayer) {
     return (
       <span className="badge good trust" title={record}>
-        <Icon name="shield" /> Trusted payer
+        <Icon name="shield" /> {t('Trusted payer')}
       </span>
     );
   }
   return (
     <span className={`trust level-${trust.level.toLowerCase()}`} title={record}>
-      {TRUST_LEVEL[trust.level] ?? trust.level}
+      {t(TRUST_LEVEL[trust.level] ?? trust.level)}
       {trust.score !== null && ` · ${trust.score}`}
     </span>
   );
@@ -34,6 +37,7 @@ export function TrustBadge({ trust }: { trust: Trust }) {
  * seed is published with every ticket so anyone can check that nobody chose the order.
  */
 export function DrawCard({ g }: { g: Group }) {
+  const t = useT();
   const q = useApi('/api/v1/ekubs/{id}/draws', { params: { id: g.id } });
   const hold = useCommand('post', '/api/v1/ekubs/{id}/draws', {
     invalidates: ['/api/v1/ekubs/{id}/draws', '/api/v1/ekubs/{id}', '/api/v1/ekubs/{id}/members'],
@@ -44,12 +48,12 @@ export function DrawCard({ g }: { g: Group }) {
   return (
     <Card
       id="draw"
-      title="The draw"
-      description="Who takes the pot in which round is drawn at random, in the open."
+      title={t('The draw')}
+      description={t('Who takes the pot in which round is drawn at random, in the open.')}
     >
       {last ? (
         <>
-          <p className="hint">Drawn {formatDue(last.drawnAt)}.</p>
+          <p className="hint">{t('Drawn {date}.', { date: formatDue(last.drawnAt) })}</p>
           <ol className="draw-result">
             {last.result
               .slice()
@@ -58,23 +62,23 @@ export function DrawCard({ g }: { g: Group }) {
                 <li key={r.membershipId}>
                   <span className="round-no">{r.position}</span>
                   <span>{r.displayName}</span>
-                  <code className="ticket" title="This member's ticket">
+                  <code className="ticket" title={t("This member's ticket")}>
                     {r.ticket.slice(0, 12)}…
                   </code>
                 </li>
               ))}
           </ol>
           <details className="all-rules">
-            <summary>Check it yourself</summary>
+            <summary>{t('Check it yourself')}</summary>
             <p>{d.howToCheck}</p>
             <p>
-              Seed: <code className="seed">{last.seed}</code>
+              {t('Seed:')} <code className="seed">{last.seed}</code>
             </p>
           </details>
         </>
       ) : d.canDraw ? (
         <>
-          <p>Everyone is in and confirmed. Hold the draw now: the order is final once drawn.</p>
+          <p>{t('Everyone is in and confirmed. Hold the draw now: the order is final once drawn.')}</p>
           {hold.error && (
             <Notice tone="bad" role="alert">
               {errorText(hold.error)}
@@ -86,30 +90,30 @@ export function DrawCard({ g }: { g: Group }) {
             disabled={hold.isPending}
             onClick={() => hold.mutate({ params: { id: g.id } })}
           >
-            Hold the draw
+            {t('Hold the draw')}
           </button>
         </>
       ) : (
-        <p className="hint">{drawWaitingText(d.waitingFor)}</p>
+        <p className="hint">{drawWaitingText(d.waitingFor, t)}</p>
       )}
     </Card>
   );
 }
 
 const SWAP_STATUS: Record<Swap['status'], string> = {
-  AWAITING_MEMBER: 'Waiting for an answer',
-  AWAITING_APPROVAL: 'Waiting for approval',
-  APPROVED: 'Turns traded',
-  DECLINED: 'Declined',
-  REJECTED: 'Not approved',
-  CANCELLED: 'Withdrawn',
-  EXPIRED: 'Expired',
+  AWAITING_MEMBER: msg('Waiting for an answer'),
+  AWAITING_APPROVAL: msg('Waiting for approval'),
+  APPROVED: msg('Turns traded'),
+  DECLINED: msg('Declined'),
+  REJECTED: msg('Not approved'),
+  CANCELLED: msg('Withdrawn'),
+  EXPIRED: msg('Expired'),
 };
 
-export function swapError(e: unknown): string {
+export function swapError(e: unknown, t: T): string {
   if (e instanceof ApiError && e.problem.code === 'SWAP_NOT_ALLOWED') {
     const reason = e.problem.reason;
-    if (typeof reason === 'string' && SWAP_REASON[reason]) return SWAP_REASON[reason];
+    if (typeof reason === 'string' && SWAP_REASON[reason]) return t(SWAP_REASON[reason]);
   }
   return errorText(e);
 }
@@ -119,6 +123,7 @@ export function swapError(e: unknown): string {
  * organizer (or staff, for a company Ekub) approves.
  */
 export function SwapsCard({ g }: { g: Group }) {
+  const t = useT();
   const q = useApi('/api/v1/ekubs/{id}/swaps', { params: { id: g.id } });
   const members = useApi('/api/v1/ekubs/{id}/members', { params: { id: g.id } });
   const [asking, setAsking] = useState(false);
@@ -135,8 +140,10 @@ export function SwapsCard({ g }: { g: Group }) {
   return (
     <Card
       id="swaps"
-      title="Trade turns"
-      description="Need the pot sooner? Ask a member with an earlier turn. If they agree, the organizer approves."
+      title={t('Trade turns')}
+      description={t(
+        'Need the pot sooner? Ask a member with an earlier turn. If they agree, the organizer approves.',
+      )}
     >
       {open.length > 0 && (
         <ul className="swap-list">
@@ -151,13 +158,13 @@ export function SwapsCard({ g }: { g: Group }) {
           <AskSwap groupId={g.id} options={earlier} onDone={() => setAsking(false)} />
         ) : (
           <button type="button" className="small" onClick={() => setAsking(true)}>
-            Ask for an earlier turn
+            {t('Ask for an earlier turn')}
           </button>
         ))}
-      {mine === 1 && <p className="hint">You have the first turn.</p>}
+      {mine === 1 && <p className="hint">{t('You have the first turn.')}</p>}
       {past.length > 0 && (
         <details className="all-rules">
-          <summary>Earlier requests</summary>
+          <summary>{t('Earlier requests')}</summary>
           <ul className="swap-list">
             {past.map((s) => (
               <SwapRow key={s.id} s={s} organizer={false} />
@@ -177,6 +184,7 @@ const SWAP_REFRESH: GetPath[] = [
 ];
 
 function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
+  const t = useT();
   const respond = useCommand('post', '/api/v1/swaps/{id}/respond', { invalidates: SWAP_REFRESH });
   const cancel = useCommand('post', '/api/v1/swaps/{id}/cancel', { invalidates: SWAP_REFRESH });
   const decide = useCommand('post', '/api/v1/swaps/{id}/decision', { invalidates: SWAP_REFRESH });
@@ -188,13 +196,13 @@ function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
   return (
     <li>
       <div>
-        <strong>{s.requester.displayName}</strong> (turn {s.requester.position}) asks{' '}
-        <strong>{s.counterpart.displayName}</strong> (turn {s.counterpart.position})
+        <strong>{s.requester.displayName}</strong> ({t('turn {n}', { n: s.requester.position })}) {t('asks')}{' '}
+        <strong>{s.counterpart.displayName}</strong> ({t('turn {n}', { n: s.counterpart.position })})
       </div>
       <div className="hint">
-        {SWAP_STATUS[s.status]}
+        {t(SWAP_STATUS[s.status])}
         {s.status === 'AWAITING_MEMBER' || s.status === 'AWAITING_APPROVAL'
-          ? ` · until ${formatDue(s.expiresAt)}`
+          ? ` · ${t('until {date}', { date: formatDue(s.expiresAt) })}`
           : ''}
         {s.note && ` · “${s.note}”`}
         {s.decisionNote && ` · ${s.decisionNote}`}
@@ -208,7 +216,7 @@ function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
               disabled={busy}
               onClick={() => respond.mutate({ params, body: { accept: true } })}
             >
-              Agree to trade
+              {t('Agree to trade')}
             </button>
             <button
               type="button"
@@ -216,13 +224,13 @@ function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
               disabled={busy}
               onClick={() => respond.mutate({ params, body: { accept: false } })}
             >
-              No, keep my turn
+              {t('No, keep my turn')}
             </button>
           </>
         )}
         {s.status === 'AWAITING_MEMBER' && s.youAre === 'REQUESTER' && (
           <button type="button" className="link" disabled={busy} onClick={() => cancel.mutate({ params })}>
-            Withdraw my request
+            {t('Withdraw my request')}
           </button>
         )}
         {s.status === 'AWAITING_APPROVAL' && organizer && s.approver === 'ORGANIZER' && !rejecting && (
@@ -233,10 +241,10 @@ function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
               disabled={busy}
               onClick={() => decide.mutate({ params, body: { decision: 'APPROVE' } })}
             >
-              Approve
+              {t('Approve')}
             </button>
             <button type="button" className="small" disabled={busy} onClick={() => setRejecting(true)}>
-              Don’t approve
+              {t('Don’t approve')}
             </button>
           </>
         )}
@@ -251,7 +259,7 @@ function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
           }}
         >
           <div className="field">
-            <label htmlFor={`swap-note-${s.id}`}>Why not? Both members see this.</label>
+            <label htmlFor={`swap-note-${s.id}`}>{t('Why not? Both members see this.')}</label>
             <input
               id={`swap-note-${s.id}`}
               maxLength={500}
@@ -261,15 +269,15 @@ function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
           </div>
           <div className="form-actions">
             <button type="submit" className="small primary" disabled={note.trim().length < 3 || busy}>
-              Send
+              {t('Send')}
             </button>
             <button type="button" className="small" onClick={() => setRejecting(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>
       )}
-      {error && <span className="field-error">{swapError(error)}</span>}
+      {error && <span className="field-error">{swapError(error, t)}</span>}
     </li>
   );
 }
@@ -283,6 +291,7 @@ function AskSwap({
   options: Array<{ membershipId: string; displayName: string; position: number | null }>;
   onDone: () => void;
 }) {
+  const t = useT();
   const [who, setWho] = useState(options[0]?.membershipId ?? '');
   const [note, setNote] = useState('');
   const ask = useCommand('post', '/api/v1/ekubs/{id}/swaps', {
@@ -302,31 +311,31 @@ function AskSwap({
       }}
     >
       <div className="field">
-        <label htmlFor="swap-who">Whose turn you would like</label>
+        <label htmlFor="swap-who">{t('Whose turn you would like')}</label>
         <select id="swap-who" value={who} onChange={(e) => setWho(e.target.value)}>
           {options
             .slice()
             .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
             .map((m) => (
               <option key={m.membershipId} value={m.membershipId}>
-                Turn {m.position}: {m.displayName}
+                {t('Turn {n}: {name}', { n: m.position ?? '', name: m.displayName })}
               </option>
             ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="swap-note">A word to them (optional)</label>
+        <label htmlFor="swap-note">{t('A word to them (optional)')}</label>
         <input
           id="swap-note"
           maxLength={500}
-          placeholder="School fees are due earlier for me"
+          placeholder={t('School fees are due earlier for me')}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
       </div>
       {ask.error && (
         <Notice tone="bad" role="alert">
-          {swapError(ask.error)}
+          {swapError(ask.error, t)}
         </Notice>
       )}
       <div className="form-actions">
@@ -335,10 +344,10 @@ function AskSwap({
           className={`primary ${ask.isPending ? 'busy' : ''}`}
           disabled={!who || ask.isPending}
         >
-          Ask them
+          {t('Ask them')}
         </button>
         <button type="button" onClick={onDone}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

@@ -6,6 +6,7 @@ import { formatDay } from '@/components/ekub';
 import { Card, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { uploadFile } from '@/lib/upload';
+import { useT } from '@/i18n/I18n';
 
 type Group = Data<'/api/v1/ekubs/{id}'>;
 const agreementHash = (g: Group) => (g.rules.agreement as { hash?: string }).hash ?? '';
@@ -18,6 +19,7 @@ export const MIN_INK = 60;
  * (SIGNATURE_REQUIRED), or the member prefers it, the signing steps open instead.
  */
 export function ConfirmPlace({ g, primary, label }: { g: Group; primary: boolean; label: string }) {
+  const t = useT();
   const [signing, setSigning] = useState(false);
   const confirm = useCommand('post', '/api/v1/ekubs/{id}/members/me/confirm', {
     onError: (e) => {
@@ -28,7 +30,7 @@ export function ConfirmPlace({ g, primary, label }: { g: Group; primary: boolean
   if (confirm.isSuccess) {
     return (
       <Notice tone="good" role="status">
-        Your place is confirmed.
+        {t('Your place is confirmed.')}
       </Notice>
     );
   }
@@ -44,7 +46,7 @@ export function ConfirmPlace({ g, primary, label }: { g: Group; primary: boolean
         {label}
       </button>
       <button type="button" className="link" onClick={() => setSigning(true)}>
-        Sign the agreement instead
+        {t('Sign the agreement instead')}
       </button>
       {err && !(err instanceof ApiError && err.problem.code === 'SIGNATURE_REQUIRED') && (
         <Notice tone="bad" role="alert">
@@ -59,6 +61,7 @@ type Step = 'draw' | 'code' | 'done';
 
 /** Sign the Ekub's agreement: draw a signature, then type the code sent by SMS. */
 export function SignAgreement({ g, onClose }: { g: Group; onClose: () => void }) {
+  const t = useT();
   const [step, setStep] = useState<Step>('draw');
   const [png, setPng] = useState<Blob | null>(null);
   const [fileId, setFileId] = useState<string | null>(null);
@@ -100,20 +103,21 @@ export function SignAgreement({ g, onClose }: { g: Group; onClose: () => void })
 
   if (step === 'done') {
     return (
-      <Notice tone="good" role="status" title="Signed">
-        Your place is confirmed. The signed copy is under Rules, ready to download in a moment.
+      <Notice tone="good" role="status" title={t('Signed')}>
+        {t('Your place is confirmed. The signed copy is under Rules, ready to download in a moment.')}
       </Notice>
     );
   }
 
   return (
     <div className="sign-flow">
-      <h3>Sign the agreement</h3>
+      <h3>{t('Sign the agreement')}</h3>
       {step === 'draw' ? (
         <>
           <p className="hint">
-            Sign with your finger or mouse, the way you sign on paper. Then we send a code to your phone to
-            make sure it is you.
+            {t(
+              'Sign with your finger or mouse, the way you sign on paper. Then we send a code to your phone to make sure it is you.',
+            )}
           </p>
           <SignaturePad
             onChange={(b) => {
@@ -128,10 +132,10 @@ export function SignAgreement({ g, onClose }: { g: Group; onClose: () => void })
               disabled={!png || busy}
               onClick={() => void sendCode()}
             >
-              Send me the code
+              {t('Send me the code')}
             </button>
             <button type="button" onClick={onClose}>
-              Not now
+              {t('Not now')}
             </button>
           </div>
         </>
@@ -152,7 +156,7 @@ export function SignAgreement({ g, onClose }: { g: Group; onClose: () => void })
           }}
         >
           <div className="field">
-            <label htmlFor="sign-code">The 6-digit code we sent to your phone</label>
+            <label htmlFor="sign-code">{t('The 6-digit code we sent to your phone')}</label>
             <input
               id="sign-code"
               inputMode="numeric"
@@ -173,7 +177,7 @@ export function SignAgreement({ g, onClose }: { g: Group; onClose: () => void })
               className={`primary ${sign.isPending ? 'busy' : ''}`}
               disabled={code.length !== 6 || sign.isPending}
             >
-              Sign and confirm my place
+              {t('Sign and confirm my place')}
             </button>
             <ResendCode at={challenge?.resendAt ?? 0} busy={busy} onResend={() => void sendCode()} />
           </div>
@@ -190,22 +194,24 @@ interface ChallengeLike {
 }
 
 function ResendCode({ at, busy, onResend }: { at: number; busy: boolean; onResend: () => void }) {
+  const t = useT();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (now >= at) return;
-    const t = setTimeout(() => setNow(Date.now()), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setNow(Date.now()), 1000);
+    return () => clearTimeout(timer);
   }, [now, at]);
   const wait = Math.ceil((at - now) / 1000);
   return (
     <button type="button" disabled={wait > 0 || busy} onClick={onResend}>
-      {wait > 0 ? `Send again in ${wait} s` : 'Send the code again'}
+      {wait > 0 ? t('Send again in {n} s', { n: wait }) : t('Send the code again')}
     </button>
   );
 }
 
 /** A box to sign in with a finger, pen or mouse. Reports the drawing as a PNG, or null when empty. */
 export function SignaturePad({ onChange }: { onChange: (png: Blob | null) => void }) {
+  const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
   const ink = useRef(0);
@@ -250,7 +256,7 @@ export function SignaturePad({ onChange }: { onChange: (png: Blob | null) => voi
       <canvas
         ref={canvas}
         role="img"
-        aria-label={empty ? 'Empty signature box' : 'Your signature'}
+        aria-label={empty ? t('Empty signature box') : t('Your signature')}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           last.current = point(e);
@@ -271,9 +277,9 @@ export function SignaturePad({ onChange }: { onChange: (png: Blob | null) => voi
         onPointerCancel={finish}
       />
       <div className="signature-line">
-        <span>Sign above the line</span>
+        <span>{t('Sign above the line')}</span>
         <button type="button" className="link" onClick={clear} disabled={empty}>
-          Clear
+          {t('Clear')}
         </button>
       </div>
     </div>
@@ -282,6 +288,7 @@ export function SignaturePad({ onChange }: { onChange: (png: Blob | null) => voi
 
 /** The signed copies of the agreement: the member's own, or everyone's for the organizer. */
 export function SignedCopies({ id }: { id: string }) {
+  const t = useT();
   const q = useApi('/api/v1/ekubs/{id}/signatures', { params: { id } });
   const [error, setError] = useState<string | null>(null);
   const list = q.data ?? [];
@@ -299,19 +306,19 @@ export function SignedCopies({ id }: { id: string }) {
     }
   };
   return (
-    <Card title="Signed agreements">
+    <Card title={t('Signed agreements')}>
       <ul className="signed-list">
         {list.map((s) => (
           <li key={s.id}>
             <span>
-              <strong>{s.signerName}</strong> signed on {formatDay(s.signedAt)}
+              <strong>{s.signerName}</strong> {t('signed on {date}', { date: formatDay(s.signedAt) })}
             </span>
             {s.documentReady ? (
               <button type="button" className="link" onClick={() => void open(s.id)}>
-                Download the signed copy (PDF)
+                {t('Download the signed copy (PDF)')}
               </button>
             ) : (
-              <span className="hint">The signed copy is being made.</span>
+              <span className="hint">{t('The signed copy is being made.')}</span>
             )}
           </li>
         ))}

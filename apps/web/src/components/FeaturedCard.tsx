@@ -6,6 +6,7 @@ import { PayByTransfer } from '@/components/PayByTransfer';
 import { Card, Money, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { featuredTotal } from '@/lib/transfer';
+import { useT } from '@/i18n/I18n';
 
 type Group = Data<'/api/v1/ekubs/{id}'>;
 
@@ -14,6 +15,7 @@ type Group = Data<'/api/v1/ekubs/{id}'>;
  * to Digital Ekub; it starts once staff confirm the money arrived.
  */
 export function FeaturedCard({ g }: { g: Group }) {
+  const t = useT();
   const q = useApi('/api/v1/ekubs/{id}/featured', { params: { id: g.id } });
   const [days, setDays] = useState(7);
   const ask = useCommand('post', '/api/v1/ekubs/{id}/featured', {
@@ -31,11 +33,13 @@ export function FeaturedCard({ g }: { g: Group }) {
   const total = d.price ? featuredTotal(d.price.perDay.amount, days) : null;
 
   return (
-    <Card id="featured" title="Show it first on Discover" className="featured-card">
+    <Card id="featured" title={t('Show it first on Discover')} className="featured-card">
       {active && (
         <p>
-          <span className="badge good">Featured</span> Shown first on Discover
-          {active.endsAt ? ` until ${formatDay(active.endsAt)}` : ''}.
+          <span className="badge good">{t('Featured')}</span>{' '}
+          {active.endsAt
+            ? t('Shown first on Discover until {date}.', { date: formatDay(active.endsAt) })
+            : t('Shown first on Discover.')}
         </p>
       )}
       {fresh ? (
@@ -48,16 +52,19 @@ export function FeaturedCard({ g }: { g: Group }) {
       ) : waiting ? (
         checking ? (
           <Notice tone="info" role="status">
-            We are checking your transfer of <Money value={waiting.amount} /> for {waiting.days} days. It
-            starts once it is confirmed.
+            {t('We are checking your transfer of')} <Money value={waiting.amount} />{' '}
+            {t('for {n} days. It starts once it is confirmed.', { n: waiting.days })}
           </Notice>
         ) : (
           <>
             <p>
-              {waiting.days} days for <Money value={waiting.amount} />, waiting for your transfer.
+              {t('{n} days for', { n: waiting.days })} <Money value={waiting.amount} />,{' '}
+              {t('waiting for your transfer.')}
             </p>
             {refused?.rejectionReason && (
-              <Notice tone="bad">Your last transfer was not accepted: {refused.rejectionReason}</Notice>
+              <Notice tone="bad">
+                {t('Your last transfer was not accepted: {reason}', { reason: refused.rejectionReason })}
+              </Notice>
             )}
             <PayByTransfer purpose="FEATURED_LISTING" targetId={waiting.id} amount={waiting.amount} />
           </>
@@ -73,11 +80,11 @@ export function FeaturedCard({ g }: { g: Group }) {
             }}
           >
             <p className="muted">
-              More people see it first. <Money value={d.price.perDay} /> a day, paid by bank or wallet
-              transfer.
+              {t('More people see it first.')} <Money value={d.price.perDay} />{' '}
+              {t('a day, paid by bank or wallet transfer.')}
             </p>
             <div className="field">
-              <label htmlFor="featured-days">For how many days</label>
+              <label htmlFor="featured-days">{t('For how many days')}</label>
               <input
                 id="featured-days"
                 type="number"
@@ -92,7 +99,7 @@ export function FeaturedCard({ g }: { g: Group }) {
             </div>
             {total && (
               <p>
-                Total: <Money value={{ amount: total, currency: d.price.perDay.currency }} />
+                {t('Total:')} <Money value={{ amount: total, currency: d.price.perDay.currency }} />
               </p>
             )}
             {ask.error && (
@@ -106,7 +113,7 @@ export function FeaturedCard({ g }: { g: Group }) {
                 className={`primary ${ask.isPending ? 'busy' : ''}`}
                 disabled={!total || ask.isPending}
               >
-                Continue to payment
+                {t('Continue to payment')}
               </button>
             </div>
           </form>

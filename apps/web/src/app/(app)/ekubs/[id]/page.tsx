@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { EVIDENCE, formatDue, frequencyText, formatDay, RulesSummary } from '@/components/ekub';
+import { EVIDENCE, formatDue, formatDay, perText, RulesSummary } from '@/components/ekub';
 import {
   Action,
   Async,
@@ -25,13 +25,25 @@ import { RoundTrack } from '@/components/track';
 import { DrawCard, SwapsCard, TrustBadge } from '@/components/turns';
 import { stateLine } from '@/lib/turns';
 import { useApi, type Data } from '@/lib/api';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const TABS = ['Rounds', 'Members', 'Payments', 'Payouts', 'Announcements', 'Rules'] as const;
 type Tab = (typeof TABS)[number];
+/** The tab names, as words (the keys above stay English). */
+const TAB_TEXT: Record<Tab, string> = {
+  Rounds: msg('Rounds'),
+  Members: msg('Members'),
+  Payments: msg('Payments'),
+  Payouts: msg('Payouts'),
+  Announcements: msg('Announcements'),
+  Rules: msg('Rules'),
+};
 
 /** One Ekub: progress, its rounds, members and money, and the actions the API offers. */
 export default function EkubPage() {
   const { id } = useParams<{ id: string }>();
+  const t = useT();
   const [tab, setTab] = useState<Tab>('Rounds');
   const group = useApi('/api/v1/ekubs/{id}', { params: { id } });
 
@@ -40,11 +52,11 @@ export default function EkubPage() {
       {(g) => {
         const actions = ACTION_ORDER.filter((a) => g.allowedActions.includes(a));
         const member = g.access === 'MEMBER';
-        const visible = TABS.filter((t) => {
-          if (t === 'Rounds') return g.allowedActions.includes('VIEW_ROUNDS');
-          if (t === 'Members' || t === 'Announcements')
-            return g.allowedActions.includes(`VIEW_${t.toUpperCase()}`);
-          return member || t === 'Rules';
+        const visible = TABS.filter((k) => {
+          if (k === 'Rounds') return g.allowedActions.includes('VIEW_ROUNDS');
+          if (k === 'Members' || k === 'Announcements')
+            return g.allowedActions.includes(`VIEW_${k.toUpperCase()}`);
+          return member || k === 'Rules';
         });
         const active = visible.includes(tab) ? tab : (visible[0] ?? 'Rules');
         const myPosition = g.myMembership?.position ?? null;
@@ -52,16 +64,16 @@ export default function EkubPage() {
           <>
             <PageHead
               title={g.name}
-              back={{ href: '/ekubs', label: 'My Ekubs' }}
+              back={{ href: '/ekubs', label: t('My Ekubs') }}
               meta={
                 <>
                   <StatusBadge value={g.status} />
                   <span>
-                    Organised by {g.organizer.displayName}
+                    {t('Organised by {name}', { name: g.organizer.displayName })}
                     {g.organizer.verified && (
                       <span className="verified">
                         {' '}
-                        <Icon name="shield" /> verified
+                        <Icon name="shield" /> {t('verified')}
                       </span>
                     )}
                   </span>
@@ -77,8 +89,8 @@ export default function EkubPage() {
 
             <div className="ekub-layout">
               {actions.length > 0 && (
-                <aside className="ekub-actions" aria-label="Actions">
-                  <Card title="What you can do">
+                <aside className="ekub-actions" aria-label={t('Actions')}>
+                  <Card title={t('What you can do')}>
                     <div className="stack tight">
                       {actions.map((a, i) => (
                         <GroupAction key={a} g={g} action={a} primary={i === 0 && FORWARD.includes(a)} />
@@ -90,9 +102,9 @@ export default function EkubPage() {
               )}
               <div className="ekub-main">
                 <Tabs
-                  label="Ekub sections"
+                  label={t('Ekub sections')}
                   idBase="ekub"
-                  items={visible.map((t) => ({ key: t, label: t }))}
+                  items={visible.map((k) => ({ key: k, label: t(TAB_TEXT[k]) }))}
                   value={active}
                   onChange={setTab}
                 />
@@ -144,32 +156,41 @@ function Pot({ g, members }: { g: Data<'/api/v1/ekubs/{id}'>; members: boolean }
   const current = g.progress?.currentRound ?? null;
   const mine = g.myMembership?.position ?? null;
   const left = g.rules.maxMembers - g.memberCount;
+  const t = useT();
   return (
     <section className="sun pot" aria-labelledby="pot-title">
       <div className="pot-top">
         <div className="pot-sum">
-          <h2 id="pot-title">The pot each round</h2>
+          <h2 id="pot-title">{t('The pot each round')}</h2>
           <Money value={g.payoutPerRound} size="xl" />
         </div>
         <dl className="pot-facts">
           <div>
-            <dt>You pay</dt>
+            <dt>{t('You pay')}</dt>
             <dd>
-              <Money value={g.rules.contribution} /> {frequencyText(g.rules.frequency).toLowerCase()}
+              <Money value={g.rules.contribution} /> {perText(g.rules.frequency, t)}
             </dd>
           </div>
           <div>
-            <dt>Members</dt>
-            <dd>{left > 0 ? `${g.memberCount} of ${g.rules.maxMembers}` : `${g.memberCount}, full`}</dd>
+            <dt>{t('Members')}</dt>
+            <dd>
+              {left > 0
+                ? t('{n} of {total}', { n: g.memberCount, total: g.rules.maxMembers })
+                : t('{n}, full', { n: g.memberCount })}
+            </dd>
           </div>
           <div>
-            <dt>{current ? 'Now' : 'Starts'}</dt>
-            <dd>{current ? `Round ${current} of ${rounds}` : formatDay(g.rules.startDate)}</dd>
+            <dt>{current ? t('Now') : t('Starts')}</dt>
+            <dd>
+              {current
+                ? t('Round {n} of {total}', { n: current, total: rounds })
+                : formatDay(g.rules.startDate)}
+            </dd>
           </div>
           {mine !== null && (
             <div>
-              <dt>Your turn</dt>
-              <dd>Round {mine}</dd>
+              <dt>{t('Your turn')}</dt>
+              <dd>{t('Round {n}', { n: mine })}</dd>
             </div>
           )}
         </dl>
@@ -189,6 +210,7 @@ const OVER = ['COMPLETED', 'CANCELLED'];
 
 function Rounds({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/rounds', { params: { id } });
+  const t = useT();
   return (
     <Card>
       <Async
@@ -196,8 +218,8 @@ function Rounds({ id }: { id: string }) {
         empty={(d) => d.length === 0}
         emptyState={{
           icon: 'calendar',
-          title: 'No rounds yet',
-          body: 'Rounds are scheduled when the Ekub starts, one for each member.',
+          title: t('No rounds yet'),
+          body: t('Rounds are scheduled when the Ekub starts, one for each member.'),
         }}
       >
         {(rows) => (
@@ -210,11 +232,13 @@ function Rounds({ id }: { id: string }) {
                   <span className={`round-no ${over ? 'done' : waiting ? '' : 'now'}`}>{r.roundNumber}</span>
                   <span className="list-main">
                     <span className="list-title">
-                      {r.recipient ? `${r.recipient.displayName} receives` : 'Receiver not set yet'}
+                      {r.recipient
+                        ? t('{name} receives', { name: r.recipient.displayName })
+                        : t('Receiver not set yet')}
                     </span>
                     <span className="list-meta">
-                      <span>Pay by {formatDue(r.contributionDeadline)}</span>
-                      <span>Pot handed over {formatDue(r.scheduledPayoutAt)}</span>
+                      <span>{t('Pay by {date}', { date: formatDue(r.contributionDeadline) })}</span>
+                      <span>{t('Pot handed over {date}', { date: formatDue(r.scheduledPayoutAt) })}</span>
                     </span>
                   </span>
                   <span className="row-end">
@@ -223,10 +247,10 @@ function Rounds({ id }: { id: string }) {
                         <Money value={r.collected} />
                         <small className={r.states.late > 0 ? 'late' : undefined}>
                           {r.outstandingCount > 0 || r.states.checking > 0
-                            ? stateLine(r.states)
+                            ? stateLine(r.states, t)
                             : over
-                              ? 'Finished'
-                              : 'Everyone has paid'}
+                              ? t('Finished')
+                              : t('Everyone has paid')}
                         </small>
                       </>
                     )}
@@ -254,9 +278,10 @@ function Members({
 }) {
   const q = useApi('/api/v1/ekubs/{id}/members', { params: { id } });
   const [managing, setManaging] = useState<string | null>(null);
+  const t = useT();
   return (
     <Card>
-      <Async q={q} empty={(d) => d.length === 0} emptyState={{ icon: 'users', title: 'No members yet' }}>
+      <Async q={q} empty={(d) => d.length === 0} emptyState={{ icon: 'users', title: t('No members yet') }}>
         {(rows) => (
           <ul className="list">
             {rows
@@ -273,32 +298,34 @@ function Members({
                       <span className="list-main">
                         <span className="list-title">
                           {m.displayName}
-                          {me && <span className="badge gold">You</span>}
+                          {me && <span className="badge gold">{t('You')}</span>}
                           <TrustBadge trust={m.trust} />
                         </span>
                         <span className="list-meta">
-                          <span>{ROLE[m.role] ?? humanizeCode(m.role)}</span>
+                          <span>{t(ROLE[m.role] ?? humanizeCode(m.role))}</span>
                           {m.status !== 'ACTIVE' && m.status !== 'CONFIRMED' && (
-                            <span>{MEMBER_STATUS[m.status] ?? humanizeCode(m.status)}</span>
+                            <span>{t(MEMBER_STATUS[m.status] ?? humanizeCode(m.status))}</span>
                           )}
                           {m.standing !== 'GOOD' && (
                             <span className="late">
-                              {m.standing === 'LATE' ? 'Late with a payment' : 'Stopped paying'}
+                              {m.standing === 'LATE' ? t('Late with a payment') : t('Stopped paying')}
                             </span>
                           )}
                           {m.phoneMasked && <span className="num">{m.phoneMasked}</span>}
                         </span>
                       </span>
                       <span className="list-end">
-                        {m.position !== null && <span className="takes">Round {m.position}</span>}
+                        {m.position !== null && (
+                          <span className="takes">{t('Round {n}', { n: m.position })}</span>
+                        )}
                         {manageable && (
                           <button
                             className="small"
                             aria-expanded={managing === m.membershipId}
-                            aria-label={`Manage ${m.displayName}`}
+                            aria-label={t('Manage {name}', { name: m.displayName })}
                             onClick={() => setManaging((s) => (s === m.membershipId ? null : m.membershipId))}
                           >
-                            Manage
+                            {t('Manage')}
                           </button>
                         )}
                       </span>
@@ -309,15 +336,15 @@ function Members({
                           <Action
                             opKey="PATCH /api/v1/ekubs/{id}/members/{membershipId}"
                             params={params}
-                            label="Change role"
-                            doneText="Role changed."
+                            label={t('Change role')}
+                            doneText={t('Role changed.')}
                           />
                         )}
                         {canRemove && (
                           <Action
                             opKey="DELETE /api/v1/ekubs/{id}/members/{membershipId}"
                             params={params}
-                            label={`Remove ${m.displayName}`}
+                            label={t('Remove {name}', { name: m.displayName })}
                           />
                         )}
                       </div>
@@ -332,19 +359,24 @@ function Members({
   );
 }
 
-const ROLE: Record<string, string> = { ORGANIZER: 'Organizer', GROUP_ADMIN: 'Helper', MEMBER: 'Member' };
+const ROLE: Record<string, string> = {
+  ORGANIZER: msg('Organizer'),
+  GROUP_ADMIN: msg('Helper'),
+  MEMBER: msg('Member'),
+};
 const MEMBER_STATUS: Record<string, string> = {
-  PENDING_CONFIRMATION: 'Has not confirmed yet',
-  INVITED: 'Invited',
+  PENDING_CONFIRMATION: msg('Has not confirmed yet'),
+  INVITED: msg('Invited'),
 };
 
 function Payments({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/contributions', { params: { id }, query: { limit: 100 } });
+  const t = useT();
   return (
     <Async
       q={q}
       empty={(d) => d.data.length === 0}
-      emptyState={{ icon: 'coins', title: 'No payments yet', body: 'They start with the first round.' }}
+      emptyState={{ icon: 'coins', title: t('No payments yet'), body: t('They start with the first round.') }}
     >
       {(d) => {
         const rounds = [...new Set(d.data.map((o) => o.roundNumber))].sort((a, b) => b - a);
@@ -353,10 +385,13 @@ function Payments({ id }: { id: string }) {
           return (
             <Card
               key={n}
-              title={`Round ${n}`}
+              title={t('Round {n}', { n })}
               actions={
                 <span className="muted">
-                  {rows.filter((o) => o.settledAt).length} of {rows.length} paid
+                  {t('{n} of {total} paid', {
+                    n: rows.filter((o) => o.settledAt).length,
+                    total: rows.length,
+                  })}
                 </span>
               }
             >
@@ -369,11 +404,11 @@ function Payments({ id }: { id: string }) {
                       <span className="list-meta">
                         <span className={o.isLate && !o.settledAt ? 'late' : undefined}>
                           {o.settledAt
-                            ? `Paid ${formatDue(o.settledAt)}`
-                            : `${o.isLate ? 'Was due' : 'Due'} ${formatDue(o.dueAt)}`}
+                            ? t('Paid {date}', { date: formatDue(o.settledAt) })
+                            : t(o.isLate ? 'Was due {date}' : 'Due {date}', { date: formatDue(o.dueAt) })}
                         </span>
                         {o.evidenceClass && (
-                          <span>{EVIDENCE[o.evidenceClass] ?? humanizeCode(o.evidenceClass)}</span>
+                          <span>{t(EVIDENCE[o.evidenceClass] ?? humanizeCode(o.evidenceClass))}</span>
                         )}
                       </span>
                     </span>
@@ -394,6 +429,7 @@ function Payments({ id }: { id: string }) {
 
 function Payouts({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/payouts', { params: { id } });
+  const t = useT();
   return (
     <Card>
       <Async
@@ -401,8 +437,8 @@ function Payouts({ id }: { id: string }) {
         empty={(d) => d.length === 0}
         emptyState={{
           icon: 'wallet',
-          title: 'No payouts yet',
-          body: 'Each round ends with one member receiving the pot.',
+          title: t('No payouts yet'),
+          body: t('Each round ends with one member receiving the pot.'),
         }}
       >
         {(rows) => (
@@ -433,14 +469,15 @@ function Payouts({ id }: { id: string }) {
 
 function Announcements({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/announcements', { params: { id } });
+  const t = useT();
   return (
     <Async
       q={q}
       empty={(d) => d.data.length === 0}
       emptyState={{
         icon: 'megaphone',
-        title: 'No announcements',
-        body: 'Messages from the organizer appear here.',
+        title: t('No announcements'),
+        body: t('Messages from the organizer appear here.'),
       }}
     >
       {(d) => (
@@ -466,30 +503,31 @@ function Announcements({ id }: { id: string }) {
 /** Join requests for a public Ekub (organizer and group admins). */
 function Applications({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/applications', { params: { id } });
+  const t = useT();
   return (
-    <Card title="Join requests">
+    <Card title={t('Join requests')}>
       <Async q={q}>
         {(d) => {
           const rows = ((d as { data?: Request[] } | null)?.data ?? []).filter((r) =>
             WAITING.includes(r.status),
           );
-          if (rows.length === 0) return <p className="muted">No requests waiting.</p>;
+          if (rows.length === 0) return <p className="muted">{t('No requests waiting.')}</p>;
           return (
             <ul className="requests">
               {rows.map((r) => (
                 <li key={r.id}>
-                  <strong>{r.applicant?.displayName ?? 'Someone new'}</strong>
+                  <strong>{r.applicant?.displayName ?? t('Someone new')}</strong>
                   {r.message && <p>{r.message}</p>}
                   <div className="stack tight">
                     <Action
                       opKey="POST /api/v1/applications/{id}/approve"
                       params={{ id: r.id }}
-                      label="Let them in"
+                      label={t('Let them in')}
                     />
                     <Action
                       opKey="POST /api/v1/applications/{id}/reject"
                       params={{ id: r.id }}
-                      label="Say no"
+                      label={t('Say no')}
                     />
                   </div>
                 </li>
