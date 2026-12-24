@@ -2,6 +2,10 @@
  * Creates (or re-keys) a staff account with a role, password and TOTP secret.
  *   pnpm --filter @digital-ekub/api exec tsx scripts/create-staff.ts --email ops@example.et --role FINANCE_OPERATOR
  * Prints the generated password and the otpauth:// URI ONCE to stdout; nothing is logged elsewhere.
+ * With --password-stdin the password is read from stdin instead (at least 12 characters) and is
+ * not printed, so a person can choose their own, e.g. in Git Bash:
+ *   read -rs -p 'Password: ' P; echo; printf '%s' "$P" | npx tsx scripts/create-staff.ts \
+ *     --email you@example.et --role SUPER_ADMIN --password-stdin; unset P
  * Production: run via the break-glass runbook (docs/14 §7); every run is audited.
  */
 import { authenticator } from 'otplib';
@@ -13,6 +17,14 @@ import { totpAad } from '../src/modules/auth/application/staff-auth.service';
 import { ROLES } from '../src/modules/access-control/domain/catalog';
 import { AuditService } from '../src/modules/audit/audit.service';
 import { PrismaService } from '../src/common/persistence/prisma.service';
+
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const c of process.stdin) chunks.push(c as Buffer);
+  return Buffer.concat(chunks)
+    .toString('utf8')
+    .replace(/\r?\n$/, '');
+}
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -31,13 +43,18 @@ async function main(): Promise<void> {
         .join(', ')}`,
     );
 
+  const own = process.argv.includes('--password-stdin');
+  const chosen = own ? await readStdin() : null;
+  if (chosen !== null && (chosen.length < 12 || chosen.length > 256))
+    throw new Error('the password must be 12 to 256 characters');
+
   const config = new AppConfigService(loadConfig());
   const prisma = new PrismaService(config);
   const cipher = new FieldCipher(config);
   const hasher = new SecretHasher();
   const audit = new AuditService(prisma);
 
-  const password = randomToken(18);
+  const password = chosen ?? randomToken(18);
   const totpSecret = authenticator.generateSecret(20);
   const passwordHash = await hasher.hash(password);
 
@@ -75,7 +92,7 @@ async function main(): Promise<void> {
   process.stdout.write(
     [
       `staff account ready: ${email} (${role.key})`,
-      `password: ${password}`,
+      ...(chosen === null ? [`password: ${password}`] : ['password: the one you chose (not shown)']),
       `totp:     ${authenticator.keyuri(email, 'Digital Ekub Admin', totpSecret)}`,
       'Store these in the password manager now; they are not shown again.',
       '',
