@@ -59,7 +59,11 @@ Future<void> _fonts() async {
   // Phones draw Amharic with their own Noto Sans Ethiopic (the theme's fallback). The test engine
   // has none, so stand in a desktop Ethiopic font under that name when there is one.
   final ethiopic = [
-    for (final f in ['C:/Windows/Fonts/ebrima.ttf', 'C:/Windows/Fonts/ebrimabd.ttf', '/usr/share/fonts/truetype/noto/NotoSansEthiopic-Regular.ttf'])
+    for (final f in [
+      'C:/Windows/Fonts/ebrima.ttf',
+      'C:/Windows/Fonts/ebrimabd.ttf',
+      '/usr/share/fonts/truetype/noto/NotoSansEthiopic-Regular.ttf',
+    ])
       if (File(f).existsSync()) File(f),
   ];
   if (ethiopic.isNotEmpty) {

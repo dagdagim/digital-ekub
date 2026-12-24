@@ -224,7 +224,11 @@ class TabArrival extends StatefulWidget {
 }
 
 class _TabArrivalState extends State<TabArrival> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1);
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+    value: 1,
+  );
 
   @override
   void didUpdateWidget(TabArrival old) {

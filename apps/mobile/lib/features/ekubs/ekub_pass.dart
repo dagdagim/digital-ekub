@@ -55,7 +55,11 @@ class EkubPass extends StatelessWidget {
                               g.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: t.titleMedium?.copyWith(fontFamily: wideFont, fontSize: 16, fontWeight: FontWeight.w800),
+                              style: t.titleMedium?.copyWith(
+                                fontFamily: wideFont,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(humanize(g.frequency), style: t.bodySmall),
@@ -190,7 +194,9 @@ class _Seats extends StatelessWidget {
                   height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: i < filled ? c.ink : (Theme.of(context).brightness == Brightness.dark ? c.surface2 : c.surface),
+                    color: i < filled
+                        ? c.ink
+                        : (Theme.of(context).brightness == Brightness.dark ? c.surface2 : c.surface),
                     border: Border.all(color: i < filled ? c.canvas : c.lineStrong, width: 1.5),
                   ),
                 ),
@@ -201,4 +207,3 @@ class _Seats extends StatelessWidget {
     );
   }
 }
-

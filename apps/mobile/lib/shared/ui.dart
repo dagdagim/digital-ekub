@@ -402,7 +402,11 @@ class SunPanel extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color.lerp(c.gold, Colors.white, 0.16)!, c.gold, Color.lerp(c.gold, const Color(0xFFE09A00), 0.55)!],
+            colors: [
+              Color.lerp(c.gold, Colors.white, 0.16)!,
+              c.gold,
+              Color.lerp(c.gold, const Color(0xFFE09A00), 0.55)!,
+            ],
             stops: const [0, 0.55, 1],
           ),
           boxShadow: [

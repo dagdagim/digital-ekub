@@ -167,12 +167,12 @@ class _Sheen extends StatelessWidget {
           gradient: LinearGradient(
             begin: const Alignment(-1, -0.6),
             end: const Alignment(1, 0.6),
-            colors: [white.withValues(alpha: 0), white.withValues(alpha: alpha), white.withValues(alpha: 0)],
-            stops: [
-              (centre - 0.2).clamp(0.0, 1.0),
-              centre.clamp(0.0, 1.0),
-              (centre + 0.2).clamp(0.0, 1.0),
+            colors: [
+              white.withValues(alpha: 0),
+              white.withValues(alpha: alpha),
+              white.withValues(alpha: 0),
             ],
+            stops: [(centre - 0.2).clamp(0.0, 1.0), centre.clamp(0.0, 1.0), (centre + 0.2).clamp(0.0, 1.0)],
           ),
         ),
       ),
@@ -510,11 +510,7 @@ class _OrbitPainter extends CustomPainter {
       );
     }
     if (isCurrent) {
-      canvas.drawCircle(
-        centre,
-        r * 0.42,
-        Paint()..color = Color.lerp(ground, Colors.white, 0.1)!,
-      );
+      canvas.drawCircle(centre, r * 0.42, Paint()..color = Color.lerp(ground, Colors.white, 0.1)!);
     }
     if (i == mine) {
       canvas.drawCircle(
@@ -642,7 +638,11 @@ class _Digit extends StatelessWidget {
               left: 0,
               child: Column(
                 children: [
-                  for (var k = 0; k < 2; k++) SizedBox(height: height, child: Text('${(base + k) % 10}', style: style)),
+                  for (var k = 0; k < 2; k++)
+                    SizedBox(
+                      height: height,
+                      child: Text('${(base + k) % 10}', style: style),
+                    ),
                 ],
               ),
             ),

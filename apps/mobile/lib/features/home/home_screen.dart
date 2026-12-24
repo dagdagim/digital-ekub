@@ -49,9 +49,13 @@ class HomeScreen extends ConsumerWidget {
                 slivers: [
                   SliverToBoxAdapter(child: _Header(name: name)),
                   const SliverToBoxAdapter(child: OfflineBanner()),
-                  const SliverToBoxAdapter(child: GuideTarget(id: 'now', child: _Now())),
+                  const SliverToBoxAdapter(
+                    child: GuideTarget(id: 'now', child: _Now()),
+                  ),
                   const SliverToBoxAdapter(child: _ToConfirm()),
-                  const SliverToBoxAdapter(child: GuideTarget(id: 'ekubs', child: _MyEkubs())),
+                  const SliverToBoxAdapter(
+                    child: GuideTarget(id: 'ekubs', child: _MyEkubs()),
+                  ),
                   const SliverToBoxAdapter(child: _Quick()),
                   const SliverToBoxAdapter(child: SizedBox(height: Space.s10)),
                 ],
@@ -83,7 +87,10 @@ class _Glow extends StatelessWidget {
             gradient: RadialGradient(
               center: const Alignment(0.75, -1.15),
               radius: 1.25,
-              colors: [gold.withValues(alpha: dark ? 0.11 : 0.24), gold.withValues(alpha: 0)],
+              colors: [
+                gold.withValues(alpha: dark ? 0.11 : 0.24),
+                gold.withValues(alpha: 0),
+              ],
             ),
           ),
         ),
@@ -243,10 +250,7 @@ class _PotCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            [
-              '${l.dueAt}: ${formatDate(o.dueAt, locale)}',
-              if (mine != null) l.trackMine('$mine'),
-            ].join('\n'),
+            ['${l.dueAt}: ${formatDate(o.dueAt, locale)}', if (mine != null) l.trackMine('$mine')].join('\n'),
             style: t.bodyMedium?.copyWith(color: ink.withValues(alpha: 0.78)),
           ),
           const SizedBox(height: Space.s5),
@@ -340,7 +344,11 @@ class _AllClear extends StatelessWidget {
                   colors: [Color.lerp(c.gold, Colors.white, 0.4)!, c.gold],
                 ),
                 boxShadow: [
-                  BoxShadow(color: const Color(0xFFB07F00).withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 5)),
+                  BoxShadow(
+                    color: const Color(0xFFB07F00).withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
                 ],
               ),
               child: const Icon(Icons.check_rounded, color: EkubColors.sunInk, size: 28),
@@ -350,7 +358,10 @@ class _AllClear extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.homeAllClear, style: t.titleMedium?.copyWith(fontFamily: wideFont, fontWeight: FontWeight.w800)),
+                  Text(
+                    l.homeAllClear,
+                    style: t.titleMedium?.copyWith(fontFamily: wideFont, fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 2),
                   Text(l.nothingToPay, style: t.bodyMedium),
                 ],
@@ -457,10 +468,7 @@ class _PassesState extends State<_Passes> {
             },
           ),
         ),
-        if (items.length > 1) ...[
-          const SizedBox(height: Space.s2),
-          _Segments(count: items.length, page: _page),
-        ],
+        if (items.length > 1) ...[const SizedBox(height: Space.s2), _Segments(count: items.length, page: _page)],
       ],
     );
   }
@@ -678,4 +686,3 @@ class EkubTile extends StatelessWidget {
     );
   }
 }
-

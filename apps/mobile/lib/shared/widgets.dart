@@ -141,7 +141,9 @@ class Section extends StatelessWidget {
                 height: 2.5,
                 margin: const EdgeInsets.only(right: Space.s3),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).brightness == Brightness.dark ? context.colors.gold : const Color(0xFFE0A800),
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? context.colors.gold
+                      : const Color(0xFFE0A800),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),

@@ -289,7 +289,13 @@ class EkubNavBar extends StatelessWidget {
 }
 
 class _DockTab extends StatelessWidget {
-  const _DockTab({required this.glyph, required this.label, required this.active, required this.rest, required this.onTap});
+  const _DockTab({
+    required this.glyph,
+    required this.label,
+    required this.active,
+    required this.rest,
+    required this.onTap,
+  });
 
   final Glyph glyph;
   final String label;
