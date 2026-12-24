@@ -23,3 +23,6 @@ blob-report/
 # Vercel build output of the API (scripts/vercel-build.cjs) and local Vercel CLI state
 apps/api/public/
 .vercel/
+
+# Compiled demo seed (apps/api, npm run demo:seed)
+.demo-build/

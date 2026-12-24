@@ -21,6 +21,7 @@
     "keys:generate": "tsx scripts/generate-dev-keys.ts",
     "contracts:generate": "node scripts/generate-openapi.cjs",
     "perf:seed": "tsx scripts/perf-seed.ts",
+    "demo:seed": "tsc -p tsconfig.demo-seed.json && node .demo-build/scripts/demo-seed.js",
     "restore:drill": "tsx scripts/restore-drill.ts"
   },
   "prisma": {
