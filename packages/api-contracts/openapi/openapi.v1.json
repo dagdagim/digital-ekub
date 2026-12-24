@@ -432,6 +432,37 @@
         ]
       }
     },
+    "/api/v1/admin/auth/setup": {
+      "post": {
+        "operationId": "StaffAuth_setup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffSetupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSetupResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
     "/api/v1/admin/auth/step-up": {
       "post": {
         "operationId": "StaffAuth_stepUp",
@@ -22310,6 +22341,49 @@
           "permissions",
           "stepUpExpiresAt",
           "sessionExpiresAt"
+        ]
+      },
+      "StaffSetupDto": {
+        "type": "object",
+        "properties": {
+          "setupCode": {
+            "type": "string",
+            "description": "The STAFF_SETUP_TOKEN set on the server"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "setupCode",
+          "email",
+          "password"
+        ]
+      },
+      "StaffSetupResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "totpUri": {
+            "type": "string",
+            "description": "otpauth:// URI for an authenticator app; shown once"
+          },
+          "totpSecret": {
+            "type": "string",
+            "description": "The same key, for typing in by hand; shown once"
+          }
+        },
+        "required": [
+          "email",
+          "totpUri",
+          "totpSecret"
         ]
       },
       "StaffStepUpDto": {

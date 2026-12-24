@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - '!apps/mobile'
+  - '!apps/videos' # local rendering tool with its own install; never deployed
 
 # Dependencies allowed to run install scripts (pnpm blocks all others by default).
 allowBuilds:

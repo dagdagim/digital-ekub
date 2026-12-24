@@ -35,6 +35,7 @@ export const ErrorCodes = {
   TERMS_VERSION_OUTDATED: { status: 422, title: 'Please accept the current terms' },
   INVALID_CREDENTIALS: { status: 401, title: 'Phone number or PIN is incorrect' },
   ACCOUNT_LOCKED: { status: 423, title: 'Account temporarily locked' },
+  STAFF_SETUP_CLOSED: { status: 409, title: 'The first administrator has already been set up' },
   ACCOUNT_SUSPENDED: { status: 403, title: 'Account suspended' },
   REFRESH_TOKEN_INVALID: { status: 401, title: 'Session expired, sign in again' },
   SESSION_REVOKED: { status: 401, title: 'Session ended, sign in again' },

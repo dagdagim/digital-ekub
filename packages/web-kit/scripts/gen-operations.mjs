@@ -17,7 +17,11 @@ export const CONTRACT = path.join(import.meta.dirname, '../../api-contracts/open
 export const PROFILES = {
   admin: {
     include: (p) => p.startsWith('/api/v1/admin/'),
-    exclude: new Set(['POST /api/v1/admin/auth/login', 'POST /api/v1/admin/auth/refresh']),
+    exclude: new Set([
+      'POST /api/v1/admin/auth/login',
+      'POST /api/v1/admin/auth/refresh',
+      'POST /api/v1/admin/auth/setup',
+    ]),
   },
   web: {
     include: (p) =>

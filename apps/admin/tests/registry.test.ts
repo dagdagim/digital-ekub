@@ -22,6 +22,7 @@ describe('operation registry', () => {
   it('never exposes the token endpoints to the page', () => {
     expect(OPERATIONS['POST /api/v1/admin/auth/login']).toBeUndefined();
     expect(OPERATIONS['POST /api/v1/admin/auth/refresh']).toBeUndefined();
+    expect(OPERATIONS['POST /api/v1/admin/auth/setup']).toBeUndefined();
   });
 
   it('resolves request schemas without $ref', () => {

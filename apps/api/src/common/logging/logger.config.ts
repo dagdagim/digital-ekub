@@ -35,6 +35,9 @@ export const REDACT_PATHS = [
   '*.phone',
   '*.phoneE164',
   '*.secret',
+  '*.setupCode',
+  '*.totpSecret',
+  '*.totpUri',
   'pin',
   'password',
   'otp',
@@ -44,6 +47,9 @@ export const REDACT_PATHS = [
   'accessToken',
   'phone',
   'phoneE164',
+  'setupCode',
+  'totpSecret',
+  'totpUri',
 ];
 
 /** `stream` lets tests capture log output (SEC-06). */

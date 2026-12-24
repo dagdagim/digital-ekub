@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/auth/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffAuth_setup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/step-up": {
         parameters: {
             query?: never;
@@ -6676,6 +6692,19 @@ export interface components {
             /** Format: date-time */
             sessionExpiresAt: string;
         };
+        StaffSetupDto: {
+            /** @description The STAFF_SETUP_TOKEN set on the server */
+            setupCode: string;
+            email: string;
+            password: string;
+        };
+        StaffSetupResponse: {
+            email: string;
+            /** @description otpauth:// URI for an authenticator app; shown once */
+            totpUri: string;
+            /** @description The same key, for typing in by hand; shown once */
+            totpSecret: string;
+        };
         StaffStepUpDto: {
             totp: string;
         };
@@ -7178,6 +7207,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokensResponse"];
+                };
+            };
+        };
+    };
+    StaffAuth_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffSetupDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSetupResponse"];
                 };
             };
         };

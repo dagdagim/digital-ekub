@@ -696,3 +696,25 @@ button.id-frame {
   background: none;
   border-color: transparent;
 }
+
+/* ------------------------------------------------------------------ first-administrator setup */
+.setup-qr {
+  display: grid;
+  place-items: center;
+  margin: var(--s-5) 0 var(--s-3);
+}
+.setup-qr .qr {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.setup-key {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+  margin: var(--s-2) 0 var(--s-4);
+}
+.setup-go {
+  margin-top: var(--s-4);
+}

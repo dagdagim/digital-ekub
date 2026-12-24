@@ -55,6 +55,16 @@ export const configSchema = z
       .regex(/^[A-Za-z0-9_-]{32,256}$/)
       .optional(),
 
+    /**
+     * One-time code for creating the first SUPER_ADMIN at the admin portal's /setup page.
+     * Works only while no active SUPER_ADMIN exists; remove it once the account is made.
+     */
+    STAFF_SETUP_TOKEN: z
+      .string()
+      .regex(/^\S{24,256}$/, 'at least 24 characters, no spaces')
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+
     DATABASE_URL: z.string().url(),
     /** BullMQ Redis; not used when DEPLOY_TARGET=vercel. */
     REDIS_QUEUE_URL: z

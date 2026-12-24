@@ -8,5 +8,6 @@ export const bff = defineBff({
   app: 'admin',
   secureEnv: 'ADMIN_COOKIE_SECURE',
   refreshPath: '/api/v1/admin/auth/refresh',
-  allow: (path) => path.startsWith('api/v1/admin/') && !/^api\/v1\/admin\/auth\/(login|refresh)$/.test(path),
+  allow: (path) =>
+    path.startsWith('api/v1/admin/') && !/^api\/v1\/admin\/auth\/(login|refresh|setup)$/.test(path),
 });

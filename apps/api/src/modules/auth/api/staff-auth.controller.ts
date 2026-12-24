@@ -1,5 +1,11 @@
 import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
@@ -12,6 +18,8 @@ import {
   RefreshDto,
   StaffLoginDto,
   StaffMeResponse,
+  StaffSetupDto,
+  StaffSetupResponse,
   StaffStepUpDto,
   StepUpResponse,
   TokensResponse,
@@ -47,6 +55,16 @@ export class StaffAuthController {
   @ApiOkResponse({ type: TokensResponse })
   async login(@Body() dto: StaffLoginDto, @Req() req: Request): Promise<TokensResponse> {
     return body(await this.staffAuth.login(dto, clientInfo(req)));
+  }
+
+  /** One-time creation of the first SUPER_ADMIN (needs STAFF_SETUP_TOKEN; closed once one exists). */
+  @Post('setup')
+  @Public()
+  @HttpCode(201)
+  @RateLimit({ name: 'staff-setup-ip', limit: 5, windowSeconds: 3600, by: 'ip' })
+  @ApiCreatedResponse({ type: StaffSetupResponse })
+  setup(@Body() dto: StaffSetupDto, @Req() req: Request): Promise<StaffSetupResponse> {
+    return this.staffAuth.setup(dto, clientInfo(req));
   }
 
   @Post('refresh')

@@ -103,6 +103,10 @@
     "status": 423,
     "title": "Account temporarily locked"
   },
+  "STAFF_SETUP_CLOSED": {
+    "status": 409,
+    "title": "The first administrator has already been set up"
+  },
   "ACCOUNT_SUSPENDED": {
     "status": 403,
     "title": "Account suspended"

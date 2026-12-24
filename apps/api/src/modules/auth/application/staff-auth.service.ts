@@ -11,6 +11,7 @@ import { AppConfigService } from '../../../config/config.service';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../domain/principal';
 import { clientAudit } from '../../../common/http/client-info';
+import { safeEqualHex, sha256Hex } from '../../../common/security/crypto';
 import { SecretHasher } from './pin.service';
 import { IssuedTokens, SessionService } from './session.service';
 import { PermissionService } from '../../access-control/application/permission.service';
@@ -87,6 +88,72 @@ export class StaffAuthService {
       });
       return tokens;
     });
+  }
+
+  /**
+   * Creates the first SUPER_ADMIN from the admin portal's /setup page, so nobody has to hold the
+   * production encryption key on a laptop. Needs the STAFF_SETUP_TOKEN set on the server, and
+   * works only while no active SUPER_ADMIN exists (checked under a lock, so two tries cannot both
+   * win). The person chooses the password; the server keeps only its hash. The authenticator key
+   * is returned once, to that person only.
+   */
+  async setup(
+    input: { setupCode: string; email: string; password: string },
+    client: ClientInfo,
+  ): Promise<{ email: string; totpUri: string; totpSecret: string }> {
+    const token = this.config.get('STAFF_SETUP_TOKEN');
+    if (!token) throw new AppError('STAFF_SETUP_CLOSED');
+    if (!safeEqualHex(sha256Hex(input.setupCode), sha256Hex(token))) {
+      throw new AppError('INVALID_CREDENTIALS', 'The setup code is not right');
+    }
+    const email = input.email.trim().toLowerCase();
+    const totpSecret = authenticator.generateSecret(20);
+    const passwordHash = await this.hasher.hash(input.password);
+
+    await this.prisma.inTransaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('staff:setup'))`;
+      const admin = await tx.userRole.findFirst({
+        where: {
+          revokedAt: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: this.clock.now() } }],
+          role: { key: 'SUPER_ADMIN' },
+          user: { kind: 'STAFF', status: 'ACTIVE' },
+        },
+        select: { userId: true },
+      });
+      if (admin) throw new AppError('STAFF_SETUP_CLOSED');
+      if (await tx.user.findUnique({ where: { email }, select: { id: true } })) {
+        throw new AppError('CONFLICT', 'An account with this email already exists');
+      }
+      const role = await tx.role.findUniqueOrThrow({ where: { key: 'SUPER_ADMIN' } });
+      const user = await tx.user.create({
+        data: { kind: 'STAFF', email, status: 'ACTIVE', preferredLocale: 'en' },
+      });
+      await tx.userCredential.create({
+        data: {
+          userId: user.id,
+          passwordHash,
+          totpSecretEnc: this.cipher.encrypt(totpSecret, totpAad(user.id)),
+          failedPinAttempts: 0,
+        },
+      });
+      await tx.userRole.create({ data: { userId: user.id, roleId: role.id } });
+      await this.audit.record(tx, {
+        actorType: 'SYSTEM',
+        action: 'admin.staff.setup',
+        resourceType: 'user',
+        resourceId: user.id,
+        outcome: 'SUCCESS',
+        changes: { role: 'SUPER_ADMIN' },
+        ...clientAudit(client),
+      });
+    });
+
+    return {
+      email,
+      totpUri: authenticator.keyuri(email, 'Digital Ekub Admin', totpSecret),
+      totpSecret,
+    };
   }
 
   async me(principal: Principal) {

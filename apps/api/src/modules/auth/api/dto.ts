@@ -92,11 +92,26 @@ export class StaffLoginDto {
   @ApiProperty({ example: '123456' }) @IsString() @Matches(/^\d{6}$/) totp!: string;
 }
 
+export class StaffSetupDto {
+  @ApiProperty({ description: 'The STAFF_SETUP_TOKEN set on the server' })
+  @IsString()
+  @Length(1, 256)
+  setupCode!: string;
+  @ApiProperty() @IsEmail() @MaxLength(254) email!: string;
+  @ApiProperty({ minLength: 12, maxLength: 256 }) @IsString() @Length(12, 256) password!: string;
+}
+
 export class StaffStepUpDto {
   @ApiProperty() @IsString() @Matches(/^\d{6}$/) totp!: string;
 }
 
 // ------------------------------------------------------------------ responses
+
+export class StaffSetupResponse {
+  @ApiProperty() email!: string;
+  @ApiProperty({ description: 'otpauth:// URI for an authenticator app; shown once' }) totpUri!: string;
+  @ApiProperty({ description: 'The same key, for typing in by hand; shown once' }) totpSecret!: string;
+}
 
 export class ChallengeResponse {
   @ApiProperty() challengeId!: string;
