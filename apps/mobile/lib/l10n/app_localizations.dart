@@ -5423,6 +5423,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove my goal'**
   String get goalRemove;
+
+  /// No description provided for @stateLinePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} paid'**
+  String stateLinePaid(String n);
+
+  /// No description provided for @stateLineChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} being checked'**
+  String stateLineChecking(String n);
+
+  /// No description provided for @stateLineLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} late'**
+  String stateLineLate(String n);
+
+  /// No description provided for @stateLineDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to pay'**
+  String stateLineDue(String n);
+
+  /// No description provided for @stateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get stateChecking;
+
+  /// No description provided for @stateExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get stateExcused;
+
+  /// No description provided for @trustedPayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted payer'**
+  String get trustedPayer;
+
+  /// No description provided for @trustNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get trustNew;
+
+  /// No description provided for @trustExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays on time'**
+  String get trustExcellent;
+
+  /// No description provided for @trustGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly on time'**
+  String get trustGood;
+
+  /// No description provided for @trustFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Sometimes late'**
+  String get trustFair;
+
+  /// No description provided for @trustLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Often late'**
+  String get trustLow;
+
+  /// No description provided for @trustRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'{onTime} on time, {late} late, {missed} missed'**
+  String trustRecord(String onTime, String late, String missed);
+
+  /// No description provided for @payingRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying record'**
+  String get payingRecord;
+
+  /// No description provided for @drawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The draw'**
+  String get drawTitle;
+
+  /// No description provided for @drawIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Who takes the pot in which round is drawn at random, in the open.'**
+  String get drawIntro;
+
+  /// No description provided for @drawHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn {date}.'**
+  String drawHeld(String date);
+
+  /// No description provided for @drawCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it yourself'**
+  String get drawCheck;
+
+  /// No description provided for @drawSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed'**
+  String get drawSeed;
+
+  /// No description provided for @drawReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is in and confirmed. Hold the draw now: the order is final once drawn.'**
+  String get drawReady;
+
+  /// No description provided for @drawHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the draw'**
+  String get drawHold;
+
+  /// No description provided for @drawHoldConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the draw now? The order cannot be changed afterwards.'**
+  String get drawHoldConfirm;
+
+  /// No description provided for @drawWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The organizer holds the draw once every place is taken and every member has confirmed.'**
+  String get drawWaiting;
+
+  /// No description provided for @swapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade turns'**
+  String get swapsTitle;
+
+  /// No description provided for @swapsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Need the pot sooner? Ask a member with an earlier turn. If they agree, the organizer approves.'**
+  String get swapsIntro;
+
+  /// No description provided for @swapAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for an earlier turn'**
+  String get swapAsk;
+
+  /// No description provided for @swapAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'{requester} (turn {rPos}) asks {counterpart} (turn {cPos})'**
+  String swapAsks(String requester, String rPos, String counterpart, String cPos);
+
+  /// No description provided for @swapAwaitingMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get swapAwaitingMember;
+
+  /// No description provided for @swapAwaitingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get swapAwaitingApproval;
+
+  /// No description provided for @swapApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns traded'**
+  String get swapApproved;
+
+  /// No description provided for @swapDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get swapDeclined;
+
+  /// No description provided for @swapRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get swapRejected;
+
+  /// No description provided for @swapCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get swapCancelled;
+
+  /// No description provided for @swapExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get swapExpired;
+
+  /// No description provided for @swapUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String swapUntil(String date);
+
+  /// No description provided for @swapAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to trade'**
+  String get swapAgree;
+
+  /// No description provided for @swapKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'No, keep my turn'**
+  String get swapKeep;
+
+  /// No description provided for @swapWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw my request'**
+  String get swapWithdraw;
+
+  /// No description provided for @swapApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get swapApprove;
+
+  /// No description provided for @swapReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t approve'**
+  String get swapReject;
+
+  /// No description provided for @swapRejectWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why not? Both members see this.'**
+  String get swapRejectWhy;
+
+  /// No description provided for @swapWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose turn you would like'**
+  String get swapWho;
+
+  /// No description provided for @swapTurnOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {n}: {name}'**
+  String swapTurnOf(String n, String name);
+
+  /// No description provided for @swapNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A word to them (optional)'**
+  String get swapNote;
+
+  /// No description provided for @swapSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask them'**
+  String get swapSend;
+
+  /// No description provided for @swapEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier requests'**
+  String get swapEarlier;
+
+  /// No description provided for @swapFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the first turn.'**
+  String get swapFirst;
+
+  /// No description provided for @swapNoGroupState.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns can be traded only before or while the Ekub runs.'**
+  String get swapNoGroupState;
+
+  /// No description provided for @swapNoTurnYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Both of you need a turn first.'**
+  String get swapNoTurnYet;
+
+  /// No description provided for @swapOnlyEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only ask for a turn earlier than yours.'**
+  String get swapOnlyEarlier;
+
+  /// No description provided for @swapTurnsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The turns changed since this was asked. Ask again.'**
+  String get swapTurnsChanged;
+
+  /// No description provided for @swapPayoutStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these pots is already being paid out.'**
+  String get swapPayoutStarted;
+
+  /// No description provided for @swapSameMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another member.'**
+  String get swapSameMember;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

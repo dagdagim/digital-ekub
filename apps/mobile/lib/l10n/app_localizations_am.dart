@@ -2807,4 +2807,181 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get goalRemove => 'ግቤን አስወግድ';
+
+  @override
+  String stateLinePaid(String n) {
+    return '$n ከፍለዋል';
+  }
+
+  @override
+  String stateLineChecking(String n) {
+    return '$n በማረጋገጥ ላይ';
+  }
+
+  @override
+  String stateLineLate(String n) {
+    return '$n ዘግይተዋል';
+  }
+
+  @override
+  String stateLineDue(String n) {
+    return '$n ይቀራሉ';
+  }
+
+  @override
+  String get stateChecking => 'በማረጋገጥ ላይ';
+
+  @override
+  String get stateExcused => 'ነፃ ተደርጓል';
+
+  @override
+  String get trustedPayer => 'ታማኝ ከፋይ';
+
+  @override
+  String get trustNew => 'አዲስ';
+
+  @override
+  String get trustExcellent => 'በሰዓቱ ይከፍላል';
+
+  @override
+  String get trustGood => 'ብዙ ጊዜ በሰዓቱ';
+
+  @override
+  String get trustFair => 'አንዳንዴ ይዘገያል';
+
+  @override
+  String get trustLow => 'ብዙ ጊዜ ይዘገያል';
+
+  @override
+  String trustRecord(String onTime, String late, String missed) {
+    return '$onTime በሰዓቱ፣ $late ዘግይቶ፣ $missed ያልተከፈለ';
+  }
+
+  @override
+  String get payingRecord => 'የክፍያ ታሪክ';
+
+  @override
+  String get drawTitle => 'ዕጣው';
+
+  @override
+  String get drawIntro => 'ማን በየትኛው ዙር ዕቁቡን እንደሚወስድ በግልጽ በዕጣ ይወሰናል።';
+
+  @override
+  String drawHeld(String date) {
+    return 'ዕጣው የወጣው $date።';
+  }
+
+  @override
+  String get drawCheck => 'ራስዎ ያረጋግጡ';
+
+  @override
+  String get drawSeed => 'መነሻ ቁጥር';
+
+  @override
+  String get drawReady => 'ሁሉም ገብተው አረጋግጠዋል። አሁን ዕጣውን ያውጡ፤ ከወጣ በኋላ ቅደም ተከተሉ አይቀየርም።';
+
+  @override
+  String get drawHold => 'ዕጣውን አውጣ';
+
+  @override
+  String get drawHoldConfirm => 'ዕጣውን አሁን ያውጡ? ከዚያ በኋላ ቅደም ተከተሉ አይቀየርም።';
+
+  @override
+  String get drawWaiting => 'ሁሉም ቦታ ሲሞላና ሁሉም አባል ሲያረጋግጥ አደራጁ ዕጣውን ያወጣል።';
+
+  @override
+  String get swapsTitle => 'ተራ መለዋወጥ';
+
+  @override
+  String get swapsIntro => 'ዕቁቡን ቀድመው ይፈልጋሉ? ቀደም ያለ ተራ ያለውን አባል ይጠይቁ። ከተስማሙ አደራጁ ያጸድቃል።';
+
+  @override
+  String get swapAsk => 'ቀደም ያለ ተራ ጠይቅ';
+
+  @override
+  String swapAsks(String requester, String rPos, String counterpart, String cPos) {
+    return '$requester (ተራ $rPos) $counterpartን (ተራ $cPos) ይጠይቃል';
+  }
+
+  @override
+  String get swapAwaitingMember => 'መልስ በመጠበቅ ላይ';
+
+  @override
+  String get swapAwaitingApproval => 'ማጽደቅ በመጠበቅ ላይ';
+
+  @override
+  String get swapApproved => 'ተራዎች ተለዋውጠዋል';
+
+  @override
+  String get swapDeclined => 'ተቀባይነት አላገኘም';
+
+  @override
+  String get swapRejected => 'አልጸደቀም';
+
+  @override
+  String get swapCancelled => 'ተሰርዟል';
+
+  @override
+  String get swapExpired => 'ጊዜው አልፏል';
+
+  @override
+  String swapUntil(String date) {
+    return 'እስከ $date';
+  }
+
+  @override
+  String get swapAgree => 'ለመለዋወጥ እስማማለሁ';
+
+  @override
+  String get swapKeep => 'አይ፣ ተራዬን አቆያለሁ';
+
+  @override
+  String get swapWithdraw => 'ጥያቄዬን አንሳ';
+
+  @override
+  String get swapApprove => 'አጽድቅ';
+
+  @override
+  String get swapReject => 'አታጽድቅ';
+
+  @override
+  String get swapRejectWhy => 'ለምን? ሁለቱም አባላት ይህን ያያሉ።';
+
+  @override
+  String get swapWho => 'የማንን ተራ ይፈልጋሉ';
+
+  @override
+  String swapTurnOf(String n, String name) {
+    return 'ተራ $n፦ $name';
+  }
+
+  @override
+  String get swapNote => 'ለእነሱ መልእክት (አማራጭ)';
+
+  @override
+  String get swapSend => 'ጠይቃቸው';
+
+  @override
+  String get swapEarlier => 'ቀደም ያሉ ጥያቄዎች';
+
+  @override
+  String get swapFirst => 'የመጀመሪያው ተራ የእርስዎ ነው።';
+
+  @override
+  String get swapNoGroupState => 'ተራ መለዋወጥ የሚቻለው ዕቁቡ ከመጀመሩ በፊት ወይም እየሄደ እያለ ብቻ ነው።';
+
+  @override
+  String get swapNoTurnYet => 'መጀመሪያ ሁለታችሁም ተራ ሊኖራችሁ ይገባል።';
+
+  @override
+  String get swapOnlyEarlier => 'መጠየቅ የሚችሉት ከእርስዎ ቀደም ያለ ተራ ብቻ ነው።';
+
+  @override
+  String get swapTurnsChanged => 'ይህ ከተጠየቀ በኋላ ተራዎቹ ተቀይረዋል። እንደገና ይጠይቁ።';
+
+  @override
+  String get swapPayoutStarted => 'ከእነዚህ ዕቁቦች አንዱ ቀድሞ እየተከፈለ ነው።';
+
+  @override
+  String get swapSameMember => 'ሌላ አባል ይምረጡ።';
 }

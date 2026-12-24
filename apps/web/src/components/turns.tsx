@@ -1,0 +1,346 @@
+'use client';
+
+import { useState } from 'react';
+import { ApiError } from '@digital-ekub/web-kit/client';
+import { formatDue } from '@/components/ekub';
+import { Card, Icon, Notice } from '@/components/ui';
+import { errorText, useApi, useCommand, type Data, type GetPath } from '@/lib/api';
+import { drawWaitingText, SWAP_REASON, TRUST_LEVEL, trustRecord } from '@/lib/turns';
+
+type Group = Data<'/api/v1/ekubs/{id}'>;
+type Swap = Data<'/api/v1/ekubs/{id}/swaps'>[number];
+type Trust = Data<'/api/v1/ekubs/{id}/members'>[number]['trust'];
+
+/** A member's payment record across all their Ekubs, with the "Trusted payer" badge. */
+export function TrustBadge({ trust }: { trust: Trust }) {
+  const record = trustRecord(trust);
+  if (trust.trustedPayer) {
+    return (
+      <span className="badge good trust" title={record}>
+        <Icon name="shield" /> Trusted payer
+      </span>
+    );
+  }
+  return (
+    <span className={`trust level-${trust.level.toLowerCase()}`} title={record}>
+      {TRUST_LEVEL[trust.level] ?? trust.level}
+      {trust.score !== null && ` · ${trust.score}`}
+    </span>
+  );
+}
+
+/**
+ * RANDOM_DRAW Ekubs: the organizer holds the draw once every place is taken and confirmed. The
+ * seed is published with every ticket so anyone can check that nobody chose the order.
+ */
+export function DrawCard({ g }: { g: Group }) {
+  const q = useApi('/api/v1/ekubs/{id}/draws', { params: { id: g.id } });
+  const hold = useCommand('post', '/api/v1/ekubs/{id}/draws', {
+    invalidates: ['/api/v1/ekubs/{id}/draws', '/api/v1/ekubs/{id}', '/api/v1/ekubs/{id}/members'],
+  });
+  const d = q.data;
+  if (!d || d.method !== 'RANDOM_DRAW') return null;
+  const last = d.draws[0];
+  return (
+    <Card
+      id="draw"
+      title="The draw"
+      description="Who takes the pot in which round is drawn at random, in the open."
+    >
+      {last ? (
+        <>
+          <p className="hint">Drawn {formatDue(last.drawnAt)}.</p>
+          <ol className="draw-result">
+            {last.result
+              .slice()
+              .sort((a, b) => a.position - b.position)
+              .map((r) => (
+                <li key={r.membershipId}>
+                  <span className="round-no">{r.position}</span>
+                  <span>{r.displayName}</span>
+                  <code className="ticket" title="This member's ticket">
+                    {r.ticket.slice(0, 12)}…
+                  </code>
+                </li>
+              ))}
+          </ol>
+          <details className="all-rules">
+            <summary>Check it yourself</summary>
+            <p>{d.howToCheck}</p>
+            <p>
+              Seed: <code className="seed">{last.seed}</code>
+            </p>
+          </details>
+        </>
+      ) : d.canDraw ? (
+        <>
+          <p>Everyone is in and confirmed. Hold the draw now: the order is final once drawn.</p>
+          {hold.error && (
+            <Notice tone="bad" role="alert">
+              {errorText(hold.error)}
+            </Notice>
+          )}
+          <button
+            type="button"
+            className={`primary ${hold.isPending ? 'busy' : ''}`}
+            disabled={hold.isPending}
+            onClick={() => hold.mutate({ params: { id: g.id } })}
+          >
+            Hold the draw
+          </button>
+        </>
+      ) : (
+        <p className="hint">{drawWaitingText(d.waitingFor)}</p>
+      )}
+    </Card>
+  );
+}
+
+const SWAP_STATUS: Record<Swap['status'], string> = {
+  AWAITING_MEMBER: 'Waiting for an answer',
+  AWAITING_APPROVAL: 'Waiting for approval',
+  APPROVED: 'Turns traded',
+  DECLINED: 'Declined',
+  REJECTED: 'Not approved',
+  CANCELLED: 'Withdrawn',
+  EXPIRED: 'Expired',
+};
+
+export function swapError(e: unknown): string {
+  if (e instanceof ApiError && e.problem.code === 'SWAP_NOT_ALLOWED') {
+    const reason = e.problem.reason;
+    if (typeof reason === 'string' && SWAP_REASON[reason]) return SWAP_REASON[reason];
+  }
+  return errorText(e);
+}
+
+/**
+ * Trading turns: a member with a later turn asks one with an earlier turn; if they agree, the
+ * organizer (or staff, for a company Ekub) approves.
+ */
+export function SwapsCard({ g }: { g: Group }) {
+  const q = useApi('/api/v1/ekubs/{id}/swaps', { params: { id: g.id } });
+  const members = useApi('/api/v1/ekubs/{id}/members', { params: { id: g.id } });
+  const [asking, setAsking] = useState(false);
+  const mine = g.myMembership?.position ?? null;
+  const organizer = g.myMembership?.role === 'ORGANIZER';
+  const open = (q.data ?? []).filter(
+    (s) => s.status === 'AWAITING_MEMBER' || s.status === 'AWAITING_APPROVAL',
+  );
+  const past = (q.data ?? []).filter((s) => !open.includes(s)).slice(0, 5);
+  const earlier = (members.data ?? []).filter(
+    (m) => m.position !== null && mine !== null && m.position < mine,
+  );
+  if (!['RECRUITING', 'READY', 'ACTIVE'].includes(g.status) && !q.data?.length) return null;
+  return (
+    <Card
+      id="swaps"
+      title="Trade turns"
+      description="Need the pot sooner? Ask a member with an earlier turn. If they agree, the organizer approves."
+    >
+      {open.length > 0 && (
+        <ul className="swap-list">
+          {open.map((s) => (
+            <SwapRow key={s.id} s={s} organizer={organizer} />
+          ))}
+        </ul>
+      )}
+      {mine !== null &&
+        earlier.length > 0 &&
+        (asking ? (
+          <AskSwap groupId={g.id} options={earlier} onDone={() => setAsking(false)} />
+        ) : (
+          <button type="button" className="small" onClick={() => setAsking(true)}>
+            Ask for an earlier turn
+          </button>
+        ))}
+      {mine === 1 && <p className="hint">You have the first turn.</p>}
+      {past.length > 0 && (
+        <details className="all-rules">
+          <summary>Earlier requests</summary>
+          <ul className="swap-list">
+            {past.map((s) => (
+              <SwapRow key={s.id} s={s} organizer={false} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </Card>
+  );
+}
+
+const SWAP_REFRESH: GetPath[] = [
+  '/api/v1/ekubs/{id}/swaps',
+  '/api/v1/ekubs/{id}/members',
+  '/api/v1/ekubs/{id}',
+  '/api/v1/ekubs/{id}/rounds',
+];
+
+function SwapRow({ s, organizer }: { s: Swap; organizer: boolean }) {
+  const respond = useCommand('post', '/api/v1/swaps/{id}/respond', { invalidates: SWAP_REFRESH });
+  const cancel = useCommand('post', '/api/v1/swaps/{id}/cancel', { invalidates: SWAP_REFRESH });
+  const decide = useCommand('post', '/api/v1/swaps/{id}/decision', { invalidates: SWAP_REFRESH });
+  const [rejecting, setRejecting] = useState(false);
+  const [note, setNote] = useState('');
+  const error = respond.error ?? cancel.error ?? decide.error;
+  const busy = respond.isPending || cancel.isPending || decide.isPending;
+  const params = { id: s.id };
+  return (
+    <li>
+      <div>
+        <strong>{s.requester.displayName}</strong> (turn {s.requester.position}) asks{' '}
+        <strong>{s.counterpart.displayName}</strong> (turn {s.counterpart.position})
+      </div>
+      <div className="hint">
+        {SWAP_STATUS[s.status]}
+        {s.status === 'AWAITING_MEMBER' || s.status === 'AWAITING_APPROVAL'
+          ? ` · until ${formatDue(s.expiresAt)}`
+          : ''}
+        {s.note && ` · “${s.note}”`}
+        {s.decisionNote && ` · ${s.decisionNote}`}
+      </div>
+      <div className="row-links">
+        {s.status === 'AWAITING_MEMBER' && s.youAre === 'COUNTERPART' && (
+          <>
+            <button
+              type="button"
+              className="small primary"
+              disabled={busy}
+              onClick={() => respond.mutate({ params, body: { accept: true } })}
+            >
+              Agree to trade
+            </button>
+            <button
+              type="button"
+              className="small"
+              disabled={busy}
+              onClick={() => respond.mutate({ params, body: { accept: false } })}
+            >
+              No, keep my turn
+            </button>
+          </>
+        )}
+        {s.status === 'AWAITING_MEMBER' && s.youAre === 'REQUESTER' && (
+          <button type="button" className="link" disabled={busy} onClick={() => cancel.mutate({ params })}>
+            Withdraw my request
+          </button>
+        )}
+        {s.status === 'AWAITING_APPROVAL' && organizer && s.approver === 'ORGANIZER' && !rejecting && (
+          <>
+            <button
+              type="button"
+              className="small primary"
+              disabled={busy}
+              onClick={() => decide.mutate({ params, body: { decision: 'APPROVE' } })}
+            >
+              Approve
+            </button>
+            <button type="button" className="small" disabled={busy} onClick={() => setRejecting(true)}>
+              Don’t approve
+            </button>
+          </>
+        )}
+      </div>
+      {rejecting && (
+        <form
+          className="stack tight"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (note.trim().length >= 3)
+              decide.mutate({ params, body: { decision: 'REJECT', note: note.trim() } });
+          }}
+        >
+          <div className="field">
+            <label htmlFor={`swap-note-${s.id}`}>Why not? Both members see this.</label>
+            <input
+              id={`swap-note-${s.id}`}
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="submit" className="small primary" disabled={note.trim().length < 3 || busy}>
+              Send
+            </button>
+            <button type="button" className="small" onClick={() => setRejecting(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+      {error && <span className="field-error">{swapError(error)}</span>}
+    </li>
+  );
+}
+
+function AskSwap({
+  groupId,
+  options,
+  onDone,
+}: {
+  groupId: string;
+  options: Array<{ membershipId: string; displayName: string; position: number | null }>;
+  onDone: () => void;
+}) {
+  const [who, setWho] = useState(options[0]?.membershipId ?? '');
+  const [note, setNote] = useState('');
+  const ask = useCommand('post', '/api/v1/ekubs/{id}/swaps', {
+    invalidates: ['/api/v1/ekubs/{id}/swaps'],
+    onSuccess: onDone,
+  });
+  return (
+    <form
+      className="stack tight"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (who)
+          ask.mutate({
+            params: { id: groupId },
+            body: { counterpartMembershipId: who, ...(note.trim() ? { note: note.trim() } : {}) },
+          });
+      }}
+    >
+      <div className="field">
+        <label htmlFor="swap-who">Whose turn you would like</label>
+        <select id="swap-who" value={who} onChange={(e) => setWho(e.target.value)}>
+          {options
+            .slice()
+            .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+            .map((m) => (
+              <option key={m.membershipId} value={m.membershipId}>
+                Turn {m.position}: {m.displayName}
+              </option>
+            ))}
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="swap-note">A word to them (optional)</label>
+        <input
+          id="swap-note"
+          maxLength={500}
+          placeholder="School fees are due earlier for me"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
+      {ask.error && (
+        <Notice tone="bad" role="alert">
+          {swapError(ask.error)}
+        </Notice>
+      )}
+      <div className="form-actions">
+        <button
+          type="submit"
+          className={`primary ${ask.isPending ? 'busy' : ''}`}
+          disabled={!who || ask.isPending}
+        >
+          Ask them
+        </button>
+        <button type="button" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

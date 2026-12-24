@@ -2917,4 +2917,182 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get goalRemove => 'Galma koo haqi';
+
+  @override
+  String stateLinePaid(String n) {
+    return '$n kaffalaniiru';
+  }
+
+  @override
+  String stateLineChecking(String n) {
+    return '$n mirkanaa\'aa jira';
+  }
+
+  @override
+  String stateLineLate(String n) {
+    return '$n turtaniiru';
+  }
+
+  @override
+  String stateLineDue(String n) {
+    return '$n hin kaffalle';
+  }
+
+  @override
+  String get stateChecking => 'Mirkanaa\'aa jira';
+
+  @override
+  String get stateExcused => 'Dhiifama argate';
+
+  @override
+  String get trustedPayer => 'Kaffalaa amanamaa';
+
+  @override
+  String get trustNew => 'Haaraa';
+
+  @override
+  String get trustExcellent => 'Yeroon kaffala';
+
+  @override
+  String get trustGood => 'Yeroo baay\'ee yeroon';
+
+  @override
+  String get trustFair => 'Yeroo tokko tokko ni tura';
+
+  @override
+  String get trustLow => 'Yeroo baay\'ee ni tura';
+
+  @override
+  String trustRecord(String onTime, String late, String missed) {
+    return '$onTime yeroon, $late turee, $missed hin kaffalamne';
+  }
+
+  @override
+  String get payingRecord => 'Seenaa kaffaltii';
+
+  @override
+  String get drawTitle => 'Carraa';
+
+  @override
+  String get drawIntro => 'Eenyu marsaa kamitti qarshii akka fudhatu ifatti carraan murtaa\'a.';
+
+  @override
+  String drawHeld(String date) {
+    return 'Carraan $date baafame.';
+  }
+
+  @override
+  String get drawCheck => 'Ofii keessan mirkaneeffadhaa';
+
+  @override
+  String get drawSeed => 'Lakkoofsa jalqabaa';
+
+  @override
+  String get drawReady => 'Hundi galanii mirkaneessaniiru. Amma carraa baasaa; erga baafamee tartiibni hin jijjiiramu.';
+
+  @override
+  String get drawHold => 'Carraa baasi';
+
+  @override
+  String get drawHoldConfirm => 'Carraa amma baastu? Booda tartiibni hin jijjiiramu.';
+
+  @override
+  String get drawWaiting => 'Iddoon hundi yommuu guutamuu fi miseensi hundi mirkaneessu qindeessaan carraa baasa.';
+
+  @override
+  String get swapsTitle => 'Marsaa wal jijjiiruu';
+
+  @override
+  String get swapsIntro =>
+      'Qarshii dafee barbaadduu? Miseensa marsaa duraa qabu gaafadhaa. Yoo walii galan qindeessaan ni raggaasisa.';
+
+  @override
+  String get swapAsk => 'Marsaa duraa gaafadhu';
+
+  @override
+  String swapAsks(String requester, String rPos, String counterpart, String cPos) {
+    return '$requester (marsaa $rPos) $counterpart (marsaa $cPos) gaafata';
+  }
+
+  @override
+  String get swapAwaitingMember => 'Deebii eegaa jira';
+
+  @override
+  String get swapAwaitingApproval => 'Raggaasisa eegaa jira';
+
+  @override
+  String get swapApproved => 'Marsaan wal jijjiirameera';
+
+  @override
+  String get swapDeclined => 'Didame';
+
+  @override
+  String get swapRejected => 'Hin raggaafamne';
+
+  @override
+  String get swapCancelled => 'Haqame';
+
+  @override
+  String get swapExpired => 'Yeroon isaa darbe';
+
+  @override
+  String swapUntil(String date) {
+    return 'hanga $date';
+  }
+
+  @override
+  String get swapAgree => 'Wal jijjiiruuf walii gala';
+
+  @override
+  String get swapKeep => 'Lakki, marsaa koo nan eega';
+
+  @override
+  String get swapWithdraw => 'Gaaffii koo kaasi';
+
+  @override
+  String get swapApprove => 'Raggaasisi';
+
+  @override
+  String get swapReject => 'Hin raggaasisin';
+
+  @override
+  String get swapRejectWhy => 'Maaliif? Miseensonni lamaanuu kana ni argu.';
+
+  @override
+  String get swapWho => 'Marsaa eenyuu barbaadda';
+
+  @override
+  String swapTurnOf(String n, String name) {
+    return 'Marsaa $n: $name';
+  }
+
+  @override
+  String get swapNote => 'Ergaa isaaniif (filannoo)';
+
+  @override
+  String get swapSend => 'Gaafadhu';
+
+  @override
+  String get swapEarlier => 'Gaaffiiwwan duraa';
+
+  @override
+  String get swapFirst => 'Marsaan jalqabaa kan keessani.';
+
+  @override
+  String get swapNoGroupState => 'Marsaan kan wal jijjiiramu Ekubni osoo hin jalqabin ykn osoo deemaa jiruu qofa.';
+
+  @override
+  String get swapNoTurnYet => 'Duraan dursee lamaanuu marsaa qabaachuu qabdu.';
+
+  @override
+  String get swapOnlyEarlier => 'Marsaa kan keessan dura jiru qofa gaafachuu dandeessu.';
+
+  @override
+  String get swapTurnsChanged => 'Erga kun gaafatamee marsaan jijjiirameera. Irra deebi\'aa gaafadhaa.';
+
+  @override
+  String get swapPayoutStarted => 'Qarshii kana keessaa tokko duraan kaffalamaa jira.';
+
+  @override
+  String get swapSameMember => 'Miseensa biraa filadhaa.';
 }

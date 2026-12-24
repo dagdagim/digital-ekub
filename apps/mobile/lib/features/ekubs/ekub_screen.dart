@@ -15,6 +15,7 @@ import '../home/home_screen.dart';
 import 'ekub_actions.dart';
 import 'goal_panel.dart';
 import 'sign_screen.dart' show SignedCopies;
+import 'turns.dart';
 
 /// One Ekub: its state, rounds, my payments, payouts, members, announcements and rules. The
 /// buttons come from `allowedActions` (the API decides what is possible, docs/07).
@@ -304,50 +305,62 @@ class _Rounds extends ConsumerWidget {
     final c = context.colors;
     final locale = Localizations.localeOf(context).languageCode;
     final current = _progress(ref.watch(roundsProvider(id)).value ?? const []).current;
+    final g = ref.watch(ekubProvider(id)).value;
     return _Tab(
-      child: AsyncBody(
-        value: ref.watch(roundsProvider(id)),
-        onRetry: () => ref.invalidate(roundsProvider(id)),
-        isEmpty: (r) => r.isEmpty,
-        empty: EmptyState(icon: Icons.donut_large_outlined, text: l.roundsNone, body: l.roundsNoneBody),
-        data: (rounds) => Panel(
-          children: [
-            for (final r in rounds)
-              ListRow(
-                onTap: () => context.push('/ekubs/$id/rounds/${r.id}'),
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: r.status == 'COMPLETED'
-                        ? c.ink
-                        : r.roundNumber.toInt() == current
-                        ? c.gold
-                        : c.sunken,
-                    borderRadius: BorderRadius.circular(Radii.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (g != null && g.rules.payoutAllocationMethod == 'RANDOM_DRAW') DrawPanel(g),
+          AsyncBody(
+            value: ref.watch(roundsProvider(id)),
+            onRetry: () => ref.invalidate(roundsProvider(id)),
+            isEmpty: (r) => r.isEmpty,
+            empty: EmptyState(icon: Icons.donut_large_outlined, text: l.roundsNone, body: l.roundsNoneBody),
+            data: (rounds) => Panel(
+              children: [
+                for (final r in rounds)
+                  ListRow(
+                    onTap: () => context.push('/ekubs/$id/rounds/${r.id}'),
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: r.status == 'COMPLETED'
+                            ? c.ink
+                            : r.roundNumber.toInt() == current
+                            ? c.gold
+                            : c.sunken,
+                        borderRadius: BorderRadius.circular(Radii.md),
+                      ),
+                      child: r.status == 'COMPLETED'
+                          ? Icon(Icons.check, size: 20, color: c.canvas)
+                          : Text(
+                              '${r.roundNumber}',
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(color: r.roundNumber.toInt() == current ? EkubColors.sunInk : null),
+                            ),
+                    ),
+                    title: Text(r.recipient?.displayName ?? l.roundNumber('${r.roundNumber}')),
+                    subtitle: Text(
+                      [
+                        '${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}',
+                        if (r.status != 'SCHEDULED' && stateLine(l, r.states).isNotEmpty) stateLine(l, r.states),
+                      ].join('\n'),
+                    ),
+                    below: StatusChip(r.status),
+                    trailing: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        MoneyText(r.collected, size: MoneySize.sm),
+                        Text('/ ${formatMoney(r.expectedPool, locale)}', style: Theme.of(context).textTheme.bodySmall),
+                      ],
+                    ),
                   ),
-                  child: r.status == 'COMPLETED'
-                      ? Icon(Icons.check, size: 20, color: c.canvas)
-                      : Text(
-                          '${r.roundNumber}',
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: r.roundNumber.toInt() == current ? EkubColors.sunInk : null),
-                        ),
-                ),
-                title: Text(r.recipient?.displayName ?? l.roundNumber('${r.roundNumber}')),
-                subtitle: Text('${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}'),
-                below: StatusChip(r.status),
-                trailing: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    MoneyText(r.collected, size: MoneySize.sm),
-                    Text('/ ${formatMoney(r.expectedPool, locale)}', style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-              ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -430,6 +443,7 @@ class _Members extends ConsumerWidget {
         children: [
           if (a.contains('REVIEW_APPLICATIONS')) _Requests(id),
           if (manager && g != null && const {'DRAFT', 'RECRUITING', 'READY'}.contains(g.status)) _Invitations(g),
+          if (g != null) SwapsPanel(g),
           AsyncBody(
             value: ref.watch(membersProvider(id)),
             onRetry: () => ref.invalidate(membersProvider(id)),
@@ -448,6 +462,7 @@ class _Members extends ConsumerWidget {
                         ?m.phoneMasked,
                       ].join(' · '),
                     ),
+                    below: TrustChip(m.trust),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

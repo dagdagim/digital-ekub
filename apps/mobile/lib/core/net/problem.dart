@@ -2,7 +2,14 @@ import 'package:dio/dio.dart';
 
 /// An API error (`application/problem+json` with a `code`), or a transport failure.
 class ApiProblem implements Exception {
-  const ApiProblem({required this.code, this.status, this.title, this.detail, this.fields = const {}});
+  const ApiProblem({
+    required this.code,
+    this.status,
+    this.title,
+    this.detail,
+    this.fields = const {},
+    this.extensions = const {},
+  });
 
   /// Codes for failures that never reached an answer from the API.
   static const offline = 'OFFLINE';
@@ -17,6 +24,9 @@ class ApiProblem implements Exception {
 
   /// Field → validation code, from the problem's `errors`.
   final Map<String, String> fields;
+
+  /// The problem's other members (for example `reason` on SWAP_NOT_ALLOWED).
+  final Map<String, Object?> extensions;
 
   /// The request may not have reached the API (or its answer was lost). Retrying a command
   /// with the same idempotency key is safe; the API applies it at most once.
@@ -44,6 +54,10 @@ class ApiProblem implements Exception {
             title: data['title'] as String?,
             detail: data['detail'] as String?,
             fields: fields,
+            extensions: {
+              for (final MapEntry(:key, :value) in data.entries)
+                if (key is String && !_standard.contains(key)) key: value,
+            },
           );
         }
         return ApiProblem(code: unknown, status: res.statusCode);
@@ -61,6 +75,8 @@ class ApiProblem implements Exception {
     }
     return const ApiProblem(code: unknown);
   }
+
+  static const _standard = {'type', 'title', 'status', 'detail', 'instance', 'code', 'errors'};
 
   @override
   String toString() => 'ApiProblem($code${status == null ? '' : ', $status'})';

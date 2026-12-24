@@ -2879,4 +2879,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalRemove => 'Remove my goal';
+
+  @override
+  String stateLinePaid(String n) {
+    return '$n paid';
+  }
+
+  @override
+  String stateLineChecking(String n) {
+    return '$n being checked';
+  }
+
+  @override
+  String stateLineLate(String n) {
+    return '$n late';
+  }
+
+  @override
+  String stateLineDue(String n) {
+    return '$n to pay';
+  }
+
+  @override
+  String get stateChecking => 'Being checked';
+
+  @override
+  String get stateExcused => 'Excused';
+
+  @override
+  String get trustedPayer => 'Trusted payer';
+
+  @override
+  String get trustNew => 'New';
+
+  @override
+  String get trustExcellent => 'Pays on time';
+
+  @override
+  String get trustGood => 'Mostly on time';
+
+  @override
+  String get trustFair => 'Sometimes late';
+
+  @override
+  String get trustLow => 'Often late';
+
+  @override
+  String trustRecord(String onTime, String late, String missed) {
+    return '$onTime on time, $late late, $missed missed';
+  }
+
+  @override
+  String get payingRecord => 'Paying record';
+
+  @override
+  String get drawTitle => 'The draw';
+
+  @override
+  String get drawIntro => 'Who takes the pot in which round is drawn at random, in the open.';
+
+  @override
+  String drawHeld(String date) {
+    return 'Drawn $date.';
+  }
+
+  @override
+  String get drawCheck => 'Check it yourself';
+
+  @override
+  String get drawSeed => 'Seed';
+
+  @override
+  String get drawReady => 'Everyone is in and confirmed. Hold the draw now: the order is final once drawn.';
+
+  @override
+  String get drawHold => 'Hold the draw';
+
+  @override
+  String get drawHoldConfirm => 'Hold the draw now? The order cannot be changed afterwards.';
+
+  @override
+  String get drawWaiting => 'The organizer holds the draw once every place is taken and every member has confirmed.';
+
+  @override
+  String get swapsTitle => 'Trade turns';
+
+  @override
+  String get swapsIntro =>
+      'Need the pot sooner? Ask a member with an earlier turn. If they agree, the organizer approves.';
+
+  @override
+  String get swapAsk => 'Ask for an earlier turn';
+
+  @override
+  String swapAsks(String requester, String rPos, String counterpart, String cPos) {
+    return '$requester (turn $rPos) asks $counterpart (turn $cPos)';
+  }
+
+  @override
+  String get swapAwaitingMember => 'Waiting for an answer';
+
+  @override
+  String get swapAwaitingApproval => 'Waiting for approval';
+
+  @override
+  String get swapApproved => 'Turns traded';
+
+  @override
+  String get swapDeclined => 'Declined';
+
+  @override
+  String get swapRejected => 'Not approved';
+
+  @override
+  String get swapCancelled => 'Withdrawn';
+
+  @override
+  String get swapExpired => 'Expired';
+
+  @override
+  String swapUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get swapAgree => 'Agree to trade';
+
+  @override
+  String get swapKeep => 'No, keep my turn';
+
+  @override
+  String get swapWithdraw => 'Withdraw my request';
+
+  @override
+  String get swapApprove => 'Approve';
+
+  @override
+  String get swapReject => 'Don\'t approve';
+
+  @override
+  String get swapRejectWhy => 'Why not? Both members see this.';
+
+  @override
+  String get swapWho => 'Whose turn you would like';
+
+  @override
+  String swapTurnOf(String n, String name) {
+    return 'Turn $n: $name';
+  }
+
+  @override
+  String get swapNote => 'A word to them (optional)';
+
+  @override
+  String get swapSend => 'Ask them';
+
+  @override
+  String get swapEarlier => 'Earlier requests';
+
+  @override
+  String get swapFirst => 'You have the first turn.';
+
+  @override
+  String get swapNoGroupState => 'Turns can be traded only before or while the Ekub runs.';
+
+  @override
+  String get swapNoTurnYet => 'Both of you need a turn first.';
+
+  @override
+  String get swapOnlyEarlier => 'You can only ask for a turn earlier than yours.';
+
+  @override
+  String get swapTurnsChanged => 'The turns changed since this was asked. Ask again.';
+
+  @override
+  String get swapPayoutStarted => 'One of these pots is already being paid out.';
+
+  @override
+  String get swapSameMember => 'Choose another member.';
 }

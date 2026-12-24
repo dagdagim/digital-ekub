@@ -2388,3 +2388,64 @@ button.link.danger {
   font-size: 0.8125rem;
   color: var(--good);
 }
+
+/* ================================================================ turns: draw, swaps, trust */
+.trust {
+  margin-left: var(--s-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.trust.level-excellent,
+.trust.level-good {
+  color: var(--good);
+}
+.trust.level-low {
+  color: var(--bad);
+}
+.badge.trust {
+  margin-left: var(--s-2);
+}
+.draw-result {
+  list-style: none;
+  margin: var(--s-3) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.draw-result li {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+}
+.draw-result .ticket,
+.seed {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  word-break: break-all;
+}
+.swap-list {
+  list-style: none;
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.swap-list > li {
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.swap-list > li:last-child {
+  border-bottom: 0;
+}
+.row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.row-links:empty {
+  display: none;
+}

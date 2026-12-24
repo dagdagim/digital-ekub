@@ -9,6 +9,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
+import 'turns.dart' show obligationStateText, stateLine;
 
 /// Rounds whose pot can be handed over.
 const _payable = {'COLLECTION_COMPLETE', 'PAYOUT_PENDING', 'OVERDUE'};
@@ -88,7 +89,7 @@ class RoundScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: Space.s2),
                         Text(
-                          '${l.paidCount('${r.settledCount}', '${r.settledCount + r.outstandingCount}')} · '
+                          '${stateLine(l, r.states).isEmpty ? l.paidCount('${r.settledCount}', '${r.settledCount + r.outstandingCount}') : stateLine(l, r.states)} · '
                           '${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}',
                           style: t.bodySmall?.copyWith(color: EkubColors.sunInk),
                         ),
@@ -136,13 +137,19 @@ class RoundScreen extends ConsumerWidget {
                             subtitle: Text(
                               o.settledAt != null
                                   ? l.paidOn(formatDate(o.settledAt!, locale))
-                                  : (o.isLate ? l.lateWord : l.notYet),
+                                  : (obligationStateText(l, o.state) ?? (o.isLate ? l.lateWord : l.notYet)),
                             ),
                             trailing: Icon(
                               o.settledAt != null
                                   ? Icons.check_circle
+                                  : o.state == 'CHECKING'
+                                  ? Icons.hourglass_top_rounded
                                   : (o.isLate ? Icons.error_outline : Icons.schedule),
-                              color: o.settledAt != null ? c.good : (o.isLate ? c.bad : c.ink3),
+                              color: o.settledAt != null
+                                  ? c.good
+                                  : o.state == 'CHECKING'
+                                  ? c.warn
+                                  : (o.isLate ? c.bad : c.ink3),
                             ),
                           ),
                       ],

@@ -8,6 +8,8 @@ import { VerificationForm } from '@/components/VerificationForm';
 import { formatDay, formatDue } from '@/components/ekub';
 import { NotificationPrefs } from '@/components/NotificationPrefs';
 import { SavingsCertificates } from '@/components/SavingsCertificates';
+import { TrustBadge } from '@/components/turns';
+import { trustRecord } from '@/lib/turns';
 
 const LEVEL_TEXT: Record<string, { title: string; body: string }> = {
   L0_PHONE: {
@@ -54,6 +56,9 @@ export default function Profile() {
                 <span className="num">{me.phoneMasked}</span>
               </Line>
               {address && <Line name="Address">{address}</Line>}
+              <Line name="Paying record">
+                <TrustBadge trust={me.trust} /> <span className="muted">{trustRecord(me.trust)}</span>
+              </Line>
               <Line name="Messages in">{me.preferredLocale === 'am' ? 'አማርኛ' : 'English'}</Line>
             </dl>
             <div className="page-actions profile-actions">

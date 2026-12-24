@@ -9,6 +9,7 @@ import '../../app/session.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
+import '../ekubs/turns.dart' show TrustChip, trustRecordText;
 
 /// The customer's own corner: their details and ID check, where pots go, messages, security,
 /// organising, help with problems, tips and language.
@@ -106,6 +107,20 @@ class ProfileScreen extends ConsumerWidget {
                                   icon: full ? Icons.verified : Icons.badge_outlined,
                                   tone: full ? (c.good, c.goodSoft) : (c.warn, c.warnSoft),
                                 ),
+                              ),
+                              const SizedBox(height: Space.s2),
+                              Row(
+                                children: [
+                                  TrustChip(me.trust),
+                                  const SizedBox(width: Space.s2),
+                                  Flexible(
+                                    child: Text(
+                                      trustRecordText(l, me.trust),
+                                      key: const Key('profile.trustRecord'),
+                                      style: t.bodySmall,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

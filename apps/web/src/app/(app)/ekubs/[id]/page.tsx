@@ -21,6 +21,8 @@ import { ACTION_ORDER, FORWARD, GroupAction } from '@/components/group-actions';
 import { GoalCard } from '@/components/GoalCard';
 import { SignedCopies } from '@/components/SignAgreement';
 import { RoundTrack } from '@/components/track';
+import { DrawCard, SwapsCard, TrustBadge } from '@/components/turns';
+import { stateLine } from '@/lib/turns';
 import { useApi, type Data } from '@/lib/api';
 
 const TABS = ['Rounds', 'Members', 'Payments', 'Payouts', 'Announcements', 'Rules'] as const;
@@ -93,14 +95,22 @@ export default function EkubPage() {
                   onChange={setTab}
                 />
                 <TabPanel idBase="ekub" tab={active}>
-                  {active === 'Rounds' && <Rounds id={id} />}
+                  {active === 'Rounds' && (
+                    <div className="stack">
+                      {g.rules.payoutAllocationMethod === 'RANDOM_DRAW' && <DrawCard g={g} />}
+                      <Rounds id={id} />
+                    </div>
+                  )}
                   {active === 'Members' && (
-                    <Members
-                      id={id}
-                      myPosition={myPosition}
-                      canRemove={g.allowedActions.includes('REMOVE_MEMBER')}
-                      canChangeRoles={g.allowedActions.includes('CHANGE_ROLES')}
-                    />
+                    <div className="stack">
+                      {member && <SwapsCard g={g} />}
+                      <Members
+                        id={id}
+                        myPosition={myPosition}
+                        canRemove={g.allowedActions.includes('REMOVE_MEMBER')}
+                        canChangeRoles={g.allowedActions.includes('CHANGE_ROLES')}
+                      />
+                    </div>
                   )}
                   {active === 'Payments' && <Payments id={id} />}
                   {active === 'Payouts' && <Payouts id={id} />}
@@ -209,9 +219,9 @@ function Rounds({ id }: { id: string }) {
                     {!waiting && (
                       <>
                         <Money value={r.collected} />
-                        <small>
-                          {r.outstandingCount > 0
-                            ? `${r.settledCount} of ${r.settledCount + r.outstandingCount} paid`
+                        <small className={r.states.late > 0 ? 'late' : undefined}>
+                          {r.outstandingCount > 0 || r.states.checking > 0
+                            ? stateLine(r.states)
                             : over
                               ? 'Finished'
                               : 'Everyone has paid'}
@@ -262,6 +272,7 @@ function Members({
                         <span className="list-title">
                           {m.displayName}
                           {me && <span className="badge gold">You</span>}
+                          <TrustBadge trust={m.trust} />
                         </span>
                         <span className="list-meta">
                           <span>{ROLE[m.role] ?? humanizeCode(m.role)}</span>
