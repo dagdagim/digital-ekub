@@ -1,9 +1,11 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import * as Sentry from '@sentry/node';
 import type { Request, Response } from 'express';
+import { AppConfigService } from '../../config/config.service';
 import { AppError, FieldError } from './app-error';
 import { ErrorCode, ErrorCodes } from './error-codes';
+import { notFoundPage, wantsNotFoundPage } from './not-found-page';
 
 export interface ProblemDetails {
   type: string;
@@ -38,6 +40,8 @@ export function toProblem(code: ErrorCode, init: Partial<ProblemDetails> = {}): 
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger('ProblemDetails');
 
+  constructor(@Optional() private readonly config?: AppConfigService) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const req = ctx.getRequest<Request & { id?: string }>();
@@ -52,6 +56,16 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     }
     if (problem.status === 429 && typeof problem.retryAfterSeconds === 'number') {
       res.setHeader('Retry-After', String(problem.retryAfterSeconds));
+    }
+    if (problem.status === 404 && wantsNotFoundPage(req, problem.instance ?? '/')) {
+      const page = notFoundPage({
+        homeUrl: this.config?.get('APP_PUBLIC_URL') ?? 'http://localhost:3200',
+        path: problem.instance ?? '/',
+        host: typeof req.headers?.host === 'string' ? req.headers.host : undefined,
+        requestId: problem.requestId,
+      });
+      res.status(404).set(page.headers).type('html').send(page.html);
+      return;
     }
     res.status(problem.status).type('application/problem+json').json(problem);
   }
