@@ -570,7 +570,7 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get onboardPotBody =>
-      'Marsaa hundatti miseensa tokko, tartiiba gareen waliigaleen. Carraa fi wanti hin eegamne hin jiru.';
+      'Marsaa hundatti miseensa tokko, akka gareen walii galeetti ykn carraa ifa ta\'een kan namni kamiyyuu mirkaneessuu danda\'u.';
 
   @override
   String get guideLoginTitle => 'Bilbila keessaniin seenaa';
@@ -3252,4 +3252,72 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get orderDrawBody => 'Erga hundi mirkaneessanii booda carraa ifaa. Namni kamiyyuu mirkaneessuu danda\'a.';
+
+  @override
+  String get permAskTitle => 'Bilbila keessan qopheessaa';
+
+  @override
+  String get permAskBody =>
+      'Digital Ekub kanneen waliin akka gaariitti hojjeta. Isaan keessaa kamiyyuu booda Piroofaayilii, Bilbila kana keessatti jijjiiruu dandeessu.';
+
+  @override
+  String get permNotifications => 'Beeksisota';
+
+  @override
+  String get permNotificationsWhy =>
+      'Yaadachiisa guyyaa kaffaltii hunda dura, guyyicha irratti, fi yeroo iqqubni xumuramuuf jiru.';
+
+  @override
+  String get permCamera => 'Kaameraa';
+
+  @override
+  String get permCameraWhy => 'Mirkaneessa eenyummaatiif kaardii eenyummaa fi fuula keessan suuraa kaasuuf.';
+
+  @override
+  String get permPhotos => 'Suuraalee fi faayiloota';
+
+  @override
+  String get permPhotosWhy => 'Suuraa eenyummaa ykn nagahee kaffaltii bilbila keessan irraa filachuuf.';
+
+  @override
+  String get permAllow => 'Hayyami';
+
+  @override
+  String get permLater => 'Amma miti';
+
+  @override
+  String get permPanelTitle => 'Bilbila kana';
+
+  @override
+  String get permOn => 'Banaa';
+
+  @override
+  String get permOff => 'Cufaa';
+
+  @override
+  String get permTurnOn => 'Bani';
+
+  @override
+  String permBlockedTitle(String what) {
+    return '$what Digital Ekub-iif cufameera';
+  }
+
+  @override
+  String get permBlockedBody =>
+      'Qindaa\'ina bilbila keessanii keessatti banaa, achii deebi\'aa. Appiin kan hafe hundi ni hojjeta.';
+
+  @override
+  String get permOpenSettings => 'Qindaa\'ina bani';
+
+  @override
+  String get onboardCircleTag => 'Geengoo';
+
+  @override
+  String get onboardRecordTag => 'Galmee';
+
+  @override
+  String get onboardPotTag => 'Kuusaa';
+
+  @override
+  String get splashTagline => 'Waliin kuusaa. Marsaan fudhadhaa.';
 }

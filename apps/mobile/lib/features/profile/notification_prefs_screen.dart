@@ -2,6 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/phone_permissions.dart';
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets.dart';
@@ -39,6 +40,9 @@ class NotificationPrefsScreen extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s8),
               children: [
+                // Whether this phone shows them at all comes first: the switches below need it.
+                const PhonePermissionsPanel(only: [PhoneAccess.notifications]),
+                const SizedBox(height: Space.s4),
                 NoticeBox(text: l.prefsLockedNote, icon: Icons.lock_outline),
                 const SizedBox(height: Space.s4),
                 for (final (i, cat) in categories.indexed)

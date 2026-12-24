@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/lite_mode.dart';
+import '../../app/phone_permissions.dart';
 import '../../app/providers.dart';
 import '../../core/auth/device.dart';
 import '../../core/security/secure_screen.dart';
@@ -359,6 +360,9 @@ class _PhotoSlotState extends ConsumerState<PhotoSlot> {
 
   Future<void> _pick(bool camera) async {
     final l = context.l10n;
+    // Asks the phone first; when it will not ask again, explains and offers its settings.
+    if (!await ensureAccess(context, ref, camera ? PhoneAccess.camera : PhoneAccess.photos)) return;
+    if (!mounted) return;
     PickedFile? file;
     try {
       file = await pickPhoto(camera: camera, lite: ref.read(liteModeProvider));

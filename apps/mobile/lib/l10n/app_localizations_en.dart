@@ -567,7 +567,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardPotTitle => 'Everyone receives the pot once';
 
   @override
-  String get onboardPotBody => 'One member each round, in the order the group agreed. No draws and no surprises.';
+  String get onboardPotBody =>
+      'One member each round, in the order the group agreed or by an open draw that anyone can check.';
 
   @override
   String get guideLoginTitle => 'Sign in with your phone';
@@ -3214,4 +3215,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderDrawBody => 'An open draw once everyone has confirmed. Anyone can check it.';
+
+  @override
+  String get permAskTitle => 'Set up your phone';
+
+  @override
+  String get permAskBody =>
+      'Digital Ekub works best with these. You can change any of them later in Profile, This phone.';
+
+  @override
+  String get permNotifications => 'Notifications';
+
+  @override
+  String get permNotificationsWhy => 'Reminders before each payment day, on the day, and when an Ekub is about to end.';
+
+  @override
+  String get permCamera => 'Camera';
+
+  @override
+  String get permCameraWhy => 'To photograph your ID card and your face for the ID check.';
+
+  @override
+  String get permPhotos => 'Photos and files';
+
+  @override
+  String get permPhotosWhy => 'To choose a photo of your ID or a payment receipt from your phone.';
+
+  @override
+  String get permAllow => 'Allow';
+
+  @override
+  String get permLater => 'Not now';
+
+  @override
+  String get permPanelTitle => 'This phone';
+
+  @override
+  String get permOn => 'On';
+
+  @override
+  String get permOff => 'Off';
+
+  @override
+  String get permTurnOn => 'Turn on';
+
+  @override
+  String permBlockedTitle(String what) {
+    return '$what is off for Digital Ekub';
+  }
+
+  @override
+  String get permBlockedBody =>
+      'Turn it on in your phone\'s settings, then come back. Everything else in the app still works.';
+
+  @override
+  String get permOpenSettings => 'Open settings';
+
+  @override
+  String get onboardCircleTag => 'The circle';
+
+  @override
+  String get onboardRecordTag => 'The record';
+
+  @override
+  String get onboardPotTag => 'The pot';
+
+  @override
+  String get splashTagline => 'Save together. Receive in turn.';
 }

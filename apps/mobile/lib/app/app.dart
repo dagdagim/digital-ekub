@@ -13,6 +13,7 @@ import 'oromo_localizations.dart';
 import '../shared/theme/theme.dart';
 import 'launch.dart';
 import 'lite_mode.dart';
+import 'phone_permissions.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'session.dart';
@@ -36,6 +37,18 @@ class _EkubAppState extends ConsumerState<EkubApp> {
       return showStepUpDialog(context, verify);
     };
     if (ref.read(sessionProvider) == SessionStatus.signedIn) _startPush();
+    // Already past the welcome pages (an update, or a later start): ask once, after the splash.
+    if (ref.read(onboardingProvider)) _askPermissionsSoon(ref.read(showSplashProvider) ? 2600 : 0);
+  }
+
+  /// The permission question comes after the welcome pages, on the screen they lead to.
+  void _askPermissionsSoon(int afterMs) {
+    if (ref.read(permissionsAskedProvider)) return;
+    Future<void>.delayed(Duration(milliseconds: afterMs), () {
+      final context = rootNavigatorKey.currentContext;
+      if (!mounted || context == null || !context.mounted) return;
+      unawaited(askPermissionsOnce(context, ref));
+    });
   }
 
   void _startPush() {
@@ -57,6 +70,7 @@ class _EkubAppState extends ConsumerState<EkubApp> {
   void _finishOnboarding(String path) {
     unawaited(ref.read(onboardingProvider.notifier).complete());
     ref.read(routerProvider).go(path);
+    _askPermissionsSoon(450); // Once the welcome pages have faded out.
   }
 
   /// Above the router: the start-up splash, and the welcome pages before the first sign-in.

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/lite_mode.dart';
+import '../../app/phone_permissions.dart';
 import '../../app/providers.dart';
 import '../../app/session.dart';
 import '../../shared/widgets.dart';
@@ -287,6 +288,11 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ]),
+            // Notifications, camera and photos on this phone; hidden where there is nothing to ask.
+            const Padding(
+              padding: EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, 0),
+              child: PhonePermissionsPanel(),
+            ),
             const SizedBox(height: Space.s5),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.s4),

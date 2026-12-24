@@ -6,6 +6,7 @@ import 'app/app.dart';
 import 'app/env.dart';
 import 'app/launch.dart';
 import 'app/lite_mode.dart';
+import 'app/phone_permissions.dart';
 import 'app/providers.dart';
 import 'app/session.dart';
 import 'core/auth/device.dart';
@@ -31,6 +32,8 @@ Future<void> main() async {
   final cacheDir = await getApplicationSupportDirectory();
   final guides = await GuideMemory.load(secrets.read);
   final lite = await secrets.read(LiteModeController.storageKey) != null;
+  final permissionsAsked = await secrets.read(PermissionsAskedController.storageKey) != null;
+  final PushService push = env.push != null ? FcmPushService(env.push!) : const NoPushService();
 
   runApp(
     ProviderScope(
@@ -39,7 +42,9 @@ Future<void> main() async {
         secretStoreProvider.overrideWithValue(secrets),
         deviceProvider.overrideWithValue(device),
         cacheStoreProvider.overrideWithValue(SealedCacheStore(FileCacheStore(cacheDir), secrets)),
-        if (env.push != null) pushServiceProvider.overrideWithValue(FcmPushService(env.push!)),
+        pushServiceProvider.overrideWithValue(push),
+        devicePermissionsProvider.overrideWithValue(PluginDevicePermissions(push)),
+        initialPermissionsAskedProvider.overrideWithValue(permissionsAsked),
         initialSessionProvider.overrideWithValue(signedIn ? SessionStatus.signedIn : SessionStatus.signedOut),
         initialLocaleProvider.overrideWithValue(language == null ? null : Locale(language)),
         showSplashProvider.overrideWithValue(true),

@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Digital Ekub uses the camera to photograph your ID card and your face for the ID check.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Digital Ekub lets you choose a photo of your ID or a payment receipt from your phone.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

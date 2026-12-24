@@ -2,12 +2,35 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/env.dart';
+
+/// Whether this phone shows Digital Ekub notifications.
+enum PushPermission {
+  /// Allowed: reminders appear on the phone.
+  granted,
+
+  /// Refused (or switched off in the phone's settings). The app works the same without.
+  denied,
+
+  /// No push in this build (local development, tests): nothing to ask.
+  unavailable,
+}
 
 /// Push messages are a hint to refetch (docs/12): the message itself carries no money data,
 /// the app reads the current state from the API.
 abstract interface class PushService {
+  /// The phone's current answer, without asking.
+  Future<PushPermission> permission();
+
+  /// Shows the phone's own permission prompt (Android 13+, iOS) and returns the answer. Where the
+  /// phone will not ask again, the answer stays [PushPermission.denied]: use [openSettings].
+  Future<PushPermission> requestPermission();
+
+  /// Opens this app's notification settings on the phone, to switch notifications on there.
+  Future<void> openSettings();
+
   /// Starts receiving pushes. [register] sends the device token to the API (again whenever it
   /// changes); [onMessage] gets each message's data while the app runs or is opened from one.
   Future<void> start({
@@ -21,6 +44,15 @@ abstract interface class PushService {
 /// No push configured (local development, tests): screens refresh when opened.
 class NoPushService implements PushService {
   const NoPushService();
+
+  @override
+  Future<PushPermission> permission() async => PushPermission.unavailable;
+
+  @override
+  Future<PushPermission> requestPermission() async => PushPermission.unavailable;
+
+  @override
+  Future<void> openSettings() async {}
 
   @override
   Future<void> start({
@@ -44,11 +76,10 @@ class FcmPushService implements PushService {
   final PushConfig config;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
-  @override
-  Future<void> start({
-    required Future<void> Function(String token) register,
-    required void Function(Map<String, Object?> data) onMessage,
-  }) async {
+  /// MainActivity opens the system's notification settings for this app.
+  static const _channel = MethodChannel('et.digitalekub/notifications');
+
+  Future<FirebaseMessaging> _messaging() async {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
         options: FirebaseOptions(
@@ -59,8 +90,39 @@ class FcmPushService implements PushService {
         ),
       );
     }
-    final messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission();
+    return FirebaseMessaging.instance;
+  }
+
+  static PushPermission _from(AuthorizationStatus s) => switch (s) {
+    AuthorizationStatus.authorized || AuthorizationStatus.provisional => PushPermission.granted,
+    _ => PushPermission.denied,
+  };
+
+  @override
+  Future<PushPermission> permission() async =>
+      _from((await (await _messaging()).getNotificationSettings()).authorizationStatus);
+
+  @override
+  Future<PushPermission> requestPermission() async =>
+      _from((await (await _messaging()).requestPermission()).authorizationStatus);
+
+  @override
+  Future<void> openSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openSettings');
+    } on MissingPluginException {
+      // Not Android: nothing to open from here.
+    }
+  }
+
+  /// Registers the token whatever the permission: the API only sends, the phone decides whether
+  /// to show. Asking is left to the first-open prompt and the settings screen.
+  @override
+  Future<void> start({
+    required Future<void> Function(String token) register,
+    required void Function(Map<String, Object?> data) onMessage,
+  }) async {
+    final messaging = await _messaging();
     // ignore: deprecated_member_use, see the class comment.
     final token = await messaging.getToken();
     if (token != null) await register(token);

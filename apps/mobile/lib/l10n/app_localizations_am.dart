@@ -563,7 +563,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get onboardPotTitle => 'ሁሉም የዕቁቡን ገንዘብ አንድ ጊዜ ይወስዳል';
 
   @override
-  String get onboardPotBody => 'በየዙሩ አንድ አባል፣ ቡድኑ በተስማማበት ቅደም ተከተል። ዕጣ የለም፤ ድንገተኛ ነገርም የለም።';
+  String get onboardPotBody => 'በእያንዳንዱ ዙር አንድ አባል፣ ቡድኑ በተስማማው ቅደም ተከተል ወይም ማንም ሊያረጋግጠው በሚችል ግልጽ ዕጣ።';
 
   @override
   String get guideLoginTitle => 'በስልክዎ ይግቡ';
@@ -3140,4 +3140,69 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get orderDrawBody => 'ሁሉም ካረጋገጡ በኋላ ግልጽ ዕጣ። ማንም ሊያረጋግጠው ይችላል።';
+
+  @override
+  String get permAskTitle => 'ስልክዎን ያዘጋጁ';
+
+  @override
+  String get permAskBody => 'ዲጂታል ዕቁብ በእነዚህ በተሻለ ይሰራል። ማንኛውንም በኋላ በመገለጫ፣ ይህ ስልክ ውስጥ መቀየር ይችላሉ።';
+
+  @override
+  String get permNotifications => 'ማሳወቂያዎች';
+
+  @override
+  String get permNotificationsWhy => 'ከእያንዳንዱ የመክፈያ ቀን በፊት፣ በዕለቱ፣ እና እቁብ ሊያበቃ ሲል ማስታወሻ።';
+
+  @override
+  String get permCamera => 'ካሜራ';
+
+  @override
+  String get permCameraWhy => 'ለመታወቂያ ማረጋገጫ መታወቂያዎንና ፊትዎን ፎቶ ለማንሳት።';
+
+  @override
+  String get permPhotos => 'ፎቶዎችና ፋይሎች';
+
+  @override
+  String get permPhotosWhy => 'የመታወቂያዎን ወይም የክፍያ ደረሰኝ ፎቶ ከስልክዎ ለመምረጥ።';
+
+  @override
+  String get permAllow => 'ፍቀድ';
+
+  @override
+  String get permLater => 'አሁን አይደለም';
+
+  @override
+  String get permPanelTitle => 'ይህ ስልክ';
+
+  @override
+  String get permOn => 'በርቷል';
+
+  @override
+  String get permOff => 'ጠፍቷል';
+
+  @override
+  String get permTurnOn => 'አብራ';
+
+  @override
+  String permBlockedTitle(String what) {
+    return '$what ለዲጂታል ዕቁብ ጠፍቷል';
+  }
+
+  @override
+  String get permBlockedBody => 'በስልክዎ ቅንብሮች ውስጥ ያብሩት፣ ከዚያ ይመለሱ። የቀረው መተግበሪያ ሁሉ ይሰራል።';
+
+  @override
+  String get permOpenSettings => 'ቅንብሮችን ክፈት';
+
+  @override
+  String get onboardCircleTag => 'ክበቡ';
+
+  @override
+  String get onboardRecordTag => 'መዝገቡ';
+
+  @override
+  String get onboardPotTag => 'ዕጣው';
+
+  @override
+  String get splashTagline => 'በአንድ ይቆጥቡ። በተራ ይቀበሉ።';
 }

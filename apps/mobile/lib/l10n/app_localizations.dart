@@ -1143,7 +1143,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardPotBody.
   ///
   /// In en, this message translates to:
-  /// **'One member each round, in the order the group agreed. No draws and no surprises.'**
+  /// **'One member each round, in the order the group agreed or by an open draw that anyone can check.'**
   String get onboardPotBody;
 
   /// No description provided for @guideLoginTitle.
@@ -6011,6 +6011,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An open draw once everyone has confirmed. Anyone can check it.'**
   String get orderDrawBody;
+
+  /// No description provided for @permAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your phone'**
+  String get permAskTitle;
+
+  /// No description provided for @permAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub works best with these. You can change any of them later in Profile, This phone.'**
+  String get permAskBody;
+
+  /// No description provided for @permNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permNotifications;
+
+  /// No description provided for @permNotificationsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders before each payment day, on the day, and when an Ekub is about to end.'**
+  String get permNotificationsWhy;
+
+  /// No description provided for @permCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get permCamera;
+
+  /// No description provided for @permCameraWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'To photograph your ID card and your face for the ID check.'**
+  String get permCameraWhy;
+
+  /// No description provided for @permPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and files'**
+  String get permPhotos;
+
+  /// No description provided for @permPhotosWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'To choose a photo of your ID or a payment receipt from your phone.'**
+  String get permPhotosWhy;
+
+  /// No description provided for @permAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permAllow;
+
+  /// No description provided for @permLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get permLater;
+
+  /// No description provided for @permPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get permPanelTitle;
+
+  /// No description provided for @permOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get permOn;
+
+  /// No description provided for @permOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get permOff;
+
+  /// No description provided for @permTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get permTurnOn;
+
+  /// No description provided for @permBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} is off for Digital Ekub'**
+  String permBlockedTitle(String what);
+
+  /// No description provided for @permBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on in your phone\'s settings, then come back. Everything else in the app still works.'**
+  String get permBlockedBody;
+
+  /// No description provided for @permOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get permOpenSettings;
+
+  /// No description provided for @onboardCircleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'The circle'**
+  String get onboardCircleTag;
+
+  /// No description provided for @onboardRecordTag.
+  ///
+  /// In en, this message translates to:
+  /// **'The record'**
+  String get onboardRecordTag;
+
+  /// No description provided for @onboardPotTag.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot'**
+  String get onboardPotTag;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Save together. Receive in turn.'**
+  String get splashTagline;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
