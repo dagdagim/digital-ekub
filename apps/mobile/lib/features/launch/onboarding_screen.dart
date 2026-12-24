@@ -1,13 +1,19 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/theme/theme.dart';
 import '../../shared/ui.dart';
 
 /// The welcome pages, shown once before the first sign-in: what an Ekub is, how payments are
 /// kept on the record, and how the pot goes round. Each page has a small drawing that moves the
 /// way the idea does; the drawings turn in perspective as the pages are swiped.
+///
+/// They are always dark, whatever the phone's theme: the app's own ink, lit from behind the
+/// drawing with the pot's yellow, as the evening after the yellow splash. No new colours: the dark
+/// palette, its yellow, and white.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onCreateAccount, required this.onSignIn});
 
@@ -39,7 +45,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Theme(
+    data: buildTheme(Brightness.dark),
+    child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Builder(builder: _content),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = context.colors;
     final text = Theme.of(context).textTheme;
@@ -49,92 +63,120 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       (l.onboardRecordTitle, l.onboardRecordBody),
       (l.onboardPotTitle, l.onboardPotBody),
     ];
+    final tags = [l.onboardCircleTag, l.onboardRecordTag, l.onboardPotTag];
     return Scaffold(
-      backgroundColor: c.canvas,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.s5, Space.s3, Space.s2, 0),
-              child: Row(
-                children: [
-                  const BrandMark(size: 26),
-                  const SizedBox(width: Space.s2),
-                  Text(l.appTitle, style: text.titleMedium),
-                  const Spacer(),
-                  AnimatedOpacity(
-                    opacity: last ? 0 : 1,
-                    duration: const Duration(milliseconds: 200),
-                    child: TextButton(
-                      key: const ValueKey('onboarding-skip'),
-                      onPressed: last ? null : widget.onSignIn,
-                      child: Text(l.onboardSkip),
+      backgroundColor: c.sunken,
+      body: DecoratedBox(
+        // A soft yellow light behind the drawing, falling off into the ink.
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.38),
+            radius: 0.95,
+            colors: [Color.alphaBlend(c.gold.withValues(alpha: 0.13), c.surface), c.canvas, c.sunken],
+            stops: const [0, 0.55, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.s5, Space.s3, Space.s2, 0),
+                child: Row(
+                  children: [
+                    const BrandMark(size: 26),
+                    const SizedBox(width: Space.s2),
+                    Text(l.appTitle, style: text.titleMedium?.copyWith(letterSpacing: 0.2)),
+                    const Spacer(),
+                    AnimatedOpacity(
+                      opacity: last ? 0 : 1,
+                      duration: const Duration(milliseconds: 200),
+                      child: TextButton(
+                        key: const ValueKey('onboarding-skip'),
+                        onPressed: last ? null : widget.onSignIn,
+                        child: Text(l.onboardSkip),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pages,
-                itemCount: _count,
-                onPageChanged: (i) => setState(() => _index = i),
-                itemBuilder: (context, i) => _Page(
-                  index: i,
-                  controller: _pages,
-                  art: switch (i) {
-                    0 => const _CircleArt(),
-                    1 => const _RecordArt(),
-                    _ => const _PotArt(),
-                  },
-                  title: copy[i].$1,
-                  body: copy[i].$2,
+                  ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.s6, Space.s2, Space.s6, Space.s4),
-              child: Column(
-                children: [
-                  Semantics(
-                    label: l.onboardStep('${_index + 1}', '$_count'),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < _count; i++)
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeOutCubic,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: i == _index ? 26 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: i == _index ? c.accent : c.lineStrong,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                      ],
-                    ),
+              Expanded(
+                child: PageView.builder(
+                  controller: _pages,
+                  itemCount: _count,
+                  onPageChanged: (i) => setState(() => _index = i),
+                  itemBuilder: (context, i) => _Page(
+                    index: i,
+                    controller: _pages,
+                    art: switch (i) {
+                      0 => const _CircleArt(),
+                      1 => const _RecordArt(),
+                      _ => const _PotArt(),
+                    },
+                    tag: tags[i],
+                    title: copy[i].$1,
+                    body: copy[i].$2,
                   ),
-                  const SizedBox(height: Space.s6),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      key: const ValueKey('onboarding-next'),
-                      onPressed: _next,
-                      child: Text(last ? l.createAccount : l.onboardNext),
-                    ),
-                  ),
-                  const SizedBox(height: Space.s2),
-                  TextButton(
-                    key: const ValueKey('onboarding-sign-in'),
-                    onPressed: widget.onSignIn,
-                    child: Text(l.onboardHaveAccount),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.s6, Space.s2, Space.s6, Space.s4),
+                child: Column(
+                  children: [
+                    Semantics(
+                      label: l.onboardStep('${_index + 1}', '$_count'),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < _count; i++)
+                            Expanded(
+                              flex: i == _index ? 3 : 1,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 320),
+                                curve: Curves.easeOutCubic,
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: i <= _index ? c.gold : c.lineStrong,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: Space.s6),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        key: const ValueKey('onboarding-next'),
+                        onPressed: _next,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: c.gold,
+                          foregroundColor: EkubColors.sunInk,
+                          minimumSize: const Size.fromHeight(56),
+                          shape: const StadiumBorder(),
+                          textStyle: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.2),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(last ? l.createAccount : l.onboardNext),
+                            const SizedBox(width: Space.s2),
+                            const Icon(Icons.arrow_forward_rounded, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Space.s2),
+                    TextButton(
+                      key: const ValueKey('onboarding-sign-in'),
+                      onPressed: widget.onSignIn,
+                      child: Text(l.onboardHaveAccount),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -147,6 +189,7 @@ class _Page extends StatelessWidget {
     required this.index,
     required this.controller,
     required this.art,
+    required this.tag,
     required this.title,
     required this.body,
   });
@@ -154,7 +197,7 @@ class _Page extends StatelessWidget {
   final int index;
   final PageController controller;
   final Widget art;
-  final String title, body;
+  final String tag, title, body;
 
   @override
   Widget build(BuildContext context) {
@@ -187,15 +230,47 @@ class _Page extends StatelessWidget {
               offset: Offset(d * width * 0.35, 0),
               child: Container(
                 // The same height on every page, so titles line up as the pages turn.
-                constraints: const BoxConstraints(minHeight: 172),
+                constraints: const BoxConstraints(minHeight: 208),
                 alignment: Alignment.topLeft,
                 padding: const EdgeInsets.fromLTRB(Space.s6, Space.s4, Space.s6, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: text.headlineMedium),
+                    // "01 — THE CIRCLE": a numbered chapter line in the pot's yellow.
+                    Row(
+                      children: [
+                        Text(
+                          '0${index + 1}',
+                          style: text.labelLarge?.copyWith(
+                            color: c.gold,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.6,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        Container(
+                          width: 28,
+                          height: 1.5,
+                          margin: const EdgeInsets.symmetric(horizontal: Space.s3),
+                          color: c.gold.withValues(alpha: 0.7),
+                        ),
+                        Flexible(
+                          child: Text(
+                            tag.toUpperCase(),
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelLarge?.copyWith(
+                              color: c.gold,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 2.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Space.s4),
+                    Text(title, style: text.headlineMedium?.copyWith(fontSize: 30, height: 1.12, letterSpacing: -0.6)),
                     const SizedBox(height: Space.s3),
-                    Text(body, style: text.bodyLarge?.copyWith(color: c.ink2, height: 1.5)),
+                    Text(body, style: text.bodyLarge?.copyWith(color: c.ink2, height: 1.55)),
                   ],
                 ),
               ),

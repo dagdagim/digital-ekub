@@ -6,17 +6,21 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:digital_ekub/app/oromo_localizations.dart';
+import 'package:digital_ekub/app/phone_permissions.dart';
 import 'package:digital_ekub/app/router.dart';
 import 'package:digital_ekub/app/session.dart';
 import 'package:digital_ekub/core/storage/secret_store.dart';
 import 'package:digital_ekub/features/discover/discover_screen.dart';
 import 'package:digital_ekub/features/ekubs/ekubs_screen.dart';
 import 'package:digital_ekub/features/home/home_screen.dart';
+import 'package:digital_ekub/features/launch/onboarding_screen.dart';
+import 'package:digital_ekub/features/launch/splash.dart';
 import 'package:digital_ekub/l10n/app_localizations.dart';
 import 'package:digital_ekub/shared/theme/theme.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,6 +52,19 @@ Future<void> _fonts() async {
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await loader.load();
+  }
+  // Phones draw Amharic with their own Noto Sans Ethiopic (the theme's fallback). The test engine
+  // has none, so stand in a desktop Ethiopic font under that name when there is one.
+  final ethiopic = [
+    for (final f in ['C:/Windows/Fonts/ebrima.ttf', 'C:/Windows/Fonts/ebrimabd.ttf', '/usr/share/fonts/truetype/noto/NotoSansEthiopic-Regular.ttf'])
+      if (File(f).existsSync()) File(f),
+  ];
+  if (ethiopic.isNotEmpty) {
+    final loader = FontLoader('Noto Sans Ethiopic');
+    for (final f in ethiopic) {
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
     await loader.load();
   }
 }
@@ -167,8 +184,36 @@ Widget _phone(Widget body, {int? tab, Brightness brightness = Brightness.light})
   ),
 );
 
-Future<void> _shoot(WidgetTester tester, String name) async {
-  await tester.pumpAndSettle();
+/// The whole screen, modal sheets included, for screens that never settle (looping drawings).
+Widget _screen(Widget home, {String locale = 'en', List<Override> extra = const []}) => ProviderScope(
+  overrides: [...overrides(_api(), MemorySecretStore()), ...extra],
+  retry: (_, _) => null,
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(Brightness.light),
+    locale: Locale(locale),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+      ...oromoFallbackDelegates,
+    ],
+    builder: (context, child) => RepaintBoundary(key: const Key('shot'), child: child),
+    home: home,
+  ),
+);
+
+class _AllOff implements DevicePermissions {
+  @override
+  Future<AccessState> status(PhoneAccess access) async => AccessState.denied;
+  @override
+  Future<AccessState> request(PhoneAccess access) async => AccessState.denied;
+  @override
+  Future<void> openSettings(PhoneAccess access) async {}
+}
+
+Future<void> _shoot(WidgetTester tester, String name, {bool settle = true}) async {
+  if (settle) await tester.pumpAndSettle();
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const Key('shot')));
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 2);
@@ -189,6 +234,57 @@ void main() {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
   }
+
+  Future<void> run(WidgetTester tester, Duration d) async {
+    for (var t = Duration.zero; t < d; t += const Duration(milliseconds: 50)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  testWidgets('splash', skip: !_run, (tester) async {
+    phone(tester);
+    await tester.pumpWidget(_screen(const LaunchSplash(child: SizedBox.expand())));
+    await run(tester, const Duration(milliseconds: 1750));
+    await _shoot(tester, '00-splash', settle: false);
+  });
+
+  for (final locale in ['en', 'am']) {
+    testWidgets('welcome pages, $locale', skip: !_run, (tester) async {
+      phone(tester);
+      await tester.pumpWidget(
+        _screen(
+          OnboardingScreen(onCreateAccount: () {}, onSignIn: () {}),
+          locale: locale,
+        ),
+      );
+      for (var i = 1; i <= 3; i++) {
+        await run(tester, const Duration(milliseconds: 1400));
+        await _shoot(tester, '00-welcome-$i-$locale', settle: false);
+        if (i < 3) await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+      }
+    });
+  }
+
+  testWidgets('phone set-up question', skip: !_run, (tester) async {
+    phone(tester);
+    await tester.pumpWidget(
+      _screen(
+        Consumer(
+          builder: (context, ref, _) => Scaffold(
+            body: Center(
+              child: TextButton(onPressed: () => askPermissionsOnce(context, ref), child: const Text('go')),
+            ),
+          ),
+        ),
+        extra: [
+          devicePermissionsProvider.overrideWithValue(_AllOff()),
+          initialPermissionsAskedProvider.overrideWithValue(false),
+        ],
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await _shoot(tester, '00-permissions');
+  });
 
   testWidgets('home', skip: !_run, (tester) async {
     phone(tester);

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../shared/brand.dart';
 import '../../shared/theme/tokens.dart';
 
@@ -65,8 +66,21 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
               ignoring: v > 0.8,
               child: Opacity(
                 opacity: 1 - out,
-                child: ColoredBox(
-                  color: _sun,
+                child: DecoratedBox(
+                  // The native splash is flat yellow; a soft light grows from behind the mark, the
+                  // same yellow lifted towards white at the centre and deepened towards ink at the edges.
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.12),
+                      radius: 0.9 + tilt * 0.25,
+                      colors: [
+                        Color.lerp(_sun, Colors.white, 0.32 * tilt)!,
+                        _sun,
+                        Color.lerp(_sun, _ink, 0.07 * tilt)!,
+                      ],
+                      stops: const [0, 0.55, 1],
+                    ),
+                  ),
                   child: Transform.scale(
                     scale: 1 + out * 0.08,
                     child: Center(
@@ -123,6 +137,31 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                                       style: Theme.of(context).textTheme.titleSmall
                                           ?.copyWith(color: _ink, fontSize: 15, decoration: TextDecoration.none),
                                     ),
+                                    if (Localizations.of<AppLocalizations>(context, AppLocalizations) case final l?)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 18),
+                                        child: Opacity(
+                                          opacity: _seg(v, 0.55, 0.75),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(width: 18, height: 1.2, color: _ink.withValues(alpha: 0.55)),
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                                child: Text(
+                                                  l.splashTagline,
+                                                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                                    color: _ink.withValues(alpha: 0.8),
+                                                    letterSpacing: 1.2,
+                                                    decoration: TextDecoration.none,
+                                                  ),
+                                                ),
+                                              ),
+                                              Container(width: 18, height: 1.2, color: _ink.withValues(alpha: 0.55)),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
                                   ],
                                 ),
                               ),
