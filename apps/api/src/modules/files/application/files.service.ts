@@ -136,6 +136,37 @@ export class FilesService {
     };
   }
 
+  /**
+   * A file the server received for a customer (a payment screenshot sent to the Telegram bot):
+   * stored in quarantine and put through the same checks, scan and sanitising as an app upload,
+   * then returned with its verdict. Only JPEG and PNG photos.
+   */
+  async ingestForUser(
+    ownerId: string,
+    purpose: CustomerUploadPurpose,
+    body: Buffer,
+    contentType: 'image/jpeg' | 'image/png',
+  ): Promise<FileObject> {
+    if (body.length === 0 || body.length > this.config.get('FILE_MAX_BYTES')) {
+      throw new AppError('VALIDATION_FAILED', 'File too large', {}, [{ field: 'file', code: 'TOO_LARGE' }]);
+    }
+    const objectKey = `${purpose.toLowerCase()}/${this.clock.now().toISOString().slice(0, 7)}/${randomToken(24)}`;
+    const file = await this.prisma.fileObject.create({
+      data: {
+        ownerId,
+        purpose,
+        bucket: this.storage.bucketName('quarantine'),
+        objectKey,
+        contentType,
+        sizeBytes: body.length,
+        sha256: sha256Hex(body),
+      },
+    });
+    await this.storage.write('quarantine', objectKey, body, contentType);
+    await this.scan(file.id);
+    return this.prisma.fileObject.findUniqueOrThrow({ where: { id: file.id } });
+  }
+
   /** Client finished the PUT: queue the scan. Idempotent. */
   async finalize(principal: Principal, fileId: string): Promise<FileView> {
     const file = await this.ownedFile(principal.userId, fileId);

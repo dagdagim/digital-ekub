@@ -1060,6 +1060,8 @@ model EkubGroup {
   memberships        Membership[]
   payoutPositions    PayoutPosition[]
   payoutDraws        PayoutDraw[]
+  liveDraws          LiveDraw[]
+  chatMessages       ChatMessage[]
   invitations        Invitation[]
   applications       MembershipApplication[]
   announcements      Announcement[]
@@ -1197,6 +1199,8 @@ model Membership {
   consents          RuleChangeConsent[]
   roundsAsRecipient Round[]
   payoutRequests    PayoutRequest[]
+  chatMessages      ChatMessage[]
+  chatRead          ChatRead?
 
   // Partial unique (groupId, userId) for non-terminal statuses — constraints.sql
   @@index([groupId, status])
@@ -1243,19 +1247,93 @@ model PayoutPosition {
 /// One RANDOM_DRAW of payout positions. The seed is stored with the result, so anyone in the group
 /// can recompute the order: sort the drawn members by SHA-256("<seed>:<membershipId>").
 model PayoutDraw {
-  id           String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  groupId      String   @map("group_id") @db.Uuid
-  seed         String   @db.Char(64) // 32 random bytes, hex
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId      String    @map("group_id") @db.Uuid
+  seed         String    @db.Char(64) // 32 random bytes, hex
   participants Json // [{membershipId, displayName}] in membershipId order: who was in the draw
   result       Json // [{membershipId, displayName, position, ticket}] in position order
   positions    Json // the free positions that were drawn for, ascending
-  drawnById    String   @map("drawn_by_id") @db.Uuid
-  drawnAt      DateTime @default(now()) @map("drawn_at") @db.Timestamptz(6)
+  drawnById    String    @map("drawn_by_id") @db.Uuid
+  drawnAt      DateTime  @default(now()) @map("drawn_at") @db.Timestamptz(6)
+  /// Live draws: SHA-256 of the seed, published before the draw (commitment), and when.
+  commitment   String?   @db.Char(64)
+  committedAt  DateTime? @map("committed_at") @db.Timestamptz(6)
 
   group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
 
   @@index([groupId, drawnAt])
   @@map("payout_draws")
+}
+
+/// A draw announced ahead of time that every member watches live. The seed is drawn and its
+/// SHA-256 published when it is announced; the seed itself stays sealed until the draw.
+model LiveDraw {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId      String    @map("group_id") @db.Uuid
+  startsAt     DateTime  @map("starts_at") @db.Timestamptz(6)
+  commitment   String    @db.Char(64)
+  seedSealed   Bytes     @map("seed_sealed")
+  participants Json // [{membershipId, displayName}] in membershipId order, fixed when announced
+  status       String    @default("SCHEDULED") @db.VarChar(12) // SCHEDULED | HELD | CANCELLED | FAILED
+  reason       String?   @db.VarChar(40)
+  drawId       String?   @unique @map("draw_id") @db.Uuid
+  createdById  String    @map("created_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz(6)
+
+  group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  // At most one SCHEDULED per group: partial unique index in the migration.
+  @@index([groupId, createdAt])
+  @@index([status, startsAt])
+  @@map("live_draws")
+}
+
+/// The Ekub's group chat: members' messages and events the app posts (payments, draws, payouts).
+model ChatMessage {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  groupId      String    @map("group_id") @db.Uuid
+  membershipId String?   @map("membership_id") @db.Uuid // null: posted by the app
+  kind         String    @db.VarChar(8) // TEXT | EVENT
+  body         String?   @db.VarChar(1000)
+  event        Json? // EVENT: {type, ...facts}
+  clientId     String?   @map("client_id") @db.Uuid // retries of one send keep one message
+  dedupeKey    String?   @map("dedupe_key") @db.VarChar(120) // EVENT: one message per fact
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedById  String?   @map("deleted_by_id") @db.Uuid
+
+  group      EkubGroup   @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  membership Membership? @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+
+  @@unique([membershipId, clientId])
+  @@unique([groupId, dedupeKey])
+  @@index([groupId, id])
+  @@map("chat_messages")
+}
+
+/// How far each member has read their Ekub's chat.
+model ChatRead {
+  membershipId String   @id @map("membership_id") @db.Uuid
+  lastReadId   String   @map("last_read_id") @db.Uuid
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@map("chat_reads")
+}
+
+/// One-time codes the app shows to link Telegram; only the hash is kept.
+model TelegramLinkCode {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @unique @map("code_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId, createdAt])
+  @@map("telegram_link_codes")
 }
 
 model Invitation {
@@ -2666,6 +2744,7 @@ model TelegramLink {
   userId    String   @unique @map("user_id") @db.Uuid
   chatId    String   @unique @map("chat_id") @db.VarChar(40)
   username  String?  @db.VarChar(64)
+  state     Json? // what the bot is waiting for, e.g. {step: 'PICK_PAYMENT', fileId}
   linkedAt  DateTime @default(now()) @map("linked_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

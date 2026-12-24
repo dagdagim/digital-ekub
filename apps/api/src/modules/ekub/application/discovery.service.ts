@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ContributionFrequency, Prisma } from '@prisma/client';
+import { Trust, trustForUsers } from '../../../common/domain/trust';
 import { AppError } from '../../../common/errors/app-error';
 import { decodeCursor, encodeCursor, Page } from '../../../common/http/pagination';
 import { Money } from '../../../common/money/money';
@@ -139,9 +140,10 @@ export class DiscoveryService {
         })
       ).map((g) => g.id),
     );
+    const trust = await this.organizerTrust([...page, ...featuredRows].map((r) => r.id));
     return {
-      featured: featuredRows.map((r) => ({ ...item(r), featured: true })),
-      data: page.map((r) => ({ ...item(r), featured: featuredIds.has(r.id) })),
+      featured: featuredRows.map((r) => ({ ...item(r, trust.get(r.id)!), featured: true })),
+      data: page.map((r) => ({ ...item(r, trust.get(r.id)!), featured: featuredIds.has(r.id) })),
       page: {
         nextCursor: hasMore && last ? encodeCursor({ k: sort.key(last), id: last.id }) : null,
         limit: q.limit,
@@ -156,8 +158,9 @@ export class DiscoveryService {
       include: { currentRuleVersion: true },
     });
     const rules = group.currentRuleVersion!;
+    const trust = await this.organizerTrust([id]);
     return {
-      ...item(row),
+      ...item(row, trust.get(id)!),
       featured: Boolean(group.featuredUntil && group.featuredUntil > new Date()),
       rules: rulesView(rulesFromRow(rules), {
         version: rules.version,
@@ -174,6 +177,16 @@ export class DiscoveryService {
       where: { id: group.currentRuleVersionId! },
     });
     return this.applications.eligibility(userId, group, rules);
+  }
+
+  /** The organizer's trust (stars) for each listed Ekub, by group id: one query for the page. */
+  private async organizerTrust(groupIds: string[]): Promise<Map<string, Trust>> {
+    const groups = await this.prisma.ekubGroup.findMany({
+      where: { id: { in: groupIds } },
+      select: { id: true, organizerId: true },
+    });
+    const byUser = await trustForUsers(this.prisma, [...new Set(groups.map((g) => g.organizerId))]);
+    return new Map(groups.map((g) => [g.id, byUser.get(g.organizerId)!]));
   }
 
   /** Rebuilds the read model; CONCURRENTLY keeps it readable during the refresh. */
@@ -201,7 +214,7 @@ type DiscoveryItemView = ReturnType<typeof item> & { featured: boolean };
 /** At most this many featured Ekubs above the list. */
 const FEATURED_STRIP = 3;
 
-function item(r: ViewRow) {
+function item(r: ViewRow, organizerTrust: Trust) {
   const amount = Money.ofSantim(BigInt(r.contribution_amount));
   return {
     id: r.id,
@@ -218,6 +231,7 @@ function item(r: ViewRow) {
       displayName: r.organizer_display_name,
       verified: r.organizer_verified,
       groupsCompleted: Number(r.organizer_groups_completed),
+      trust: organizerTrust,
     },
     verificationStatus: r.verification_status,
     minKycLevel: r.min_kyc_level,

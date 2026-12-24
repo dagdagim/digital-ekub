@@ -45,6 +45,8 @@ export interface AppModuleOptions {
   extraImports?: Array<Type | DynamicModule>;
 }
 
+import { TelegramModule } from './modules/telegram/telegram.module';
+
 @Module({})
 export class AppModule {
   static forRoot(opts: AppModuleOptions = {}): DynamicModule {
@@ -80,6 +82,7 @@ export class AppModule {
         DisputesModule.register({ admin }),
         RiskModule.register({ admin }),
         CollectionsModule.register({ admin }),
+        TelegramModule,
         // Vercel has no long-running worker: the job processors run inside the API functions.
         ...(config.DEPLOY_TARGET === 'vercel'
           ? [WorkerConsumersModule.register(), ServerlessJobsModule]

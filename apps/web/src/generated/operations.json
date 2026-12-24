@@ -33,6 +33,41 @@
     "paginated": false,
     "body": null
   },
+  "DELETE /api/v1/ekubs/{id}/chat/{messageId}": {
+    "method": "DELETE",
+    "path": "/api/v1/ekubs/{id}/chat/{messageId}",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id",
+      "messageId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "DELETE /api/v1/ekubs/{id}/draws/live": {
+    "method": "DELETE",
+    "path": "/api/v1/ekubs/{id}/draws/live",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "DELETE /api/v1/ekubs/{id}/members/{membershipId}": {
     "method": "DELETE",
     "path": "/api/v1/ekubs/{id}/members/{membershipId}",
@@ -129,6 +164,21 @@
     "pathParams": [
       "id"
     ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "DELETE /api/v1/users/me/telegram": {
+    "method": "DELETE",
+    "path": "/api/v1/users/me/telegram",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
     "query": [],
     "paginated": false,
     "body": null
@@ -630,6 +680,40 @@
     "paginated": true,
     "body": null
   },
+  "GET /api/v1/ekubs/{id}/chat": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/chat",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [
+      {
+        "name": "after",
+        "required": false,
+        "description": "Only messages after this one (polling)",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "before",
+        "required": false,
+        "description": "Older history: messages before this one",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/ekubs/{id}/contributions": {
     "method": "GET",
     "path": "/api/v1/ekubs/{id}/contributions",
@@ -678,6 +762,23 @@
   "GET /api/v1/ekubs/{id}/draws": {
     "method": "GET",
     "path": "/api/v1/ekubs/{id}/draws",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/draws/live": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/draws/live",
     "summary": null,
     "description": null,
     "tag": "ekubs",
@@ -1202,6 +1303,21 @@
     "paginated": true,
     "body": null
   },
+  "GET /api/v1/users/me/goals": {
+    "method": "GET",
+    "path": "/api/v1/users/me/goals",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/users/me/notification-preferences": {
     "method": "GET",
     "path": "/api/v1/users/me/notification-preferences",
@@ -1275,6 +1391,21 @@
     "pathParams": [
       "id"
     ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/users/me/telegram": {
+    "method": "GET",
+    "path": "/api/v1/users/me/telegram",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
     "query": [],
     "paginated": false,
     "body": null
@@ -2400,6 +2531,67 @@
       }
     }
   },
+  "POST /api/v1/ekubs/{id}/chat": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/chat",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Made by the phone; a retried send keeps one message"
+        }
+      },
+      "required": [
+        "body",
+        "clientId"
+      ]
+    }
+  },
+  "POST /api/v1/ekubs/{id}/chat/read": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/chat/read",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "description": "The newest message the member has seen"
+        }
+      },
+      "required": [
+        "messageId"
+      ]
+    }
+  },
   "POST /api/v1/ekubs/{id}/draws": {
     "method": "POST",
     "path": "/api/v1/ekubs/{id}/draws",
@@ -2416,6 +2608,35 @@
     "query": [],
     "paginated": false,
     "body": null
+  },
+  "POST /api/v1/ekubs/{id}/draws/live": {
+    "method": "POST",
+    "path": "/api/v1/ekubs/{id}/draws/live",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": true,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Between 1 minute and 14 days from now"
+        }
+      },
+      "required": [
+        "startsAt"
+      ]
+    }
   },
   "POST /api/v1/ekubs/{id}/exit": {
     "method": "POST",
@@ -3921,6 +4142,21 @@
     "pathParams": [
       "id"
     ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/users/me/telegram/link": {
+    "method": "POST",
+    "path": "/api/v1/users/me/telegram/link",
+    "summary": null,
+    "description": null,
+    "tag": "users",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
     "query": [],
     "paginated": false,
     "body": null

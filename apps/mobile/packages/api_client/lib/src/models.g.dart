@@ -44,6 +44,7 @@ class ActivationResponse {
     this.progress,
     this.goal,
     this.myGoalProgress,
+    this.chatUnread,
     this.activatedAt,
     required this.allowedActions,
     required this.etag,
@@ -72,6 +73,7 @@ class ActivationResponse {
     myGoalProgress: json['myGoalProgress'] == null
         ? null
         : GoalProgressResponse.fromJson(asJsonMap(json['myGoalProgress'])),
+    chatUnread: json['chatUnread'] == null ? null : json['chatUnread'] as num,
     activatedAt: json['activatedAt'] == null ? null : DateTime.parse(json['activatedAt'] as String),
     allowedActions: (json['allowedActions'] as List).map((e) => e as String).toList(),
     etag: json['etag'] as String,
@@ -102,6 +104,9 @@ class ActivationResponse {
 
   /// The caller's progress, when they or the group set a goal
   final GoalProgressResponse? myGoalProgress;
+
+  /// MEMBER access: chat messages from others not read yet (up to 100)
+  final num? chatUnread;
   final DateTime? activatedAt;
   final List<String> allowedActions;
   final String etag;
@@ -126,6 +131,7 @@ class ActivationResponse {
     'progress': ?progress?.toJson(),
     'goal': ?goal?.toJson(),
     'myGoalProgress': ?myGoalProgress?.toJson(),
+    'chatUnread': ?chatUnread,
     'activatedAt': ?activatedAt?.toUtc().toIso8601String(),
     'allowedActions': allowedActions.map((e) => e).toList(),
     'etag': etag,
@@ -248,6 +254,7 @@ class AgreementSignatureResponse {
     required this.otpVerifiedAt,
     required this.provider,
     required this.documentReady,
+    required this.facePhoto,
   });
 
   factory AgreementSignatureResponse.fromJson(Map<String, dynamic> json) =>
@@ -260,6 +267,7 @@ class AgreementSignatureResponse {
         otpVerifiedAt: DateTime.parse(json['otpVerifiedAt'] as String),
         provider: json['provider'] as String,
         documentReady: json['documentReady'] as bool,
+        facePhoto: json['facePhoto'] as bool,
       );
 
   final String id;
@@ -275,6 +283,9 @@ class AgreementSignatureResponse {
   /// The signed PDF has been made
   final bool documentReady;
 
+  /// The signed copy shows the signer’s verified face photo
+  final bool facePhoto;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -285,7 +296,22 @@ class AgreementSignatureResponse {
     'otpVerifiedAt': otpVerifiedAt.toUtc().toIso8601String(),
     'provider': provider,
     'documentReady': documentReady,
+    'facePhoto': facePhoto,
   };
+}
+
+@immutable
+class AnnounceLiveDrawDto {
+  const AnnounceLiveDrawDto({required this.startsAt});
+
+  factory AnnounceLiveDrawDto.fromJson(Map<String, dynamic> json) =>
+      AnnounceLiveDrawDto(startsAt: DateTime.parse(json['startsAt'] as String));
+
+  /// Between 1 minute and 14 days from now
+  final DateTime startsAt;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'startsAt': startsAt.toUtc().toIso8601String()};
 }
 
 @immutable
@@ -820,6 +846,163 @@ class ChangeRoleDto {
 
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {'role': role};
+}
+
+@immutable
+class ChatAuthorResponse {
+  const ChatAuthorResponse({
+    required this.membershipId,
+    required this.displayName,
+    required this.role,
+  });
+
+  factory ChatAuthorResponse.fromJson(Map<String, dynamic> json) => ChatAuthorResponse(
+    membershipId: json['membershipId'] as String,
+    displayName: json['displayName'] as String,
+    role: json['role'] as String,
+  );
+
+  final String membershipId;
+  final String displayName;
+  final String role;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'membershipId': membershipId,
+    'displayName': displayName,
+    'role': role,
+  };
+}
+
+@immutable
+class ChatMessageResponse {
+  const ChatMessageResponse({
+    required this.id,
+    required this.kind,
+    required this.mine,
+    this.author,
+    this.body,
+    this.event,
+    required this.deleted,
+    required this.createdAt,
+  });
+
+  factory ChatMessageResponse.fromJson(Map<String, dynamic> json) => ChatMessageResponse(
+    id: json['id'] as String,
+    kind: json['kind'] as String,
+    mine: json['mine'] as bool,
+    author: json['author'] == null ? null : ChatAuthorResponse.fromJson(asJsonMap(json['author'])),
+    body: json['body'] == null ? null : json['body'] as String,
+    event: json['event'] == null ? null : json['event'] as Object,
+    deleted: json['deleted'] as bool,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
+
+  final String id;
+
+  /// One of: TEXT, EVENT.
+  final String kind;
+
+  /// Sent by the caller
+  final bool mine;
+
+  /// null: posted by the app
+  final ChatAuthorResponse? author;
+
+  /// TEXT; null once removed
+  final String? body;
+
+  /// EVENT: {type, ...}. Types: MEMBER_JOINED, PAYMENT_CONFIRMED, ROUND_OPENED, ROUND_COMPLETED, EKUB_COMPLETED, ANNOUNCEMENT, LIVE_DRAW_ANNOUNCED, LIVE_DRAW_CANCELLED, LIVE_DRAW_FAILED, DRAW_HELD
+  final Object? event;
+  final bool deleted;
+  final DateTime createdAt;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'kind': kind,
+    'mine': mine,
+    'author': ?author?.toJson(),
+    'body': ?body,
+    'event': ?event,
+    'deleted': deleted,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+}
+
+@immutable
+class ChatPageResponse {
+  const ChatPageResponse({
+    required this.messages,
+    required this.hasOlder,
+    this.lastReadId,
+    required this.unread,
+    required this.canSend,
+    required this.serverTime,
+  });
+
+  factory ChatPageResponse.fromJson(Map<String, dynamic> json) => ChatPageResponse(
+    messages: (json['messages'] as List)
+        .map((e) => ChatMessageResponse.fromJson(asJsonMap(e)))
+        .toList(),
+    hasOlder: json['hasOlder'] as bool,
+    lastReadId: json['lastReadId'] == null ? null : json['lastReadId'] as String,
+    unread: json['unread'] as num,
+    canSend: json['canSend'] as bool,
+    serverTime: DateTime.parse(json['serverTime'] as String),
+  );
+
+  /// Oldest first
+  final List<ChatMessageResponse> messages;
+
+  /// There are older messages (ask with before)
+  final bool hasOlder;
+  final String? lastReadId;
+
+  /// Unread messages from others, up to 100
+  final num unread;
+
+  /// The caller may write here
+  final bool canSend;
+  final DateTime serverTime;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'messages': messages.map((e) => e.toJson()).toList(),
+    'hasOlder': hasOlder,
+    'lastReadId': ?lastReadId,
+    'unread': unread,
+    'canSend': canSend,
+    'serverTime': serverTime.toUtc().toIso8601String(),
+  };
+}
+
+@immutable
+class ChatReadDto {
+  const ChatReadDto({required this.messageId});
+
+  factory ChatReadDto.fromJson(Map<String, dynamic> json) =>
+      ChatReadDto(messageId: json['messageId'] as String);
+
+  /// The newest message the member has seen
+  final String messageId;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'messageId': messageId};
+}
+
+@immutable
+class ChatReadResponse {
+  const ChatReadResponse({required this.lastReadId, required this.unread});
+
+  factory ChatReadResponse.fromJson(Map<String, dynamic> json) =>
+      ChatReadResponse(lastReadId: json['lastReadId'] as String, unread: json['unread'] as num);
+
+  final String lastReadId;
+  final num unread;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'lastReadId': lastReadId, 'unread': unread};
 }
 
 @immutable
@@ -1613,23 +1796,29 @@ class DiscoveryOrganizer {
   const DiscoveryOrganizer({
     required this.displayName,
     required this.verified,
+    required this.trust,
     required this.groupsCompleted,
   });
 
   factory DiscoveryOrganizer.fromJson(Map<String, dynamic> json) => DiscoveryOrganizer(
     displayName: json['displayName'] as String,
     verified: json['verified'] as bool,
+    trust: TrustResponse.fromJson(asJsonMap(json['trust'])),
     groupsCompleted: json['groupsCompleted'] as num,
   );
 
   final String displayName;
   final bool verified;
+
+  /// How the organizer pays, across all their Ekubs
+  final TrustResponse trust;
   final num groupsCompleted;
 
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'displayName': displayName,
     'verified': verified,
+    'trust': trust.toJson(),
     'groupsCompleted': groupsCompleted,
   };
 }
@@ -1693,6 +1882,8 @@ class DrawResponse {
     required this.id,
     required this.drawnAt,
     required this.seed,
+    this.commitment,
+    this.committedAt,
     required this.positions,
     required this.participants,
     required this.result,
@@ -1702,6 +1893,8 @@ class DrawResponse {
     id: json['id'] as String,
     drawnAt: DateTime.parse(json['drawnAt'] as String),
     seed: json['seed'] as String,
+    commitment: json['commitment'] == null ? null : json['commitment'] as String,
+    committedAt: json['committedAt'] == null ? null : DateTime.parse(json['committedAt'] as String),
     positions: (json['positions'] as List).map((e) => e as num).toList(),
     participants: (json['participants'] as List)
         .map((e) => DrawEntryResponse.fromJson(asJsonMap(e)))
@@ -1717,6 +1910,12 @@ class DrawResponse {
   /// 32 random bytes (hex), published so anyone can recompute the result
   final String seed;
 
+  /// Live draws: SHA-256 of the seed, published when the draw was announced
+  final String? commitment;
+
+  /// When the commitment was published
+  final DateTime? committedAt;
+
   /// The free turns that were drawn for
   final List<num> positions;
   final List<DrawEntryResponse> participants;
@@ -1727,6 +1926,8 @@ class DrawResponse {
     'id': id,
     'drawnAt': drawnAt.toUtc().toIso8601String(),
     'seed': seed,
+    'commitment': ?commitment,
+    'committedAt': ?committedAt?.toUtc().toIso8601String(),
     'positions': positions.map((e) => e).toList(),
     'participants': participants.map((e) => e.toJson()).toList(),
     'result': result.map((e) => e.toJson()).toList(),
@@ -2383,6 +2584,7 @@ class GroupResponse {
     this.progress,
     this.goal,
     this.myGoalProgress,
+    this.chatUnread,
     this.activatedAt,
     required this.allowedActions,
     required this.etag,
@@ -2410,6 +2612,7 @@ class GroupResponse {
     myGoalProgress: json['myGoalProgress'] == null
         ? null
         : GoalProgressResponse.fromJson(asJsonMap(json['myGoalProgress'])),
+    chatUnread: json['chatUnread'] == null ? null : json['chatUnread'] as num,
     activatedAt: json['activatedAt'] == null ? null : DateTime.parse(json['activatedAt'] as String),
     allowedActions: (json['allowedActions'] as List).map((e) => e as String).toList(),
     etag: json['etag'] as String,
@@ -2439,6 +2642,9 @@ class GroupResponse {
 
   /// The caller's progress, when they or the group set a goal
   final GoalProgressResponse? myGoalProgress;
+
+  /// MEMBER access: chat messages from others not read yet (up to 100)
+  final num? chatUnread;
   final DateTime? activatedAt;
   final List<String> allowedActions;
   final String etag;
@@ -2462,6 +2668,7 @@ class GroupResponse {
     'progress': ?progress?.toJson(),
     'goal': ?goal?.toJson(),
     'myGoalProgress': ?myGoalProgress?.toJson(),
+    'chatUnread': ?chatUnread,
     'activatedAt': ?activatedAt?.toUtc().toIso8601String(),
     'allowedActions': allowedActions.map((e) => e).toList(),
     'etag': etag,
@@ -2938,6 +3145,98 @@ class LateFeeDto {
 }
 
 @immutable
+class LiveDrawResponse {
+  const LiveDrawResponse({
+    required this.id,
+    required this.status,
+    required this.startsAt,
+    required this.commitment,
+    required this.announcedAt,
+    required this.participants,
+    this.reason,
+    required this.revealAt,
+    required this.revealStepMs,
+    this.draw,
+  });
+
+  factory LiveDrawResponse.fromJson(Map<String, dynamic> json) => LiveDrawResponse(
+    id: json['id'] as String,
+    status: json['status'] as String,
+    startsAt: DateTime.parse(json['startsAt'] as String),
+    commitment: json['commitment'] as String,
+    announcedAt: DateTime.parse(json['announcedAt'] as String),
+    participants: (json['participants'] as List)
+        .map((e) => DrawEntryResponse.fromJson(asJsonMap(e)))
+        .toList(),
+    reason: json['reason'] == null ? null : json['reason'] as String,
+    revealAt: DateTime.parse(json['revealAt'] as String),
+    revealStepMs: json['revealStepMs'] as num,
+    draw: json['draw'] == null ? null : DrawResponse.fromJson(asJsonMap(json['draw'])),
+  );
+
+  final String id;
+
+  /// One of: SCHEDULED, HELD, CANCELLED, FAILED.
+  final String status;
+  final DateTime startsAt;
+
+  /// SHA-256 of the seed, published before the draw
+  final String commitment;
+  final DateTime announcedAt;
+
+  /// Who is in the draw, fixed when announced
+  final List<DrawEntryResponse> participants;
+
+  /// FAILED: NOT_FULL | NOT_ALL_CONFIRMED | MEMBERS_CHANGED | ALREADY_DRAWN | …
+  final String? reason;
+
+  /// Every phone starts the reveal at this moment
+  final DateTime revealAt;
+
+  /// Each turn is revealed this many ms after the one before
+  final num revealStepMs;
+
+  /// HELD: the draw, seed included
+  final DrawResponse? draw;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'status': status,
+    'startsAt': startsAt.toUtc().toIso8601String(),
+    'commitment': commitment,
+    'announcedAt': announcedAt.toUtc().toIso8601String(),
+    'participants': participants.map((e) => e.toJson()).toList(),
+    'reason': ?reason,
+    'revealAt': revealAt.toUtc().toIso8601String(),
+    'revealStepMs': revealStepMs,
+    'draw': ?draw?.toJson(),
+  };
+}
+
+@immutable
+class LiveDrawStateResponse {
+  const LiveDrawStateResponse({required this.serverTime, this.live});
+
+  factory LiveDrawStateResponse.fromJson(Map<String, dynamic> json) => LiveDrawStateResponse(
+    serverTime: DateTime.parse(json['serverTime'] as String),
+    live: json['live'] == null ? null : LiveDrawResponse.fromJson(asJsonMap(json['live'])),
+  );
+
+  /// The server clock, so phones show the same moment
+  final DateTime serverTime;
+
+  /// The latest live draw
+  final LiveDrawResponse? live;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'serverTime': serverTime.toUtc().toIso8601String(),
+    'live': ?live?.toJson(),
+  };
+}
+
+@immutable
 class LivenessCheckResponse {
   const LivenessCheckResponse({required this.id, required this.moves, required this.expiresAt});
 
@@ -3385,6 +3684,132 @@ class MoneyResponse {
 }
 
 @immutable
+class MyGoalItem {
+  const MyGoalItem({
+    required this.groupId,
+    required this.groupName,
+    required this.groupStatus,
+    required this.frequency,
+    required this.contribution,
+    required this.canSetGoal,
+    this.goal,
+    this.paymentsToGoal,
+    required this.paymentsLeftInEkub,
+    this.onTrack,
+  });
+
+  factory MyGoalItem.fromJson(Map<String, dynamic> json) => MyGoalItem(
+    groupId: json['groupId'] as String,
+    groupName: json['groupName'] as String,
+    groupStatus: json['groupStatus'] as String,
+    frequency: json['frequency'] as String,
+    contribution: MoneyResponse.fromJson(asJsonMap(json['contribution'])),
+    canSetGoal: json['canSetGoal'] as bool,
+    goal: json['goal'] == null ? null : GoalProgressResponse.fromJson(asJsonMap(json['goal'])),
+    paymentsToGoal: json['paymentsToGoal'] == null ? null : json['paymentsToGoal'] as num,
+    paymentsLeftInEkub: json['paymentsLeftInEkub'] as num,
+    onTrack: json['onTrack'] == null ? null : json['onTrack'] as bool,
+  );
+
+  final String groupId;
+  final String groupName;
+  final String groupStatus;
+  final String frequency;
+
+  /// One contribution in this Ekub
+  final MoneyResponse contribution;
+
+  /// The member may set or change their goal here
+  final bool canSetGoal;
+  final GoalProgressResponse? goal;
+
+  /// Contributions still needed to reach the goal
+  final num? paymentsToGoal;
+
+  /// Contributions left in this Ekub
+  final num paymentsLeftInEkub;
+
+  /// The goal is reached by the end of this Ekub
+  final bool? onTrack;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'groupId': groupId,
+    'groupName': groupName,
+    'groupStatus': groupStatus,
+    'frequency': frequency,
+    'contribution': contribution.toJson(),
+    'canSetGoal': canSetGoal,
+    'goal': ?goal?.toJson(),
+    'paymentsToGoal': ?paymentsToGoal,
+    'paymentsLeftInEkub': paymentsLeftInEkub,
+    'onTrack': ?onTrack,
+  };
+}
+
+@immutable
+class MyGoalsResponse {
+  const MyGoalsResponse({required this.items, this.total});
+
+  factory MyGoalsResponse.fromJson(Map<String, dynamic> json) => MyGoalsResponse(
+    items: (json['items'] as List).map((e) => MyGoalItem.fromJson(asJsonMap(e))).toList(),
+    total: json['total'] == null ? null : MyGoalsTotal.fromJson(asJsonMap(json['total'])),
+  );
+
+  /// Every Ekub the member is in, with or without a goal
+  final List<MyGoalItem> items;
+
+  /// null: no goals yet
+  final MyGoalsTotal? total;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'items': items.map((e) => e.toJson()).toList(),
+    'total': ?total?.toJson(),
+  };
+}
+
+@immutable
+class MyGoalsTotal {
+  const MyGoalsTotal({
+    required this.goals,
+    required this.reached,
+    required this.target,
+    required this.saved,
+    required this.left,
+    required this.percent,
+  });
+
+  factory MyGoalsTotal.fromJson(Map<String, dynamic> json) => MyGoalsTotal(
+    goals: json['goals'] as num,
+    reached: json['reached'] as num,
+    target: MoneyResponse.fromJson(asJsonMap(json['target'])),
+    saved: MoneyResponse.fromJson(asJsonMap(json['saved'])),
+    left: MoneyResponse.fromJson(asJsonMap(json['left'])),
+    percent: json['percent'] as num,
+  );
+
+  final num goals;
+  final num reached;
+  final MoneyResponse target;
+
+  /// Saved toward the goals (each counted up to its target)
+  final MoneyResponse saved;
+  final MoneyResponse left;
+  final num percent;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'goals': goals,
+    'reached': reached,
+    'target': target.toJson(),
+    'saved': saved.toJson(),
+    'left': left.toJson(),
+    'percent': percent,
+  };
+}
+
+@immutable
 class MyMembershipSummary {
   const MyMembershipSummary({
     required this.id,
@@ -3756,18 +4181,26 @@ class OrganizerReportDto {
 
 @immutable
 class OrganizerSummary {
-  const OrganizerSummary({required this.displayName, required this.verified});
+  const OrganizerSummary({required this.displayName, required this.verified, required this.trust});
 
   factory OrganizerSummary.fromJson(Map<String, dynamic> json) => OrganizerSummary(
     displayName: json['displayName'] as String,
     verified: json['verified'] as bool,
+    trust: TrustResponse.fromJson(asJsonMap(json['trust'])),
   );
 
   final String displayName;
   final bool verified;
 
+  /// How the organizer pays, across all their Ekubs
+  final TrustResponse trust;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
-  Map<String, dynamic> toJson() => {'displayName': displayName, 'verified': verified};
+  Map<String, dynamic> toJson() => {
+    'displayName': displayName,
+    'verified': verified,
+    'trust': trust.toJson(),
+  };
 }
 
 @immutable
@@ -6050,6 +6483,22 @@ class SavingsCertificateResponse {
 }
 
 @immutable
+class SendChatMessageDto {
+  const SendChatMessageDto({required this.body, required this.clientId});
+
+  factory SendChatMessageDto.fromJson(Map<String, dynamic> json) =>
+      SendChatMessageDto(body: json['body'] as String, clientId: json['clientId'] as String);
+
+  final String body;
+
+  /// Made by the phone; a retried send keeps one message
+  final String clientId;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'body': body, 'clientId': clientId};
+}
+
+@immutable
 class SessionResponse {
   const SessionResponse({
     required this.id,
@@ -6529,6 +6978,62 @@ class SwapResponse {
 }
 
 @immutable
+class TelegramLinkResponse {
+  const TelegramLinkResponse({required this.url, required this.expiresAt});
+
+  factory TelegramLinkResponse.fromJson(Map<String, dynamic> json) => TelegramLinkResponse(
+    url: json['url'] as String,
+    expiresAt: DateTime.parse(json['expiresAt'] as String),
+  );
+
+  /// t.me link with a one-time code: open it in Telegram to link
+  final String url;
+  final DateTime expiresAt;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'url': url, 'expiresAt': expiresAt.toUtc().toIso8601String()};
+}
+
+@immutable
+class TelegramStatusResponse {
+  const TelegramStatusResponse({
+    required this.available,
+    this.botUsername,
+    required this.linked,
+    this.username,
+    this.linkedAt,
+  });
+
+  factory TelegramStatusResponse.fromJson(Map<String, dynamic> json) => TelegramStatusResponse(
+    available: json['available'] as bool,
+    botUsername: json['botUsername'] == null ? null : json['botUsername'] as String,
+    linked: json['linked'] as bool,
+    username: json['username'] == null ? null : json['username'] as String,
+    linkedAt: json['linkedAt'] == null ? null : DateTime.parse(json['linkedAt'] as String),
+  );
+
+  /// The bot is set up on this server
+  final bool available;
+
+  /// Without @
+  final String? botUsername;
+  final bool linked;
+
+  /// The linked Telegram username
+  final String? username;
+  final DateTime? linkedAt;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'available': available,
+    'botUsername': ?botUsername,
+    'linked': linked,
+    'username': ?username,
+    'linkedAt': ?linkedAt?.toUtc().toIso8601String(),
+  };
+}
+
+@immutable
 class TokensResponse {
   const TokensResponse({
     required this.accessToken,
@@ -6562,6 +7067,7 @@ class TokensResponse {
 class TrustResponse {
   const TrustResponse({
     this.score,
+    this.stars,
     required this.level,
     required this.onTime,
     required this.late,
@@ -6571,6 +7077,7 @@ class TrustResponse {
 
   factory TrustResponse.fromJson(Map<String, dynamic> json) => TrustResponse(
     score: json['score'] == null ? null : json['score'] as num,
+    stars: json['stars'] == null ? null : json['stars'] as num,
     level: json['level'] as String,
     onTime: json['onTime'] as num,
     late: json['late'] as num,
@@ -6580,6 +7087,9 @@ class TrustResponse {
 
   /// null: nothing has come due yet
   final num? score;
+
+  /// The score as a 5-star rating, in half stars; null: nothing has come due yet
+  final num? stars;
 
   /// One of: NEW, EXCELLENT, GOOD, FAIR, LOW.
   final String level;
@@ -6599,6 +7109,7 @@ class TrustResponse {
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'score': ?score,
+    'stars': ?stars,
     'level': level,
     'onTime': onTime,
     'late': late,

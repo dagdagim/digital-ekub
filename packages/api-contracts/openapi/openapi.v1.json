@@ -7643,6 +7643,183 @@
         "x-idempotent": true
       }
     },
+    "/api/v1/ekubs/{id}/chat": {
+      "get": {
+        "operationId": "Chat_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "description": "Only messages after this one (polling)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Older history: messages before this one",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatPageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      },
+      "post": {
+        "operationId": "Chat_send",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/chat/{messageId}": {
+      "delete": {
+        "operationId": "Chat_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/chat/read": {
+      "post": {
+        "operationId": "Chat_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatReadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatReadResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
     "/api/v1/ekubs/{id}/contributions": {
       "get": {
         "operationId": "GroupContributions_list",
@@ -7803,6 +7980,128 @@
           "ekubs"
         ],
         "x-idempotent": true
+      }
+    },
+    "/api/v1/ekubs/{id}/draws/live": {
+      "get": {
+        "operationId": "EkubMembers_liveDraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveDrawStateResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ],
+        "x-proxy-allowed": true
+      },
+      "post": {
+        "operationId": "EkubMembers_announceLiveDraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–100 characters [A-Za-z0-9-]; reuse it when retrying",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnounceLiveDrawDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveDrawResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ],
+        "x-idempotent": true
+      },
+      "delete": {
+        "operationId": "EkubMembers_cancelLiveDraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveDrawResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
       }
     },
     "/api/v1/ekubs/{id}/exit": {
@@ -10851,6 +11150,32 @@
         ]
       }
     },
+    "/api/v1/users/me/goals": {
+      "get": {
+        "operationId": "Goals_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyGoalsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
     "/api/v1/users/me/notification-preferences": {
       "get": {
         "operationId": "Notifications_preferences",
@@ -11245,6 +11570,75 @@
         ]
       }
     },
+    "/api/v1/users/me/telegram": {
+      "get": {
+        "operationId": "TelegramAccount_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      },
+      "delete": {
+        "operationId": "TelegramAccount_unlink",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/telegram/link": {
+      "post": {
+        "operationId": "TelegramAccount_link",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramLinkResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/v1/users/me/verification": {
       "get": {
         "operationId": "Verification_status",
@@ -11484,6 +11878,10 @@
                 "$ref": "#/components/schemas/GoalProgressResponse"
               }
             ]
+          },
+          "chatUnread": {
+            "type": "number",
+            "description": "MEMBER access: chat messages from others not read yet (up to 100)"
           },
           "activatedAt": {
             "format": "date-time",
@@ -12483,6 +12881,10 @@
           "documentReady": {
             "type": "boolean",
             "description": "The signed PDF has been made"
+          },
+          "facePhoto": {
+            "type": "boolean",
+            "description": "The signed copy shows the signer’s verified face photo"
           }
         },
         "required": [
@@ -12493,7 +12895,21 @@
           "signedAt",
           "otpVerifiedAt",
           "provider",
-          "documentReady"
+          "documentReady",
+          "facePhoto"
+        ]
+      },
+      "AnnounceLiveDrawDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Between 1 minute and 14 days from now"
+          }
+        },
+        "required": [
+          "startsAt"
         ]
       },
       "AnnouncementDto": {
@@ -13196,6 +13612,149 @@
         },
         "required": [
           "role"
+        ]
+      },
+      "ChatAuthorResponse": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName",
+          "role"
+        ]
+      },
+      "ChatMessageResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "EVENT"
+            ]
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Sent by the caller"
+          },
+          "author": {
+            "nullable": true,
+            "description": "null: posted by the app",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatAuthorResponse"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "TEXT; null once removed"
+          },
+          "event": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "EVENT: {type, ...}. Types: MEMBER_JOINED, PAYMENT_CONFIRMED, ROUND_OPENED, ROUND_COMPLETED, EKUB_COMPLETED, ANNOUNCEMENT, LIVE_DRAW_ANNOUNCED, LIVE_DRAW_CANCELLED, LIVE_DRAW_FAILED, DRAW_HELD"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "mine",
+          "author",
+          "body",
+          "event",
+          "deleted",
+          "createdAt"
+        ]
+      },
+      "ChatPageResponse": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageResponse"
+            }
+          },
+          "hasOlder": {
+            "type": "boolean",
+            "description": "There are older messages (ask with before)"
+          },
+          "lastReadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "unread": {
+            "type": "number",
+            "description": "Unread messages from others, up to 100"
+          },
+          "canSend": {
+            "type": "boolean",
+            "description": "The caller may write here"
+          },
+          "serverTime": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messages",
+          "hasOlder",
+          "lastReadId",
+          "unread",
+          "canSend",
+          "serverTime"
+        ]
+      },
+      "ChatReadDto": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "The newest message the member has seen"
+          }
+        },
+        "required": [
+          "messageId"
+        ]
+      },
+      "ChatReadResponse": {
+        "type": "object",
+        "properties": {
+          "lastReadId": {
+            "type": "string"
+          },
+          "unread": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lastReadId",
+          "unread"
         ]
       },
       "CompanyAccountResponse": {
@@ -14719,6 +15278,14 @@
           "verified": {
             "type": "boolean"
           },
+          "trust": {
+            "description": "How the organizer pays, across all their Ekubs",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrustResponse"
+              }
+            ]
+          },
           "groupsCompleted": {
             "type": "number"
           }
@@ -14726,6 +15293,7 @@
         "required": [
           "displayName",
           "verified",
+          "trust",
           "groupsCompleted"
         ]
       },
@@ -14857,6 +15425,17 @@
             "type": "string",
             "description": "32 random bytes (hex), published so anyone can recompute the result"
           },
+          "commitment": {
+            "type": "string",
+            "nullable": true,
+            "description": "Live draws: SHA-256 of the seed, published when the draw was announced"
+          },
+          "committedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the commitment was published"
+          },
           "positions": {
             "description": "The free turns that were drawn for",
             "type": "array",
@@ -14881,6 +15460,8 @@
           "id",
           "drawnAt",
           "seed",
+          "commitment",
+          "committedAt",
           "positions",
           "participants",
           "result"
@@ -15819,6 +16400,10 @@
                 "$ref": "#/components/schemas/GoalProgressResponse"
               }
             ]
+          },
+          "chatUnread": {
+            "type": "number",
+            "description": "MEMBER access: chat messages from others not read yet (up to 100)"
           },
           "activatedAt": {
             "format": "date-time",
@@ -17047,6 +17632,102 @@
           "reason"
         ]
       },
+      "LiveDrawResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "HELD",
+              "CANCELLED",
+              "FAILED"
+            ]
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "commitment": {
+            "type": "string",
+            "description": "SHA-256 of the seed, published before the draw"
+          },
+          "announcedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "participants": {
+            "description": "Who is in the draw, fixed when announced",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrawEntryResponse"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "FAILED: NOT_FULL | NOT_ALL_CONFIRMED | MEMBERS_CHANGED | ALREADY_DRAWN | …"
+          },
+          "revealAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Every phone starts the reveal at this moment"
+          },
+          "revealStepMs": {
+            "type": "number",
+            "description": "Each turn is revealed this many ms after the one before"
+          },
+          "draw": {
+            "nullable": true,
+            "description": "HELD: the draw, seed included",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DrawResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "startsAt",
+          "commitment",
+          "announcedAt",
+          "participants",
+          "reason",
+          "revealAt",
+          "revealStepMs",
+          "draw"
+        ]
+      },
+      "LiveDrawStateResponse": {
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The server clock, so phones show the same moment"
+          },
+          "live": {
+            "nullable": true,
+            "description": "The latest live draw",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LiveDrawResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "serverTime",
+          "live"
+        ]
+      },
       "LivenessCheckResponse": {
         "type": "object",
         "properties": {
@@ -17609,6 +18290,134 @@
           "currency"
         ]
       },
+      "MyGoalItem": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string"
+          },
+          "groupStatus": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "contribution": {
+            "description": "One contribution in this Ekub",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "canSetGoal": {
+            "type": "boolean",
+            "description": "The member may set or change their goal here"
+          },
+          "goal": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalProgressResponse"
+              }
+            ]
+          },
+          "paymentsToGoal": {
+            "type": "number",
+            "nullable": true,
+            "description": "Contributions still needed to reach the goal"
+          },
+          "paymentsLeftInEkub": {
+            "type": "number",
+            "description": "Contributions left in this Ekub"
+          },
+          "onTrack": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The goal is reached by the end of this Ekub"
+          }
+        },
+        "required": [
+          "groupId",
+          "groupName",
+          "groupStatus",
+          "frequency",
+          "contribution",
+          "canSetGoal",
+          "goal",
+          "paymentsToGoal",
+          "paymentsLeftInEkub",
+          "onTrack"
+        ]
+      },
+      "MyGoalsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Every Ekub the member is in, with or without a goal",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyGoalItem"
+            }
+          },
+          "total": {
+            "nullable": true,
+            "description": "null: no goals yet",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyGoalsTotal"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "MyGoalsTotal": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "type": "number"
+          },
+          "reached": {
+            "type": "number"
+          },
+          "target": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "saved": {
+            "description": "Saved toward the goals (each counted up to its target)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "left": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "goals",
+          "reached",
+          "target",
+          "saved",
+          "left",
+          "percent"
+        ]
+      },
       "MyMembershipSummary": {
         "type": "object",
         "properties": {
@@ -18040,11 +18849,20 @@
           },
           "verified": {
             "type": "boolean"
+          },
+          "trust": {
+            "description": "How the organizer pays, across all their Ekubs",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrustResponse"
+              }
+            ]
           }
         },
         "required": [
           "displayName",
-          "verified"
+          "verified",
+          "trust"
         ]
       },
       "PageInfo": {
@@ -21089,6 +21907,23 @@
           "status"
         ]
       },
+      "SendChatMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "clientId": {
+            "type": "string",
+            "description": "Made by the phone; a retried send keeps one message"
+          }
+        },
+        "required": [
+          "body",
+          "clientId"
+        ]
+      },
       "SessionResponse": {
         "type": "object",
         "properties": {
@@ -21908,6 +22743,57 @@
           "decidedAt"
         ]
       },
+      "TelegramLinkResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "t.me link with a one-time code: open it in Telegram to link"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "TelegramStatusResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "The bot is set up on this server"
+          },
+          "botUsername": {
+            "type": "string",
+            "nullable": true,
+            "description": "Without @"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true,
+            "description": "The linked Telegram username"
+          },
+          "linkedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "available",
+          "botUsername",
+          "linked",
+          "username",
+          "linkedAt"
+        ]
+      },
       "TokensResponse": {
         "type": "object",
         "properties": {
@@ -22000,6 +22886,13 @@
             "maximum": 100,
             "description": "null: nothing has come due yet"
           },
+          "stars": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 5,
+            "description": "The score as a 5-star rating, in half stars; null: nothing has come due yet"
+          },
           "level": {
             "type": "string",
             "enum": [
@@ -22029,6 +22922,7 @@
         },
         "required": [
           "score",
+          "stars",
           "level",
           "onTime",
           "late",

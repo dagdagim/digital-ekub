@@ -18,12 +18,16 @@ import {
 } from './api/ekub.controllers';
 import { AdminCompanyEkubsController } from './api/company-ekubs.controllers';
 import { ReferralsController } from './api/referrals.controllers';
+import { ChatController } from './api/chat.controllers';
+import { GoalsController } from './api/goals.controllers';
 import { SignaturesController } from './api/signatures.controllers';
 import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
 import { SignaturesService } from './application/signatures.service';
 import { InternalSignatureProvider, SIGNATURE_PROVIDER } from './infrastructure/signature-provider';
 import { ActivationService } from './application/activation.service';
 import { AdminGroupsService } from './application/admin-groups.service';
+import { ChatService } from './application/chat.service';
+import { GoalsService } from './application/goals.service';
 import { DrawService } from './application/draw.service';
 import { SwapsService } from './application/swaps.service';
 import { ApplicationsService } from './application/applications.service';
@@ -59,6 +63,8 @@ const SERVICES = [
   RuleChangesService,
   RoundsService,
   DrawService,
+  ChatService,
+  GoalsService,
   SwapsService,
   AdminGroupsService,
   EkubMaintenanceService,
@@ -76,6 +82,8 @@ const CUSTOMER_CONTROLLERS = [
   SwapsController,
   SignaturesController,
   ReferralsController,
+  ChatController,
+  GoalsController,
 ];
 
 /** Signing needs the SMS code service, which only the API loads. */
@@ -118,6 +126,7 @@ export class RoundsTickProcessor extends GracefulWorkerHost implements OnModuleI
   constructor(
     private readonly rounds: RoundsService,
     private readonly ruleChanges: RuleChangesService,
+    private readonly draws: DrawService,
     @InjectQueue(Queues.ROUNDS) private readonly queue: Queue,
   ) {
     super();
@@ -132,7 +141,9 @@ export class RoundsTickProcessor extends GracefulWorkerHost implements OnModuleI
     const deadlines = await this.rounds.evaluateDeadlines();
     const proposalsExpired = await this.ruleChanges.expireDue();
     const groupsCancelled = await this.rounds.cancelStaleGroups();
-    const result = { opened, ...deadlines, proposalsExpired, groupsCancelled };
+    // Backstop: members watching hold a live draw on time themselves.
+    const liveDrawsHeld = await this.draws.holdDueLiveDraws();
+    const result = { opened, ...deadlines, proposalsExpired, groupsCancelled, liveDrawsHeld };
     if (Object.values(result).some((n) => n > 0)) this.logger.log(result, 'rounds tick');
     return result;
   }

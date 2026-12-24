@@ -1,4 +1,5 @@
 import { InjectQueue, Processor } from '@nestjs/bullmq';
+import { ChatEvents } from '../../ekub/application/chat-events';
 import { displayNameOf } from '../../ekub/application/group-access';
 import { effectiveGoal } from '../../ekub/domain/goal';
 import { Logger, OnModuleInit } from '@nestjs/common';
@@ -68,6 +69,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     private readonly notifications: NotificationsService,
     private readonly reminders: ReminderPlanner,
     private readonly security: SecurityAlertHandler,
+    private readonly chatEvents: ChatEvents,
     @InjectQueue(Queues.NOTIFICATIONS) private readonly queue: Queue,
   ) {
     super();
@@ -107,6 +109,10 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
   /** Public for tests: maps one outbox event to notifications. */
   async handleEvent(type: string, e: OutboxJob): Promise<number> {
     const p = e.payload ?? {};
+    // The same events become messages in the Ekub's group chat.
+    await this.chatEvents.fromOutbox(type, e);
+    if (type === 'chat.message_posted') return this.chatMessage(e);
+    if (type === 'ekub.live_draw_announced') return this.liveDrawAnnounced(e);
     if (type === 'security.alert') {
       await this.security.handle(e.eventId, p as unknown as SecurityAlertPayload);
       const template = SECURITY_TEMPLATES[str(p.template) ?? ''];
@@ -348,6 +354,51 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
   }
 
   /** Each member hears their own turn; the full result and seed are on the group's draw page. */
+  /**
+   * New chat message: a push to the other members, at most one per member and chat every five
+   * minutes, so a busy chat does not buzz all day. Push only: never an SMS, never the inbox.
+   */
+  private async chatMessage(e: OutboxJob): Promise<number> {
+    const msg = await this.prisma.chatMessage.findUnique({
+      where: { id: str(e.payload.messageId) ?? '' },
+      select: {
+        id: true,
+        groupId: true,
+        body: true,
+        deletedAt: true,
+        createdAt: true,
+        membership: { select: { userId: true, user: { select: { profile: true } } } },
+      },
+    });
+    if (!msg?.membership || msg.deletedAt || !msg.body) return 0;
+    const author = msg.membership;
+    const groupName = await this.groupName(msg.groupId);
+    const bucket = Math.floor(msg.createdAt.getTime() / (5 * 60_000));
+    const preview = msg.body.replace(/\s+/g, ' ').slice(0, 80);
+    const others = (await this.members(msg.groupId)).filter((u) => u !== author.userId);
+    return this.notifications.notifyMany(others, (uid) => ({
+      userId: uid,
+      template: 'CHAT_MESSAGE',
+      vars: () => ({ groupName, author: displayNameOf(author.user.profile), preview }),
+      dedupeKey: `chat:${msg.groupId}:${uid}:${bucket}`,
+    }));
+  }
+
+  private async liveDrawAnnounced(e: OutboxJob): Promise<number> {
+    const live = await this.prisma.liveDraw.findUnique({
+      where: { id: str(e.payload.liveDrawId) ?? '' },
+      select: { id: true, groupId: true, startsAt: true, status: true },
+    });
+    if (!live || live.status !== 'SCHEDULED') return 0;
+    const groupName = await this.groupName(live.groupId);
+    return this.notifications.notifyMany(await this.members(live.groupId), (uid) => ({
+      userId: uid,
+      template: 'LIVE_DRAW_ANNOUNCED',
+      vars: (locale) => ({ groupName, time: formatDate(live.startsAt, locale) }),
+      dedupeKey: `live-draw:${live.id}:${uid}`,
+    }));
+  }
+
   private async drawHeld(e: OutboxJob): Promise<number> {
     const draw = await this.prisma.payoutDraw.findUnique({
       where: { id: str(e.payload.drawId) ?? '' },
@@ -365,6 +416,16 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     for (const r of result) {
       const userId = userOf.get(r.membershipId);
       if (!userId) continue;
+      // A live draw: the push must not give away the turn before the phone has shown the reveal.
+      if (e.payload.live === true) {
+        n += await this.notifications.notify({
+          userId,
+          template: 'LIVE_DRAW_HELD',
+          vars: () => ({ groupName }),
+          dedupeKey: `draw:${draw.id}:${userId}`,
+        });
+        continue;
+      }
       n += await this.notifications.notify({
         userId,
         template: 'DRAW_HELD',

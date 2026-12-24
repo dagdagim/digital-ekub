@@ -77,8 +77,13 @@ export class NotificationsService {
     const now = this.clock.now();
     const quiet = parseQuietHours(this.config.get('NOTIFICATION_QUIET_HOURS'));
 
+    // Telegram only for people who linked the bot.
+    const telegram =
+      def.channels.includes('TELEGRAM') &&
+      (await this.prisma.telegramLink.count({ where: { userId: input.userId } })) > 0;
     let created = 0;
     for (const channel of def.channels) {
+      if (channel === 'TELEGRAM' && !telegram) continue;
       const pref = prefs.find((p) => p.channel === channel);
       const enabled = isMandatory(def.category, channel) || (pref?.enabled ?? defaultEnabled(def.category));
       if (!enabled) continue;

@@ -32,6 +32,9 @@ export interface TemplateDef {
 
 const PUSH_INBOX: NotificationChannel[] = ['PUSH', 'IN_APP'];
 const ALL: NotificationChannel[] = ['PUSH', 'SMS', 'IN_APP'];
+/** Also to the Telegram bot, for people who linked it: reminders, draws, payments, payouts. */
+const PUSH_INBOX_TG: NotificationChannel[] = ['PUSH', 'IN_APP', 'TELEGRAM'];
+const ALL_TG: NotificationChannel[] = ['PUSH', 'SMS', 'IN_APP', 'TELEGRAM'];
 
 /**
  * v1 templates. Seeded into `notification_templates` (version 1); a newer active row in the table
@@ -306,7 +309,7 @@ export const TEMPLATES = {
   // ------------------------------------------------------------------ rounds and contributions
   ROUND_OPENED: {
     category: 'ROUND',
-    channels: PUSH_INBOX,
+    channels: PUSH_INBOX_TG,
     vars: ['groupName', 'roundNumber', 'amount', 'dueDate'],
     title: {
       en: 'Round {roundNumber} opened',
@@ -321,7 +324,7 @@ export const TEMPLATES = {
   },
   DRAW_HELD: {
     category: 'ROUND',
-    channels: PUSH_INBOX,
+    channels: PUSH_INBOX_TG,
     vars: ['groupName', 'position'],
     title: { en: 'Turns drawn', am: 'ዕጣ ወጥቷል', om: 'Carraan baheera' },
     body: {
@@ -329,6 +332,36 @@ export const TEMPLATES = {
       am: '{groupName}፦ ዕጣ ወጥቷል። ገንዘቡን በዙር {position} ይወስዳሉ። ዕጣውን በመተግበሪያው ማረጋገጥ ይቻላል።',
       om: '{groupName}: carraan baheera. Marsaa {position}ffaa irratti maallaqa fudhattu. Carraa appii keessatti mirkaneessuu dandeessu.',
     },
+  },
+  LIVE_DRAW_ANNOUNCED: {
+    category: 'ROUND',
+    channels: PUSH_INBOX_TG,
+    vars: ['groupName', 'time'],
+    title: { en: 'Live draw announced', am: 'የቀጥታ ዕጣ ተጠርቷል', om: 'Carraan kallattii beekameera' },
+    body: {
+      en: '{groupName}: the turns are drawn live on {time}. Open the app then and watch it with everyone.',
+      am: '{groupName}፦ ተራዎች {time} ላይ በቀጥታ ይወጣሉ። በዚያ ሰዓት መተግበሪያውን ከፍተው ከሁሉም ጋር ይመልከቱ።',
+      om: '{groupName}: carraan {time} irratti kallattiin baha. Yeroo sana appii banaatii hunda waliin ilaalaa.',
+    },
+  },
+  LIVE_DRAW_HELD: {
+    category: 'ROUND',
+    channels: PUSH_INBOX_TG,
+    vars: ['groupName'],
+    title: { en: 'The live draw is on', am: 'የቀጥታ ዕጣው እየወጣ ነው', om: 'Carraan kallattii baha jira' },
+    body: {
+      en: '{groupName}: the turns are being drawn now. Open the app to watch and see your turn.',
+      am: '{groupName}፦ ተራዎች አሁን እየወጡ ነው። ለመመልከትና ተራዎን ለማየት መተግበሪያውን ይክፈቱ።',
+      om: '{groupName}: carraan amma baha jira. Ilaaluuf fi marsaa keessan arguuf appii banaa.',
+    },
+  },
+  CHAT_MESSAGE: {
+    category: 'GROUP',
+    // Push only: a chat never sends SMS and never fills the inbox.
+    channels: ['PUSH'],
+    vars: ['groupName', 'author', 'preview'],
+    title: { en: '{groupName}', am: '{groupName}', om: '{groupName}' },
+    body: { en: '{author}: {preview}', am: '{author}፦ {preview}', om: '{author}: {preview}' },
   },
   GOAL_REACHED: {
     category: 'GROUP',
@@ -457,7 +490,7 @@ export const TEMPLATES = {
   },
   CONTRIBUTION_REMINDER_24H: {
     category: 'ROUND',
-    channels: ALL,
+    channels: ALL_TG,
     vars: ['groupName', 'amount', 'dueDate'],
     title: { en: 'Contribution due tomorrow', am: 'መዋጮ ነገ ይጠበቃል', om: 'Kaffaltiin boru barbaachisa' },
     body: {
@@ -484,7 +517,7 @@ export const TEMPLATES = {
   },
   CONTRIBUTION_DUE_TODAY: {
     category: 'ROUND',
-    channels: PUSH_INBOX,
+    channels: PUSH_INBOX_TG,
     vars: ['groupName', 'amount', 'dueDate'],
     title: { en: 'Payment day today', am: 'ዛሬ የመክፈያ ቀን ነው', om: "Har'a guyyaa kaffaltii" },
     body: {
@@ -506,7 +539,7 @@ export const TEMPLATES = {
   },
   PAYMENT_CONFIRMED: {
     category: 'PAYMENT',
-    channels: ALL,
+    channels: ALL_TG,
     vars: ['groupName', 'amount'],
     title: { en: 'Contribution confirmed', am: 'መዋጮ ተረጋግጧል', om: "Kaffaltiin mirkanaa'eera" },
     body: {
@@ -538,7 +571,7 @@ export const TEMPLATES = {
   },
   CONTRIBUTION_DENIED: {
     category: 'PAYMENT',
-    channels: ALL,
+    channels: ALL_TG,
     vars: ['groupName', 'reason'],
     title: { en: 'Contribution not confirmed', am: 'መዋጮ አልተረጋገጠም', om: 'Kaffaltiin hin mirkanoofne' },
     body: {
@@ -554,7 +587,7 @@ export const TEMPLATES = {
   },
   ATTESTATION_REQUESTED: {
     category: 'PAYMENT',
-    channels: ALL,
+    channels: ALL_TG,
     vars: ['groupName'],
     title: { en: 'Please confirm a payment', am: 'እባክዎ ክፍያ ያረጋግጡ', om: 'Maaloo kaffaltii mirkaneessaa' },
     body: {
@@ -570,7 +603,7 @@ export const TEMPLATES = {
   },
   OBLIGATION_OVERDUE: {
     category: 'ROUND',
-    channels: ALL,
+    channels: ALL_TG,
     vars: ['groupName', 'amount'],
     title: { en: 'Contribution overdue', am: 'መዋጮ ዘግይቷል', om: 'Kaffaltiin yeroon darbeera' },
     body: {
@@ -646,7 +679,7 @@ export const TEMPLATES = {
   },
   PAYOUT_SENT: {
     category: 'PAYMENT',
-    channels: ALL,
+    channels: ALL_TG,
     vars: ['groupName', 'amount'],
     title: { en: 'Payout sent', am: 'ክፍያ ተልኳል', om: 'Maallaqni ergameera' },
     body: {

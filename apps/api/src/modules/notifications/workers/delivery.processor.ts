@@ -12,6 +12,7 @@ import { TemplateStore } from '../application/template-store';
 import { render } from '../domain/catalog';
 import { PushSender } from '../infrastructure/push-sender';
 import { SmsSender } from '../infrastructure/sms-sender';
+import { TelegramApi } from '../infrastructure/telegram-api';
 
 type Outcome = { status: 'SENT'; providerMessageId: string } | { status: 'SUPPRESSED'; reason: string };
 
@@ -30,6 +31,7 @@ export class NotificationDeliveryProcessor extends GracefulWorkerHost {
     private readonly push: PushSender,
     private readonly sms: SmsSender,
     private readonly meter: SmsMeter,
+    private readonly telegram: TelegramApi,
   ) {
     super();
   }
@@ -39,7 +41,12 @@ export class NotificationDeliveryProcessor extends GracefulWorkerHost {
     if (!n || n.status !== 'PENDING' || n.channel === 'IN_APP') return { skipped: true };
     if (n.scheduledFor.getTime() > this.clock.now().getTime() + 5_000) return { early: true };
     try {
-      const outcome = n.channel === 'PUSH' ? await this.sendPush(n) : await this.sendSms(n);
+      const outcome =
+        n.channel === 'PUSH'
+          ? await this.sendPush(n)
+          : n.channel === 'TELEGRAM'
+            ? await this.sendTelegram(n)
+            : await this.sendSms(n);
       await this.prisma.notification.updateMany({
         where: { id: n.id, status: 'PENDING' },
         data:
@@ -101,6 +108,21 @@ export class NotificationDeliveryProcessor extends GracefulWorkerHost {
     return sent
       ? { status: 'SENT', providerMessageId: sent }
       : { status: 'SUPPRESSED', reason: 'NO_PUSH_TOKEN' };
+  }
+
+  /** The linked Telegram chat; a person who blocked the bot is unlinked. */
+  private async sendTelegram(n: Notification): Promise<Outcome> {
+    if (!this.telegram.enabled) return { status: 'SUPPRESSED', reason: 'TELEGRAM_OFF' };
+    const link = await this.prisma.telegramLink.findUnique({ where: { userId: n.userId } });
+    if (!link) return { status: 'SUPPRESSED', reason: 'NO_TELEGRAM' };
+    const { title, body } = await this.text(n);
+    const res = await this.telegram.sendMessage(link.chatId, title ? `${title}\n${body}` : body);
+    if (res.ok) return { status: 'SENT', providerMessageId: res.messageId ?? 'telegram' };
+    if (res.blocked) {
+      await this.prisma.telegramLink.deleteMany({ where: { id: link.id, chatId: link.chatId } });
+      return { status: 'SUPPRESSED', reason: 'TELEGRAM_BLOCKED' };
+    }
+    throw new Error('telegram send failed');
   }
 
   private async sendSms(n: Notification): Promise<Outcome> {

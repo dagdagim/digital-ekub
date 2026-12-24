@@ -394,7 +394,21 @@ describe('EKB-04 public discovery and applications', () => {
       contribution: { amount: '1000.00' },
       verificationStatus: 'VERIFIED',
     });
-    expect(Object.keys(item.organizer).sort()).toEqual(['displayName', 'groupsCompleted', 'verified']);
+    expect(Object.keys(item.organizer).sort()).toEqual([
+      'displayName',
+      'groupsCompleted',
+      'trust',
+      'verified',
+    ]);
+    expect(Object.keys(item.organizer.trust).sort()).toEqual([
+      'late',
+      'level',
+      'missed',
+      'onTime',
+      'score',
+      'stars',
+      'trustedPayer',
+    ]);
     expect(JSON.stringify(list.body)).not.toMatch(/\+251|phone/i);
 
     const elig = await t.http

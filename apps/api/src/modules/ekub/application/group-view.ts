@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { EkubGroup, EkubRuleVersion, Membership, RoundStatus } from '@prisma/client';
 import { kycAtLeast } from '../../../common/domain/kyc-level';
+import { trustForUser } from '../../../common/domain/trust';
 import { etagOf } from '../../../common/http/etag';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { effectiveGoal, goalProgress, goalView } from '../domain/goal';
+import { chatUnread } from './chat.service';
 import { payoutPerRound, rulesFromRow, rulesView } from '../domain/rules';
 import { LIVE_MEMBERSHIP, PRE_ACTIVATION } from '../domain/state-machines';
 import { displayNameOf } from './group-access';
@@ -97,6 +99,7 @@ export class GroupViews {
       organizer: {
         displayName: displayNameOf(organizer.profile),
         verified: kycAtLeast(organizer.kycLevel, 'L2_VERIFIED'),
+        trust: await trustForUser(db, organizer.id),
       },
       rules: rulesView(spec, { version: rules.version, status: rules.status, hash: rules.agreementHash }),
       payoutPerRound: payoutPerRound(spec).toJSON(),
@@ -105,6 +108,7 @@ export class GroupViews {
       progress: { currentRound: current?.roundNumber ?? null, roundsCompleted: completed },
       goal: goalView(group, payoutPerRound(spec)),
       myGoalProgress: myGoal ? goalProgress(myGoal, saved) : null,
+      chatUnread: await chatUnread(db, group.id, m.id),
       activatedAt: group.activatedAt,
       allowedActions: allowedActions(group, m),
       etag: etagOf(group.version),
@@ -131,6 +135,7 @@ export class GroupViews {
       organizer: {
         displayName: displayNameOf(organizer.profile),
         verified: kycAtLeast(organizer.kycLevel, 'L2_VERIFIED'),
+        trust: await trustForUser(db, organizer.id),
       },
       rules: rulesView(spec, { version: rules.version, status: rules.status, hash: rules.agreementHash }),
       payoutPerRound: payoutPerRound(spec).toJSON(),

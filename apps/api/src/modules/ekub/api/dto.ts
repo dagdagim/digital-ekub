@@ -4,6 +4,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsISO8601,
   IsBoolean,
   IsIn,
   IsInt,
@@ -612,6 +613,8 @@ export class MoneyResponse {
 export class OrganizerSummary {
   @ApiProperty() displayName!: string;
   @ApiProperty() verified!: boolean;
+  @ApiProperty({ type: TrustResponse, description: 'How the organizer pays, across all their Ekubs' })
+  trust!: TrustResponse;
 }
 
 export class FeeDisclosure {
@@ -722,6 +725,39 @@ export class GoalProgressResponse {
   @ApiProperty() reached!: boolean;
 }
 
+export class MyGoalItem {
+  @ApiProperty() groupId!: string;
+  @ApiProperty() groupName!: string;
+  @ApiProperty() groupStatus!: string;
+  @ApiProperty() frequency!: string;
+  @ApiProperty({ type: MoneyResponse, description: 'One contribution in this Ekub' })
+  contribution!: MoneyResponse;
+  @ApiProperty({ description: 'The member may set or change their goal here' }) canSetGoal!: boolean;
+  @ApiProperty({ type: GoalProgressResponse, nullable: true }) goal!: GoalProgressResponse | null;
+  @ApiProperty({ nullable: true, type: Number, description: 'Contributions still needed to reach the goal' })
+  paymentsToGoal!: number | null;
+  @ApiProperty({ description: 'Contributions left in this Ekub' }) paymentsLeftInEkub!: number;
+  @ApiProperty({ nullable: true, type: Boolean, description: 'The goal is reached by the end of this Ekub' })
+  onTrack!: boolean | null;
+}
+
+export class MyGoalsTotal {
+  @ApiProperty() goals!: number;
+  @ApiProperty() reached!: number;
+  @ApiProperty({ type: MoneyResponse }) target!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse, description: 'Saved toward the goals (each counted up to its target)' })
+  saved!: MoneyResponse;
+  @ApiProperty({ type: MoneyResponse }) left!: MoneyResponse;
+  @ApiProperty({ minimum: 0, maximum: 100 }) percent!: number;
+}
+
+export class MyGoalsResponse {
+  @ApiProperty({ type: [MyGoalItem], description: 'Every Ekub the member is in, with or without a goal' })
+  items!: MyGoalItem[];
+  @ApiProperty({ type: MyGoalsTotal, nullable: true, description: 'null: no goals yet' })
+  total!: MyGoalsTotal | null;
+}
+
 export class GroupResponse {
   @ApiProperty({ enum: ['MEMBER', 'PREVIEW'] }) access!: 'MEMBER' | 'PREVIEW';
   @ApiProperty() id!: string;
@@ -745,6 +781,8 @@ export class GroupResponse {
     description: "The caller's progress, when they or the group set a goal",
   })
   myGoalProgress!: GoalProgressResponse | null;
+  @ApiPropertyOptional({ description: 'MEMBER access: chat messages from others not read yet (up to 100)' })
+  chatUnread?: number;
   @ApiProperty({ nullable: true, type: Date }) activatedAt!: Date | null;
   @ApiProperty({ type: [String] }) allowedActions!: string[];
   @ApiProperty({ example: 'W/"4"' }) etag!: string;
@@ -828,9 +866,112 @@ export class DrawResponse {
   @ApiProperty() drawnAt!: Date;
   @ApiProperty({ description: '32 random bytes (hex), published so anyone can recompute the result' })
   seed!: string;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'Live draws: SHA-256 of the seed, published when the draw was announced',
+  })
+  commitment!: string | null;
+  @ApiProperty({ nullable: true, type: Date, description: 'When the commitment was published' })
+  committedAt!: Date | null;
   @ApiProperty({ type: [Number], description: 'The free turns that were drawn for' }) positions!: number[];
   @ApiProperty({ type: [DrawEntryResponse] }) participants!: DrawEntryResponse[];
   @ApiProperty({ type: [DrawnPositionResponse] }) result!: DrawnPositionResponse[];
+}
+
+export class AnnounceLiveDrawDto {
+  @ApiProperty({ format: 'date-time', description: 'Between 1 minute and 14 days from now' })
+  @IsISO8601({ strict: true })
+  startsAt!: string;
+}
+
+export class LiveDrawResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: ['SCHEDULED', 'HELD', 'CANCELLED', 'FAILED'] }) status!: string;
+  @ApiProperty() startsAt!: Date;
+  @ApiProperty({ description: 'SHA-256 of the seed, published before the draw' }) commitment!: string;
+  @ApiProperty() announcedAt!: Date;
+  @ApiProperty({ type: [DrawEntryResponse], description: 'Who is in the draw, fixed when announced' })
+  participants!: DrawEntryResponse[];
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'FAILED: NOT_FULL | NOT_ALL_CONFIRMED | MEMBERS_CHANGED | ALREADY_DRAWN | …',
+  })
+  reason!: string | null;
+  @ApiProperty({ description: 'Every phone starts the reveal at this moment' }) revealAt!: Date;
+  @ApiProperty({ description: 'Each turn is revealed this many ms after the one before' })
+  revealStepMs!: number;
+  @ApiProperty({ type: DrawResponse, nullable: true, description: 'HELD: the draw, seed included' })
+  draw!: DrawResponse | null;
+}
+
+export class LiveDrawStateResponse {
+  @ApiProperty({ description: 'The server clock, so phones show the same moment' }) serverTime!: Date;
+  @ApiProperty({ type: LiveDrawResponse, nullable: true, description: 'The latest live draw' })
+  live!: LiveDrawResponse | null;
+}
+
+export class SendChatMessageDto {
+  @ApiProperty({ maxLength: 1000 }) @IsString() @MaxLength(4000) body!: string;
+  @ApiProperty({ description: 'Made by the phone; a retried send keeps one message' })
+  @IsUUID()
+  clientId!: string;
+}
+
+export class ChatReadDto {
+  @ApiProperty({ description: 'The newest message the member has seen' }) @IsUUID() messageId!: string;
+}
+
+export class ChatQueryDto {
+  @ApiPropertyOptional({ description: 'Only messages after this one (polling)' })
+  @IsOptional()
+  @IsString()
+  after?: string;
+  @ApiPropertyOptional({ description: 'Older history: messages before this one' })
+  @IsOptional()
+  @IsString()
+  before?: string;
+}
+
+export class ChatAuthorResponse {
+  @ApiProperty() membershipId!: string;
+  @ApiProperty() displayName!: string;
+  @ApiProperty() role!: string;
+}
+
+export class ChatMessageResponse {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: ['TEXT', 'EVENT'] }) kind!: string;
+  @ApiProperty({ description: 'Sent by the caller' }) mine!: boolean;
+  @ApiProperty({ type: ChatAuthorResponse, nullable: true, description: 'null: posted by the app' })
+  author!: ChatAuthorResponse | null;
+  @ApiProperty({ nullable: true, type: String, description: 'TEXT; null once removed' }) body!: string | null;
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+    description:
+      'EVENT: {type, ...}. Types: MEMBER_JOINED, PAYMENT_CONFIRMED, ROUND_OPENED, ROUND_COMPLETED, ' +
+      'EKUB_COMPLETED, ANNOUNCEMENT, LIVE_DRAW_ANNOUNCED, LIVE_DRAW_CANCELLED, LIVE_DRAW_FAILED, DRAW_HELD',
+  })
+  event!: Record<string, unknown> | null;
+  @ApiProperty() deleted!: boolean;
+  @ApiProperty() createdAt!: Date;
+}
+
+export class ChatPageResponse {
+  @ApiProperty({ type: [ChatMessageResponse], description: 'Oldest first' }) messages!: ChatMessageResponse[];
+  @ApiProperty({ description: 'There are older messages (ask with before)' }) hasOlder!: boolean;
+  @ApiProperty({ nullable: true, type: String }) lastReadId!: string | null;
+  @ApiProperty({ description: 'Unread messages from others, up to 100' }) unread!: number;
+  @ApiProperty({ description: 'The caller may write here' }) canSend!: boolean;
+  @ApiProperty() serverTime!: Date;
+}
+
+export class ChatReadResponse {
+  @ApiProperty() lastReadId!: string;
+  @ApiProperty() unread!: number;
 }
 
 export class DrawsResponse {

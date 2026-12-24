@@ -62,6 +62,63 @@ describe('Goal Ekub', () => {
     );
   });
 
+  it('My goals: every Ekub with its goal, what is left, payments to go and whether it gets there', async () => {
+    const g = await activeGroup(t, { rules: { contributionAmount: '1000.00' } });
+    const member = g.members[1]!;
+    const empty = await t.http.get(api('/users/me/goals')).set(bearer(member.accessToken)).expect(200);
+    expect(empty.body.total).toBeNull();
+    expect(empty.body.items).toEqual([
+      expect.objectContaining({
+        groupId: g.id,
+        canSetGoal: true,
+        goal: null,
+        paymentsToGoal: null,
+        onTrack: null,
+      }),
+    ]);
+
+    await t.http
+      .put(api(`/ekubs/${g.id}/members/me/goal`))
+      .set(bearer(member.accessToken))
+      .send({ name: 'For a car', amount: '3500.00' })
+      .expect(200);
+    await payAndConfirm(g, member);
+
+    const res = await t.http.get(api('/users/me/goals')).set(bearer(member.accessToken)).expect(200);
+    const rounds = (await t.prisma.ekubRuleVersion.findFirstOrThrow({ where: { groupId: g.id } }))
+      .numberOfRounds;
+    expect(res.body.items[0]).toMatchObject({
+      groupId: g.id,
+      contribution: { amount: '1000.00' },
+      goal: { name: 'For a car', saved: { amount: '1000.00' }, left: { amount: '2500.00' }, percent: 28 },
+      paymentsToGoal: 3,
+      paymentsLeftInEkub: rounds - 1,
+      onTrack: 3 <= rounds - 1,
+    });
+    expect(res.body.total).toEqual({
+      goals: 1,
+      reached: 0,
+      target: { amount: '3500.00', currency: 'ETB' },
+      saved: { amount: '1000.00', currency: 'ETB' },
+      left: { amount: '2500.00', currency: 'ETB' },
+      percent: 28,
+    });
+
+    // The payment was posted in the Ekub's chat.
+    const chat = await t.http
+      .get(api(`/ekubs/${g.id}/chat`))
+      .set(bearer(g.members[0]!.accessToken))
+      .expect(200);
+    expect(chat.body.messages).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'EVENT',
+          event: expect.objectContaining({ type: 'PAYMENT_CONFIRMED', roundNumber: 1, late: false }),
+        }),
+      ]),
+    );
+  });
+
   it('refuses a zero or absurd target and a goal without a name', async () => {
     const organizer = await verifiedUser(t);
     for (const goal of [
@@ -70,17 +127,13 @@ describe('Goal Ekub', () => {
       { name: 'x', amount: '100.00' },
       { name: 'Bad amount', amount: '100' },
     ]) {
-      const res = await t.http
-        .post(api('/ekubs'))
-        .set(bearer(organizer.accessToken))
-        .set(idem())
-        .send({
-          name: 'Goal check',
-          visibility: 'PRIVATE',
-          operatingMode: 'TRACKING',
-          rules: rulesInput(),
-          goal,
-        });
+      const res = await t.http.post(api('/ekubs')).set(bearer(organizer.accessToken)).set(idem()).send({
+        name: 'Goal check',
+        visibility: 'PRIVATE',
+        operatingMode: 'TRACKING',
+        rules: rulesInput(),
+        goal,
+      });
       expect(res.status).toBe(400);
     }
   });

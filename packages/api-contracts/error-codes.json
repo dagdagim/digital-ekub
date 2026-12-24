@@ -219,6 +219,14 @@
     "status": 422,
     "title": "The draw cannot be held yet"
   },
+  "LIVE_DRAW_ANNOUNCED": {
+    "status": 409,
+    "title": "A live draw is already announced"
+  },
+  "LIVE_DRAW_NOT_OPEN": {
+    "status": 409,
+    "title": "This live draw has already started or ended"
+  },
   "SWAP_NOT_ALLOWED": {
     "status": 422,
     "title": "These turns cannot be swapped"
@@ -230,6 +238,10 @@
   "SWAP_NOT_OPEN": {
     "status": 409,
     "title": "This swap is no longer open"
+  },
+  "TELEGRAM_NOT_AVAILABLE": {
+    "status": 503,
+    "title": "The Telegram bot is not set up yet"
   },
   "HANDOFF_NOT_AVAILABLE": {
     "status": 410,

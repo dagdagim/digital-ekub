@@ -3,6 +3,7 @@ import { Invitation, InvitationChannel, Locale, Prisma } from '@prisma/client';
 import { randomInt } from 'node:crypto';
 import * as QRCode from 'qrcode';
 import { kycAtLeast } from '../../../common/domain/kyc-level';
+import { trustForUser } from '../../../common/domain/trust';
 import { AppError } from '../../../common/errors/app-error';
 import { ClientInfo, clientAudit } from '../../../common/http/client-info';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
@@ -222,6 +223,7 @@ export class InvitationsService {
       organizer: {
         displayName: displayNameOf(organizer.profile),
         verified: organizer.kycLevel === 'L2_VERIFIED',
+        trust: await trustForUser(this.prisma, organizer.id),
       },
       rules: rulesView(spec, { version: rules.version, status: rules.status, hash: rules.agreementHash }),
       payoutPerRound: payoutPerRound(spec).toJSON(),

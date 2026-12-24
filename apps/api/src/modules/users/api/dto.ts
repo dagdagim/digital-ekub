@@ -129,6 +129,14 @@ export class TrustResponse {
     description: 'null: nothing has come due yet',
   })
   score!: number | null;
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    minimum: 0,
+    maximum: 5,
+    description: 'The score as a 5-star rating, in half stars; null: nothing has come due yet',
+  })
+  stars!: number | null;
   @ApiProperty({ enum: ['NEW', 'EXCELLENT', 'GOOD', 'FAIR', 'LOW'] }) level!: string;
   @ApiProperty({ description: 'Contributions paid on time' }) onTime!: number;
   @ApiProperty({ description: 'Paid after the grace period, or overdue now' }) late!: number;

@@ -2,11 +2,13 @@ import { Global, Module } from '@nestjs/common';
 import Redis from 'ioredis';
 import { REDIS_CACHE } from '../../common/redis/redis.module';
 import { AppConfigService } from '../../config/config.service';
+import { ChatEvents } from '../ekub/application/chat-events';
 import { NotificationsController } from './api/notifications.controller';
 import { CriticalSmsService } from './application/critical-sms.service';
 import { NotificationsService } from './application/notifications.service';
 import { ReminderPlanner } from './application/reminder-planner';
 import { SmsMeter } from './application/sms-meter';
+import { TelegramApi } from './infrastructure/telegram-api';
 import { TemplateStore } from './application/template-store';
 import { FcmPushSender, PushSender, SinkPushSender } from './infrastructure/push-sender';
 import { HttpSmsSender, SinkSmsSender, SmshubSmsSender, SmsSender } from './infrastructure/sms-sender';
@@ -33,7 +35,14 @@ const pushSender = {
     config.get('PUSH_PROVIDER') === 'fcm' ? new FcmPushSender(config) : new SinkPushSender(redis),
 };
 
-const SHARED = [CriticalSmsService, NotificationsService, TemplateStore, SmsMeter, ReminderPlanner];
+const SHARED = [
+  CriticalSmsService,
+  NotificationsService,
+  TemplateStore,
+  SmsMeter,
+  ReminderPlanner,
+  TelegramApi,
+];
 
 /** Producer side and customer API: injectable everywhere (api + worker). */
 /** Global: operations (SMS volume) and every domain that notifies use these services. */
@@ -51,6 +60,7 @@ export class NotificationsModule {}
   providers: [
     CriticalSmsProcessor,
     SecurityAlertHandler,
+    ChatEvents,
     NotificationEventsProcessor,
     NotificationDeliveryProcessor,
   ],

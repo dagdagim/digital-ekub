@@ -1,5 +1,5 @@
 import { referenceKey } from '../../../common/domain/pay-to';
-import { trustOf } from '../../../common/domain/trust';
+import { starsOf, trustOf } from '../../../common/domain/trust';
 import { AppError } from '../../../common/errors/app-error';
 import { attesterRole, counterpartyFor } from '../../contributions/domain/attesters';
 import { drawPositions } from '../../ekub/domain/draw';
@@ -122,6 +122,7 @@ describe('trust score', () => {
   it('is new until something comes due', () => {
     expect(trustOf(0, 0, 0)).toEqual({
       score: null,
+      stars: null,
       level: 'NEW',
       onTime: 0,
       late: 0,
@@ -138,6 +139,24 @@ describe('trust score', () => {
     expect(trustOf(1, 2, 0)).toMatchObject({ score: 67, level: 'FAIR' });
     expect(trustOf(1, 0, 1).score).toBe(50);
     expect(trustOf(0, 0, 3).level).toBe('LOW');
+  });
+
+  it('shows the score as 5 stars, in half stars', () => {
+    expect(starsOf(100)).toBe(5);
+    expect(starsOf(95)).toBe(5);
+    expect(starsOf(90)).toBe(4.5);
+    expect(starsOf(75)).toBe(4);
+    expect(starsOf(50)).toBe(2.5);
+    expect(starsOf(4)).toBe(0);
+    expect(starsOf(0)).toBe(0);
+  });
+
+  it('gains stars with each on-time payment and loses them with each late one', () => {
+    const start = trustOf(4, 1, 0).stars!; // 90: 4½
+    expect(trustOf(5, 1, 0).stars!).toBeGreaterThanOrEqual(start); // one more on time: 92
+    expect(trustOf(19, 1, 0).stars).toBe(5); // 98
+    expect(trustOf(4, 2, 0).stars!).toBeLessThan(start); // one more late: 83, 4
+    expect(trustOf(4, 1, 1).score!).toBeLessThan(trustOf(4, 2, 0).score!); // missed costs more than late
   });
 
   it('shows the trusted payer badge for the levels an admin chose', () => {

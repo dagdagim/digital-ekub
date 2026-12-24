@@ -39,6 +39,22 @@ export const configSchema = z
     /** Vercel Cron's own bearer (daily backstop run); accepted alongside JOBS_RUN_SECRET. */
     CRON_SECRET: z.string().min(32).optional(),
 
+    /** Telegram bot token from @BotFather. Unset: the bot is off and the app does not offer it. */
+    TELEGRAM_BOT_TOKEN: z
+      .string()
+      .regex(/^\d{5,15}:[A-Za-z0-9_-]{30,64}$/)
+      .optional(),
+    /** The bot's username, without @ (for t.me links). */
+    TELEGRAM_BOT_USERNAME: z
+      .string()
+      .regex(/^[A-Za-z0-9_]{5,32}$/)
+      .optional(),
+    /** Telegram sends this back in X-Telegram-Bot-Api-Secret-Token on every webhook call. */
+    TELEGRAM_WEBHOOK_SECRET: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{32,256}$/)
+      .optional(),
+
     DATABASE_URL: z.string().url(),
     /** BullMQ Redis; not used when DEPLOY_TARGET=vercel. */
     REDIS_QUEUE_URL: z
@@ -224,6 +240,13 @@ export const configSchema = z
         code: 'custom',
         path: ['REDIS_QUEUE_URL'],
         message: 'required when DEPLOY_TARGET=container',
+      });
+    }
+    if (c.TELEGRAM_BOT_TOKEN && (!c.TELEGRAM_BOT_USERNAME || !c.TELEGRAM_WEBHOOK_SECRET)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TELEGRAM_WEBHOOK_SECRET'],
+        message: 'the Telegram bot needs TELEGRAM_BOT_USERNAME and TELEGRAM_WEBHOOK_SECRET too',
       });
     }
     if (c.DEPLOY_TARGET === 'vercel' && !c.JOBS_RUN_SECRET) {

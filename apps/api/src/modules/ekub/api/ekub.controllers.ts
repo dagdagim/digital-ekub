@@ -95,6 +95,9 @@ import {
   UpdateGroupDto,
   GoalDto,
   GoalProgressResponse,
+  AnnounceLiveDrawDto,
+  LiveDrawResponse,
+  LiveDrawStateResponse,
 } from './dto';
 
 /** Service views are structurally typed to the response DTOs. */
@@ -253,6 +256,44 @@ export class EkubMembersController {
     @Req() req: Request,
   ): R<DrawResponse> {
     return this.draws.hold(p, id, clientInfo(req));
+  }
+
+  /** The live draw members watch together: the latest one, with the server clock. */
+  @Get('draws/live')
+  @ProxyAllowed()
+  @Authenticated()
+  @ApiOkResponse({ type: LiveDrawStateResponse })
+  liveDraw(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): R<LiveDrawStateResponse> {
+    return this.draws.live(p, id);
+  }
+
+  /** The organizer announces a live draw: the seed's SHA-256 is published now, the seed at the draw. */
+  @Post('draws/live')
+  @Authenticated()
+  @Idempotent()
+  @ApiCreatedResponse({ type: LiveDrawResponse })
+  announceLiveDraw(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AnnounceLiveDrawDto,
+    @Req() req: Request,
+  ): R<LiveDrawResponse> {
+    return this.draws.announce(p, id, new Date(dto.startsAt), clientInfo(req));
+  }
+
+  /** The organizer calls off an announced live draw before it starts. */
+  @Delete('draws/live')
+  @Authenticated()
+  @ApiOkResponse({ type: LiveDrawResponse })
+  cancelLiveDraw(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+  ): R<LiveDrawResponse> {
+    return this.draws.cancelLive(p, id, clientInfo(req));
   }
 
   @Get('members')

@@ -2436,6 +2436,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ekubs/{id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Chat_list"];
+        put?: never;
+        post: operations["Chat_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/chat/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Chat_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/chat/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Chat_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ekubs/{id}/contributions": {
         parameters: {
             query?: never;
@@ -2463,6 +2511,22 @@ export interface paths {
         put?: never;
         post: operations["EkubMembers_drawHold"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/draws/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EkubMembers_liveDraw"];
+        put?: never;
+        post: operations["EkubMembers_announceLiveDraw"];
+        delete: operations["EkubMembers_cancelLiveDraw"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3542,6 +3606,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Goals_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -3686,6 +3766,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TelegramAccount_status"];
+        put?: never;
+        post?: never;
+        delete: operations["TelegramAccount_unlink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/telegram/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TelegramAccount_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/verification": {
         parameters: {
             query?: never;
@@ -3751,6 +3863,8 @@ export interface components {
             goal: components["schemas"]["GoalResponse"] | null;
             /** @description The caller's progress, when they or the group set a goal */
             myGoalProgress: components["schemas"]["GoalProgressResponse"] | null;
+            /** @description MEMBER access: chat messages from others not read yet (up to 100) */
+            chatUnread?: number;
             /** Format: date-time */
             activatedAt: string | null;
             allowedActions: string[];
@@ -4003,6 +4117,15 @@ export interface components {
             provider: string;
             /** @description The signed PDF has been made */
             documentReady: boolean;
+            /** @description The signed copy shows the signer’s verified face photo */
+            facePhoto: boolean;
+        };
+        AnnounceLiveDrawDto: {
+            /**
+             * Format: date-time
+             * @description Between 1 minute and 14 days from now
+             */
+            startsAt: string;
         };
         AnnouncementDto: {
             title: string;
@@ -4192,6 +4315,50 @@ export interface components {
         ChangeRoleDto: {
             /** @enum {string} */
             role: "GROUP_ADMIN" | "MEMBER";
+        };
+        ChatAuthorResponse: {
+            membershipId: string;
+            displayName: string;
+            role: string;
+        };
+        ChatMessageResponse: {
+            id: string;
+            /** @enum {string} */
+            kind: "TEXT" | "EVENT";
+            /** @description Sent by the caller */
+            mine: boolean;
+            /** @description null: posted by the app */
+            author: components["schemas"]["ChatAuthorResponse"] | null;
+            /** @description TEXT; null once removed */
+            body: string | null;
+            /** @description EVENT: {type, ...}. Types: MEMBER_JOINED, PAYMENT_CONFIRMED, ROUND_OPENED, ROUND_COMPLETED, EKUB_COMPLETED, ANNOUNCEMENT, LIVE_DRAW_ANNOUNCED, LIVE_DRAW_CANCELLED, LIVE_DRAW_FAILED, DRAW_HELD */
+            event: {
+                [key: string]: unknown;
+            } | null;
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ChatPageResponse: {
+            /** @description Oldest first */
+            messages: components["schemas"]["ChatMessageResponse"][];
+            /** @description There are older messages (ask with before) */
+            hasOlder: boolean;
+            lastReadId: string | null;
+            /** @description Unread messages from others, up to 100 */
+            unread: number;
+            /** @description The caller may write here */
+            canSend: boolean;
+            /** Format: date-time */
+            serverTime: string;
+        };
+        ChatReadDto: {
+            /** @description The newest message the member has seen */
+            messageId: string;
+        };
+        ChatReadResponse: {
+            lastReadId: string;
+            unread: number;
         };
         CompanyAccountResponse: {
             id: string;
@@ -4615,6 +4782,8 @@ export interface components {
         DiscoveryOrganizer: {
             displayName: string;
             verified: boolean;
+            /** @description How the organizer pays, across all their Ekubs */
+            trust: components["schemas"]["TrustResponse"];
             groupsCompleted: number;
         };
         DiscoveryPage: {
@@ -4651,6 +4820,13 @@ export interface components {
             drawnAt: string;
             /** @description 32 random bytes (hex), published so anyone can recompute the result */
             seed: string;
+            /** @description Live draws: SHA-256 of the seed, published when the draw was announced */
+            commitment: string | null;
+            /**
+             * Format: date-time
+             * @description When the commitment was published
+             */
+            committedAt: string | null;
             /** @description The free turns that were drawn for */
             positions: number[];
             participants: components["schemas"]["DrawEntryResponse"][];
@@ -4898,6 +5074,8 @@ export interface components {
             goal: components["schemas"]["GoalResponse"] | null;
             /** @description The caller's progress, when they or the group set a goal */
             myGoalProgress: components["schemas"]["GoalProgressResponse"] | null;
+            /** @description MEMBER access: chat messages from others not read yet (up to 100) */
+            chatUnread?: number;
             /** Format: date-time */
             activatedAt: string | null;
             allowedActions: string[];
@@ -5216,6 +5394,39 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
             reason: string;
         };
+        LiveDrawResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "HELD" | "CANCELLED" | "FAILED";
+            /** Format: date-time */
+            startsAt: string;
+            /** @description SHA-256 of the seed, published before the draw */
+            commitment: string;
+            /** Format: date-time */
+            announcedAt: string;
+            /** @description Who is in the draw, fixed when announced */
+            participants: components["schemas"]["DrawEntryResponse"][];
+            /** @description FAILED: NOT_FULL | NOT_ALL_CONFIRMED | MEMBERS_CHANGED | ALREADY_DRAWN | … */
+            reason: string | null;
+            /**
+             * Format: date-time
+             * @description Every phone starts the reveal at this moment
+             */
+            revealAt: string;
+            /** @description Each turn is revealed this many ms after the one before */
+            revealStepMs: number;
+            /** @description HELD: the draw, seed included */
+            draw: components["schemas"]["DrawResponse"] | null;
+        };
+        LiveDrawStateResponse: {
+            /**
+             * Format: date-time
+             * @description The server clock, so phones show the same moment
+             */
+            serverTime: string;
+            /** @description The latest live draw */
+            live: components["schemas"]["LiveDrawResponse"] | null;
+        };
         LivenessCheckResponse: {
             id: string;
             moves: ("TURN_LEFT" | "TURN_RIGHT" | "LOOK_UP" | "LOOK_DOWN" | "OPEN_MOUTH" | "BLINK" | "SMILE")[];
@@ -5371,6 +5582,38 @@ export interface components {
             /** @enum {string} */
             currency: "ETB";
         };
+        MyGoalItem: {
+            groupId: string;
+            groupName: string;
+            groupStatus: string;
+            frequency: string;
+            /** @description One contribution in this Ekub */
+            contribution: components["schemas"]["MoneyResponse"];
+            /** @description The member may set or change their goal here */
+            canSetGoal: boolean;
+            goal: components["schemas"]["GoalProgressResponse"] | null;
+            /** @description Contributions still needed to reach the goal */
+            paymentsToGoal: number | null;
+            /** @description Contributions left in this Ekub */
+            paymentsLeftInEkub: number;
+            /** @description The goal is reached by the end of this Ekub */
+            onTrack: boolean | null;
+        };
+        MyGoalsResponse: {
+            /** @description Every Ekub the member is in, with or without a goal */
+            items: components["schemas"]["MyGoalItem"][];
+            /** @description null: no goals yet */
+            total: components["schemas"]["MyGoalsTotal"] | null;
+        };
+        MyGoalsTotal: {
+            goals: number;
+            reached: number;
+            target: components["schemas"]["MoneyResponse"];
+            /** @description Saved toward the goals (each counted up to its target) */
+            saved: components["schemas"]["MoneyResponse"];
+            left: components["schemas"]["MoneyResponse"];
+            percent: number;
+        };
         MyMembershipSummary: {
             id: string;
             role: string;
@@ -5486,6 +5729,8 @@ export interface components {
         OrganizerSummary: {
             displayName: string;
             verified: boolean;
+            /** @description How the organizer pays, across all their Ekubs */
+            trust: components["schemas"]["TrustResponse"];
         };
         PageInfo: {
             nextCursor: string | null;
@@ -6317,6 +6562,11 @@ export interface components {
             approvalId: string;
             status: string;
         };
+        SendChatMessageDto: {
+            body: string;
+            /** @description Made by the phone; a retried send keeps one message */
+            clientId: string;
+        };
         SessionResponse: {
             id: string;
             audience: string;
@@ -6551,6 +6801,23 @@ export interface components {
             /** Format: date-time */
             decidedAt: string | null;
         };
+        TelegramLinkResponse: {
+            /** @description t.me link with a one-time code: open it in Telegram to link */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        TelegramStatusResponse: {
+            /** @description The bot is set up on this server */
+            available: boolean;
+            /** @description Without @ */
+            botUsername: string | null;
+            linked: boolean;
+            /** @description The linked Telegram username */
+            username: string | null;
+            /** Format: date-time */
+            linkedAt: string | null;
+        };
         TokensResponse: {
             accessToken: string;
             /** Format: date-time */
@@ -6576,6 +6843,8 @@ export interface components {
         TrustResponse: {
             /** @description null: nothing has come due yet */
             score: number | null;
+            /** @description The score as a 5-star rating, in half stars; null: nothing has come due yet */
+            stars: number | null;
             /** @enum {string} */
             level: "NEW" | "EXCELLENT" | "GOOD" | "FAIR" | "LOW";
             /** @description Contributions paid on time */
@@ -10521,6 +10790,102 @@ export interface operations {
             };
         };
     };
+    Chat_list: {
+        parameters: {
+            query?: {
+                /** @description Only messages after this one (polling) */
+                after?: string;
+                /** @description Older history: messages before this one */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPageResponse"];
+                };
+            };
+        };
+    };
+    Chat_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendChatMessageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageResponse"];
+                };
+            };
+        };
+    };
+    Chat_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Chat_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatReadDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatReadResponse"];
+                };
+            };
+        };
+    };
     GroupContributions_list: {
         parameters: {
             query?: {
@@ -10589,6 +10954,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DrawResponse"];
+                };
+            };
+        };
+    };
+    EkubMembers_liveDraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveDrawStateResponse"];
+                };
+            };
+        };
+    };
+    EkubMembers_announceLiveDraw: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 16–100 characters [A-Za-z0-9-]; reuse it when retrying */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnounceLiveDrawDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveDrawResponse"];
+                };
+            };
+        };
+    };
+    EkubMembers_cancelLiveDraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveDrawResponse"];
                 };
             };
         };
@@ -12336,6 +12771,25 @@ export interface operations {
             };
         };
     };
+    Goals_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyGoalsResponse"];
+                };
+            };
+        };
+    };
     Notifications_preferences: {
         parameters: {
             query?: never;
@@ -12584,6 +13038,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavingsCertificateResponse"];
+                };
+            };
+        };
+    };
+    TelegramAccount_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramStatusResponse"];
+                };
+            };
+        };
+    };
+    TelegramAccount_unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TelegramAccount_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramLinkResponse"];
                 };
             };
         };

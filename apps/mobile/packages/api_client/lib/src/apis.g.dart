@@ -424,6 +424,101 @@ class CertificateVerificationApi {
   }
 }
 
+/// Operations of the API's `Chat` controller.
+class ChatApi {
+  const ChatApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/ekubs/{id}/chat`
+  Future<ChatPageResponse> list({
+    required String id,
+    String? after,
+    String? before,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/chat',
+      queryParameters: <String, dynamic>{'after': ?after, 'before': ?before},
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Chat_list',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ChatPageResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `POST /api/v1/ekubs/{id}/chat/read`
+  Future<ChatReadResponse> read({
+    required ChatReadDto body,
+    required String id,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/chat/read',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'Chat_read',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ChatReadResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `DELETE /api/v1/ekubs/{id}/chat/{messageId}`
+  Future<void> remove({
+    required String id,
+    required String messageId,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/chat/${Uri.encodeComponent(messageId)}',
+      options: Options(
+        method: 'DELETE',
+        extra: const {
+          ApiExtra.operationId: 'Chat_remove',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    response;
+  }
+
+  /// `POST /api/v1/ekubs/{id}/chat`
+  Future<ChatMessageResponse> send({
+    required SendChatMessageDto body,
+    required String id,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/chat',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'Chat_send',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return ChatMessageResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
 /// Operations of the API's `ContributionRecords` controller.
 class ContributionRecordsApi {
   const ContributionRecordsApi(this._dio);
@@ -840,6 +935,32 @@ class EkubMembersApi {
 
   final Dio _dio;
 
+  /// `POST /api/v1/ekubs/{id}/draws/live`
+  ///
+  /// Idempotent: repeat a failed attempt with the same key.
+  Future<LiveDrawResponse> announceLiveDraw({
+    required AnnounceLiveDrawDto body,
+    required String id,
+    required String idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/draws/live',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        headers: <String, dynamic>{'Idempotency-Key': idempotencyKey},
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_announceLiveDraw',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: true,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return LiveDrawResponse.fromJson(asJsonMap(response.data));
+  }
+
   /// `GET /api/v1/ekubs/{id}/announcements`
   Future<AnnouncementPage> announcements({
     required String id,
@@ -911,6 +1032,23 @@ class EkubMembersApi {
       cancelToken: cancelToken,
     );
     return ApplicationResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `DELETE /api/v1/ekubs/{id}/draws/live`
+  Future<LiveDrawResponse> cancelLiveDraw({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/draws/live',
+      options: Options(
+        method: 'DELETE',
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_cancelLiveDraw',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return LiveDrawResponse.fromJson(asJsonMap(response.data));
   }
 
   /// `PATCH /api/v1/ekubs/{id}/members/{membershipId}`
@@ -1086,6 +1224,23 @@ class EkubMembersApi {
       cancelToken: cancelToken,
     );
     return CreatedInvitationResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/draws/live`
+  Future<LiveDrawStateResponse> liveDraw({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/draws/live',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'EkubMembers_liveDraw',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return LiveDrawStateResponse.fromJson(asJsonMap(response.data));
   }
 
   /// `GET /api/v1/ekubs/{id}/members`
@@ -1492,6 +1647,30 @@ class FilesApi {
       cancelToken: cancelToken,
     );
     return UploadIntentResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
+/// Operations of the API's `Goals` controller.
+class GoalsApi {
+  const GoalsApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/users/me/goals`
+  Future<MyGoalsResponse> mine({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/goals',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'Goals_mine',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return MyGoalsResponse.fromJson(asJsonMap(response.data));
   }
 }
 
@@ -3024,6 +3203,64 @@ class SwapsApi {
   }
 }
 
+/// Operations of the API's `TelegramAccount` controller.
+class TelegramAccountApi {
+  const TelegramAccountApi(this._dio);
+
+  final Dio _dio;
+
+  /// `POST /api/v1/users/me/telegram/link`
+  Future<TelegramLinkResponse> link({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/telegram/link',
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'TelegramAccount_link',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return TelegramLinkResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/users/me/telegram`
+  Future<TelegramStatusResponse> status({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/telegram',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'TelegramAccount_status',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return TelegramStatusResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `DELETE /api/v1/users/me/telegram`
+  Future<void> unlink({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/telegram',
+      options: Options(
+        method: 'DELETE',
+        extra: const {
+          ApiExtra.operationId: 'TelegramAccount_unlink',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    response;
+  }
+}
+
 /// Operations of the API's `Users` controller.
 class UsersApi {
   const UsersApi(this._dio);
@@ -3223,6 +3460,7 @@ class EkubApi {
     : applications = ApplicationsApi(dio),
       auth = AuthApi(dio),
       certificateVerification = CertificateVerificationApi(dio),
+      chat = ChatApi(dio),
       contributionRecords = ContributionRecordsApi(dio),
       contributions = ContributionsApi(dio),
       discovery = DiscoveryApi(dio),
@@ -3230,6 +3468,7 @@ class EkubApi {
       ekubMembers = EkubMembersApi(dio),
       ekubs = EkubsApi(dio),
       files = FilesApi(dio),
+      goals = GoalsApi(dio),
       groupContributions = GroupContributionsApi(dio),
       invitations = InvitationsApi(dio),
       kycHandoff = KycHandoffApi(dio),
@@ -3249,6 +3488,7 @@ class EkubApi {
       signatures = SignaturesApi(dio),
       subscriptions = SubscriptionsApi(dio),
       swaps = SwapsApi(dio),
+      telegramAccount = TelegramAccountApi(dio),
       users = UsersApi(dio),
       verification = VerificationApi(dio);
 
@@ -3256,6 +3496,7 @@ class EkubApi {
   final ApplicationsApi applications;
   final AuthApi auth;
   final CertificateVerificationApi certificateVerification;
+  final ChatApi chat;
   final ContributionRecordsApi contributionRecords;
   final ContributionsApi contributions;
   final DiscoveryApi discovery;
@@ -3263,6 +3504,7 @@ class EkubApi {
   final EkubMembersApi ekubMembers;
   final EkubsApi ekubs;
   final FilesApi files;
+  final GoalsApi goals;
   final GroupContributionsApi groupContributions;
   final InvitationsApi invitations;
   final KycHandoffApi kycHandoff;
@@ -3282,6 +3524,7 @@ class EkubApi {
   final SignaturesApi signatures;
   final SubscriptionsApi subscriptions;
   final SwapsApi swaps;
+  final TelegramAccountApi telegramAccount;
   final UsersApi users;
   final VerificationApi verification;
 }

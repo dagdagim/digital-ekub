@@ -7,6 +7,8 @@ export type TrustLevel = 'NEW' | 'EXCELLENT' | 'GOOD' | 'FAIR' | 'LOW';
 export interface Trust {
   /** 0–100, or null before the first contribution has come due. */
   score: number | null;
+  /** The score as a 5-star rating in half stars (0–5), or null while the score is. */
+  stars: number | null;
   level: TrustLevel;
   onTime: number;
   late: number;
@@ -27,10 +29,32 @@ export function trustOf(
   badgeLevels: readonly TrustLevel[] = ['EXCELLENT'],
 ): Trust {
   const total = onTime + late + missed;
-  if (total === 0) return { score: null, level: 'NEW', onTime, late, missed, trustedPayer: false };
+  if (total === 0)
+    return { score: null, stars: null, level: 'NEW', onTime, late, missed, trustedPayer: false };
   const score = Math.round((onTime * 100 + late * 50) / total);
   const level: TrustLevel = score >= 90 ? 'EXCELLENT' : score >= 75 ? 'GOOD' : score >= 50 ? 'FAIR' : 'LOW';
-  return { score, level, onTime, late, missed, trustedPayer: badgeLevels.includes(level) };
+  return {
+    score,
+    stars: starsOf(score),
+    level,
+    onTime,
+    late,
+    missed,
+    trustedPayer: badgeLevels.includes(level),
+  };
+}
+
+/**
+ * Score to stars, to the nearest half star: 95 and up is 5, 90 is 4½, 75 is 4, 50 is 2½.
+ * Each on-time payment lifts it and each late or missed one pulls it down, through the score.
+ */
+export function starsOf(score: number): number {
+  return Math.round(Math.min(100, Math.max(0, score)) / 10) / 2;
+}
+
+/** Trust of one user (organizer cards, previews). */
+export async function trustForUser(db: PrismaService | Tx, userId: string): Promise<Trust> {
+  return (await trustForUsers(db, [userId])).get(userId)!;
 }
 
 /** The trust levels that earn the "Trusted payer" badge (admin setting `rewards.trusted_payer`). */
