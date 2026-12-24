@@ -1455,6 +1455,40 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/admin/staff/invitations": {
+    "method": "GET",
+    "path": "/api/v1/admin/staff/invitations",
+    "summary": null,
+    "description": null,
+    "tag": "admin-staff",
+    "permissions": [
+      "staff:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/staff/signups": {
+    "method": "GET",
+    "path": "/api/v1/admin/staff/signups",
+    "summary": null,
+    "description": null,
+    "tag": "admin-staff",
+    "permissions": [
+      "staff:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/admin/subscriptions": {
     "method": "GET",
     "path": "/api/v1/admin/subscriptions",
@@ -3829,6 +3863,104 @@
         "reason"
       ]
     }
+  },
+  "POST /api/v1/admin/staff/invitations": {
+    "method": "POST",
+    "path": "/api/v1/admin/staff/invitations",
+    "summary": null,
+    "description": null,
+    "tag": "admin-staff",
+    "permissions": [
+      "staff:manage"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "roleKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "roleKey"
+      ]
+    }
+  },
+  "POST /api/v1/admin/staff/invitations/{id}/revoke": {
+    "method": "POST",
+    "path": "/api/v1/admin/staff/invitations/{id}/revoke",
+    "summary": null,
+    "description": null,
+    "tag": "admin-staff",
+    "permissions": [
+      "staff:manage"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "POST /api/v1/admin/staff/signups/{id}/approve": {
+    "method": "POST",
+    "path": "/api/v1/admin/staff/signups/{id}/approve",
+    "summary": null,
+    "description": null,
+    "tag": "admin-staff",
+    "permissions": [
+      "staff:manage"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "roleKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roleKey"
+      ]
+    }
+  },
+  "POST /api/v1/admin/staff/signups/{id}/reject": {
+    "method": "POST",
+    "path": "/api/v1/admin/staff/signups/{id}/reject",
+    "summary": null,
+    "description": null,
+    "tag": "admin-staff",
+    "permissions": [
+      "staff:manage"
+    ],
+    "stepUp": true,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
   },
   "POST /api/v1/admin/swaps/{id}/decision": {
     "method": "POST",

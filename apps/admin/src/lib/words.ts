@@ -203,6 +203,15 @@ const PROVIDERS = [
   ['BANK:ABYSSINIA', 'Bank of Abyssinia'],
 ] as const;
 
+/** Roles a new staff member can get without a second person. A Super administrator cannot. */
+const STAFF_ROLES = [
+  ['COMPLIANCE_OFFICER', 'Compliance officer (ID checks, disputes)'],
+  ['SUPPORT_AGENT', 'Customer support agent'],
+  ['FINANCE_OPERATOR', 'Finance operator'],
+  ['FINANCE_APPROVER', 'Finance approver'],
+  ['AUDITOR', 'Auditor (read-only)'],
+] as const;
+
 /** What each staff action is called and what it asks. */
 export const ACTIONS: Record<string, ActionCopy> = {
   // ---------------------------------------------------------------- ID checks
@@ -575,6 +584,42 @@ export const ACTIONS: Record<string, ActionCopy> = {
       },
       note: { label: 'Message', hint: 'The person reads this.' },
     },
+  },
+  // ---------------------------------------------------------------- new staff
+  [`POST ${A}/staff/signups/{id}/approve`]: {
+    label: 'Approve',
+    primary: true,
+    intro:
+      'Approve only someone you know, at their work email. They can sign in at once with the role you choose. ' +
+      LOGGED,
+    submit: 'Yes, approve',
+    done: 'Approved. They can sign in now.',
+    fields: { roleKey: { label: 'Role', options: STAFF_ROLES } },
+  },
+  [`POST ${A}/staff/signups/{id}/reject`]: {
+    label: 'Reject',
+    intro: 'The account is closed. The email can sign up again later. ' + LOGGED,
+    submit: 'Yes, reject',
+    done: 'Rejected.',
+  },
+  [`POST ${A}/staff/invitations`]: {
+    label: 'Invite a staff member',
+    primary: true,
+    intro:
+      'You get a link that works once, for 48 hours. Send it to the person yourself, for example by Telegram. ' +
+      LOGGED,
+    submit: 'Make the link',
+    done: 'The link is ready. Copy it now: it is shown only once.',
+    fields: {
+      email: { label: 'Their work email' },
+      roleKey: { label: 'Role', options: STAFF_ROLES },
+    },
+  },
+  [`POST ${A}/staff/invitations/{id}/revoke`]: {
+    label: 'Cancel the link',
+    intro: 'The link stops working at once.',
+    submit: 'Yes, cancel it',
+    done: 'Cancelled.',
   },
   [`POST ${A}/swaps/{id}/decision`]: {
     label: 'Decide',

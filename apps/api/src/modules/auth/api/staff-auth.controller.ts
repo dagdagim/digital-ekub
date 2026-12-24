@@ -12,14 +12,19 @@ import { RateLimit } from '../../../common/rate-limit/rate-limit';
 import { AuthService } from '../application/auth.service';
 import { IssuedTokens, SessionService } from '../application/session.service';
 import { StaffAuthService } from '../application/staff-auth.service';
+import { StaffOnboardingService } from '../application/staff-onboarding.service';
 import type { Principal } from '../domain/principal';
 import { AdminApi, Authenticated, CurrentPrincipal, Public } from './decorators';
 import {
   RefreshDto,
   StaffLoginDto,
   StaffMeResponse,
+  StaffInvitationAcceptDto,
+  StaffInvitationLookupDto,
+  StaffInvitationPreview,
   StaffSetupDto,
   StaffSetupResponse,
+  StaffSignupDto,
   StaffStepUpDto,
   StepUpResponse,
   TokensResponse,
@@ -43,6 +48,7 @@ export class StaffAuthController {
     private readonly staffAuth: StaffAuthService,
     private readonly sessions: SessionService,
     private readonly auth: AuthService,
+    private readonly onboarding: StaffOnboardingService,
   ) {}
 
   @Post('login')
@@ -65,6 +71,39 @@ export class StaffAuthController {
   @ApiCreatedResponse({ type: StaffSetupResponse })
   setup(@Body() dto: StaffSetupDto, @Req() req: Request): Promise<StaffSetupResponse> {
     return this.staffAuth.setup(dto, clientInfo(req));
+  }
+
+  /**
+   * Self sign-up: an inactive staff account with no role. It cannot sign in until an
+   * administrator approves it with a working role. The authenticator key is shown once.
+   */
+  @Post('signup')
+  @Public()
+  @HttpCode(201)
+  @RateLimit({ name: 'staff-signup-ip', limit: 3, windowSeconds: 3600, by: 'ip' })
+  @ApiCreatedResponse({ type: StaffSetupResponse })
+  signup(@Body() dto: StaffSignupDto, @Req() req: Request): Promise<StaffSetupResponse> {
+    return this.onboarding.signup(dto, clientInfo(req));
+  }
+
+  /** What an invitation link is for (the token travels in the body, never in a URL). */
+  @Post('invitation')
+  @Public()
+  @HttpCode(200)
+  @RateLimit({ name: 'staff-invite-lookup-ip', limit: 20, windowSeconds: 900, by: 'ip' })
+  @ApiOkResponse({ type: StaffInvitationPreview })
+  invitation(@Body() dto: StaffInvitationLookupDto): Promise<StaffInvitationPreview> {
+    return this.onboarding.lookup(dto.token);
+  }
+
+  /** Uses an invitation link once: the account works at once with the invited role. */
+  @Post('invitation/accept')
+  @Public()
+  @HttpCode(201)
+  @RateLimit({ name: 'staff-invite-accept-ip', limit: 10, windowSeconds: 900, by: 'ip' })
+  @ApiCreatedResponse({ type: StaffSetupResponse })
+  acceptInvitation(@Body() dto: StaffInvitationAcceptDto, @Req() req: Request): Promise<StaffSetupResponse> {
+    return this.onboarding.accept(dto, clientInfo(req));
   }
 
   @Post('refresh')

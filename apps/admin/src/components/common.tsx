@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { ApiError, call } from '@digital-ekub/web-kit/client';
 import { ActionForm, Notice, Value } from '@digital-ekub/web-kit/ui';
@@ -119,6 +120,9 @@ function ResultLink({ op, result }: { op: Operation; result: unknown }) {
     }
     return result == null ? null : <Value value={result} />;
   }
+  const token = (result as { token?: unknown } | null)?.token;
+  if (op.path.endsWith('/staff/invitations') && typeof token === 'string')
+    return <InviteLink token={token} />;
   const id = (result as { id?: string } | null)?.id;
   const made = !op.path.includes('{') && op.method === 'POST' && id;
   const page =
@@ -132,6 +136,28 @@ function ResultLink({ op, result }: { op: Operation; result: unknown }) {
       <a href={`/${page}/${id}`}>Open it</a>
     </p>
   ) : null;
+}
+
+/**
+ * The one-time staff invitation link, shown once. The token sits after `#`, so it never reaches
+ * a server log when the person opens the link.
+ */
+function InviteLink({ token }: { token: string }) {
+  const link = `${window.location.origin}/invite#${token}`;
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="invite-link">
+      <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} />
+      <button
+        type="button"
+        onClick={() => {
+          void navigator.clipboard?.writeText(link).then(() => setCopied(true));
+        }}
+      >
+        {copied ? 'Copied' : 'Copy the link'}
+      </button>
+    </div>
+  );
 }
 
 export interface QueueState extends Queue {

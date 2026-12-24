@@ -101,6 +101,33 @@ export class StaffSetupDto {
   @ApiProperty({ minLength: 12, maxLength: 256 }) @IsString() @Length(12, 256) password!: string;
 }
 
+const ROLE_KEY = /^[A-Z0-9_]{2,64}$/;
+
+export class StaffSignupDto {
+  @ApiProperty() @IsEmail() @MaxLength(254) email!: string;
+  @ApiProperty({ minLength: 12, maxLength: 256 }) @IsString() @Length(12, 256) password!: string;
+}
+
+export class StaffInvitationLookupDto {
+  @ApiProperty({ description: 'The token from the invitation link' })
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{20,100}$/)
+  token!: string;
+}
+
+export class StaffInvitationAcceptDto extends StaffInvitationLookupDto {
+  @ApiProperty({ minLength: 12, maxLength: 256 }) @IsString() @Length(12, 256) password!: string;
+}
+
+export class StaffInviteDto {
+  @ApiProperty() @IsEmail() @MaxLength(254) email!: string;
+  @ApiProperty({ example: 'COMPLIANCE_OFFICER' }) @Matches(ROLE_KEY) roleKey!: string;
+}
+
+export class StaffSignupApproveDto {
+  @ApiProperty({ example: 'COMPLIANCE_OFFICER' }) @Matches(ROLE_KEY) roleKey!: string;
+}
+
 export class StaffStepUpDto {
   @ApiProperty() @IsString() @Matches(/^\d{6}$/) totp!: string;
 }
@@ -111,6 +138,69 @@ export class StaffSetupResponse {
   @ApiProperty() email!: string;
   @ApiProperty({ description: 'otpauth:// URI for an authenticator app; shown once' }) totpUri!: string;
   @ApiProperty({ description: 'The same key, for typing in by hand; shown once' }) totpSecret!: string;
+}
+
+export class StaffRoleOption {
+  @ApiProperty() key!: string;
+  @ApiProperty() name!: string;
+}
+
+export class StaffInvitationPreview {
+  @ApiProperty() email!: string;
+  @ApiProperty() roleKey!: string;
+  @ApiProperty() roleName!: string;
+  @ApiProperty() expiresAt!: Date;
+}
+
+export class StaffInvitationCreated extends StaffInvitationPreview {
+  @ApiProperty() id!: string;
+  @ApiProperty({ description: 'Goes in the invitation link; shown once, only its hash is kept' })
+  token!: string;
+}
+
+export class StaffInvitationItem {
+  @ApiProperty() id!: string;
+  @ApiProperty() email!: string;
+  @ApiProperty() roleKey!: string;
+  @ApiProperty() roleName!: string;
+  @ApiProperty({ enum: ['PENDING', 'USED', 'REVOKED', 'EXPIRED'] }) status!: string;
+  @ApiProperty() createdAt!: Date;
+  @ApiProperty() expiresAt!: Date;
+  @ApiPropertyOptional({ nullable: true, type: Date }) usedAt!: Date | null;
+  @ApiProperty() createdBy!: string;
+}
+
+export class StaffInvitationList {
+  @ApiProperty({ type: [StaffRoleOption], description: 'Roles an invitation or approval can give' })
+  roles!: StaffRoleOption[];
+  @ApiProperty({ type: [StaffInvitationItem] }) items!: StaffInvitationItem[];
+}
+
+export class StaffInvitationRevoked {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: ['REVOKED'] }) status!: string;
+}
+
+export class StaffSignupItem {
+  @ApiProperty() id!: string;
+  @ApiProperty() email!: string;
+  @ApiProperty() createdAt!: Date;
+}
+
+export class StaffSignupList {
+  @ApiProperty({ type: [StaffSignupItem] }) items!: StaffSignupItem[];
+}
+
+export class StaffSignupApproved {
+  @ApiProperty() id!: string;
+  @ApiProperty() email!: string;
+  @ApiProperty() roleKey!: string;
+  @ApiProperty() roleName!: string;
+}
+
+export class StaffSignupRejected {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: ['REJECTED'] }) status!: string;
 }
 
 export class ChallengeResponse {

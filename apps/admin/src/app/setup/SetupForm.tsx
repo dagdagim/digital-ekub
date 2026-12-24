@@ -2,12 +2,7 @@
 
 import { useState } from 'react';
 import { Icon, Wordmark } from '@digital-ekub/web-kit/ui';
-import { Qr } from '@/components/Qr';
-
-type Done = { email: string; totpUri: string; totpSecret: string };
-
-/** Groups the authenticator key in fours so it can be read and typed without mistakes. */
-const grouped = (key: string) => key.match(/.{1,4}/g)?.join(' ') ?? key;
+import { AuthenticatorKey, type KeyAnswer as Done } from '@/components/Onboarding';
 
 /**
  * One-time setup of the first administrator. Works only while the server has a setup code and no
@@ -58,30 +53,7 @@ export function SetupForm() {
     }
   };
 
-  if (done) {
-    return (
-      <section className="auth-card staff-login staff-setup">
-        <Wordmark href="/login" tag="Staff" />
-        <h1>Add the authenticator</h1>
-        <p className="lede">
-          Account <strong>{done.email}</strong> is ready. Scan this code with an authenticator app (Google
-          Authenticator, Microsoft Authenticator or similar). It is shown only this once.
-        </p>
-        <div className="setup-qr">
-          <Qr text={done.totpUri} label="Authenticator QR code" size={220} />
-        </div>
-        <p className="hint">Cannot scan? Type this key into the app instead:</p>
-        <p className="setup-key">{grouped(done.totpSecret)}</p>
-        <div className="notice warn" role="note">
-          <Icon name="alert" />
-          <div>Do not close this page until the app shows a 6-digit code for Digital Ekub Admin.</div>
-        </div>
-        <a className="button primary block setup-go" href="/login">
-          Go to sign-in
-        </a>
-      </section>
-    );
-  }
+  if (done) return <AuthenticatorKey done={done} />;
 
   return (
     <form className="auth-card staff-login staff-setup" onSubmit={submit}>

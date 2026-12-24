@@ -23,6 +23,9 @@ describe('operation registry', () => {
     expect(OPERATIONS['POST /api/v1/admin/auth/login']).toBeUndefined();
     expect(OPERATIONS['POST /api/v1/admin/auth/refresh']).toBeUndefined();
     expect(OPERATIONS['POST /api/v1/admin/auth/setup']).toBeUndefined();
+    for (const p of ['signup', 'invitation', 'invitation/accept']) {
+      expect(OPERATIONS[`POST /api/v1/admin/auth/${p}`]).toBeUndefined();
+    }
   });
 
   it('resolves request schemas without $ref', () => {
@@ -70,6 +73,7 @@ describe('sections', () => {
       );
       if (schema?.type === 'array') schema = deref(schema.items);
       else if (schema?.properties?.data?.type === 'array') schema = deref(schema.properties.data.items);
+      else if (schema?.properties?.items?.type === 'array') schema = deref(schema.properties.items.items);
       const props = Object.keys(schema?.properties ?? {});
       if (props.length === 0) continue; // untyped rows: nothing to check against
       expect(

@@ -718,3 +718,15 @@ button.id-frame {
 .setup-go {
   margin-top: var(--s-4);
 }
+/* The one-time staff invitation link, with a copy button. */
+.invite-link {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.invite-link input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.85rem;
+}

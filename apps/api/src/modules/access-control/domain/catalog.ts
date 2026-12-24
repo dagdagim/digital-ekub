@@ -35,6 +35,11 @@ export const PERMISSIONS = [
   { key: 'users:suspend', description: 'Suspend or reinstate users', requiresStepUp: true },
   { key: 'roles:request_grant', description: 'Request a role grant', requiresStepUp: true },
   {
+    key: 'staff:manage',
+    description: 'Invite staff and approve staff sign-ups (working roles only)',
+    requiresStepUp: true,
+  },
+  {
     key: 'roles:approve',
     description: 'Approve role grants',
     requiresStepUp: true,
@@ -280,6 +285,7 @@ export const ROLES: RoleDef[] = [
       'users:suspend',
       'roles:request_grant',
       'roles:approve',
+      'staff:manage',
       'approvals:decide',
       'groups:read',
       'groups:suspend',

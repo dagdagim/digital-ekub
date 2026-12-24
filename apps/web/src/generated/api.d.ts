@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/auth/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffAuth_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/invitation/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffAuth_acceptInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/login": {
         parameters: {
             query?: never;
@@ -158,6 +190,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["StaffAuth_setup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffAuth_signup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1582,6 +1630,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminRounds_suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffOnboarding_invitations"];
+        put?: never;
+        post: operations["StaffOnboarding_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/invitations/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffOnboarding_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffOnboarding_signups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/signups/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffOnboarding_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/signups/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffOnboarding_reject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6640,6 +6768,62 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        StaffInvitationAcceptDto: {
+            /** @description The token from the invitation link */
+            token: string;
+            password: string;
+        };
+        StaffInvitationCreated: {
+            email: string;
+            roleKey: string;
+            roleName: string;
+            /** Format: date-time */
+            expiresAt: string;
+            id: string;
+            /** @description Goes in the invitation link; shown once, only its hash is kept */
+            token: string;
+        };
+        StaffInvitationItem: {
+            id: string;
+            email: string;
+            roleKey: string;
+            roleName: string;
+            /** @enum {string} */
+            status: "PENDING" | "USED" | "REVOKED" | "EXPIRED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            usedAt?: string | null;
+            createdBy: string;
+        };
+        StaffInvitationList: {
+            /** @description Roles an invitation or approval can give */
+            roles: components["schemas"]["StaffRoleOption"][];
+            items: components["schemas"]["StaffInvitationItem"][];
+        };
+        StaffInvitationLookupDto: {
+            /** @description The token from the invitation link */
+            token: string;
+        };
+        StaffInvitationPreview: {
+            email: string;
+            roleKey: string;
+            roleName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StaffInvitationRevoked: {
+            id: string;
+            /** @enum {string} */
+            status: "REVOKED";
+        };
+        StaffInviteDto: {
+            email: string;
+            /** @example COMPLIANCE_OFFICER */
+            roleKey: string;
+        };
         StaffLoginDto: {
             email: string;
             password: string;
@@ -6692,6 +6876,10 @@ export interface components {
             /** Format: date-time */
             sessionExpiresAt: string;
         };
+        StaffRoleOption: {
+            key: string;
+            name: string;
+        };
         StaffSetupDto: {
             /** @description The STAFF_SETUP_TOKEN set on the server */
             setupCode: string;
@@ -6704,6 +6892,34 @@ export interface components {
             totpUri: string;
             /** @description The same key, for typing in by hand; shown once */
             totpSecret: string;
+        };
+        StaffSignupApproved: {
+            id: string;
+            email: string;
+            roleKey: string;
+            roleName: string;
+        };
+        StaffSignupApproveDto: {
+            /** @example COMPLIANCE_OFFICER */
+            roleKey: string;
+        };
+        StaffSignupDto: {
+            email: string;
+            password: string;
+        };
+        StaffSignupItem: {
+            id: string;
+            email: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StaffSignupList: {
+            items: components["schemas"]["StaffSignupItem"][];
+        };
+        StaffSignupRejected: {
+            id: string;
+            /** @enum {string} */
+            status: "REJECTED";
         };
         StaffStepUpDto: {
             totp: string;
@@ -7129,6 +7345,52 @@ export interface operations {
             };
         };
     };
+    StaffAuth_invitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInvitationLookupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvitationPreview"];
+                };
+            };
+        };
+    };
+    StaffAuth_acceptInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInvitationAcceptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSetupResponse"];
+                };
+            };
+        };
+    };
     StaffAuth_login: {
         parameters: {
             query?: never;
@@ -7221,6 +7483,29 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StaffSetupDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSetupResponse"];
+                };
+            };
+        };
+    };
+    StaffAuth_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffSignupDto"];
             };
         };
         responses: {
@@ -9465,6 +9750,134 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StaffOnboarding_invitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvitationList"];
+                };
+            };
+        };
+    };
+    StaffOnboarding_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInviteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvitationCreated"];
+                };
+            };
+        };
+    };
+    StaffOnboarding_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvitationRevoked"];
+                };
+            };
+        };
+    };
+    StaffOnboarding_signups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSignupList"];
+                };
+            };
+        };
+    };
+    StaffOnboarding_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffSignupApproveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSignupApproved"];
+                };
+            };
+        };
+    };
+    StaffOnboarding_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSignupRejected"];
+                };
             };
         };
     };

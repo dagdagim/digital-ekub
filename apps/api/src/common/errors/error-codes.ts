@@ -36,6 +36,12 @@ export const ErrorCodes = {
   INVALID_CREDENTIALS: { status: 401, title: 'Phone number or PIN is incorrect' },
   ACCOUNT_LOCKED: { status: 423, title: 'Account temporarily locked' },
   STAFF_SETUP_CLOSED: { status: 409, title: 'The first administrator has already been set up' },
+  STAFF_INVITE_INVALID: { status: 410, title: 'This invitation link is no longer valid' },
+  STAFF_PENDING_APPROVAL: {
+    status: 403,
+    title: 'Your staff account is waiting for an administrator to approve it',
+  },
+  STAFF_SIGNUP_FULL: { status: 409, title: 'Too many staff sign-ups are waiting; ask the administrator' },
   ACCOUNT_SUSPENDED: { status: 403, title: 'Account suspended' },
   REFRESH_TOKEN_INVALID: { status: 401, title: 'Session expired, sign in again' },
   SESSION_REVOKED: { status: 401, title: 'Session ended, sign in again' },

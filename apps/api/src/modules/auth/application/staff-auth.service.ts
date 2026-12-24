@@ -60,6 +60,8 @@ export class StaffAuthService {
       throw new AppError('INVALID_CREDENTIALS');
     }
     if (user.status === 'SUSPENDED') throw new AppError('ACCOUNT_SUSPENDED');
+    // A self-signed-up account gets no session at all until an administrator approves it.
+    if (user.status === 'PENDING_VERIFICATION') throw new AppError('STAFF_PENDING_APPROVAL');
     if (user.status !== 'ACTIVE') throw new AppError('INVALID_CREDENTIALS');
 
     return this.prisma.inTransaction(async (tx) => {

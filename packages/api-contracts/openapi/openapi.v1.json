@@ -325,6 +325,68 @@
         ]
       }
     },
+    "/api/v1/admin/auth/invitation": {
+      "post": {
+        "operationId": "StaffAuth_invitation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInvitationLookupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInvitationPreview"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/invitation/accept": {
+      "post": {
+        "operationId": "StaffAuth_acceptInvitation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInvitationAcceptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSetupResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
     "/api/v1/admin/auth/login": {
       "post": {
         "operationId": "StaffAuth_login",
@@ -442,6 +504,37 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StaffSetupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSetupResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/signup": {
+      "post": {
+        "operationId": "StaffAuth_signup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffSignupDto"
               }
             }
           }
@@ -5058,6 +5151,229 @@
         "x-permissions": [
           "rounds:suspend"
         ]
+      }
+    },
+    "/api/v1/admin/staff/invitations": {
+      "get": {
+        "operationId": "StaffOnboarding_invitations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInvitationList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ],
+        "x-permissions": [
+          "staff:manage"
+        ]
+      },
+      "post": {
+        "operationId": "StaffOnboarding_invite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInvitationCreated"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ],
+        "x-permissions": [
+          "staff:manage"
+        ],
+        "x-step-up": true
+      }
+    },
+    "/api/v1/admin/staff/invitations/{id}/revoke": {
+      "post": {
+        "operationId": "StaffOnboarding_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInvitationRevoked"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ],
+        "x-permissions": [
+          "staff:manage"
+        ],
+        "x-step-up": true
+      }
+    },
+    "/api/v1/admin/staff/signups": {
+      "get": {
+        "operationId": "StaffOnboarding_signups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSignupList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ],
+        "x-permissions": [
+          "staff:manage"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/signups/{id}/approve": {
+      "post": {
+        "operationId": "StaffOnboarding_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffSignupApproveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSignupApproved"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ],
+        "x-permissions": [
+          "staff:manage"
+        ],
+        "x-step-up": true
+      }
+    },
+    "/api/v1/admin/staff/signups/{id}/reject": {
+      "post": {
+        "operationId": "StaffOnboarding_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSignupRejected"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-staff"
+        ],
+        "x-permissions": [
+          "staff:manage"
+        ],
+        "x-step-up": true
       }
     },
     "/api/v1/admin/subscriptions": {
@@ -22160,6 +22476,201 @@
           "createdAt"
         ]
       },
+      "StaffInvitationAcceptDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the invitation link"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "StaffInvitationCreated": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "roleKey": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Goes in the invitation link; shown once, only its hash is kept"
+          }
+        },
+        "required": [
+          "email",
+          "roleKey",
+          "roleName",
+          "expiresAt",
+          "id",
+          "token"
+        ]
+      },
+      "StaffInvitationItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "roleKey": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "USED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "roleKey",
+          "roleName",
+          "status",
+          "createdAt",
+          "expiresAt",
+          "createdBy"
+        ]
+      },
+      "StaffInvitationList": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "description": "Roles an invitation or approval can give",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffRoleOption"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffInvitationItem"
+            }
+          }
+        },
+        "required": [
+          "roles",
+          "items"
+        ]
+      },
+      "StaffInvitationLookupDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the invitation link"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "StaffInvitationPreview": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "roleKey": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "roleKey",
+          "roleName",
+          "expiresAt"
+        ]
+      },
+      "StaffInvitationRevoked": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REVOKED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "StaffInviteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "roleKey": {
+            "type": "string",
+            "example": "COMPLIANCE_OFFICER"
+          }
+        },
+        "required": [
+          "email",
+          "roleKey"
+        ]
+      },
       "StaffLoginDto": {
         "type": "object",
         "properties": {
@@ -22343,6 +22854,21 @@
           "sessionExpiresAt"
         ]
       },
+      "StaffRoleOption": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ]
+      },
       "StaffSetupDto": {
         "type": "object",
         "properties": {
@@ -22384,6 +22910,110 @@
           "email",
           "totpUri",
           "totpSecret"
+        ]
+      },
+      "StaffSignupApproved": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "roleKey": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "roleKey",
+          "roleName"
+        ]
+      },
+      "StaffSignupApproveDto": {
+        "type": "object",
+        "properties": {
+          "roleKey": {
+            "type": "string",
+            "example": "COMPLIANCE_OFFICER"
+          }
+        },
+        "required": [
+          "roleKey"
+        ]
+      },
+      "StaffSignupDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "StaffSignupItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "createdAt"
+        ]
+      },
+      "StaffSignupList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffSignupItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "StaffSignupRejected": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REJECTED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ]
       },
       "StaffStepUpDto": {

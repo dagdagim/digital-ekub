@@ -28,7 +28,9 @@ export function LoginForm() {
         setError(
           p.code === 'RATE_LIMITED'
             ? 'Too many attempts. Wait a moment and try again.'
-            : (p.detail ?? p.title ?? 'Sign-in failed'),
+            : p.code === 'STAFF_PENDING_APPROVAL'
+              ? 'Your account is waiting for the administrator to approve it and give you a role.'
+              : (p.detail ?? p.title ?? 'Sign-in failed'),
         );
         setPassword('');
         setTotp('');
@@ -105,6 +107,9 @@ export function LoginForm() {
       </button>
       <p className="hint staff-foot">
         <Icon name="lock" /> Internal system. Access is limited to Digital Ekub staff.
+      </p>
+      <p className="hint staff-foot">
+        New staff member? <a href="/signup">Create an account</a>
       </p>
     </form>
   );

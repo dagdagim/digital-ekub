@@ -21,6 +21,10 @@ export const PROFILES = {
       'POST /api/v1/admin/auth/login',
       'POST /api/v1/admin/auth/refresh',
       'POST /api/v1/admin/auth/setup',
+      // Public staff onboarding: only their own pages call these, through dedicated BFF routes.
+      'POST /api/v1/admin/auth/signup',
+      'POST /api/v1/admin/auth/invitation',
+      'POST /api/v1/admin/auth/invitation/accept',
     ]),
   },
   web: {

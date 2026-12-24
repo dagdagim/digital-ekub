@@ -107,6 +107,18 @@
     "status": 409,
     "title": "The first administrator has already been set up"
   },
+  "STAFF_INVITE_INVALID": {
+    "status": 410,
+    "title": "This invitation link is no longer valid"
+  },
+  "STAFF_PENDING_APPROVAL": {
+    "status": 403,
+    "title": "Your staff account is waiting for an administrator to approve it"
+  },
+  "STAFF_SIGNUP_FULL": {
+    "status": 409,
+    "title": "Too many staff sign-ups are waiting; ask the administrator"
+  },
   "ACCOUNT_SUSPENDED": {
     "status": 403,
     "title": "Account suspended"

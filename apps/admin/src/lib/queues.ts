@@ -134,6 +134,17 @@ export const QUEUES: Queue[] = [
     sinceField: 'submittedAt',
   },
   {
+    section: 'staff-signups',
+    op: `GET ${A}/staff/signups`,
+    query: {},
+    icon: 'user',
+    one: 'staff sign-up to approve',
+    many: 'staff sign-ups to approve',
+    todo: 'Someone made a staff account and waits for a role.',
+    cta: 'Decide',
+    sinceField: 'createdAt',
+  },
+  {
     section: 'swaps',
     op: `GET ${A}/swaps`,
     query: { status: 'AWAITING_APPROVAL' },
