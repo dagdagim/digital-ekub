@@ -1,0 +1,35 @@
+# Never upload local secrets
+.env
+**/.env
+.env.*
+**/.env.*
+!**/.env.example
+.secrets
+**/.secrets
+.claude
+tests/perf/.env.perf
+
+# Installed or built locally; Vercel installs and builds itself
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+apps/api/public
+**/.demo-build
+.turbo
+**/.turbo
+coverage
+**/coverage
+*.tsbuildinfo
+*.log
+.vercel
+**/.vercel
+
+# Not part of the web deployment
+apps/mobile
+test-results
+playwright-report
+blob-report
+.test-tmp
