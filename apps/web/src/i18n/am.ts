@@ -1326,4 +1326,7 @@ export const am: Readonly<Record<string, string>> = {
   Void: 'ዋጋ የለውም',
   Waitlisted: 'በተጠባባቂ ዝርዝር ላይ',
   Waived: 'ተትቷል',
+  // Create form: draw
+  'Drawn at random': 'በዕጣ',
+  'An open draw once everyone has confirmed. Anyone can check it.': 'ሁሉም ካረጋገጡ በኋላ ግልጽ ዕጣ። ማንም ሊያረጋግጠው ይችላል።',
 };

@@ -3137,4 +3137,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String feeExample(String pot, String receive) {
     return 'አንድ ሙሉ ዙር፦ $pot ዕቁብ፤ ተራው የደረሰው አባል $receive ይቀበላል።';
   }
+
+  @override
+  String get orderDrawBody => 'ሁሉም ካረጋገጡ በኋላ ግልጽ ዕጣ። ማንም ሊያረጋግጠው ይችላል።';
 }

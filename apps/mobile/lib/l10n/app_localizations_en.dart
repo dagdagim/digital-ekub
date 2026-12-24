@@ -3211,4 +3211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String feeExample(String pot, String receive) {
     return 'One full round: a pot of $pot; the member whose turn it is receives $receive.';
   }
+
+  @override
+  String get orderDrawBody => 'An open draw once everyone has confirmed. Anyone can check it.';
 }

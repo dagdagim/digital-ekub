@@ -3249,4 +3249,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String feeExample(String pot, String receive) {
     return 'Marsaa guutuu tokko: qarshii $pot; miseensi marsaan isaa ga\'e $receive fudhata.';
   }
+
+  @override
+  String get orderDrawBody => 'Erga hundi mirkaneessanii booda carraa ifaa. Namni kamiyyuu mirkaneessuu danda\'a.';
 }

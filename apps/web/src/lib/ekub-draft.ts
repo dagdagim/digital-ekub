@@ -25,7 +25,7 @@ export interface Draft {
   payToAccountId: string;
   /** Editing: the account members pay into now, in words; kept unless another is picked. */
   currentPayTo: string;
-  order: 'PREDETERMINED_ROTATION' | 'ORGANIZER_MANAGED' | 'MEMBER_AGREED';
+  order: 'PREDETERMINED_ROTATION' | 'ORGANIZER_MANAGED' | 'MEMBER_AGREED' | 'RANDOM_DRAW';
   graceHours: string;
   payoutAfterDays: string;
   defaultAfterDays: string;

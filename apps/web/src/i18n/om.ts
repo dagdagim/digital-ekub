@@ -1381,4 +1381,8 @@ export const om: Readonly<Record<string, string>> = {
   Void: 'Gatii hin qabu',
   Waitlisted: 'Tarree eegaa irra',
   Waived: 'Dhiifameera',
+  // Create form: draw
+  'Drawn at random': 'Carraadhaan',
+  'An open draw once everyone has confirmed. Anyone can check it.':
+    "Erga hundi mirkaneessanii booda carraa ifaa. Namni kamiyyuu mirkaneessuu danda'a.",
 };

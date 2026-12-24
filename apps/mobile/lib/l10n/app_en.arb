@@ -1083,5 +1083,6 @@
   "feeOnRound": "{amount} on one full round",
   "@feeOnRound": {"placeholders": {"amount": {"type": "String"}}},
   "feeExample": "One full round: a pot of {pot}; the member whose turn it is receives {receive}.",
-  "@feeExample": {"placeholders": {"pot": {"type": "String"}, "receive": {"type": "String"}}}
+  "@feeExample": {"placeholders": {"pot": {"type": "String"}, "receive": {"type": "String"}}},
+  "orderDrawBody": "An open draw once everyone has confirmed. Anyone can check it."
 }

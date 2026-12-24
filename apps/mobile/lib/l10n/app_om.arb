@@ -1000,5 +1000,6 @@
   "feeGuarantee": "Fandii wabii, miseensota kaffaluu dhaaban ni haguuga",
   "feeLateShare": "Qooda adabbii turtii",
   "feeOnRound": "Marsaa guutuu tokko irratti {amount}",
-  "feeExample": "Marsaa guutuu tokko: qarshii {pot}; miseensi marsaan isaa ga'e {receive} fudhata."
+  "feeExample": "Marsaa guutuu tokko: qarshii {pot}; miseensi marsaan isaa ga'e {receive} fudhata.",
+  "orderDrawBody": "Erga hundi mirkaneessanii booda carraa ifaa. Namni kamiyyuu mirkaneessuu danda'a."
 }

@@ -321,6 +321,11 @@ export function EkubForm({
                 label: t('Members agree'),
                 body: t('They can swap until all confirm.'),
               },
+              {
+                key: 'RANDOM_DRAW',
+                label: t('Drawn at random'),
+                body: t('An open draw once everyone has confirmed. Anyone can check it.'),
+              },
             ])}
             {pick('shortfall', t('If someone does not pay'), [
               { key: 'BLOCK_UNTIL_SETTLED', label: t('Wait'), body: t('The pot moves once it is full.') },

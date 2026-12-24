@@ -541,6 +541,7 @@ class _FormState extends ConsumerState<_Form> {
                     ('PREDETERMINED_ROTATION', l.orderJoin, l.orderJoinBody),
                     ('ORGANIZER_MANAGED', l.orderMine, l.orderMineBody),
                     ('MEMBER_AGREED', l.orderAgreed, l.orderAgreedBody),
+                    ('RANDOM_DRAW', l.orderDraw, l.orderDrawBody),
                   ],
                   onChanged: (v) => rules ? _set(() => d.order = v) : null,
                 ),

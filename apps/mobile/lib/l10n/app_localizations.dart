@@ -6005,6 +6005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One full round: a pot of {pot}; the member whose turn it is receives {receive}.'**
   String feeExample(String pot, String receive);
+
+  /// No description provided for @orderDrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An open draw once everyone has confirmed. Anyone can check it.'**
+  String get orderDrawBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

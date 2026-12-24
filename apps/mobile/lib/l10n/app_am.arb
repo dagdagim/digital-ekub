@@ -1000,5 +1000,6 @@
   "feeGuarantee": "የዋስትና ፈንድ፣ መክፈል ያቆሙ አባላትን ይሸፍናል",
   "feeLateShare": "ከመዘግየት ቅጣት ድርሻ",
   "feeOnRound": "በአንድ ሙሉ ዙር {amount}",
-  "feeExample": "አንድ ሙሉ ዙር፦ {pot} ዕቁብ፤ ተራው የደረሰው አባል {receive} ይቀበላል።"
+  "feeExample": "አንድ ሙሉ ዙር፦ {pot} ዕቁብ፤ ተራው የደረሰው አባል {receive} ይቀበላል።",
+  "orderDrawBody": "ሁሉም ካረጋገጡ በኋላ ግልጽ ዕጣ። ማንም ሊያረጋግጠው ይችላል።"
 }
