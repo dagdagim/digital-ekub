@@ -1,14 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { ApiError } from '@digital-ekub/web-kit/client';
 import { formatDay, frequencyText } from '@/components/ekub';
 import { Async, EmptyState, Icon, Money, PageHead } from '@/components/ui';
 import { useApi } from '@/lib/api';
+import { refFrom } from '@/lib/share';
 
 /** Public Ekubs open to join (only when public Ekub is enabled, docs/17 D-03). */
 export default function Discover() {
   const q = useApi('/api/v1/discovery/ekubs', { query: { limit: 50 } });
+  // A friend's invitation link (?ref=) is passed on to the Ekub the visitor opens.
+  const ref = refFrom(useSearchParams().get('ref'));
+  const suffix = ref ? `?ref=${encodeURIComponent(ref)}` : '';
   // Switched off is a product state, not a failure: say so, and show the way that works.
   const off = q.error instanceof ApiError && q.error.problem.code === 'PUBLIC_EKUB_DISABLED';
   return (
@@ -40,7 +45,7 @@ export default function Discover() {
           {(d) => (
             <div className="ekub-cards">
               {d.data.map((g) => (
-                <Link key={g.id} href={`/discover/${g.id}`} className="ekub-card">
+                <Link key={g.id} href={`/discover/${g.id}${suffix}`} className="ekub-card">
                   <span className="ekub-card-top">
                     <span className="ekub-card-name">
                       <strong>{g.name}</strong>

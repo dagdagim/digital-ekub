@@ -11,6 +11,7 @@ import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
 import 'ekub_draft.dart' show toAmount;
+import '../../shared/share.dart';
 import 'sign_screen.dart';
 
 /// The commands behind the Ekub screen's buttons. Each asks what it needs, runs, says what
@@ -235,16 +236,19 @@ Future<void> inviteMembers(BuildContext context, WidgetRef ref, GroupResponse g)
         children: [
           Text(l.invitationShare, textAlign: TextAlign.center),
           const SizedBox(height: Space.s4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
-            decoration: BoxDecoration(color: d.colors.goldSoft, borderRadius: BorderRadius.circular(Radii.md)),
-            child: SelectableText(
-              share,
-              key: const Key('invite.code'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 3),
+          if (created?.link != null && isTelegramShare(created?.telegramShareUrl))
+            SharePanel(link: created!.link!, telegram: created.telegramShareUrl!, qrLabel: l.qrLabel)
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
+              decoration: BoxDecoration(color: d.colors.goldSoft, borderRadius: BorderRadius.circular(Radii.md)),
+              child: SelectableText(
+                share,
+                key: const Key('invite.code'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 3),
+              ),
             ),
-          ),
         ],
       ),
       actions: [
@@ -324,7 +328,11 @@ class _InviteState extends ConsumerState<_Invite> {
           const SizedBox(height: Space.s4),
           ChoiceCards<String>(
             value: _channel,
-            options: [('CODE', l.inviteCode, l.inviteCodeBody), ('DIRECT', l.invitePhone, l.invitePhoneBody)],
+            options: [
+              ('CODE', l.inviteCode, l.inviteCodeBody),
+              ('LINK', l.inviteLink, l.inviteLinkBody),
+              ('DIRECT', l.invitePhone, l.invitePhoneBody),
+            ],
             onChanged: (v) => setState(() => _channel = v),
           ),
           if (_channel == 'DIRECT')

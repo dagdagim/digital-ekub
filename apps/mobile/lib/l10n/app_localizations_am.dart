@@ -2679,4 +2679,74 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get relOther => 'የማግዘው ሌላ ሰው';
+
+  @override
+  String get shareTelegram => 'ቴሌግራም';
+
+  @override
+  String get shareEkub => 'ይህን እቁብ ያጋሩ';
+
+  @override
+  String shareEkubText(String name) {
+    return 'በዲጂታል እቁብ ላይ \"$name\" እቁብን ይቀላቀሉ';
+  }
+
+  @override
+  String get shareEkubHint => 'እቁባቸው ሲጀምር ለሪፈራል ሽልማትዎ ይቆጠራል።';
+
+  @override
+  String get qrLabel => 'ማስፈንጠሪያው በQR ኮድ';
+
+  @override
+  String get inviteLink => 'ማስፈንጠሪያ';
+
+  @override
+  String get inviteLinkBody => 'በቴሌግራም ይላኩት ወይም የQR ኮዱን ያሳዩ። ያለው ማንኛውም ሰው ለመቀላቀል መጠየቅ ይችላል።';
+
+  @override
+  String get refTitle => 'ጓደኞችን ይጋብዙ';
+
+  @override
+  String get refIntro => 'ዲጂታል እቁብን ወይም የህዝብ እቁብን ያጋሩ። ያመጧቸው ሰዎች መቆጠብ ሲጀምሩ ለአደራጅ እቅድዎ ክሬዲት ያገኛሉ።';
+
+  @override
+  String get refShareText => 'በዲጂታል እቁብ በእቁብ አብረው ይቆጥቡ';
+
+  @override
+  String get refQrLabel => 'የግብዣ ማስፈንጠሪያዎ በQR ኮድ';
+
+  @override
+  String refCode(String code) {
+    return 'የእርስዎ ኮድ፦ $code';
+  }
+
+  @override
+  String get refJoined => 'በእርስዎ በኩል የተቀላቀሉ';
+
+  @override
+  String get refStarted => 'እቁባቸው የጀመረ';
+
+  @override
+  String get refCredit => 'የሚጠቀሙበት ክሬዲት';
+
+  @override
+  String get refPaused => 'ሽልማቶች ለጊዜው ቆመዋል። የሚያመጧቸው ሰዎች አሁንም ይቆጠራሉ።';
+
+  @override
+  String refRule(String count, String amount) {
+    return 'እቁባቸው ለሚጀምር ለእያንዳንዱ $count ሰው ከአደራጅ እቅድዎ $amount ቅናሽ ያገኛሉ።';
+  }
+
+  @override
+  String refToNext(String count) {
+    return 'እስከሚቀጥለው $count ተጨማሪ።';
+  }
+
+  @override
+  String get refCredits => 'የተገኘ ክሬዲት';
+
+  @override
+  String refLeft(String amount) {
+    return '$amount ቀርቷል';
+  }
 }

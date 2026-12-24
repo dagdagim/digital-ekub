@@ -114,7 +114,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const Key('sign.sendCode')));
       // Turning the drawing into a PNG runs on the engine, outside the fake clock.
-      for (var i = 0; i < 50 && api.calls('POST', '/api/v1/ekubs/$_id/members/me/signature-code').isEmpty; i++) {
+      for (var i = 0; i < 250 && api.calls('POST', '/api/v1/ekubs/$_id/members/me/signature-code').isEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
     });

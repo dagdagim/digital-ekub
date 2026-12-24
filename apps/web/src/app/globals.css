@@ -2264,3 +2264,25 @@ button.link.danger {
   border-bottom: 0;
   padding-bottom: 0;
 }
+
+/* A link to pass on: QR, Telegram, copy. */
+.share-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  align-items: center;
+  margin-top: var(--s-3);
+}
+.share-box .qr {
+  flex: none;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+}
+.share-actions {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.share-actions .hint {
+  margin: 0;
+}

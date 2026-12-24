@@ -5195,6 +5195,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Someone else I help'**
   String get relOther;
+
+  /// No description provided for @shareTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get shareTelegram;
+
+  /// No description provided for @shareEkub.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this Ekub'**
+  String get shareEkub;
+
+  /// No description provided for @shareEkubText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the Ekub \"{name}\" on Digital Ekub'**
+  String shareEkubText(String name);
+
+  /// No description provided for @shareEkubHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When their Ekub starts, it counts for your referral rewards.'**
+  String get shareEkubHint;
+
+  /// No description provided for @qrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The link as a QR code'**
+  String get qrLabel;
+
+  /// No description provided for @inviteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'A link'**
+  String get inviteLink;
+
+  /// No description provided for @inviteLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it on Telegram or show the QR code. Anyone with it can ask to join.'**
+  String get inviteLinkBody;
+
+  /// No description provided for @refTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get refTitle;
+
+  /// No description provided for @refIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Digital Ekub or a public Ekub. When people you brought start saving, you earn credit for your organizer plan.'**
+  String get refIntro;
+
+  /// No description provided for @refShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Save together with an Ekub on Digital Ekub'**
+  String get refShareText;
+
+  /// No description provided for @refQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invitation link as a QR code'**
+  String get refQrLabel;
+
+  /// No description provided for @refCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code: {code}'**
+  String refCode(String code);
+
+  /// No description provided for @refJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined through you'**
+  String get refJoined;
+
+  /// No description provided for @refStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Their Ekub started'**
+  String get refStarted;
+
+  /// No description provided for @refCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit to use'**
+  String get refCredit;
+
+  /// No description provided for @refPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards are paused at the moment. People you bring are still counted.'**
+  String get refPaused;
+
+  /// No description provided for @refRule.
+  ///
+  /// In en, this message translates to:
+  /// **'For every {count} people whose Ekub starts, you get {amount} off your organizer plan.'**
+  String refRule(String count, String amount);
+
+  /// No description provided for @refToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more until the next one.'**
+  String refToNext(String count);
+
+  /// No description provided for @refCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit earned'**
+  String get refCredits;
+
+  /// No description provided for @refLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String refLeft(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

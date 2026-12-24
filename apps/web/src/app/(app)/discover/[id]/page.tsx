@@ -1,15 +1,19 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { formatDay, frequencyText, RulesSummary } from '@/components/ekub';
 import { Action, Async, Card, Icon, Money, PageHead } from '@/components/ui';
 import { useApi } from '@/lib/api';
+import { ekubShareLink, refFrom, telegramShare } from '@/lib/share';
+import { ShareBox } from '@/components/ShareBox';
 
 /** A public Ekub seen from outside: what it asks, and whether you can join. */
 export default function DiscoverItem() {
   const { id } = useParams<{ id: string }>();
   const ekub = useApi('/api/v1/discovery/ekubs/{id}', { params: { id } });
   const eligibility = useApi('/api/v1/discovery/ekubs/{id}/eligibility', { params: { id } });
+  // Who shared the link (?ref=), credited when this person's Ekub starts.
+  const ref = refFrom(useSearchParams().get('ref'));
   return (
     <Async q={ekub} lines={6}>
       {(g) => (
@@ -69,10 +73,13 @@ export default function DiscoverItem() {
                         params={{ id }}
                         label="Ask to join"
                         primary
-                        given={{ agreementHash: (g.rules.agreement as { hash?: string }).hash }}
+                        given={{
+                          agreementHash: (g.rules.agreement as { hash?: string }).hash,
+                          ...(ref ? { ref } : {}),
+                        }}
                         copy={{
                           intro: 'By asking you agree to the rules and the agreement shown here.',
-                          fields: { message: { label: 'A word to the organizer' } },
+                          fields: { message: { label: 'A word to the organizer' }, ref: { hide: true } },
                         }}
                         doneText="Sent. The organizer will answer you."
                       />
@@ -82,8 +89,29 @@ export default function DiscoverItem() {
               </Async>
             </Card>
           </div>
+          <ShareEkub id={id} name={g.name} />
         </>
       )}
     </Async>
+  );
+}
+
+/** Pass a public Ekub on; the link carries the member's referral code. */
+function ShareEkub({ id, name }: { id: string; name: string }) {
+  const referrals = useApi('/api/v1/users/me/referrals');
+  if (typeof window === 'undefined' || referrals.isPending) return null;
+  const link = ekubShareLink(window.location.origin, id, referrals.data?.code);
+  return (
+    <Card
+      id="share"
+      title="Know someone who would join?"
+      description="Send them this Ekub. When their Ekub starts, it counts for your referral rewards."
+    >
+      <ShareBox
+        link={link}
+        telegram={telegramShare(link, `Join the Ekub "${name}" on Digital Ekub`)}
+        label="This Ekub's link as a QR code"
+      />
+    </Card>
   );
 }

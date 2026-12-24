@@ -1,10 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { bff } from '@/lib/bff';
 
 /**
  * Per-request CSP nonce (Next.js Proxy). Next applies the nonce to its own scripts; nothing
  * inline runs without it. Pages are dynamically rendered so every response gets a fresh one.
  */
 export function proxy(request: NextRequest) {
+  // A shared Ekub link opened signed out: sign in first, then come back to it with its ?ref=.
+  const { pathname, search } = request.nextUrl;
+  if (pathname.startsWith('/discover') && !request.cookies.get(bff.names().refresh)?.value) {
+    const login = new URL('/login', request.url);
+    login.searchParams.set('next', pathname + search);
+    return NextResponse.redirect(login);
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
   // Document uploads go straight from the browser to object storage (pre-signed PUT).

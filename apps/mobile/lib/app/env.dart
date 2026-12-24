@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 class AppEnv {
   const AppEnv({
     required this.apiUrl,
+    this.webUrl = 'http://localhost:3200',
     this.pins = const {},
     this.termsVersion = '2026-12-01',
     this.privacyVersion = '2026-12-01',
@@ -23,6 +24,7 @@ class AppEnv {
     const pins = String.fromEnvironment('API_PINS');
     final env = AppEnv(
       apiUrl: api,
+      webUrl: const String.fromEnvironment('WEB_URL', defaultValue: 'http://localhost:3200'),
       pins: pins.split(',').map((p) => p.trim()).where((p) => p.isNotEmpty).toSet(),
       termsVersion: const String.fromEnvironment('TERMS_VERSION', defaultValue: '2026-12-01'),
       privacyVersion: const String.fromEnvironment('PRIVACY_VERSION', defaultValue: '2026-12-01'),
@@ -35,6 +37,9 @@ class AppEnv {
 
   /// Base URL of the API, without `/api/v1`.
   final String apiUrl;
+
+  /// The customer website, for links people share (a public Ekub, an invitation to the app).
+  final String webUrl;
 
   /// Public-key pins for the API host; empty only for local development.
   final Set<String> pins;

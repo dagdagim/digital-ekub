@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
+import '../../shared/share.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
@@ -180,6 +181,37 @@ class DiscoverDetailScreen extends ConsumerWidget {
 
   final String id;
 
+  /// Pass this public Ekub on; the link carries the member's referral code when there is one.
+  Future<void> _share(BuildContext context, WidgetRef ref, String name) async {
+    final l = context.l10n;
+    final web = ref.read(envProvider).webUrl;
+    String? code;
+    try {
+      code = (await ref.read(apiProvider).referrals.summary()).code;
+    } on Object {
+      code = null; // Shared without a code: it still works.
+    }
+    if (!context.mounted) return;
+    final link = ekubShareLink(web, id, code);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l.shareEkub, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: Space.s2),
+            Text(l.shareEkubHint, textAlign: TextAlign.center),
+            const SizedBox(height: Space.s4),
+            SharePanel(link: link, telegram: telegramShare(link, l.shareEkubText(name)), qrLabel: l.qrLabel),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -196,7 +228,19 @@ class DiscoverDetailScreen extends ConsumerWidget {
         GuideStep(l.guideJoinCheckTitle, l.guideJoinCheckBody, target: 'checks'),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(value.value?.name ?? ''), actions: const [GuideButton()]),
+        appBar: AppBar(
+          title: Text(value.value?.name ?? ''),
+          actions: [
+            if (value.value != null)
+              IconButton(
+                key: const Key('discover.share'),
+                tooltip: l.shareEkub,
+                icon: const Icon(Icons.ios_share),
+                onPressed: () => _share(context, ref, value.value!.name),
+              ),
+            const GuideButton(),
+          ],
+        ),
         body: AsyncBody(
           value: value,
           onRetry: () => ref.invalidate(discoveryDetailProvider(id)),

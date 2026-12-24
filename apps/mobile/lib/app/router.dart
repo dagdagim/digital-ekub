@@ -24,6 +24,7 @@ import '../features/profile/security_screen.dart';
 import '../features/profile/subscription_screen.dart';
 import '../features/profile/certificates_screen.dart';
 import '../features/profile/helping_screen.dart';
+import '../features/profile/referrals_screen.dart';
 import '../features/profile/verification_screen.dart';
 import '../shared/widgets.dart';
 import 'session.dart';
@@ -152,6 +153,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/verification', builder: (_, _) => const VerificationScreen()),
       GoRoute(path: '/certificates', builder: (_, _) => const CertificatesScreen()),
       GoRoute(path: '/helping', builder: (_, _) => const HelpingScreen()),
+      GoRoute(path: '/referrals', builder: (_, _) => const ReferralsScreen()),
       GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationPrefsScreen()),
       GoRoute(path: '/subscription', builder: (_, _) => const SubscriptionScreen()),

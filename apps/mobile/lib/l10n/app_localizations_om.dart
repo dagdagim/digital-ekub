@@ -2787,4 +2787,76 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get relOther => 'Nama biraa ani gargaaru';
+
+  @override
+  String get shareTelegram => 'Telegram';
+
+  @override
+  String get shareEkub => 'Iqqub kana qoodi';
+
+  @override
+  String shareEkubText(String name) {
+    return 'Iqqub \"$name\" Digital Ekub irratti makami';
+  }
+
+  @override
+  String get shareEkubHint => 'Yeroo Iqqubni isaanii jalqabu, badhaasa affeerraa keetiif lakkaa\'ama.';
+
+  @override
+  String get qrLabel => 'Liinkii koodii QR tiin';
+
+  @override
+  String get inviteLink => 'Liinkii';
+
+  @override
+  String get inviteLinkBody =>
+      'Telegram irratti ergi ykn koodii QR agarsiisi. Namni qabu kamiyyuu makamuuf gaafachuu danda\'a.';
+
+  @override
+  String get refTitle => 'Hiriyoota affeeri';
+
+  @override
+  String get refIntro =>
+      'Digital Ekub ykn Iqqub uummataa qoodi. Namoonni ati fidde yeroo qusachuu jalqaban, karoora qindeessaa keetiif liqii argatta.';
+
+  @override
+  String get refShareText => 'Digital Ekub irratti Iqqubiin waliin qusadhaa';
+
+  @override
+  String get refQrLabel => 'Liinkii affeerraa kee koodii QR tiin';
+
+  @override
+  String refCode(String code) {
+    return 'Koodii kee: $code';
+  }
+
+  @override
+  String get refJoined => 'Karaa kee makaman';
+
+  @override
+  String get refStarted => 'Iqqubni isaanii jalqabe';
+
+  @override
+  String get refCredit => 'Liqii itti fayyadamtu';
+
+  @override
+  String get refPaused => 'Badhaasni yeroof dhaabateera. Namoonni ati fiddu ammas ni lakkaa\'amu.';
+
+  @override
+  String refRule(String count, String amount) {
+    return 'Namoota $count Iqqubni isaanii jalqabu hundaaf, karoora qindeessaa keessan irraa $amount hir\'ifama argatta.';
+  }
+
+  @override
+  String refToNext(String count) {
+    return 'Isa itti aanuuf $count hafe.';
+  }
+
+  @override
+  String get refCredits => 'Liqii argame';
+
+  @override
+  String refLeft(String amount) {
+    return '$amount hafe';
+  }
 }

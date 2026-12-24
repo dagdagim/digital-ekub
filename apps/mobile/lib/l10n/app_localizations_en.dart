@@ -2750,4 +2750,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relOther => 'Someone else I help';
+
+  @override
+  String get shareTelegram => 'Telegram';
+
+  @override
+  String get shareEkub => 'Share this Ekub';
+
+  @override
+  String shareEkubText(String name) {
+    return 'Join the Ekub \"$name\" on Digital Ekub';
+  }
+
+  @override
+  String get shareEkubHint => 'When their Ekub starts, it counts for your referral rewards.';
+
+  @override
+  String get qrLabel => 'The link as a QR code';
+
+  @override
+  String get inviteLink => 'A link';
+
+  @override
+  String get inviteLinkBody => 'Send it on Telegram or show the QR code. Anyone with it can ask to join.';
+
+  @override
+  String get refTitle => 'Invite friends';
+
+  @override
+  String get refIntro =>
+      'Share Digital Ekub or a public Ekub. When people you brought start saving, you earn credit for your organizer plan.';
+
+  @override
+  String get refShareText => 'Save together with an Ekub on Digital Ekub';
+
+  @override
+  String get refQrLabel => 'Your invitation link as a QR code';
+
+  @override
+  String refCode(String code) {
+    return 'Your code: $code';
+  }
+
+  @override
+  String get refJoined => 'Joined through you';
+
+  @override
+  String get refStarted => 'Their Ekub started';
+
+  @override
+  String get refCredit => 'Credit to use';
+
+  @override
+  String get refPaused => 'Rewards are paused at the moment. People you bring are still counted.';
+
+  @override
+  String refRule(String count, String amount) {
+    return 'For every $count people whose Ekub starts, you get $amount off your organizer plan.';
+  }
+
+  @override
+  String refToNext(String count) {
+    return '$count more until the next one.';
+  }
+
+  @override
+  String get refCredits => 'Credit earned';
+
+  @override
+  String refLeft(String amount) {
+    return '$amount left';
+  }
 }

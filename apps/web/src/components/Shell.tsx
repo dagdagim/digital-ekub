@@ -157,6 +157,7 @@ function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
     { href: '/profile', label: 'Profile and ID', icon: 'user' },
     { href: '/payout-accounts', label: 'Payout accounts', icon: 'bank' },
     { href: '/helping', label: 'Help a relative', icon: 'users' },
+    { href: '/referrals', label: 'Invite friends', icon: 'send' },
     { href: '/security', label: 'Devices and sign-ins', icon: 'shield' },
     { href: '/disputes', label: 'Disputes', icon: 'scale' },
     { href: '/subscription', label: 'Subscription', icon: 'card' },

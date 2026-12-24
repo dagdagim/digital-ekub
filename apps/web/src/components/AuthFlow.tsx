@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { nextPath } from '@digital-ekub/web-kit/next-path';
 import { useState } from 'react';
 import type { z } from 'zod';
@@ -58,6 +59,9 @@ function message(p: Problem): string {
  * code → PIN) and PIN reset (phone → SMS code → new PIN), docs/10 §2.
  */
 export function AuthFlow({ mode }: { mode: Mode }) {
+  // Where to go afterwards (?next=, e.g. a friend's Ekub link) is kept between sign-in and sign-up.
+  const next = useSearchParams().get('next');
+  const keep = next ? `?next=${encodeURIComponent(next)}` : '';
   const [current, setCurrent] = useState<Step>('start');
   const [values, setValues] = useState<Record<string, string | boolean>>({ locale: 'am' });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -362,14 +366,14 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         {mode === 'login' && (
           <>
             <span>
-              New here? <Link href="/register">Create an account</Link>
+              New here? <Link href={`/register${keep}`}>Create an account</Link>
             </span>
             <Link href="/reset-pin">Forgot your PIN?</Link>
           </>
         )}
         {mode === 'register' && (
           <span>
-            Already have an account? <Link href="/login">Sign in</Link>
+            Already have an account? <Link href={`/login${keep}`}>Sign in</Link>
           </span>
         )}
         {mode === 'reset' && (

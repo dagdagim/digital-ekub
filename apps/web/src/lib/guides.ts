@@ -224,6 +224,22 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: 'referrals',
+    path: '/referrals',
+    steps: [
+      {
+        target: '.share-box',
+        title: 'Your link',
+        body: 'Send it on Telegram, copy it, or let people scan the code. Public Ekubs you share from their page carry it too.',
+      },
+      {
+        target: '.stats',
+        title: 'What it earned',
+        body: 'People count once their Ekub starts. The credit is taken off your next organizer plan.',
+      },
+    ],
+  },
+  {
     id: 'discover',
     path: '/discover',
     steps: [
