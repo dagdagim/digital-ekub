@@ -5315,6 +5315,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} left'**
   String refLeft(String amount);
+
+  /// No description provided for @goalAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving for something?'**
+  String get goalAsk;
+
+  /// No description provided for @goalAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal: members see how much they have saved towards it and how much is left.'**
+  String get goalAskHint;
+
+  /// No description provided for @goalWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What for'**
+  String get goalWhat;
+
+  /// No description provided for @goalWhatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'School fees for September'**
+  String get goalWhatHint;
+
+  /// No description provided for @goalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get goalTarget;
+
+  /// No description provided for @errGoalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what it is for, in at least 3 letters'**
+  String get errGoalName;
+
+  /// No description provided for @goalSavingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving for: {name}'**
+  String goalSavingFor(String name);
+
+  /// No description provided for @goalPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the goal saved'**
+  String goalPercent(String percent);
+
+  /// No description provided for @goalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get goalSaved;
+
+  /// No description provided for @goalLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get goalLeft;
+
+  /// No description provided for @goalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get goalReached;
+
+  /// No description provided for @goalMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own goal.'**
+  String get goalMine;
+
+  /// No description provided for @goalGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal the organizer set for everyone.'**
+  String get goalGroup;
+
+  /// No description provided for @goalPotShort.
+  ///
+  /// In en, this message translates to:
+  /// **'One pot is less than the target: it takes more than this Ekub to reach it.'**
+  String get goalPotShort;
+
+  /// No description provided for @goalSetMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Set my own goal'**
+  String get goalSetMine;
+
+  /// No description provided for @goalChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my goal'**
+  String get goalChange;
+
+  /// No description provided for @goalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save my goal'**
+  String get goalSave;
+
+  /// No description provided for @goalRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my goal'**
+  String get goalRemove;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

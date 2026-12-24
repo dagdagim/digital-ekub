@@ -2859,4 +2859,62 @@ class AppLocalizationsOm extends AppLocalizations {
   String refLeft(String amount) {
     return '$amount hafe';
   }
+
+  @override
+  String get goalAsk => 'Wanta tokkoof qusachaa jirtaa?';
+
+  @override
+  String get goalAskHint => 'Galma dabali: miseensonni hammam akka qusatanii fi hammam akka hafe ni argu.';
+
+  @override
+  String get goalWhat => 'Maaliif';
+
+  @override
+  String get goalWhatHint => 'Kaffaltii mana barumsaa Fulbaanaa';
+
+  @override
+  String get goalTarget => 'Galma';
+
+  @override
+  String get errGoalName => 'Maaliif akka ta\'e qubee 3 ol\'aanaan ibsi';
+
+  @override
+  String goalSavingFor(String name) {
+    return 'Kanaaf qusachaa: $name';
+  }
+
+  @override
+  String goalPercent(String percent) {
+    return 'Galma irraa $percent% qusatameera';
+  }
+
+  @override
+  String get goalSaved => 'Qusatame';
+
+  @override
+  String get goalLeft => 'Hafe';
+
+  @override
+  String get goalReached => 'Ga\'ameera';
+
+  @override
+  String get goalMine => 'Galma mataa keetii.';
+
+  @override
+  String get goalGroup => 'Galma qindeessaan hundaaf kaa\'e.';
+
+  @override
+  String get goalPotShort => 'Maallaqni marsaa tokkoo galma gadi: ga\'uuf Iqqub kana caalaa barbaachisa.';
+
+  @override
+  String get goalSetMine => 'Galma koo kaa\'i';
+
+  @override
+  String get goalChange => 'Galma koo jijjiiri';
+
+  @override
+  String get goalSave => 'Galma koo olkaa\'i';
+
+  @override
+  String get goalRemove => 'Galma koo haqi';
 }

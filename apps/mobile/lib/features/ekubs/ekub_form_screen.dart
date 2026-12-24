@@ -1,4 +1,5 @@
 import 'package:api_client/api_client.dart';
+import 'package:dio/dio.dart' show Options;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,6 +105,8 @@ class _FormState extends ConsumerState<_Form> {
     if (p == null) return null;
     return switch (f) {
       DraftField.name => l.errName,
+      DraftField.goalName => l.errGoalName,
+      DraftField.goalAmount => l.errAmount,
       DraftField.amount => l.errAmount,
       DraftField.members => l.errMembers,
       DraftField.startDate => l.errStartDate,
@@ -152,8 +155,21 @@ class _FormState extends ConsumerState<_Form> {
           name: d.name.trim(),
           description: d.description.trim().isEmpty ? null : d.description.trim(),
           rules: _rulesOpen ? toRules(d, create: false) : null,
+          goal: toGoal(d),
         );
-        await api.update(id: g.id, body: body, ifMatch: g.etag);
+        if (removesGoal(d)) {
+          // The client leaves nulls out; removing the goal needs an explicit null.
+          await ref
+              .read(apiStackProvider)
+              .dio
+              .patch<Object?>(
+                '/api/v1/ekubs/${Uri.encodeComponent(g.id)}',
+                data: {...body.toJson(), 'goal': null},
+                options: Options(headers: {'If-Match': g.etag}),
+              );
+        } else {
+          await api.update(id: g.id, body: body, ifMatch: g.etag);
+        }
         ref
           ..invalidate(ekubProvider(g.id))
           ..invalidate(myEkubsProvider);
@@ -168,6 +184,7 @@ class _FormState extends ConsumerState<_Form> {
           visibility: d.visibility,
           operatingMode: d.operatingMode,
           rules: toRules(d, create: true),
+          goal: toGoal(d),
         );
         final g = await ref.read(commandsProvider).run('Ekubs_create', {
           'body': body.toJson(),
@@ -289,6 +306,27 @@ class _FormState extends ConsumerState<_Form> {
                 (v) => d.description = v,
                 lines: 3,
                 maxLength: 2000,
+              ),
+              _GoalFields(
+                open: d.goalName.isNotEmpty || d.goalAmount.isNotEmpty,
+                children: [
+                  text(
+                    DraftField.goalName,
+                    l.goalWhat,
+                    d.goalName,
+                    (v) => d.goalName = v,
+                    hint: l.goalWhatHint,
+                    maxLength: 120,
+                  ),
+                  text(
+                    DraftField.goalAmount,
+                    l.goalTarget,
+                    d.goalAmount,
+                    (v) => d.goalAmount = v,
+                    suffix: l.birr,
+                    keyboard: const TextInputType.numberWithOptions(decimal: true),
+                  ),
+                ],
               ),
               if (!_edit) ...[
                 Text(l.whoCanFind, style: t.titleSmall),
@@ -765,6 +803,32 @@ class _PayToPicker extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// "Saving for something?": the goal answers, folded away until asked for.
+class _GoalFields extends StatelessWidget {
+  const _GoalFields({required this.open, required this.children});
+
+  final bool open;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s3),
+      child: ExpansionTile(
+        key: const Key('ekubForm.goal'),
+        initiallyExpanded: open,
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        leading: const GlyphIcon(Glyph.goal, size: 22),
+        title: Text(l.goalAsk),
+        subtitle: Text(l.goalAskHint),
+        children: children,
+      ),
     );
   }
 }

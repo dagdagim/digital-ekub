@@ -2749,4 +2749,62 @@ class AppLocalizationsAm extends AppLocalizations {
   String refLeft(String amount) {
     return '$amount ቀርቷል';
   }
+
+  @override
+  String get goalAsk => 'ለአንድ ነገር እየቆጠቡ ነው?';
+
+  @override
+  String get goalAskHint => 'ግብ ያክሉ፦ አባላት ምን ያህል እንደቆጠቡና ምን ያህል እንደቀረ ያያሉ።';
+
+  @override
+  String get goalWhat => 'ለምን';
+
+  @override
+  String get goalWhatHint => 'የመስከረም ትምህርት ቤት ክፍያ';
+
+  @override
+  String get goalTarget => 'ግብ መጠን';
+
+  @override
+  String get errGoalName => 'ለምን እንደሆነ ቢያንስ በ3 ፊደላት ይግለጹ';
+
+  @override
+  String goalSavingFor(String name) {
+    return 'ለ$name እየቆጠቡ';
+  }
+
+  @override
+  String goalPercent(String percent) {
+    return 'ከግቡ $percent% ተቆጥቧል';
+  }
+
+  @override
+  String get goalSaved => 'የተቆጠበ';
+
+  @override
+  String get goalLeft => 'የቀረ';
+
+  @override
+  String get goalReached => 'ደርሷል';
+
+  @override
+  String get goalMine => 'የራስዎ ግብ።';
+
+  @override
+  String get goalGroup => 'አደራጁ ለሁሉም ያስቀመጠው ግብ።';
+
+  @override
+  String get goalPotShort => 'አንድ ዙር ከግቡ ያነሰ ነው፦ ለመድረስ ከዚህ እቁብ በላይ ያስፈልጋል።';
+
+  @override
+  String get goalSetMine => 'የራሴን ግብ አስቀምጥ';
+
+  @override
+  String get goalChange => 'ግቤን ቀይር';
+
+  @override
+  String get goalSave => 'ግቤን አስቀምጥ';
+
+  @override
+  String get goalRemove => 'ግቤን አስወግድ';
 }

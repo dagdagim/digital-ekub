@@ -63,6 +63,11 @@ export default function Discover() {
                   <span className="places">
                     <strong>{g.availableSlots}</strong> of {g.maxMembers} places left
                   </span>
+                  {g.goal && (
+                    <span className="goal-chip">
+                      <Icon name="star" /> Saving for {g.goal.name} · <Money value={g.goal.amount} /> each
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

@@ -37,6 +37,11 @@ export interface Draft {
   minAge: string;
   locale: 'en' | 'am';
   agreement: string;
+  /** Goal Ekub: what members save for, and the target per member. Both or neither. */
+  goalName: string;
+  goalAmount: string;
+  /** Editing: the Ekub had a goal, so emptying both fields removes it. */
+  hadGoal: boolean;
 }
 
 export type DraftErrors = Partial<Record<keyof Draft, string>>;
@@ -92,6 +97,9 @@ export function emptyDraft(now = Date.now()): Draft {
     minAge: '18',
     locale: 'en',
     agreement: '',
+    goalName: '',
+    goalAmount: '',
+    hadGoal: false,
   };
 }
 
@@ -196,6 +204,11 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
   if (d.lateFee === 'BASIS_POINTS' && !feePercent(d.lateFeePercent))
     e.lateFeePercent = 'Enter a percentage, like 2';
   if (!range(d.minAge, 18, 100)) e.minAge = 'Enter 18 or more';
+  if (d.goalName.trim() || d.goalAmount.trim()) {
+    if (d.goalName.trim().length < 3) e.goalName = 'Say what it is for, in at least 3 letters';
+    const goal = toAmount(d.goalAmount);
+    if (!goal || /^0\.00$/.test(goal)) e.goalAmount = 'Enter the target in birr, like 12000';
+  }
   if (d.agreement.trim().length < 50)
     e.agreement = 'Write at least 50 characters, so everyone agrees to the same thing';
   return e;
@@ -203,8 +216,15 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
 
 /** The request body. Call it only when `check` found nothing. */
 export function toBody(d: Draft) {
+  const goal =
+    d.goalName.trim() && toAmount(d.goalAmount)
+      ? { name: d.goalName.trim(), amount: toAmount(d.goalAmount)! }
+      : d.hadGoal
+        ? null
+        : undefined;
   return {
     name: d.name.trim(),
+    goal,
     description: d.description.trim() || undefined,
     visibility: d.visibility,
     operatingMode: d.operatingMode,
@@ -273,6 +293,8 @@ const API_FIELD: Record<string, keyof Draft> = {
   'rules.minKycLevel': 'minKyc',
   'rules.membershipRequirements.minAge': 'minAge',
   'rules.agreement.text': 'agreement',
+  'goal.name': 'goalName',
+  'goal.amount': 'goalAmount',
 };
 const API_CODE: Record<string, string> = {
   OUT_OF_RANGE: 'This is outside the allowed range',
@@ -296,6 +318,7 @@ export function apiErrors(
 
 interface GroupLike {
   name: string;
+  goal?: { name: string; amount: { amount: string } } | null;
   description: string | null;
   visibility: string;
   operatingMode: string;
@@ -357,5 +380,8 @@ export function fromGroup(g: GroupLike): Draft {
     minAge: String((r.membershipRequirements as { minAge?: number } | null)?.minAge ?? 18),
     locale: agreement.locale ?? 'en',
     agreement: agreement.text ?? '',
+    goalName: g.goal?.name ?? '',
+    goalAmount: g.goal ? g.goal.amount.amount.replace(/\.00$/, '') : '',
+    hadGoal: Boolean(g.goal),
   };
 }

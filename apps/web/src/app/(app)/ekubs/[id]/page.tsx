@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { ACTION_ORDER, FORWARD, GroupAction } from '@/components/group-actions';
+import { GoalCard } from '@/components/GoalCard';
 import { SignedCopies } from '@/components/SignAgreement';
 import { RoundTrack } from '@/components/track';
 import { useApi, type Data } from '@/lib/api';
@@ -68,6 +69,7 @@ export default function EkubPage() {
             />
 
             <Pot g={g} members={g.allowedActions.includes('VIEW_MEMBERS')} />
+            {member && <GoalCard g={g} />}
 
             <div className="ekub-layout">
               {actions.length > 0 && (

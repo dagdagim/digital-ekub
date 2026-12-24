@@ -2286,3 +2286,105 @@ button.link.danger {
 .share-actions .hint {
   margin: 0;
 }
+
+/* Goal Ekub: saved towards a goal. */
+.goal-fields summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.goal-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sunken, var(--surface-2));
+  overflow: hidden;
+}
+.goal-fill {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  border-radius: inherit;
+}
+.goal-fill.w0 {
+  width: 0%;
+}
+.goal-fill.w5 {
+  width: 5%;
+}
+.goal-fill.w10 {
+  width: 10%;
+}
+.goal-fill.w15 {
+  width: 15%;
+}
+.goal-fill.w20 {
+  width: 20%;
+}
+.goal-fill.w25 {
+  width: 25%;
+}
+.goal-fill.w30 {
+  width: 30%;
+}
+.goal-fill.w35 {
+  width: 35%;
+}
+.goal-fill.w40 {
+  width: 40%;
+}
+.goal-fill.w45 {
+  width: 45%;
+}
+.goal-fill.w50 {
+  width: 50%;
+}
+.goal-fill.w55 {
+  width: 55%;
+}
+.goal-fill.w60 {
+  width: 60%;
+}
+.goal-fill.w65 {
+  width: 65%;
+}
+.goal-fill.w70 {
+  width: 70%;
+}
+.goal-fill.w75 {
+  width: 75%;
+}
+.goal-fill.w80 {
+  width: 80%;
+}
+.goal-fill.w85 {
+  width: 85%;
+}
+.goal-fill.w90 {
+  width: 90%;
+}
+.goal-fill.w95 {
+  width: 95%;
+}
+.goal-fill.w100 {
+  width: 100%;
+}
+.goal-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-2);
+  margin: var(--s-3) 0 var(--s-2);
+}
+.goal-facts dt {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+.goal-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.goal-chip {
+  display: inline-flex;
+  gap: var(--s-1);
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--good);
+}

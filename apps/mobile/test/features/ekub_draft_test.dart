@@ -128,4 +128,24 @@ void main() {
     expect(check(d), isEmpty);
     expect(toRules(d, create: false).toJson().containsKey('payTo'), isFalse);
   });
+
+  test('a goal needs both a name and a target, and emptying it removes it', () {
+    final d = Draft(now: DateTime.utc(2026, 12, 20))
+      ..name = 'Merkato Traders'
+      ..amount = '2500'
+      ..members = '12'
+      ..agreement = 'x' * 60
+      ..goalName = 'School fees';
+    expect(check(d, now: DateTime.utc(2026, 12, 20)).map((p) => p.field), contains(DraftField.goalAmount));
+    d.goalAmount = '12,000';
+    expect(check(d, now: DateTime.utc(2026, 12, 20)).map((p) => p.field), isNot(contains(DraftField.goalAmount)));
+    expect(toGoal(d)?.toJson(), {'name': 'School fees', 'amount': '12000.00'});
+    expect(removesGoal(d), isFalse);
+    d
+      ..hadGoal = true
+      ..goalName = ''
+      ..goalAmount = '';
+    expect(toGoal(d), isNull);
+    expect(removesGoal(d), isTrue);
+  });
 }

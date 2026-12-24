@@ -192,6 +192,21 @@ export function EkubForm({
               />
             )}
           </Field>
+          <details className="goal-fields" open={Boolean(draft.goalName || draft.goalAmount) || undefined}>
+            <summary>Saving for something? Add a goal</summary>
+            <p className="hint">
+              Members see how much they have saved towards it and how much is left. Each can set their own
+              too.
+            </p>
+            <div className="pair">
+              {text('goalName', 'What for', { placeholder: 'School fees for September', maxLength: 120 })}
+              {text('goalAmount', 'Target for each member', {
+                inputMode: 'decimal',
+                placeholder: '12,000',
+                after: 'birr',
+              })}
+            </div>
+          </details>
           {!edit &&
             pick('visibility', 'Who can find it', [
               { key: 'PRIVATE', label: 'Only people I invite', body: 'They join with your code or link.' },

@@ -13,6 +13,7 @@ import '../discover/discover_screen.dart' show RulesPanel;
 import '../disputes/disputes_screen.dart' show OpenDisputeSheet;
 import '../home/home_screen.dart';
 import 'ekub_actions.dart';
+import 'goal_panel.dart';
 import 'sign_screen.dart' show SignedCopies;
 
 /// One Ekub: its state, rounds, my payments, payouts, members, announcements and rules. The
@@ -54,7 +55,7 @@ class EkubScreen extends ConsumerWidget {
                 child: AsyncBody(
                   value: group,
                   onRetry: () => ref.invalidate(ekubProvider(id)),
-                  data: (g) => _Header(g),
+                  data: (g) => Column(children: [_Header(g), GoalPanel(g)]),
                 ),
               ),
               SliverPersistentHeader(

@@ -2821,4 +2821,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String refLeft(String amount) {
     return '$amount left';
   }
+
+  @override
+  String get goalAsk => 'Saving for something?';
+
+  @override
+  String get goalAskHint => 'Add a goal: members see how much they have saved towards it and how much is left.';
+
+  @override
+  String get goalWhat => 'What for';
+
+  @override
+  String get goalWhatHint => 'School fees for September';
+
+  @override
+  String get goalTarget => 'Target';
+
+  @override
+  String get errGoalName => 'Say what it is for, in at least 3 letters';
+
+  @override
+  String goalSavingFor(String name) {
+    return 'Saving for: $name';
+  }
+
+  @override
+  String goalPercent(String percent) {
+    return '$percent% of the goal saved';
+  }
+
+  @override
+  String get goalSaved => 'Saved';
+
+  @override
+  String get goalLeft => 'Left';
+
+  @override
+  String get goalReached => 'Reached';
+
+  @override
+  String get goalMine => 'Your own goal.';
+
+  @override
+  String get goalGroup => 'The goal the organizer set for everyone.';
+
+  @override
+  String get goalPotShort => 'One pot is less than the target: it takes more than this Ekub to reach it.';
+
+  @override
+  String get goalSetMine => 'Set my own goal';
+
+  @override
+  String get goalChange => 'Change my goal';
+
+  @override
+  String get goalSave => 'Save my goal';
+
+  @override
+  String get goalRemove => 'Remove my goal';
 }

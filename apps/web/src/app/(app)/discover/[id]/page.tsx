@@ -21,7 +21,16 @@ export default function DiscoverItem() {
           <PageHead
             title={g.name}
             back={{ href: '/discover', label: 'Discover' }}
-            meta={<span>Organised by {g.organizer.displayName}</span>}
+            meta={
+              <>
+                <span>Organised by {g.organizer.displayName}</span>
+                {g.goal && (
+                  <span className="goal-chip">
+                    <Icon name="star" /> Saving for {g.goal.name} · <Money value={g.goal.amount} /> each
+                  </span>
+                )}
+              </>
+            }
             sub={g.description ?? undefined}
           />
           <section className="sun pot" aria-labelledby="pot-title">

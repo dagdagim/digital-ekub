@@ -89,11 +89,18 @@ describe('the create form', () => {
   });
 
   it('opens an existing Ekub with its own answers', () => {
-    const d = filled({ lateFee: 'FIXED', lateFeeAmount: '50', description: 'Shop rent' });
-    const { rules, ...about } = toBody(d);
+    const d = filled({
+      lateFee: 'FIXED',
+      lateFeeAmount: '50',
+      description: 'Shop rent',
+      goalName: 'School fees',
+      goalAmount: '12000',
+    });
+    const { rules, goal, ...about } = toBody(d);
     const { contributionAmount, payTo: _sent, ...rest } = rules;
     const back = fromGroup({
       ...about,
+      goal: goal ? { name: goal.name, amount: { amount: goal.amount } } : null,
       description: about.description ?? null,
       rules: {
         ...rest,
@@ -103,6 +110,21 @@ describe('the create form', () => {
       },
     });
     expect(toBody(back)).toEqual(toBody(d));
+  });
+
+  it('makes a goal Ekub when both goal answers are given', () => {
+    const d = filled({ goalName: 'School fees', goalAmount: '12,000' });
+    expect(check(d, NOW)).toEqual({});
+    expect(toBody(d).goal).toEqual({ name: 'School fees', amount: '12000.00' });
+    expect(check(filled({ goalName: 'School fees' }), NOW).goalAmount).toBe(
+      'Enter the target in birr, like 12000',
+    );
+    expect(check(filled({ goalAmount: '500' }), NOW).goalName).toBe(
+      'Say what it is for, in at least 3 letters',
+    );
+    // No goal: nothing is sent; emptying the goal of an Ekub that had one removes it.
+    expect(toBody(filled()).goal).toBeUndefined();
+    expect(toBody(filled({ hadGoal: true })).goal).toBeNull();
   });
 
   it('asks an organizer who collects which account members pay into', () => {

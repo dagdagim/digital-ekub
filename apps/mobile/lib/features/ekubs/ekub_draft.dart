@@ -35,6 +35,13 @@ class Draft {
   String locale = 'en';
   String agreement = '';
 
+  /// Goal Ekub: what members save for, and the target per member. Both or neither.
+  String goalName = '';
+  String goalAmount = '';
+
+  /// Editing: the Ekub had a goal, so emptying both answers removes it.
+  bool hadGoal = false;
+
   Draft({DateTime? now}) : startDate = addisDate(14, now ?? DateTime.now());
 
   /// The answers behind an existing Ekub, for editing it.
@@ -68,7 +75,10 @@ class Draft {
       ..approveEach = r.requiresJoinApproval
       ..minAge = '${r.membershipRequirements.minAge ?? 18}'
       ..locale = agreement['locale'] == 'am' ? 'am' : 'en'
-      ..agreement = '${agreement['text'] ?? ''}';
+      ..agreement = '${agreement['text'] ?? ''}'
+      ..goalName = g.goal?.name ?? ''
+      ..goalAmount = g.goal == null ? '' : g.goal!.amount.amount.replaceFirst(RegExp(r'\.00$'), '')
+      ..hadGoal = g.goal != null;
   }
 
   /// A new frequency brings deadline, grace and payout days that fit inside one period.
@@ -202,6 +212,8 @@ int? _feeBasisPoints(String v) =>
 /// Which answer a problem belongs to.
 enum DraftField {
   name,
+  goalName,
+  goalAmount,
   amount,
   members,
   startDate,
@@ -233,6 +245,11 @@ List<DraftProblem> check(Draft d, {DateTime? now}) {
   final within = _whole(d.payWithinDays);
   final max = timing[d.frequency]!.maxPayWithin;
   if (d.name.trim().length < 3) bad(DraftField.name);
+  if (d.goalName.trim().isNotEmpty || d.goalAmount.trim().isNotEmpty) {
+    if (d.goalName.trim().length < 3) bad(DraftField.goalName);
+    final goal = toAmount(d.goalAmount);
+    if (goal == null || goal == '0.00') bad(DraftField.goalAmount);
+  }
   final amount = toAmount(d.amount);
   if (amount == null || amount == '0.00') bad(DraftField.amount);
   if (members == null || members < 2 || members > 500) bad(DraftField.members);
@@ -290,9 +307,19 @@ RulesInputDto toRules(Draft d, {required bool create}) => RulesInputDto(
   exitPolicy: create ? const ExitPolicyDto(exitAfterActivation: 'NOT_ALLOWED') : null,
 );
 
+/// The goal to send, or null when there is none. Call it only when [check] found nothing.
+GoalDto? toGoal(Draft d) => d.goalName.trim().isEmpty || toAmount(d.goalAmount) == null
+    ? null
+    : GoalDto(name: d.goalName.trim(), amount: toAmount(d.goalAmount)!);
+
+/// Editing: the organizer emptied the goal of an Ekub that had one, so it is removed.
+bool removesGoal(Draft d) => d.hadGoal && toGoal(d) == null;
+
 /// Which answer an API field error belongs to.
 const apiField = {
   'name': DraftField.name,
+  'goal.name': DraftField.goalName,
+  'goal.amount': DraftField.goalAmount,
   'rules.contributionAmount': DraftField.amount,
   'rules.maxMembers': DraftField.members,
   'rules.startDate': DraftField.startDate,
