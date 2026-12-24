@@ -3734,4 +3734,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get howToVideos => 'How-to videos';
+
+  @override
+  String get howToSeeAll => 'See all';
+
+  @override
+  String get howToIntro => 'Short videos that show each step on a phone. Stuck somewhere? Watch the one for it.';
+
+  @override
+  String get howToPlayFailed => 'The video could not load. Check your internet and try again.';
+
+  @override
+  String get videoCreateAccount => 'Create an account';
+
+  @override
+  String get videoCompleteProfile => 'Complete your profile';
+
+  @override
+  String get videoPassKyc => 'Pass the ID check';
+
+  @override
+  String get videoFillForm => 'Fill in the join form';
+
+  @override
+  String get videoCreateEkub => 'Create an Ekub';
+
+  @override
+  String get videoJoinEkub => 'Join someone else\'s Ekub';
+
+  @override
+  String get videoMakePayment => 'Make a payment';
+
+  @override
+  String get videoLiveDraw => 'How the live draw works';
+
+  @override
+  String get videoWithdraw => 'Withdraw your pot';
+
+  @override
+  String get videoConnectTelegram => 'Connect Telegram';
+
+  @override
+  String get videoPromo => 'What is Digital Ekub?';
 }

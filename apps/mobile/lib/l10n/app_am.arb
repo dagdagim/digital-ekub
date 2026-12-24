@@ -1154,5 +1154,20 @@
   "tgUnlinked": "ቴሌግራም ተላቋል",
   "appearance": "ገጽታ",
   "themeLight": "ብሩህ",
-  "themeDark": "ጨለማ"
+  "themeDark": "ጨለማ",
+  "howToVideos": "እንዴት እንደሚሰራ ቪዲዮዎች",
+  "howToSeeAll": "ሁሉንም ይዩ",
+  "howToIntro": "እያንዳንዱን ደረጃ በስልክ ላይ የሚያሳዩ አጫጭር ቪዲዮዎች። የሆነ ቦታ ላይ ቸገረዎት? የሱን ቪዲዮ ይመልከቱ።",
+  "howToPlayFailed": "ቪዲዮው መጫን አልቻለም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+  "videoCreateAccount": "መለያ ይክፈቱ",
+  "videoCompleteProfile": "መገለጫዎን ያጠናቅቁ",
+  "videoPassKyc": "የመታወቂያ ማረጋገጫውን ያልፉ",
+  "videoFillForm": "የመቀላቀያ ቅጹን ይሙሉ",
+  "videoCreateEkub": "ዕቁብ ይፍጠሩ",
+  "videoJoinEkub": "የሌላ ሰው ዕቁብ ይቀላቀሉ",
+  "videoMakePayment": "ክፍያ ይፈጽሙ",
+  "videoLiveDraw": "ቀጥታ እጣው እንዴት እንደሚሰራ",
+  "videoWithdraw": "ድርሻዎን ይቀበሉ",
+  "videoConnectTelegram": "ቴሌግራምን ያገናኙ",
+  "videoPromo": "ዲጂታል እቁብ ምንድን ነው?"
 }

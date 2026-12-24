@@ -7,6 +7,7 @@ import '../features/auth/auth_flow_screen.dart';
 import '../features/contributions/contribution_screen.dart';
 import '../features/contributions/contributions_screen.dart';
 import '../features/discover/discover_screen.dart';
+import '../features/discover/how_to_videos.dart';
 import '../features/disputes/disputes_screen.dart';
 import '../features/ekubs/chat_screen.dart';
 import '../features/ekubs/featured_screen.dart';
@@ -163,6 +164,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/contributions', builder: (_, _) => const ContributionsScreen()),
       GoRoute(path: '/discover', builder: (_, _) => const DiscoverScreen()),
+      GoRoute(path: '/videos', builder: (_, _) => const HowToVideosScreen()),
+      GoRoute(
+        path: '/videos/:id',
+        builder: (_, s) => HowToPlayerScreen(id: s.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/discover/:id',
         builder: (_, s) => DiscoverDetailScreen(id: s.pathParameters['id']!),

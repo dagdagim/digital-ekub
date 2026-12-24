@@ -3779,4 +3779,50 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get themeDark => 'Dukkana';
+
+  @override
+  String get howToVideos => 'Viidiyoo qajeelfamaa';
+
+  @override
+  String get howToSeeAll => 'Hunda ilaali';
+
+  @override
+  String get howToIntro =>
+      'Viidiyoo gaggabaaboo tarkaanfii hunda bilbila irratti agarsiisan. Bakka tokkotti rakkattanii? Isa sanaaf ta\'e ilaalaa.';
+
+  @override
+  String get howToPlayFailed => 'Viidiyoon hin banamne. Interneetii keessan ilaalaatii irra deebi\'aa yaalaa.';
+
+  @override
+  String get videoCreateAccount => 'Herrega banaa';
+
+  @override
+  String get videoCompleteProfile => 'Odeeffannoo keessan guutaa';
+
+  @override
+  String get videoPassKyc => 'Mirkaneessa eenyummaa darbaa';
+
+  @override
+  String get videoFillForm => 'Unka itti makamuu guutaa';
+
+  @override
+  String get videoCreateEkub => 'Ekub uumaa';
+
+  @override
+  String get videoJoinEkub => 'Ekub nama biraa itti makamaa';
+
+  @override
+  String get videoMakePayment => 'Kaffaltii raawwadhaa';
+
+  @override
+  String get videoLiveDraw => 'Carraan kallattii akkamitti hojjeta';
+
+  @override
+  String get videoWithdraw => 'Qarshii keessan fudhadhaa';
+
+  @override
+  String get videoConnectTelegram => 'Telegram walqabsiisaa';
+
+  @override
+  String get videoPromo => 'Digital Ekub maali?';
 }

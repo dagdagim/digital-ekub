@@ -14,6 +14,7 @@ import '../../shared/words.dart';
 import '../data.dart';
 import '../ekubs/turns.dart' show TrustChip;
 import 'ekub_deck.dart';
+import 'how_to_videos.dart';
 
 /// Public Ekubs to join: search, a few filters, and the customer's own join requests.
 class DiscoverScreen extends ConsumerStatefulWidget {
@@ -143,6 +144,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ],
                   ),
                 ),
+              // Stuck? A short video for each thing people do in the app.
+              const HowToVideosStrip(),
               // The deck runs edge to edge, so the next card peeks in from the side.
               Padding(
                 padding: const EdgeInsets.fromLTRB(Space.s4, Space.s6, Space.s4, Space.s2),

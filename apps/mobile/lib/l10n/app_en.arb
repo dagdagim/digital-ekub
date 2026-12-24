@@ -1264,5 +1264,20 @@
   "tgUnlinked": "Telegram unlinked",
   "appearance": "Appearance",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "howToVideos": "How-to videos",
+  "howToSeeAll": "See all",
+  "howToIntro": "Short videos that show each step on a phone. Stuck somewhere? Watch the one for it.",
+  "howToPlayFailed": "The video could not load. Check your internet and try again.",
+  "videoCreateAccount": "Create an account",
+  "videoCompleteProfile": "Complete your profile",
+  "videoPassKyc": "Pass the ID check",
+  "videoFillForm": "Fill in the join form",
+  "videoCreateEkub": "Create an Ekub",
+  "videoJoinEkub": "Join someone else's Ekub",
+  "videoMakePayment": "Make a payment",
+  "videoLiveDraw": "How the live draw works",
+  "videoWithdraw": "Withdraw your pot",
+  "videoConnectTelegram": "Connect Telegram",
+  "videoPromo": "What is Digital Ekub?"
 }

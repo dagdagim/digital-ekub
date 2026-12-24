@@ -3653,4 +3653,49 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get themeDark => 'ጨለማ';
+
+  @override
+  String get howToVideos => 'እንዴት እንደሚሰራ ቪዲዮዎች';
+
+  @override
+  String get howToSeeAll => 'ሁሉንም ይዩ';
+
+  @override
+  String get howToIntro => 'እያንዳንዱን ደረጃ በስልክ ላይ የሚያሳዩ አጫጭር ቪዲዮዎች። የሆነ ቦታ ላይ ቸገረዎት? የሱን ቪዲዮ ይመልከቱ።';
+
+  @override
+  String get howToPlayFailed => 'ቪዲዮው መጫን አልቻለም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።';
+
+  @override
+  String get videoCreateAccount => 'መለያ ይክፈቱ';
+
+  @override
+  String get videoCompleteProfile => 'መገለጫዎን ያጠናቅቁ';
+
+  @override
+  String get videoPassKyc => 'የመታወቂያ ማረጋገጫውን ያልፉ';
+
+  @override
+  String get videoFillForm => 'የመቀላቀያ ቅጹን ይሙሉ';
+
+  @override
+  String get videoCreateEkub => 'ዕቁብ ይፍጠሩ';
+
+  @override
+  String get videoJoinEkub => 'የሌላ ሰው ዕቁብ ይቀላቀሉ';
+
+  @override
+  String get videoMakePayment => 'ክፍያ ይፈጽሙ';
+
+  @override
+  String get videoLiveDraw => 'ቀጥታ እጣው እንዴት እንደሚሰራ';
+
+  @override
+  String get videoWithdraw => 'ድርሻዎን ይቀበሉ';
+
+  @override
+  String get videoConnectTelegram => 'ቴሌግራምን ያገናኙ';
+
+  @override
+  String get videoPromo => 'ዲጂታል እቁብ ምንድን ነው?';
 }

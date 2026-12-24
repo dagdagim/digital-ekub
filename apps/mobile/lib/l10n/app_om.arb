@@ -1154,5 +1154,20 @@
   "tgUnlinked": "Telegram addaan cite",
   "appearance": "Bifa",
   "themeLight": "Ifaa",
-  "themeDark": "Dukkana"
+  "themeDark": "Dukkana",
+  "howToVideos": "Viidiyoo qajeelfamaa",
+  "howToSeeAll": "Hunda ilaali",
+  "howToIntro": "Viidiyoo gaggabaaboo tarkaanfii hunda bilbila irratti agarsiisan. Bakka tokkotti rakkattanii? Isa sanaaf ta'e ilaalaa.",
+  "howToPlayFailed": "Viidiyoon hin banamne. Interneetii keessan ilaalaatii irra deebi'aa yaalaa.",
+  "videoCreateAccount": "Herrega banaa",
+  "videoCompleteProfile": "Odeeffannoo keessan guutaa",
+  "videoPassKyc": "Mirkaneessa eenyummaa darbaa",
+  "videoFillForm": "Unka itti makamuu guutaa",
+  "videoCreateEkub": "Ekub uumaa",
+  "videoJoinEkub": "Ekub nama biraa itti makamaa",
+  "videoMakePayment": "Kaffaltii raawwadhaa",
+  "videoLiveDraw": "Carraan kallattii akkamitti hojjeta",
+  "videoWithdraw": "Qarshii keessan fudhadhaa",
+  "videoConnectTelegram": "Telegram walqabsiisaa",
+  "videoPromo": "Digital Ekub maali?"
 }

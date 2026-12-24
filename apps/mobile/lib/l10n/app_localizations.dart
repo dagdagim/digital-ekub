@@ -6929,6 +6929,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
+
+  /// No description provided for @howToVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'How-to videos'**
+  String get howToVideos;
+
+  /// No description provided for @howToSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get howToSeeAll;
+
+  /// No description provided for @howToIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos that show each step on a phone. Stuck somewhere? Watch the one for it.'**
+  String get howToIntro;
+
+  /// No description provided for @howToPlayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not load. Check your internet and try again.'**
+  String get howToPlayFailed;
+
+  /// No description provided for @videoCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get videoCreateAccount;
+
+  /// No description provided for @videoCompleteProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get videoCompleteProfile;
+
+  /// No description provided for @videoPassKyc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass the ID check'**
+  String get videoPassKyc;
+
+  /// No description provided for @videoFillForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the join form'**
+  String get videoFillForm;
+
+  /// No description provided for @videoCreateEkub.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an Ekub'**
+  String get videoCreateEkub;
+
+  /// No description provided for @videoJoinEkub.
+  ///
+  /// In en, this message translates to:
+  /// **'Join someone else\'s Ekub'**
+  String get videoJoinEkub;
+
+  /// No description provided for @videoMakePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a payment'**
+  String get videoMakePayment;
+
+  /// No description provided for @videoLiveDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'How the live draw works'**
+  String get videoLiveDraw;
+
+  /// No description provided for @videoWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw your pot'**
+  String get videoWithdraw;
+
+  /// No description provided for @videoConnectTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Telegram'**
+  String get videoConnectTelegram;
+
+  /// No description provided for @videoPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'What is Digital Ekub?'**
+  String get videoPromo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
