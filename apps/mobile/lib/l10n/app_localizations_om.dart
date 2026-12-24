@@ -3320,4 +3320,26 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get splashTagline => 'Waliin kuusaa. Marsaan fudhadhaa.';
+
+  @override
+  String get homeEachRound => 'Marsaa hundaa';
+
+  @override
+  String get homeDueToday => 'Har\'a kaffalama';
+
+  @override
+  String get homeDueTomorrow => 'Boru kaffalama';
+
+  @override
+  String homeDueInDays(String days) {
+    return 'Guyyaa $days keessatti';
+  }
+
+  @override
+  String homeMembersOf(String count, String max) {
+    return 'Miseensota $count/$max';
+  }
+
+  @override
+  String get homeAllClear => 'Hundi kaffalameera';
 }

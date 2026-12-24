@@ -1,3 +1,4 @@
+import 'package:digital_ekub/app/router.dart' show EkubNavBar;
 import 'package:digital_ekub/core/storage/secret_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls('POST', '/api/v1/auth/login/device-verified').single.body, {'continuationToken': 'cont-1'});
     expect(await store.read('ekub.tokens'), contains('refresh-1'));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(EkubNavBar), findsOneWidget);
     expect(find.text('Selam'), findsOneWidget);
     expect(api.calls('GET', '/api/v1/ekubs').single.header('Authorization'), 'Bearer access-1');
 
@@ -98,7 +99,7 @@ void main() {
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
     expect(find.text('Wrong phone number or PIN.'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(EkubNavBar), findsNothing);
     expect(await store.read('ekub.tokens'), isNull);
   });
 
@@ -145,6 +146,6 @@ void main() {
     final complete = api.calls('POST', '/api/v1/auth/register/complete').single.body! as Map;
     expect(complete['continuationToken'], 'cont-2');
     expect(complete['acceptedTermsVersion'], '2026-12-01');
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(EkubNavBar), findsOneWidget);
   });
 }

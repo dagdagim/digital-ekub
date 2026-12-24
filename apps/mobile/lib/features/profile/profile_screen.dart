@@ -73,10 +73,10 @@ class ProfileScreen extends ConsumerWidget {
         GuideStep(l.guideProfileHelpTitle, l.guideProfileHelpBody, target: 'help'),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(l.profileTitle), actions: const [GuideButton()]),
         body: ListView(
-          padding: const EdgeInsets.only(bottom: Space.s8),
+          padding: const EdgeInsets.only(bottom: 110),
           children: [
+            LargeHeader(title: l.profileTitle, actions: const [GuideButton()]),
             const OfflineBanner(),
             AsyncBody(
               value: me,
@@ -88,45 +88,54 @@ class ProfileScreen extends ConsumerWidget {
                 return GuideTarget(
                   id: 'head',
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.s4, Space.s5, Space.s4, 0),
-                    child: Row(
-                      children: [
-                        Avatar(name.isEmpty ? '?' : name, size: 60),
-                        const SizedBox(width: Space.s4),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(name.isEmpty ? l.addYourName : name, style: t.titleLarge),
-                              if (me.phoneMasked != null) Text(me.phoneMasked!, style: t.bodyMedium),
-                              const SizedBox(height: Space.s2),
-                              InkWell(
-                                borderRadius: BorderRadius.circular(99),
-                                onTap: () => context.push('/verification'),
-                                child: Pill(
-                                  levelName(l, me.kycLevel),
-                                  icon: full ? Icons.verified : Icons.badge_outlined,
-                                  tone: full ? (c.good, c.goodSoft) : (c.warn, c.warnSoft),
+                    padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0),
+                    child: _MemberCard(
+                      child: Row(
+                        children: [
+                          Avatar(name.isEmpty ? '?' : name, size: 72),
+                          const SizedBox(width: Space.s4),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name.isEmpty ? l.addYourName : name,
+                                  style: t.titleLarge?.copyWith(color: _MemberCard.ink, fontWeight: FontWeight.w800),
                                 ),
-                              ),
-                              const SizedBox(height: Space.s2),
-                              Row(
-                                children: [
-                                  TrustChip(me.trust),
-                                  const SizedBox(width: Space.s2),
-                                  Flexible(
-                                    child: Text(
+                                if (me.phoneMasked != null)
+                                  Text(
+                                    me.phoneMasked!,
+                                    style: t.bodyMedium?.copyWith(color: _MemberCard.ink2, letterSpacing: 1.2),
+                                  ),
+                                const SizedBox(height: Space.s3),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(99),
+                                  onTap: () => context.push('/verification'),
+                                  child: Pill(
+                                    levelName(l, me.kycLevel),
+                                    icon: full ? Icons.verified : Icons.badge_outlined,
+                                    tone: full ? (c.good, c.goodSoft) : (c.warn, c.warnSoft),
+                                  ),
+                                ),
+                                const SizedBox(height: Space.s2),
+                                Wrap(
+                                  spacing: Space.s2,
+                                  runSpacing: Space.s1,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    TrustChip(me.trust),
+                                    Text(
                                       trustRecordText(l, me.trust),
                                       key: const Key('profile.trustRecord'),
-                                      style: t.bodySmall,
+                                      style: t.bodySmall?.copyWith(color: _MemberCard.ink2),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -321,6 +330,66 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The member's card: a dark, heavy card with a banknote rosette, like the one in a wallet.
+/// It tilts under the thumb and catches the light once when the page opens.
+class _MemberCard extends StatelessWidget {
+  const _MemberCard({required this.child});
+
+  final Widget child;
+
+  static const ink = Color(0xFFF7F4EC);
+  static const ink2 = Color(0xB3F7F4EC);
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    const radius = BorderRadius.all(Radius.circular(Radii.xl));
+    return TiltSurface(
+      sheen: 0.18,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: dark
+                ? const [Color(0xFF2A2D35), Color(0xFF16181D)]
+                : const [Color(0xFF2B2E36), Color(0xFF16181D), Color(0xFF0E0F12)],
+          ),
+          border: Border.all(color: const Color(0x33FFC72C)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.5 : 0.28),
+              blurRadius: 30,
+              offset: const Offset(0, 16),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            children: [
+              const Positioned(right: -90, top: -90, child: Guilloche(color: Color(0x1FFFC72C), size: 250)),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 4,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(colors: [Color(0x00FFC72C), Color(0xFFFFC72C), Color(0x00FFC72C)]),
+                  ),
+                ),
+              ),
+              Padding(padding: const EdgeInsets.all(Space.s5), child: child),
+            ],
+          ),
         ),
       ),
     );

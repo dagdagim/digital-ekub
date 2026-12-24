@@ -3282,4 +3282,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashTagline => 'Save together. Receive in turn.';
+
+  @override
+  String get homeEachRound => 'Each round';
+
+  @override
+  String get homeDueToday => 'Due today';
+
+  @override
+  String get homeDueTomorrow => 'Due tomorrow';
+
+  @override
+  String homeDueInDays(String days) {
+    return 'Due in $days days';
+  }
+
+  @override
+  String homeMembersOf(String count, String max) {
+    return '$count of $max members';
+  }
+
+  @override
+  String get homeAllClear => 'All paid up';
 }

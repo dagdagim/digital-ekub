@@ -1106,5 +1106,13 @@
   "onboardCircleTag": "The circle",
   "onboardRecordTag": "The record",
   "onboardPotTag": "The pot",
-  "splashTagline": "Save together. Receive in turn."
+  "splashTagline": "Save together. Receive in turn.",
+  "homeEachRound": "Each round",
+  "homeDueToday": "Due today",
+  "homeDueTomorrow": "Due tomorrow",
+  "homeDueInDays": "Due in {days} days",
+  "@homeDueInDays": {"placeholders": {"days": {"type": "String"}}},
+  "homeMembersOf": "{count} of {max} members",
+  "@homeMembersOf": {"placeholders": {"count": {"type": "String"}, "max": {"type": "String"}}},
+  "homeAllClear": "All paid up"
 }

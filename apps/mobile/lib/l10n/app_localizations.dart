@@ -6137,6 +6137,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save together. Receive in turn.'**
   String get splashTagline;
+
+  /// No description provided for @homeEachRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Each round'**
+  String get homeEachRound;
+
+  /// No description provided for @homeDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get homeDueToday;
+
+  /// No description provided for @homeDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get homeDueTomorrow;
+
+  /// No description provided for @homeDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} days'**
+  String homeDueInDays(String days);
+
+  /// No description provided for @homeMembersOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} members'**
+  String homeMembersOf(String count, String max);
+
+  /// No description provided for @homeAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All paid up'**
+  String get homeAllClear;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

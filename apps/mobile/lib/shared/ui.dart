@@ -1,14 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:api_client/api_client.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import 'depth.dart';
 import 'format.dart';
 import 'motion.dart';
 import 'theme/theme.dart' show ethiopicFallback, sansFont, wideFont;
 import 'theme/tokens.dart';
 
 export 'brand.dart';
+export 'depth.dart';
 export 'theme/tokens.dart';
 
 /// `2,500 birr` with the currency set smaller. Reads as one string to screen readers and tests.
@@ -131,7 +134,8 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// A surface with a hairline border that holds rows. Children are separated by dividers.
+/// A surface with a hairline border that holds rows. Children are separated by dividers. On
+/// paper it rests on a soft, wide shadow; in the dark theme it is lit from above instead.
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.children, this.padding = EdgeInsets.zero, this.divided = true});
 
@@ -140,29 +144,44 @@ class Panel extends StatelessWidget {
   final bool divided;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    // A faint shadow lifts the panel off the paper; in the dark theme the border does it alone.
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(Radii.lg), boxShadow: Depth.rest(context)),
-    child: Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (divided && i > 0) const Divider(indent: Space.s4),
-              children[i],
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(Radii.lg);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        color: dark ? null : c.surface,
+        gradient: dark
+            ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.surface2, c.surface])
+            : null,
+        border: Border.all(color: c.line),
+        boxShadow: Depth.rest(context),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: RoundedRectangleBorder(borderRadius: radius),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (divided && i > 0) const Divider(indent: Space.s4, endIndent: Space.s4),
+                children[i],
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-/// A tappable row: leading mark, title and details, trailing amount or chevron.
-class ListRow extends StatelessWidget {
+/// A tappable row: leading mark, title and details, trailing amount or chevron. A touch gives a
+/// light tick and the chevron leans the way the row leads.
+class ListRow extends StatefulWidget {
   const ListRow({super.key, required this.title, this.subtitle, this.leading, this.trailing, this.below, this.onTap});
 
   final Widget title;
@@ -173,35 +192,54 @@ class ListRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<ListRow> createState() => _ListRowState();
+}
+
+class _ListRowState extends State<ListRow> {
+  var _down = false;
+
+  @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final onTap = widget.onTap;
     return InkWell(
-      onTap: onTap,
+      onTap: onTap == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+      onHighlightChanged: (v) => setState(() => _down = v),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
           child: Row(
             children: [
-              if (leading != null) ...[leading!, const SizedBox(width: Space.s3)],
+              if (widget.leading != null) ...[widget.leading!, const SizedBox(width: Space.s3)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    DefaultTextStyle.merge(style: t.titleSmall, child: title),
-                    if (subtitle != null) ...[
+                    DefaultTextStyle.merge(style: t.titleSmall, child: widget.title),
+                    if (widget.subtitle != null) ...[
                       const SizedBox(height: 2),
-                      DefaultTextStyle.merge(style: t.bodySmall, child: subtitle!),
+                      DefaultTextStyle.merge(style: t.bodySmall, child: widget.subtitle!),
                     ],
-                    if (below != null) ...[const SizedBox(height: Space.s2), below!],
+                    if (widget.below != null) ...[const SizedBox(height: Space.s2), widget.below!],
                   ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: Space.s3), trailing!],
+              if (widget.trailing != null) ...[const SizedBox(width: Space.s3), widget.trailing!],
               if (onTap != null) ...[
                 const SizedBox(width: Space.s1),
-                Icon(Icons.chevron_right, size: 20, color: context.colors.ink3),
+                AnimatedSlide(
+                  offset: Offset(_down ? 0.25 : 0, 0),
+                  duration: Motion.of(context, Motion.base),
+                  curve: Motion.answer,
+                  child: Icon(Icons.chevron_right, size: 20, color: context.colors.ink3),
+                ),
               ],
             ],
           ),
@@ -270,19 +308,36 @@ class Avatar extends StatelessWidget {
         ? parts.first.characters.first.toUpperCase()
         : '${parts.first.characters.first}${parts.last.characters.first}'.toUpperCase();
     final (bg, fg) = avatarTone(context, name.codeUnits.fold(0, (h, u) => (h * 31 + u) & 0x7fffffff));
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // A coin: lit from the upper left, a rim a shade darker, resting on a small shadow.
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: bg,
           shape: square ? BoxShape.rectangle : BoxShape.circle,
-          borderRadius: square ? BorderRadius.circular(Radii.md) : null,
+          borderRadius: square ? BorderRadius.circular(size * 0.3) : null,
+          gradient: RadialGradient(
+            center: const Alignment(-0.45, -0.55),
+            radius: 1.15,
+            colors: [Color.lerp(bg, Colors.white, dark ? 0.12 : 0.5)!, bg],
+          ),
+          border: Border.all(color: Color.lerp(bg, fg, dark ? 0.25 : 0.14)!),
+          boxShadow: dark
+              ? null
+              : [BoxShadow(color: fg.withValues(alpha: 0.18), blurRadius: size * 0.2, offset: Offset(0, size * 0.08))],
         ),
         child: Text(
           initials,
-          style: TextStyle(fontSize: size * 0.38, fontWeight: FontWeight.w700, color: fg),
+          style: TextStyle(
+            fontFamily: wideFont,
+            fontFamilyFallback: ethiopicFallback,
+            fontSize: size * 0.34,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+            color: fg,
+          ),
         ),
       ),
     );
@@ -325,21 +380,62 @@ class StatTile extends StatelessWidget {
   }
 }
 
-/// The yellow surface: the pot, or what to do now. Everything on it is ink, in both themes.
+/// The yellow surface: the pot, or what to do now. Everything on it is ink, in both themes. It
+/// is the one physical object on a screen: it leans under the finger, carries a faint banknote
+/// engraving and casts a warm shadow.
 class SunPanel extends StatelessWidget {
-  const SunPanel({super.key, required this.child});
+  const SunPanel({super.key, required this.child, this.padding = const EdgeInsets.all(Space.s5)});
 
   final Widget child;
+  final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(Space.s5),
-    decoration: BoxDecoration(color: context.colors.gold, borderRadius: BorderRadius.circular(Radii.lg)),
-    child: DefaultTextStyle.merge(
-      style: const TextStyle(color: EkubColors.sunInk),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(Radii.xl);
+    return TiltSurface(
+      borderRadius: radius,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(c.gold, Colors.white, 0.16)!, c.gold, Color.lerp(c.gold, const Color(0xFFE09A00), 0.55)!],
+            stops: const [0, 0.55, 1],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: dark ? Colors.black.withValues(alpha: 0.55) : const Color(0xFFB07F00).withValues(alpha: 0.34),
+              blurRadius: 30,
+              spreadRadius: -6,
+              offset: const Offset(0, 16),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            children: [
+              Positioned(
+                right: -70,
+                top: -80,
+                child: Guilloche(color: EkubColors.sunInk.withValues(alpha: 0.075), size: 250),
+              ),
+              Padding(
+                padding: padding,
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(color: EkubColors.sunInk),
+                  child: child,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The round line: one cell per round, in payout order. Paid-out rounds are ink with a tick, the

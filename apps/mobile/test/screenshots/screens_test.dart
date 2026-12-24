@@ -13,6 +13,8 @@ import 'package:digital_ekub/core/storage/secret_store.dart';
 import 'package:digital_ekub/features/discover/discover_screen.dart';
 import 'package:digital_ekub/features/ekubs/ekubs_screen.dart';
 import 'package:digital_ekub/features/home/home_screen.dart';
+import 'package:digital_ekub/features/inbox/inbox_screen.dart';
+import 'package:digital_ekub/features/profile/profile_screen.dart';
 import 'package:digital_ekub/features/launch/onboarding_screen.dart';
 import 'package:digital_ekub/features/launch/splash.dart';
 import 'package:digital_ekub/l10n/app_localizations.dart';
@@ -126,6 +128,30 @@ Map<String, Object?> _open(
   'goal': {'name': 'A new bajaj', 'amount': _money('90000.00'), 'payoutCoversGoal': true},
 };
 
+const _me = {
+  'id': 'u1',
+  'phoneMasked': '+2519****4567',
+  'status': 'ACTIVE',
+  'kycLevel': 'L1_BASIC',
+  'preferredLocale': 'en',
+  'profile': {'givenName': 'Hana', 'fatherName': 'Tesfaye', 'address': <String, Object?>{}},
+  'roles': ['CUSTOMER'],
+  'capabilities': {'canOrganize': false, 'canCreatePublicEkub': false, 'maxActiveGroups': 3},
+  'trust': {'score': 92, 'level': 'GOOD', 'onTime': 23, 'late': 1, 'missed': 0, 'trustedPayer': true},
+  'createdAt': '2026-01-10T08:00:00Z',
+  'etag': 'W/"1"',
+};
+
+Map<String, Object?> _note(String id, String title, String body, String? readAt) => {
+  'id': id,
+  'category': 'EKUB',
+  'templateKey': 'X',
+  'title': title,
+  'body': body,
+  'createdAt': '2026-12-23T08:30:00Z',
+  'readAt': readAt,
+};
+
 FakeApi _api() => FakeApi()
   ..on('GET /api/v1/users/me', (_) => Reply.problem(404, 'NOT_FOUND'))
   ..on(
@@ -154,6 +180,19 @@ FakeApi _api() => FakeApi()
         _open('d3', 'Kazanchis Ekub', '500.00', '5000.00', 10, 7),
       ],
       'page': {'nextCursor': null, 'limit': 30},
+    }),
+  )
+  ..on('GET /api/v1/users/me', (_) => const Reply(200, _me))
+  ..on(
+    'GET /api/v1/notifications',
+    (_) => Reply(200, {
+      'data': [
+        _note('n1', 'Your turn is next', 'Merkato Traders draws on Friday. You are in seat 4.', null),
+        _note('n2', 'Payment confirmed', 'Almaz confirmed your 2,500 birr for round 6.', null),
+        _note('n3', 'Reminder', 'Office Friends: 1,000 birr is due tomorrow.', '2026-12-20T09:00:00Z'),
+      ],
+      'page': {'nextCursor': null, 'limit': 50},
+      'unreadCount': 2,
     }),
   )
   ..on('GET /api/v1/users/me/applications', (_) => Reply(200, page([])))
@@ -296,6 +335,18 @@ void main() {
     phone(tester);
     await tester.pumpWidget(_phone(const HomeScreen(), tab: 0, brightness: Brightness.dark));
     await _shoot(tester, '02-home-dark');
+  });
+
+  testWidgets('inbox', skip: !_run, (tester) async {
+    phone(tester);
+    await tester.pumpWidget(_phone(const InboxScreen(), tab: 2));
+    await _shoot(tester, '07-inbox');
+  });
+
+  testWidgets('profile', skip: !_run, (tester) async {
+    phone(tester);
+    await tester.pumpWidget(_phone(const ProfileScreen(), tab: 3));
+    await _shoot(tester, '08-profile');
   });
 
   testWidgets('my Ekubs', skip: !_run, (tester) async {

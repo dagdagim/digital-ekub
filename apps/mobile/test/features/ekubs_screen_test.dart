@@ -22,7 +22,8 @@ void main() {
     expect(find.text('Merkato Ekub'), findsOneWidget);
     expect(find.text('Office Ekub'), findsOneWidget);
     expect(find.text('1,000 birr'), findsNWidgets(2));
-    expect(find.text('Active · 7 members'), findsNWidgets(2));
+    expect(find.text('Active'), findsNWidgets(2));
+    expect(find.text('7 of 10 members'), findsNWidgets(2));
   });
 
   testWidgets('empty', (tester) async {

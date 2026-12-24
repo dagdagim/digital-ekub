@@ -1022,5 +1022,11 @@
   "onboardCircleTag": "ክበቡ",
   "onboardRecordTag": "መዝገቡ",
   "onboardPotTag": "ዕጣው",
-  "splashTagline": "በአንድ ይቆጥቡ። በተራ ይቀበሉ።"
+  "splashTagline": "በአንድ ይቆጥቡ። በተራ ይቀበሉ።",
+  "homeEachRound": "በየዙሩ",
+  "homeDueToday": "ዛሬ ይከፈላል",
+  "homeDueTomorrow": "ነገ ይከፈላል",
+  "homeDueInDays": "በ{days} ቀናት ውስጥ",
+  "homeMembersOf": "{count}/{max} አባላት",
+  "homeAllClear": "ሁሉም ተከፍሏል"
 }

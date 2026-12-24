@@ -20,26 +20,27 @@ class InboxScreen extends ConsumerWidget {
         GuideStep(l.guideInboxReadTitle, l.guideInboxReadBody, target: 'readAll'),
       ],
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(l.inboxTitle),
-          actions: [
-            const GuideButton(),
-            GuideTarget(
-              id: 'readAll',
-              child: TextButton(
-                onPressed: () async {
-                  final ok = await runCommand(context, () => ref.read(apiProvider).notifications.readAll());
-                  if (ok) ref.invalidate(inboxProvider);
-                },
-                child: Text(l.markAllRead),
-              ),
-            ),
-          ],
-        ),
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(inboxProvider),
           child: ListView(
+            padding: const EdgeInsets.only(bottom: 110),
             children: [
+              LargeHeader(
+                title: l.inboxTitle,
+                actions: [
+                  const GuideButton(),
+                  GuideTarget(
+                    id: 'readAll',
+                    child: TextButton(
+                      onPressed: () async {
+                        final ok = await runCommand(context, () => ref.read(apiProvider).notifications.readAll());
+                        if (ok) ref.invalidate(inboxProvider);
+                      },
+                      child: Text(l.markAllRead),
+                    ),
+                  ),
+                ],
+              ),
               const OfflineBanner(),
               AsyncBody(
                 value: ref.watch(inboxProvider),
@@ -93,18 +94,35 @@ class _Notification extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return InkWell(
       onTap: onTap,
-      child: Container(
-        color: unread ? c.surface : c.surface2,
+      child: Padding(
         padding: const EdgeInsets.all(Space.s4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 6, right: Space.s3),
+              padding: const EdgeInsets.only(right: Space.s3),
               child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: unread ? c.accent : Colors.transparent, shape: BoxShape.circle),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: unread
+                      ? const RadialGradient(
+                          center: Alignment(-0.4, -0.5),
+                          colors: [Color(0xFFFFE27A), Color(0xFFFFC72C), Color(0xFFE09A00)],
+                        )
+                      : null,
+                  color: unread ? null : c.surface2,
+                  border: Border.all(color: unread ? const Color(0x33000000) : c.line),
+                  boxShadow: unread
+                      ? const [BoxShadow(color: Color(0x40B07F00), blurRadius: 10, offset: Offset(0, 4))]
+                      : null,
+                ),
+                child: Icon(
+                  unread ? Icons.notifications_active_outlined : Icons.notifications_none,
+                  size: 19,
+                  color: unread ? const Color(0xFF16181D) : c.ink3,
+                ),
               ),
             ),
             Expanded(

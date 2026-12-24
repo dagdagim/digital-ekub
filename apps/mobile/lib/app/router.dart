@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,7 @@ import '../features/profile/certificates_screen.dart';
 import '../features/profile/helping_screen.dart';
 import '../features/profile/referrals_screen.dart';
 import '../features/profile/verification_screen.dart';
+import '../shared/theme/theme.dart' show ethiopicFallback;
 import '../shared/widgets.dart';
 import 'session.dart';
 
@@ -179,7 +181,7 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: shell,
+    body: TabArrival(index: shell.currentIndex, child: shell),
     bottomNavigationBar: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -193,7 +195,8 @@ class _Shell extends StatelessWidget {
   );
 }
 
-/// The four tabs, with the app's own icons.
+/// The four tabs as a floating dock: an ink pill on paper (a raised one in the dark) with a yellow
+/// marker that glides to the tab you choose. Each tab is a button with its name.
 class EkubNavBar extends StatelessWidget {
   const EkubNavBar({super.key, required this.index, required this.onSelect});
 
@@ -203,39 +206,141 @@ class EkubNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return NavigationBar(
-      selectedIndex: index,
-      onDestinationSelected: onSelect,
-      destinations: [
-        for (final (glyph, label) in [
-          (Glyph.home, l.navHome),
-          (Glyph.ekubs, l.navEkubs),
-          (Glyph.inbox, l.navInbox),
-          (Glyph.profile, l.navProfile),
-        ])
-          NavigationDestination(icon: _NavGlyph(glyph), selectedIcon: _NavGlyph(glyph, active: true), label: label),
-      ],
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tabs = [
+      (Glyph.home, l.navHome),
+      (Glyph.ekubs, l.navEkubs),
+      (Glyph.inbox, l.navInbox),
+      (Glyph.profile, l.navProfile),
+    ];
+    final rest = dark ? c.ink3 : Colors.white.withValues(alpha: 0.62);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return ColoredBox(
+      color: c.canvas,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(Space.s4, Space.s2, Space.s4, Space.s3 + bottom),
+        child: Container(
+          height: 68,
+          decoration: BoxDecoration(
+            color: dark ? c.surface2 : c.ink,
+            borderRadius: BorderRadius.circular(26),
+            border: dark ? Border.all(color: c.line) : null,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.5 : 0.22),
+                blurRadius: 26,
+                spreadRadius: -4,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final w = box.maxWidth / tabs.length;
+              return Stack(
+                children: [
+                  AnimatedPositioned(
+                    duration: Motion.of(context, const Duration(milliseconds: 420)),
+                    curve: Curves.easeOutBack,
+                    left: index * w + 5,
+                    top: 6,
+                    bottom: 6,
+                    width: w - 10,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color.lerp(c.gold, Colors.white, 0.18)!, c.gold],
+                        ),
+                        boxShadow: [
+                          BoxShadow(color: c.gold.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 4)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, (glyph, label)) in tabs.indexed)
+                        Expanded(
+                          child: _DockTab(
+                            glyph: glyph,
+                            label: label,
+                            active: i == index,
+                            rest: rest,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onSelect(i);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }
 
-/// A tab's icon. The selected one is drawn solid and settles in with a small lift.
-class _NavGlyph extends StatelessWidget {
-  const _NavGlyph(this.glyph, {this.active = false});
+class _DockTab extends StatelessWidget {
+  const _DockTab({required this.glyph, required this.label, required this.active, required this.rest, required this.onTap});
 
   final Glyph glyph;
+  final String label;
   final bool active;
+  final Color rest;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final icon = GlyphIcon(glyph, active: active);
-    if (!active || !Motion.on(context)) return icon;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.82, end: 1),
-      duration: Motion.slow,
-      curve: Motion.answer,
-      builder: (context, v, child) => Transform.scale(scale: v, child: child),
-      child: icon,
+    final color = active ? EkubColors.sunInk : rest;
+    final icon = GlyphIcon(glyph, active: active, color: color, size: 22);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: ExcludeSemantics(
+        child: InkResponse(
+          onTap: onTap,
+          radius: 34,
+          highlightColor: Colors.transparent,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (active && Motion.on(context))
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.7, end: 1),
+                  duration: Motion.slow,
+                  curve: Motion.answer,
+                  builder: (context, v, child) => Transform.scale(scale: v, child: child),
+                  child: icon,
+                )
+              else
+                icon,
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.2,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                  fontFamilyFallback: ethiopicFallback,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

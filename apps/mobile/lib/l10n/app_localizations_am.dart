@@ -3205,4 +3205,26 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get splashTagline => 'በአንድ ይቆጥቡ። በተራ ይቀበሉ።';
+
+  @override
+  String get homeEachRound => 'በየዙሩ';
+
+  @override
+  String get homeDueToday => 'ዛሬ ይከፈላል';
+
+  @override
+  String get homeDueTomorrow => 'ነገ ይከፈላል';
+
+  @override
+  String homeDueInDays(String days) {
+    return 'በ$days ቀናት ውስጥ';
+  }
+
+  @override
+  String homeMembersOf(String count, String max) {
+    return '$count/$max አባላት';
+  }
+
+  @override
+  String get homeAllClear => 'ሁሉም ተከፍሏል';
 }

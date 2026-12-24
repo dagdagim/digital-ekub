@@ -12,6 +12,8 @@ export 'motion.dart';
 export 'pay_providers.dart';
 export 'ui.dart';
 import 'glyphs.dart';
+import 'motion.dart' show EnterUp;
+import 'theme/theme.dart' show wideFont;
 import 'ui.dart';
 
 extension L10nX on BuildContext {
@@ -60,6 +62,61 @@ class AsyncBody<T> extends StatelessWidget {
   }
 }
 
+/// The top of a main screen: a large title in the wide cut, an optional small line above it and
+/// the screen's actions on the right. It scrolls away with the page.
+class LargeHeader extends StatelessWidget {
+  const LargeHeader({super.key, required this.title, this.eyebrow, this.actions = const []});
+
+  final String title;
+  final String? eyebrow;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.s5, Space.s4, Space.s2, Space.s1),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (eyebrow != null) ...[
+                    Text(
+                      eyebrow!.toUpperCase(),
+                      style: t.labelMedium?.copyWith(
+                        color: dark ? context.colors.goldText : const Color(0xFF8A6400),
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.6,
+                      ),
+                    ),
+                    const SizedBox(height: Space.s1),
+                  ],
+                  EnterUp(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: t.headlineMedium?.copyWith(fontSize: 30, height: 1.1, letterSpacing: -0.8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ...actions,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A titled section of a screen.
 class Section extends StatelessWidget {
   const Section({super.key, required this.title, required this.child, this.trailing});
@@ -78,8 +135,29 @@ class Section extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 32),
           child: Row(
             children: [
+              // A short gold rule before the title, like a chapter mark.
+              Container(
+                width: 14,
+                height: 2.5,
+                margin: const EdgeInsets.only(right: Space.s3),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).brightness == Brightness.dark ? context.colors.gold : const Color(0xFFE0A800),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
               Expanded(
-                child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontFamily: wideFont,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
               ),
               ?trailing,
             ],

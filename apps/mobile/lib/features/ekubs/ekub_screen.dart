@@ -245,12 +245,27 @@ class _Header extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l.payoutPerRound, style: t.titleSmall?.copyWith(color: ink)),
+                  if (total >= 3) ...[
+                    // The Ekub itself: its members on a ring, the pot in the middle, the turn lifted.
+                    EkubOrbit(
+                      members: total,
+                      current: (current ?? done + 1) - 1,
+                      mine: position == null ? null : position.toInt() - 1,
+                      ground: context.colors.gold,
+                      height: 118,
+                      semanticLabel: where,
+                    ),
+                    const SizedBox(height: Space.s2),
+                  ],
+                  Text(
+                    l.payoutPerRound.toUpperCase(),
+                    style: t.labelMedium?.copyWith(color: ink, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+                  ),
                   const SizedBox(height: Space.s1),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: MoneyText(g.payoutPerRound, size: MoneySize.xl, color: ink),
+                    child: RollingMoney(g.payoutPerRound, color: ink, fontSize: 42),
                   ),
                   if (total > 0) ...[
                     const SizedBox(height: Space.s4),

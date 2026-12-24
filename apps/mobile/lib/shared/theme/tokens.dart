@@ -131,7 +131,10 @@ abstract final class Space {
 }
 
 abstract final class Radii {
-  static const double sm = 6, md = 10, lg = 18;
+  static const double sm = 6, md = 12, lg = 22;
+
+  /// The hero cards: the pot, an Ekub pass.
+  static const double xl = 28;
 }
 
 extension EkubThemeX on BuildContext {

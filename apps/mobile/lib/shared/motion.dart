@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -22,16 +24,22 @@ abstract final class Motion {
 
   /// [d], or nothing when motion is off.
   static Duration of(BuildContext context, Duration d) => on(context) ? d : Duration.zero;
+
+  static final bool _underTest = Platform.environment.containsKey('FLUTTER_TEST');
+
+  /// Whether slow, endless movement (a ring turning on its own) may run. Never in widget tests,
+  /// where a loop that never settles would hold every pumpAndSettle.
+  static bool ambient(BuildContext context) => on(context) && !_underTest;
 }
 
 /// Soft depth for surfaces that sit above the page. Light paper casts a faint, wide shadow from
 /// the ink colour; in the dark theme lines and surface steps carry depth instead, because shadows
 /// do not read on dark.
 abstract final class Depth {
-  static List<BoxShadow> rest(BuildContext context) => _shadow(context, 0.05, 14, 4);
+  static List<BoxShadow> rest(BuildContext context) => _shadow(context, 0.055, 26, 10);
 
   /// The card in front: the one being looked at or pressed.
-  static List<BoxShadow> lifted(BuildContext context) => _shadow(context, 0.10, 28, 12);
+  static List<BoxShadow> lifted(BuildContext context) => _shadow(context, 0.11, 38, 18);
 
   static List<BoxShadow> _shadow(BuildContext context, double alpha, double blur, double y) {
     if (Theme.of(context).brightness == Brightness.dark) return const [];
@@ -158,13 +166,17 @@ class EnterUp extends StatelessWidget {
   }
 }
 
-/// Page changes: the new page rises a few pixels as it fades in, the old one dims. Quiet enough
-/// for many changes a day; still when motion is off.
+/// Page changes with depth: the new page comes forward from slightly behind the glass as it
+/// fades in, and the page it covers sinks back and dims, so pages read as layers, not slides.
+/// Still when motion is off.
 class RiseTransitions extends PageTransitionsBuilder {
   const RiseTransitions();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 280);
+  Duration get transitionDuration => const Duration(milliseconds: 340);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
 
   @override
   Widget buildTransitions<T>(
@@ -175,17 +187,74 @@ class RiseTransitions extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (!Motion.on(context)) return child;
-    final enter = CurvedAnimation(parent: animation, curve: Motion.enter, reverseCurve: Curves.easeInCubic);
-    final leave = CurvedAnimation(parent: secondaryAnimation, curve: Motion.enter);
-    return FadeTransition(
-      opacity: Tween<double>(begin: 1, end: 0.6).animate(leave),
-      child: FadeTransition(
-        opacity: enter,
-        child: SlideTransition(
-          position: Tween(begin: const Offset(0, 0.035), end: Offset.zero).animate(enter),
-          child: child,
-        ),
-      ),
+    final enter = CurvedAnimation(parent: animation, curve: Curves.easeOutQuart, reverseCurve: Curves.easeInCubic);
+    final leave = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+    return AnimatedBuilder(
+      animation: Listenable.merge([enter, leave]),
+      child: child,
+      builder: (context, child) {
+        final e = enter.value, l = leave.value;
+        return Opacity(
+          opacity: (e * (1 - 0.45 * l)).clamp(0.0, 1.0),
+          child: Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0009)
+              ..translateByDouble(0.0, (1 - e) * 26, 0.0, 1.0)
+              ..scaleByDouble(0.94 + 0.06 * e - 0.04 * l, 0.94 + 0.06 * e - 0.04 * l, 1.0, 1.0)
+              ..rotateX((1 - e) * 0.06),
+            child: child,
+          ),
+        );
+      },
     );
   }
+}
+
+/// Switching tabs: the tab that comes up settles in from a hair below and behind. The pages keep
+/// their state (the same child is kept); only the arrival is animated.
+class TabArrival extends StatefulWidget {
+  const TabArrival({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<TabArrival> createState() => _TabArrivalState();
+}
+
+class _TabArrivalState extends State<TabArrival> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1);
+
+  @override
+  void didUpdateWidget(TabArrival old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && Motion.on(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) {
+      final v = Curves.easeOutCubic.transform(_c.value);
+      if (v >= 1) return child!;
+      return Opacity(
+        opacity: 0.25 + 0.75 * v,
+        child: Transform(
+          alignment: Alignment.topCenter,
+          transform: Matrix4.identity()
+            ..translateByDouble(0.0, (1 - v) * 14, 0.0, 1.0)
+            ..scaleByDouble(0.975 + 0.025 * v, 0.975 + 0.025 * v, 1.0, 1.0),
+          child: child,
+        ),
+      );
+    },
+  );
 }

@@ -75,8 +75,10 @@ ThemeData buildTheme(Brightness brightness) {
   final text = (brightness == Brightness.dark ? typography.white : typography.black).merge(ours);
 
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
-  final buttonText = text.labelLarge;
-  const buttonSize = Size(64, 52);
+  // Buttons are pills, a little taller than Material's, with the label set a touch wider.
+  const pill = StadiumBorder();
+  final buttonText = text.labelLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.1);
+  const buttonSize = Size(64, 56);
 
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(Radii.md),
@@ -123,7 +125,8 @@ ThemeData buildTheme(Brightness brightness) {
         foregroundColor: c.accentInk,
         disabledBackgroundColor: c.sunken,
         minimumSize: buttonSize,
-        shape: shape,
+        padding: const EdgeInsets.symmetric(horizontal: Space.s6),
+        shape: pill,
         textStyle: buttonText,
       ),
     ),
@@ -133,7 +136,8 @@ ThemeData buildTheme(Brightness brightness) {
         backgroundColor: c.surface,
         minimumSize: buttonSize,
         side: BorderSide(color: c.lineStrong),
-        shape: shape,
+        padding: const EdgeInsets.symmetric(horizontal: Space.s6),
+        shape: pill,
         textStyle: buttonText,
       ),
     ),
@@ -215,12 +219,13 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: c.ink,
       contentTextStyle: text.bodyMedium?.copyWith(color: c.canvas),
       actionTextColor: c.accentSoft,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s4),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.xl)),
       titleTextStyle: text.titleLarge,
       contentTextStyle: text.bodyMedium,
     ),
@@ -228,7 +233,9 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg))),
+      dragHandleColor: c.lineStrong,
+      dragHandleSize: const Size(40, 4),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
     ),
     bannerTheme: MaterialBannerThemeData(
       backgroundColor: c.warnSoft,
@@ -238,6 +245,8 @@ ThemeData buildTheme(Brightness brightness) {
       color: c.accent,
       linearTrackColor: c.sunken,
       circularTrackColor: Colors.transparent,
+      // Pull to refresh: ink on a yellow disc on paper, yellow on a raised disc in the dark.
+      refreshBackgroundColor: brightness == Brightness.dark ? c.surface2 : c.gold,
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.accent : null),

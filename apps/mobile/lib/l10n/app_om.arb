@@ -1022,5 +1022,11 @@
   "onboardCircleTag": "Geengoo",
   "onboardRecordTag": "Galmee",
   "onboardPotTag": "Kuusaa",
-  "splashTagline": "Waliin kuusaa. Marsaan fudhadhaa."
+  "splashTagline": "Waliin kuusaa. Marsaan fudhadhaa.",
+  "homeEachRound": "Marsaa hundaa",
+  "homeDueToday": "Har'a kaffalama",
+  "homeDueTomorrow": "Boru kaffalama",
+  "homeDueInDays": "Guyyaa {days} keessatti",
+  "homeMembersOf": "Miseensota {count}/{max}",
+  "homeAllClear": "Hundi kaffalameera"
 }
