@@ -4,6 +4,7 @@
  *   node render.mjs how-to-create-ekub                 → out/how-to-create-ekub.mp4
  *   node render.mjs how-to-create-ekub --stills 30,200 → out/stills/how-to-create-ekub-30.png …
  *   node render.mjs all                                → every video
+ *   node render.mjs huss-sfx --audio-only              → out/huss-sfx.wav (the sound alone)
  *
  * Uses Playwright's headless Chromium when it is installed (no second browser download), and
  * renders two frames at a time so the machine stays usable.
@@ -23,6 +24,7 @@ const stills =
     : null;
 const scaleArg = rest.indexOf('--scale');
 const scale = scaleArg >= 0 ? Number(rest[scaleArg + 1]) : 1;
+const audioOnly = rest.includes('--audio-only');
 
 function playwrightShell() {
   const base = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright');
@@ -64,13 +66,13 @@ for (const one of ids) {
     }
     continue;
   }
-  const output = join(import.meta.dirname, `out/${one}.mp4`);
+  const output = join(import.meta.dirname, `out/${one}.${audioOnly ? 'wav' : 'mp4'}`);
   let last = -1;
   await renderMedia({
     composition,
     serveUrl,
-    codec: 'h264',
-    crf: 23,
+    codec: audioOnly ? 'wav' : 'h264',
+    crf: audioOnly ? undefined : 23,
     concurrency: 2,
     scale,
     outputLocation: output,
