@@ -271,8 +271,8 @@ class _Header extends ConsumerWidget {
                     const SizedBox(height: Space.s2),
                   ],
                   Text(
-                    l.payoutPerRound.toUpperCase(),
-                    style: t.labelMedium?.copyWith(color: ink, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+                    l.payoutPerRound,
+                    style: t.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: Space.s1),
                   FittedBox(

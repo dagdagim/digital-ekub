@@ -36,6 +36,7 @@ void main() {
     final t = DateTime(2026, 4, 9, 14, 5);
     expect(formatDate(t, 'om'), '9 Ebla 2026');
     expect(formatDateTime(t, 'om'), '9 Ebla 2026, 14:05');
+    expect(formatDateTime(t, 'en_US'), 'Apr 9, 2026 2:05 PM');
   });
 
   test('every mapped error code exists in the API contract', () {

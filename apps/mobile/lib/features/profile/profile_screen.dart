@@ -58,7 +58,10 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.s5, Space.s5, Space.s4, Space.s2),
-            child: Text(title.toUpperCase(), style: t.labelSmall?.copyWith(letterSpacing: 0.8, color: c.ink3)),
+            child: Text(
+              title,
+              style: t.titleSmall?.copyWith(color: c.ink2, fontWeight: FontWeight.w700),
+            ),
           ),
           if (target == null) panel else GuideTarget(id: target, child: panel),
         ],

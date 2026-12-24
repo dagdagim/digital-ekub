@@ -1025,7 +1025,8 @@ button.menu-out:hover:not(:disabled) {
   }
   .auth-main {
     align-items: flex-start;
-    padding: var(--s-8) var(--s-4);
+    /* Room above the card for the language buttons and "Show me how" (two rows on narrow phones). */
+    padding: calc(var(--s-4) * 2 + 60px) var(--s-4) var(--s-8);
     border-top: 10px solid var(--sun);
   }
   .auth-card-brand {
@@ -2541,9 +2542,15 @@ button.link.danger {
   color: var(--surface);
   border-color: var(--ink);
 }
+/* Top left of the sign-in pages, level with "Show me how" at the top right, never beside the card. */
 .auth-lang {
-  justify-content: flex-end;
-  padding: 0 0 var(--s-3);
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  max-width: calc(100% - 180px);
+  min-height: 44px;
+  align-items: center;
+  padding: 0;
 }
 
 /* ------------------------------------------------------------------ videos (Discover strip, /videos) */

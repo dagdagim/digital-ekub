@@ -42,7 +42,8 @@ String formatDateTime(DateTime t, String locale) {
     String two(int n) => n.toString().padLeft(2, '0');
     return '${formatDate(local, locale)}, ${two(local.hour)}:${two(local.minute)}';
   }
-  return DateFormat.yMMMd(locale).add_jm().format(local);
+  // intl puts a narrow no-break space before AM/PM, which Archivo has no glyph for: "12:30AM".
+  return DateFormat.yMMMd(locale).add_jm().format(local).replaceAll('\u202f', ' ');
 }
 
 String formatDate(DateTime t, String locale) {

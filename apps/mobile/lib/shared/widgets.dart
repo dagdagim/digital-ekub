@@ -88,11 +88,10 @@ class LargeHeader extends StatelessWidget {
                 children: [
                   if (eyebrow != null) ...[
                     Text(
-                      eyebrow!.toUpperCase(),
-                      style: t.labelMedium?.copyWith(
+                      eyebrow!,
+                      style: t.labelLarge?.copyWith(
                         color: dark ? context.colors.goldText : const Color(0xFF8A6400),
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.6,
                       ),
                     ),
                     const SizedBox(height: Space.s1),

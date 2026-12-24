@@ -256,13 +256,9 @@ class _Page extends StatelessWidget {
                         ),
                         Flexible(
                           child: Text(
-                            tag.toUpperCase(),
+                            tag,
                             overflow: TextOverflow.ellipsis,
-                            style: text.labelLarge?.copyWith(
-                              color: c.gold,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 2.4,
-                            ),
+                            style: text.labelLarge?.copyWith(color: c.gold, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],

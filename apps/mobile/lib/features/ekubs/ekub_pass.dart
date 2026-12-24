@@ -70,10 +70,7 @@ class EkubPass extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
-                  Text(
-                    l.homeEachRound.toUpperCase(),
-                    style: t.labelSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.3),
-                  ),
+                  Text(l.homeEachRound, style: t.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   MoneyText(g.contribution, size: MoneySize.lg),
                   const SizedBox(height: Space.s3),

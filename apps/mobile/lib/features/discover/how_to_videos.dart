@@ -109,97 +109,78 @@ class HowToVideosStrip extends StatelessWidget {
 /// A video as its cover: a still from the video itself, with what it shows and how long it is on
 /// the pot's yellow, and the step number in the corner for the how-tos. The same card as on the
 /// website.
-class VideoCover extends ConsumerStatefulWidget {
+class VideoCover extends ConsumerWidget {
   const VideoCover(this.video, {super.key});
 
   final HowToVideo video;
 
   @override
-  ConsumerState<VideoCover> createState() => _VideoCoverState();
-}
-
-class _VideoCoverState extends ConsumerState<VideoCover> {
-  var _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.colors;
-    final video = widget.video;
     final step = video.step;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       label: step == null
           ? '${video.title(l)}, ${video.length()}'
           : '${l.videoStep('$step')}: ${video.title(l)}, ${video.length()}',
-      child: AnimatedScale(
-        scale: _pressed && !reduceMotion ? 0.97 : 1,
-        duration: const Duration(milliseconds: 120),
-        child: AspectRatio(
-          aspectRatio: 9 / 16,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.lg),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ExcludeSemantics(
-                  child: Image.network(
-                    _coverUrl(ref, video.id),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => ColoredBox(
-                      color: _sunInk,
-                      child: Align(
-                        alignment: const Alignment(0, -0.4),
-                        child: Icon(video.icon, color: c.gold, size: 34),
-                      ),
+      child: AspectRatio(
+        aspectRatio: 9 / 16,
+        child: Pressable(
+          color: _sunInk,
+          side: BorderSide.none,
+          onTap: () => context.push('/videos/${video.id}'),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ExcludeSemantics(
+                child: Image.network(
+                  _coverUrl(ref, video.id),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => ColoredBox(
+                    color: _sunInk,
+                    child: Align(
+                      alignment: const Alignment(0, -0.4),
+                      child: Icon(video.icon, color: c.gold, size: 34),
                     ),
                   ),
                 ),
-                if (step != null)
-                  Positioned(
-                    top: Space.s2,
-                    left: Space.s2,
-                    child: ExcludeSemantics(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(color: _sunInk, borderRadius: BorderRadius.circular(Radii.sm)),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 30),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                            child: Text(
-                              '$step',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: wideFont,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 17,
-                                height: 1.1,
-                                color: c.gold,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                              ),
+              ),
+              if (step != null)
+                Positioned(
+                  top: Space.s2,
+                  left: Space.s2,
+                  child: ExcludeSemantics(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: _sunInk, borderRadius: BorderRadius.circular(Radii.sm)),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 30),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          child: Text(
+                            '$step',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: wideFont,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 17,
+                              height: 1.1,
+                              color: c.gold,
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                Positioned(
-                  left: Space.s2,
-                  right: Space.s2,
-                  bottom: Space.s2,
-                  child: ExcludeSemantics(child: _Plate(video: video)),
                 ),
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: () => context.push('/videos/${video.id}'),
-                    onHighlightChanged: (v) => setState(() => _pressed = v),
-                    splashColor: _sunInk.withValues(alpha: 0.12),
-                  ),
-                ),
-              ],
-            ),
+              Positioned(
+                left: Space.s2,
+                right: Space.s2,
+                bottom: Space.s2,
+                child: ExcludeSemantics(child: _Plate(video: video)),
+              ),
+            ],
           ),
         ),
       ),

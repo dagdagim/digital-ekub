@@ -123,11 +123,10 @@ class _Header extends StatelessWidget {
             const SizedBox(height: Space.s4),
             EnterUp(
               child: Text(
-                day.toUpperCase(),
-                style: t.labelMedium?.copyWith(
+                day,
+                style: t.labelLarge?.copyWith(
                   color: Theme.of(context).brightness == Brightness.dark ? c.goldText : const Color(0xFF8A6400),
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.6,
                 ),
               ),
             ),
@@ -207,7 +206,6 @@ class _PotCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).languageCode;
     const ink = EkubColors.sunInk;
-    final overdue = o.status == 'OVERDUE';
     final round = o.roundNumber.toInt();
     final members = (group?.maxMembers.toInt() ?? 0) >= round ? group!.maxMembers.toInt() : (round < 6 ? 6 : round + 1);
     final mine = group?.myMembership.position?.toInt();
@@ -222,8 +220,9 @@ class _PotCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    '${overdue ? l.overdue : l.dueNow} · ${l.roundNumber('$round')}'.toUpperCase(),
-                    style: t.labelMedium?.copyWith(color: ink, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+                    // The pill beside it says when it's due, or how late it is.
+                    l.roundNumber('$round'),
+                    style: t.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
