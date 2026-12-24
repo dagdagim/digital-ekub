@@ -1281,5 +1281,7 @@
   "videoConnectTelegram": "Connect Telegram",
   "videoPromo": "What is Digital Ekub?",
   "videoHussV2": "Before and after Digital Ekub",
-  "videoHuss": "Abebe's savings story"
+  "videoHuss": "Abebe's savings story",
+  "videoStep": "Step {n}",
+  "@videoStep": {"placeholders": {"n": {"type": "String"}}}
 }

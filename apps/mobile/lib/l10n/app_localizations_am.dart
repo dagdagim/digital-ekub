@@ -3704,4 +3704,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get videoHuss => 'የአበበ የቁጠባ ታሪክ';
+
+  @override
+  String videoStep(String n) {
+    return 'ደረጃ $n';
+  }
 }

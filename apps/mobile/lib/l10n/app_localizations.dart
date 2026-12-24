@@ -7031,6 +7031,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Abebe\'s savings story'**
   String get videoHuss;
+
+  /// No description provided for @videoStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n}'**
+  String videoStep(String n);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -16,6 +16,9 @@ void main() {
     }
     expect(howToVideo('how-to-create-ekub')?.length(), '0:46');
     expect(howToVideo('nope'), isNull);
+    // Only the how-tos are a sequence, numbered 1–10 in order.
+    expect(howToVideos.take(3).map((v) => v.step), everyElement(isNull));
+    expect(howToVideos.skip(3).map((v) => v.step), List.generate(10, (i) => i + 1));
   });
 
   testWidgets('the list shows every video with its length', (tester) async {
@@ -34,6 +37,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('howto.promo')), findsOneWidget);
     expect(find.byKey(const Key('howto.all')), findsOneWidget);
+    // A cover that can't load still names the video on its plate.
+    expect(find.text('What is Digital Ekub?'), findsOneWidget);
+    expect(find.text('0:42'), findsOneWidget);
   });
 
   testWidgets('a video that cannot load says so and offers to try again', (tester) async {

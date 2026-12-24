@@ -3785,4 +3785,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoHuss => 'Abebe\'s savings story';
+
+  @override
+  String videoStep(String n) {
+    return 'Step $n';
+  }
 }

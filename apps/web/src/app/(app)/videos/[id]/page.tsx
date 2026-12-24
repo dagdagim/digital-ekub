@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { EmptyState, Icon, PageHead } from '@/components/ui';
 import { VideoCard } from '@/components/videos';
 import { useT } from '@/i18n/I18n';
-import { lengthOf, videoById, videoSrc, VIDEOS } from '@/lib/videos';
+import { coverSrc, lengthOf, videoById, videoSrc, VIDEOS } from '@/lib/videos';
 
 /** One video, played here, with the others beside it. */
 export default function WatchVideo() {
@@ -49,6 +49,7 @@ export default function WatchVideo() {
             <video
               key={video.id}
               src={videoSrc(video.id)}
+              poster={coverSrc(video.id)}
               controls
               autoPlay
               playsInline

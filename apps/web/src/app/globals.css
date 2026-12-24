@@ -2569,44 +2569,78 @@ button.link.danger {
   gap: var(--s-3);
 }
 .video-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  height: 196px;
-  padding: var(--s-3);
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
   border-radius: var(--r-lg);
-  background: var(--sun);
+  background: var(--sun-ink);
   color: var(--sun-ink);
   text-decoration: none;
-  transition:
-    transform var(--fast) var(--ease),
-    box-shadow var(--fast) var(--ease);
+  transition: transform var(--fast) var(--ease);
 }
-.video-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-2);
+.video-card:active {
+  transform: scale(0.97);
+}
+.video-card:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
 }
 .video-card[aria-current='page'] {
-  outline: 3px solid var(--sun-ink);
-  outline-offset: -3px;
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
 }
-.video-card strong {
-  margin-top: auto;
-  font-size: var(--text-md);
+.video-card-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The how-tos' place in the sequence: gold on ink, top left, clear of the picture's subject. */
+.video-card-step {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  min-width: 30px;
+  padding: 3px 7px;
+  border-radius: var(--r-sm);
+  background: var(--sun-ink);
+  color: var(--sun);
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: var(--wide);
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* What it shows and how long it is, on the pot's yellow. */
+.video-card-plate {
+  position: absolute;
+  left: var(--s-2);
+  right: var(--s-2);
+  bottom: var(--s-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--sun);
+}
+.video-card-plate strong {
+  font-size: var(--text-sm);
   font-weight: 800;
   font-stretch: var(--wide);
   line-height: 1.15;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .video-card-length {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--text-sm);
+  font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .watch {
   display: grid;
@@ -2627,6 +2661,7 @@ button.link.danger {
   aspect-ratio: 9 / 16;
   border-radius: var(--r-lg);
   background: #000;
+  object-fit: contain;
 }
 .watch-failed {
   display: flex;
@@ -2644,9 +2679,6 @@ button.link.danger {
 .video-grid.compact {
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
 }
-.video-grid.compact .video-card {
-  height: 150px;
-}
 @media (max-width: 860px) {
   .watch {
     grid-template-columns: minmax(0, 1fr);
@@ -2662,7 +2694,7 @@ button.link.danger {
   .video-card {
     transition: none;
   }
-  .video-card:hover {
+  .video-card:active {
     transform: none;
   }
 }

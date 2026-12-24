@@ -3831,4 +3831,9 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get videoHuss => 'Seenaa qusannaa Abebe';
+
+  @override
+  String videoStep(String n) {
+    return 'Sadarkaa $n';
+  }
 }

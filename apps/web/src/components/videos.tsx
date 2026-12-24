@@ -1,24 +1,39 @@
 'use client';
 
 import Link from 'next/link';
-import { Icon } from '@/components/ui';
 import { useT } from '@/i18n/I18n';
-import { lengthOf, VIDEOS, type Video } from '@/lib/videos';
+import { coverSrc, lengthOf, VIDEOS, type Video } from '@/lib/videos';
 
-/** A video as a small gold poster: what it shows, in the app's wide type, and how long it is. */
+/**
+ * A video as its cover: a still from the video itself, with what it shows and how long it is on a
+ * yellow plate, and the step number in the corner for the how-tos.
+ */
 export function VideoCard({ video, current = false }: { video: Video; current?: boolean }) {
   const t = useT();
+  const title = t(video.title);
+  const length = lengthOf(video.seconds);
   return (
     <Link
       href={`/videos/${video.id}`}
       className="video-card"
       aria-current={current ? 'page' : undefined}
-      aria-label={`${t(video.title)}, ${lengthOf(video.seconds)}`}
+      aria-label={
+        video.step ? `${t('Step {n}', { n: video.step })}: ${title}, ${length}` : `${title}, ${length}`
+      }
     >
-      <Icon name={video.icon} />
-      <strong>{t(video.title)}</strong>
-      <span className="video-card-length">
-        <Icon name="clock" /> {lengthOf(video.seconds)}
+      <img
+        className="video-card-cover"
+        src={coverSrc(video.id)}
+        alt=""
+        width={540}
+        height={960}
+        loading="lazy"
+        decoding="async"
+      />
+      {video.step ? <span className="video-card-step">{video.step}</span> : null}
+      <span className="video-card-plate">
+        <strong>{title}</strong>
+        <span className="video-card-length">{length}</span>
       </span>
     </Link>
   );

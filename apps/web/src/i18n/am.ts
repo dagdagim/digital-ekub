@@ -1366,4 +1366,5 @@ export const am: Readonly<Record<string, string>> = {
     'ያጫውቱ፣ ያቁሙ፣ ድምጹንም ከፍ ወይም ዝቅ ያድርጉ። በስልክዎ ላይ ያሉትን ደረጃዎች ያሳያል።',
   'The other videos': 'ሌሎቹ ቪዲዮዎች',
   'Go on to the next step, or pick any other video.': 'ወደሚቀጥለው ደረጃ ይቀጥሉ፣ ወይም ሌላ ቪዲዮ ይምረጡ።',
+  'Step {n}': 'ደረጃ {n}',
 };

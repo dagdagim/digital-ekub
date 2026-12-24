@@ -1171,5 +1171,6 @@
   "videoConnectTelegram": "ቴሌግራምን ያገናኙ",
   "videoPromo": "ዲጂታል እቁብ ምንድን ነው?",
   "videoHussV2": "ከዲጂታል እቁብ በፊት እና በኋላ",
-  "videoHuss": "የአበበ የቁጠባ ታሪክ"
+  "videoHuss": "የአበበ የቁጠባ ታሪክ",
+  "videoStep": "ደረጃ {n}"
 }

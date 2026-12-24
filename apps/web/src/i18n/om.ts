@@ -1423,4 +1423,5 @@ export const om: Readonly<Record<string, string>> = {
   'The other videos': 'Viidiyoo kaan',
   'Go on to the next step, or pick any other video.':
     'Gara tarkaanfii itti aanutti darbaa, ykn viidiyoo biraa filadhaa.',
+  'Step {n}': 'Sadarkaa {n}',
 };
