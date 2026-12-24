@@ -106,6 +106,8 @@ class _MoreMenu extends ConsumerWidget {
       if (a.contains('POST_ANNOUNCEMENT')) ('announce', Icons.campaign_outlined, l.actionPostAnnouncement, false),
       if (a.contains('PROPOSE_RULE_CHANGE')) ('propose', Icons.rule, l.actionProposeRule, false),
       if (organizer) ('reports', Icons.insights_outlined, l.organizerTools, false),
+      if (organizer && g.visibility == 'PUBLIC' && const {'RECRUITING', 'READY', 'ACTIVE'}.contains(g.status))
+        ('featured', Icons.campaign_outlined, l.featuredMenu, false),
       ('dispute', Icons.report_outlined, l.reportProblem, false),
       if (a.contains('EXIT')) ('exit', Icons.logout, l.actionExit, true),
       if (a.contains('CANCEL')) ('cancel', Icons.cancel_outlined, l.actionCancel, true),
@@ -120,6 +122,7 @@ class _MoreMenu extends ConsumerWidget {
         'announce' => postAnnouncement(context, ref, g),
         'propose' => proposeRuleChange(context, ref, g),
         'reports' => context.push('/organizer/${g.id}'),
+        'featured' => context.push('/ekubs/${g.id}/featured'),
         'dispute' => showModalBottomSheet<String>(
           context: context,
           isScrollControlled: true,

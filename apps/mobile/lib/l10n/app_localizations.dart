@@ -5741,6 +5741,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose another member.'**
   String get swapSameMember;
+
+  /// No description provided for @transferSendExactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Send exactly {amount} to one of these accounts:'**
+  String transferSendExactly(String amount);
+
+  /// No description provided for @transferWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When you sent it'**
+  String get transferWhen;
+
+  /// No description provided for @transferReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID'**
+  String get transferReference;
+
+  /// No description provided for @transferReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From the SMS or the receipt'**
+  String get transferReferenceHint;
+
+  /// No description provided for @transferScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Or add a screenshot of the transfer'**
+  String get transferScreenshot;
+
+  /// No description provided for @transferScreenshotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot added'**
+  String get transferScreenshotAdded;
+
+  /// No description provided for @transferOneIsEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'The transaction ID or a screenshot: one of the two is enough.'**
+  String get transferOneIsEnough;
+
+  /// No description provided for @transferSentIt.
+  ///
+  /// In en, this message translates to:
+  /// **'I sent it'**
+  String get transferSentIt;
+
+  /// No description provided for @transferThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We check transfers against our statement, usually within one working day, and send you a message when it is confirmed.'**
+  String get transferThanks;
+
+  /// No description provided for @transferNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying by transfer is not open yet. Try again later.'**
+  String get transferNotOpen;
+
+  /// No description provided for @transferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by bank transfer'**
+  String get transferTitle;
+
+  /// No description provided for @transferInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by bank transfer instead'**
+  String get transferInstead;
+
+  /// No description provided for @transferPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'I paid by transfer'**
+  String get transferPaidBy;
+
+  /// No description provided for @transferMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transfers'**
+  String get transferMine;
+
+  /// No description provided for @transferChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get transferChecking;
+
+  /// No description provided for @transferReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get transferReceived;
+
+  /// No description provided for @transferNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get transferNotAccepted;
+
+  /// No description provided for @transferSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String transferSentOn(String date);
+
+  /// No description provided for @transferForPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get transferForPlan;
+
+  /// No description provided for @transferForFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured listing'**
+  String get transferForFeatured;
+
+  /// No description provided for @transferProofRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the transaction ID from the SMS or receipt, or a screenshot of the transfer.'**
+  String get transferProofRequired;
+
+  /// No description provided for @transferAmountMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be exactly what is due.'**
+  String get transferAmountMismatch;
+
+  /// No description provided for @transferIdUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction ID was already used for another payment.'**
+  String get transferIdUsed;
+
+  /// No description provided for @transferShotUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This screenshot was already used for another payment.'**
+  String get transferShotUsed;
+
+  /// No description provided for @transferAlreadyChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are already checking a transfer for this. Wait for our answer.'**
+  String get transferAlreadyChecking;
+
+  /// No description provided for @transferChooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Which account you sent it to'**
+  String get transferChooseAccount;
+
+  /// No description provided for @featuredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it first in Find an Ekub'**
+  String get featuredTitle;
+
+  /// No description provided for @featuredIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'More people see it first. {perDay} a day, paid by bank or wallet transfer.'**
+  String featuredIntro(String perDay);
+
+  /// No description provided for @featuredDays.
+  ///
+  /// In en, this message translates to:
+  /// **'For how many days'**
+  String get featuredDays;
+
+  /// No description provided for @featuredTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String featuredTotal(String amount);
+
+  /// No description provided for @featuredContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to payment'**
+  String get featuredContinue;
+
+  /// No description provided for @featuredActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown first in Find an Ekub until {date}.'**
+  String featuredActive(String date);
+
+  /// No description provided for @featuredWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days for {amount}, waiting for your transfer.'**
+  String featuredWaiting(String days, String amount);
+
+  /// No description provided for @featuredChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your transfer of {amount} for {days} days. It starts once it is confirmed.'**
+  String featuredChecking(String days, String amount);
+
+  /// No description provided for @featuredRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last transfer was not accepted: {reason}'**
+  String featuredRefused(String reason);
+
+  /// No description provided for @featuredMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it first'**
+  String get featuredMenu;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

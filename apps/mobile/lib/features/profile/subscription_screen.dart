@@ -7,6 +7,7 @@ import '../../shared/errors.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
+import 'transfer_pay.dart';
 
 /// The organiser's plan: what it allows, the other plans (paid with a wallet), and invoices.
 class SubscriptionScreen extends ConsumerWidget {
@@ -19,6 +20,10 @@ class SubscriptionScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final mine = ref.watch(mySubscriptionProvider);
     final invoices = ref.watch(invoicesProvider).value ?? const <InvoiceResponse>[];
+    final checking = {
+      for (final p in ref.watch(myTransfersProvider).value ?? const <ManualPaymentResponse>[])
+        if (p.status == 'PENDING') p.targetId,
+    };
     return ScreenGuide(
       id: 'subscription',
       ready: mine.hasValue,
@@ -32,7 +37,8 @@ class SubscriptionScreen extends ConsumerWidget {
           onRefresh: () async => ref
             ..invalidate(mySubscriptionProvider)
             ..invalidate(plansProvider)
-            ..invalidate(invoicesProvider),
+            ..invalidate(invoicesProvider)
+            ..invalidate(myTransfersProvider),
           child: ListView(
             padding: const EdgeInsets.only(bottom: Space.s8),
             children: [
@@ -128,16 +134,38 @@ class SubscriptionScreen extends ConsumerWidget {
                                 ? l.invoicePaid(formatDate(i.paidAt!, locale))
                                 : l.invoiceDue(formatDate(i.dueAt, locale)),
                           ),
+                          below: i.status != 'OPEN'
+                              ? null
+                              : checking.contains(i.id)
+                              ? Text(l.transferChecking, style: TextStyle(color: context.colors.warn))
+                              : Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton(
+                                    key: Key('invoice.transfer.${i.id}'),
+                                    onPressed: () => _paidByTransfer(context, ref, i),
+                                    child: Text(l.transferPaidBy),
+                                  ),
+                                ),
                           trailing: MoneyText(i.total, size: MoneySize.sm),
                         ),
                     ],
                   ),
                 ),
+              const MyTransfers(),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _paidByTransfer(BuildContext context, WidgetRef ref, InvoiceResponse i) async {
+    final sent = await payByTransfer(context, purpose: 'SUBSCRIPTION_INVOICE', targetId: i.id, amount: i.total);
+    if (sent) {
+      ref
+        ..invalidate(myTransfersProvider)
+        ..invalidate(invoicesProvider);
+    }
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
@@ -209,9 +237,37 @@ class _PlanCard extends ConsumerWidget {
             ),
             child: Text(l.planChoose(p.name)),
           ),
+          TextButton(
+            key: Key('plan.transfer.${p.id}'),
+            onPressed: () => _byTransfer(context, ref),
+            child: Text(l.transferInstead),
+          ),
         ],
       ],
     );
+  }
+
+  /// Starts the plan to be paid by transfer: the API makes the invoice and says where to send it.
+  Future<void> _byTransfer(BuildContext context, WidgetRef ref) async {
+    final body = SubscribeByTransferDto(planId: p.id);
+    SubscriptionByTransfer? started;
+    final ok = await runCommand(context, () async {
+      started = await ref.read(commandsProvider).run('ManualPayments_subscribeByTransfer', {
+        'body': body.toJson(),
+      }, (key) => ref.read(apiProvider).manualPayments.subscribeByTransfer(body: body, idempotencyKey: key));
+    });
+    ref
+      ..invalidate(invoicesProvider)
+      ..invalidate(mySubscriptionProvider);
+    if (!ok || started == null || !context.mounted) return;
+    final sent = await payByTransfer(
+      context,
+      purpose: 'SUBSCRIPTION_INVOICE',
+      targetId: started!.invoice.id,
+      amount: started!.invoice.total,
+      accounts: started!.payTo,
+    );
+    if (sent) ref.invalidate(myTransfersProvider);
   }
 }
 

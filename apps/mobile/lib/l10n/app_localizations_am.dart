@@ -2984,4 +2984,129 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get swapSameMember => 'ሌላ አባል ይምረጡ።';
+
+  @override
+  String transferSendExactly(String amount) {
+    return 'በትክክል $amount ከእነዚህ ሂሳቦች ወደ አንዱ ይላኩ፦';
+  }
+
+  @override
+  String get transferWhen => 'የላኩበት ጊዜ';
+
+  @override
+  String get transferReference => 'የግብይት መለያ ቁጥር';
+
+  @override
+  String get transferReferenceHint => 'ከኤስኤምኤሱ ወይም ከደረሰኙ';
+
+  @override
+  String get transferScreenshot => 'ወይም የዝውውሩን ስክሪንሾት ያያይዙ';
+
+  @override
+  String get transferScreenshotAdded => 'ስክሪንሾቱ ተያይዟል';
+
+  @override
+  String get transferOneIsEnough => 'የግብይት መለያው ወይም ስክሪንሾቱ፤ አንዱ ይበቃል።';
+
+  @override
+  String get transferSentIt => 'ልኬዋለሁ';
+
+  @override
+  String get transferThanks =>
+      'እናመሰግናለን። ዝውውሮችን ከሂሳብ መግለጫችን ጋር እናረጋግጣለን፤ ብዙ ጊዜ በአንድ የሥራ ቀን ውስጥ። ሲረጋገጥ መልእክት እንልክልዎታለን።';
+
+  @override
+  String get transferNotOpen => 'በዝውውር መክፈል ገና አልተከፈተም። ቆይተው ይሞክሩ።';
+
+  @override
+  String get transferTitle => 'በባንክ ዝውውር ይክፈሉ';
+
+  @override
+  String get transferInstead => 'በምትኩ በባንክ ዝውውር ይክፈሉ';
+
+  @override
+  String get transferPaidBy => 'በዝውውር ከፍያለሁ';
+
+  @override
+  String get transferMine => 'የእርስዎ ዝውውሮች';
+
+  @override
+  String get transferChecking => 'በማረጋገጥ ላይ';
+
+  @override
+  String get transferReceived => 'ደርሷል';
+
+  @override
+  String get transferNotAccepted => 'ተቀባይነት አላገኘም';
+
+  @override
+  String transferSentOn(String date) {
+    return 'የተላከው $date';
+  }
+
+  @override
+  String get transferForPlan => 'ዕቅድ';
+
+  @override
+  String get transferForFeatured => 'ተለይቶ የሚታይ';
+
+  @override
+  String get transferProofRequired => 'ከኤስኤምኤሱ ወይም ከደረሰኙ የግብይት መለያውን፣ ወይም የዝውውሩን ስክሪንሾት ያክሉ።';
+
+  @override
+  String get transferAmountMismatch => 'መጠኑ ልክ የሚከፈለው መሆን አለበት።';
+
+  @override
+  String get transferIdUsed => 'ይህ የግብይት መለያ ለሌላ ክፍያ ተጠቅሞበታል።';
+
+  @override
+  String get transferShotUsed => 'ይህ ስክሪንሾት ለሌላ ክፍያ ተጠቅሞበታል።';
+
+  @override
+  String get transferAlreadyChecking => 'ለዚህ የተላከ ዝውውር አሁን እያረጋገጥን ነው። መልሳችንን ይጠብቁ።';
+
+  @override
+  String get transferChooseAccount => 'የላኩበት ሂሳብ';
+
+  @override
+  String get featuredTitle => 'በ«ዕቁብ ይፈልጉ» ውስጥ መጀመሪያ ይታይ';
+
+  @override
+  String featuredIntro(String perDay) {
+    return 'ብዙ ሰዎች መጀመሪያ ያዩታል። በቀን $perDay፣ በባንክ ወይም በዋሌት ዝውውር ይከፈላል።';
+  }
+
+  @override
+  String get featuredDays => 'ለስንት ቀናት';
+
+  @override
+  String featuredTotal(String amount) {
+    return 'ጠቅላላ፦ $amount';
+  }
+
+  @override
+  String get featuredContinue => 'ወደ ክፍያ ይቀጥሉ';
+
+  @override
+  String featuredActive(String date) {
+    return 'እስከ $date በ«ዕቁብ ይፈልጉ» ውስጥ መጀመሪያ ይታያል።';
+  }
+
+  @override
+  String featuredWaiting(String days, String amount) {
+    return '$days ቀናት በ$amount፣ ዝውውርዎን በመጠበቅ ላይ።';
+  }
+
+  @override
+  String featuredChecking(String days, String amount) {
+    return 'ለ$days ቀናት የላኩትን $amount እያረጋገጥን ነው። ሲረጋገጥ ይጀምራል።';
+  }
+
+  @override
+  String featuredRefused(String reason) {
+    return 'የመጨረሻው ዝውውርዎ ተቀባይነት አላገኘም፦ $reason';
+  }
+
+  @override
+  String get featuredMenu => 'መጀመሪያ እንዲታይ';
 }

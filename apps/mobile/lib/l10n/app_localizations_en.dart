@@ -3057,4 +3057,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get swapSameMember => 'Choose another member.';
+
+  @override
+  String transferSendExactly(String amount) {
+    return 'Send exactly $amount to one of these accounts:';
+  }
+
+  @override
+  String get transferWhen => 'When you sent it';
+
+  @override
+  String get transferReference => 'Transaction ID';
+
+  @override
+  String get transferReferenceHint => 'From the SMS or the receipt';
+
+  @override
+  String get transferScreenshot => 'Or add a screenshot of the transfer';
+
+  @override
+  String get transferScreenshotAdded => 'Screenshot added';
+
+  @override
+  String get transferOneIsEnough => 'The transaction ID or a screenshot: one of the two is enough.';
+
+  @override
+  String get transferSentIt => 'I sent it';
+
+  @override
+  String get transferThanks =>
+      'Thank you. We check transfers against our statement, usually within one working day, and send you a message when it is confirmed.';
+
+  @override
+  String get transferNotOpen => 'Paying by transfer is not open yet. Try again later.';
+
+  @override
+  String get transferTitle => 'Pay by bank transfer';
+
+  @override
+  String get transferInstead => 'Pay by bank transfer instead';
+
+  @override
+  String get transferPaidBy => 'I paid by transfer';
+
+  @override
+  String get transferMine => 'Your transfers';
+
+  @override
+  String get transferChecking => 'Being checked';
+
+  @override
+  String get transferReceived => 'Received';
+
+  @override
+  String get transferNotAccepted => 'Not accepted';
+
+  @override
+  String transferSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String get transferForPlan => 'Plan';
+
+  @override
+  String get transferForFeatured => 'Featured listing';
+
+  @override
+  String get transferProofRequired =>
+      'Add the transaction ID from the SMS or receipt, or a screenshot of the transfer.';
+
+  @override
+  String get transferAmountMismatch => 'The amount must be exactly what is due.';
+
+  @override
+  String get transferIdUsed => 'This transaction ID was already used for another payment.';
+
+  @override
+  String get transferShotUsed => 'This screenshot was already used for another payment.';
+
+  @override
+  String get transferAlreadyChecking => 'We are already checking a transfer for this. Wait for our answer.';
+
+  @override
+  String get transferChooseAccount => 'Which account you sent it to';
+
+  @override
+  String get featuredTitle => 'Show it first in Find an Ekub';
+
+  @override
+  String featuredIntro(String perDay) {
+    return 'More people see it first. $perDay a day, paid by bank or wallet transfer.';
+  }
+
+  @override
+  String get featuredDays => 'For how many days';
+
+  @override
+  String featuredTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get featuredContinue => 'Continue to payment';
+
+  @override
+  String featuredActive(String date) {
+    return 'Shown first in Find an Ekub until $date.';
+  }
+
+  @override
+  String featuredWaiting(String days, String amount) {
+    return '$days days for $amount, waiting for your transfer.';
+  }
+
+  @override
+  String featuredChecking(String days, String amount) {
+    return 'We are checking your transfer of $amount for $days days. It starts once it is confirmed.';
+  }
+
+  @override
+  String featuredRefused(String reason) {
+    return 'Your last transfer was not accepted: $reason';
+  }
+
+  @override
+  String get featuredMenu => 'Show it first';
 }

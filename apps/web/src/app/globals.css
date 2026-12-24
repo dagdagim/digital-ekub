@@ -2449,3 +2449,28 @@ button.link.danger {
 .row-links:empty {
   display: none;
 }
+
+/* ================================================================ paying by transfer */
+.transfer-accounts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.transfer-accounts label {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.transfer-accounts label.selected {
+  border-color: var(--ink);
+}
+.row-panel {
+  grid-column: 1 / -1;
+}

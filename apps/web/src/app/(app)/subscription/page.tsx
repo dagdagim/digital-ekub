@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { PaymentResult } from '@/components/results';
-import { Action, Async, Card, Money, PageHead, StatusBadge } from '@/components/ui';
+import { MyTransfers, PayByTransfer } from '@/components/PayByTransfer';
+import { Action, Async, Card, Money, Notice, PageHead, StatusBadge } from '@/components/ui';
 import { formatDay, formatDue } from '@/components/ekub';
 import { humanizeCode } from '@digital-ekub/web-kit/format';
-import { useApi } from '@/lib/api';
+import { errorText, useApi, useCommand } from '@/lib/api';
 
 const EVERY: Record<string, string> = {
   MONTHLY: 'a month',
@@ -17,6 +19,10 @@ export default function Subscription() {
   const mine = useApi('/api/v1/subscriptions/me');
   const plans = useApi('/api/v1/subscription-plans');
   const invoices = useApi('/api/v1/invoices');
+  const transfers = useApi('/api/v1/manual-payments');
+  const checking = new Set(
+    (transfers.data?.data ?? []).filter((t) => t.status === 'PENDING').map((t) => t.targetId),
+  );
   return (
     <div className="narrow-page">
       <PageHead title="Subscription" />
@@ -72,13 +78,16 @@ export default function Subscription() {
                       <span className="badge gold">Your plan</span>
                     </p>
                   ) : (
-                    <Action
-                      opKey="POST /api/v1/subscriptions"
-                      label={`Choose ${p.name}`}
-                      given={{ planId: p.id }}
-                      doneText="Payment started."
-                      renderResult={(r) => <PaymentResult result={r} />}
-                    />
+                    <>
+                      <Action
+                        opKey="POST /api/v1/subscriptions"
+                        label={`Choose ${p.name}`}
+                        given={{ planId: p.id }}
+                        doneText="Payment started."
+                        renderResult={(r) => <PaymentResult result={r} />}
+                      />
+                      <ByTransfer planId={p.id} />
+                    </>
                   )}
                 </section>
               );
@@ -99,13 +108,72 @@ export default function Subscription() {
                 </span>
                 <span className="row-end">
                   <Money value={i.total} />
-                  <StatusBadge value={i.status} />
+                  {checking.has(i.id) ? (
+                    <span className="badge warn">Being checked</span>
+                  ) : (
+                    <StatusBadge value={i.status} />
+                  )}
                 </span>
+                {i.status === 'OPEN' && !checking.has(i.id) && <SentIt invoiceId={i.id} total={i.total} />}
               </li>
             ))}
           </ul>
         </Card>
       )}
+      <MyTransfers />
+    </div>
+  );
+}
+
+/** A plan paid by bank or wallet transfer: the invoice, where to send it, then "I sent it". */
+function ByTransfer({ planId }: { planId: string }) {
+  const start = useCommand('post', '/api/v1/subscriptions/by-transfer', {
+    invalidates: ['/api/v1/invoices', '/api/v1/subscriptions/me'],
+  });
+  if (start.data) {
+    return (
+      <PayByTransfer
+        purpose="SUBSCRIPTION_INVOICE"
+        targetId={start.data.invoice.id}
+        amount={start.data.invoice.total}
+        accounts={start.data.payTo}
+      />
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className={`link ${start.isPending ? 'busy' : ''}`}
+        disabled={start.isPending}
+        onClick={() => start.mutate({ body: { planId } })}
+      >
+        Pay by bank transfer instead
+      </button>
+      {start.error && (
+        <Notice tone="bad" role="alert">
+          {errorText(start.error)}
+        </Notice>
+      )}
+    </>
+  );
+}
+
+/** An open invoice: "I sent it" for a transfer already made. */
+function SentIt({ invoiceId, total }: { invoiceId: string; total: { amount: string; currency: string } }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <div className="row-panel">
+        <button type="button" className="small" onClick={() => setOpen(true)}>
+          I paid by transfer
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="row-panel">
+      <PayByTransfer purpose="SUBSCRIPTION_INVOICE" targetId={invoiceId} amount={total} />
     </div>
   );
 }

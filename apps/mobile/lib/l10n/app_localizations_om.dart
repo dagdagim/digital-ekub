@@ -3095,4 +3095,129 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get swapSameMember => 'Miseensa biraa filadhaa.';
+
+  @override
+  String transferSendExactly(String amount) {
+    return 'Herrega kanneen keessaa tokkotti sirriitti $amount ergaa:';
+  }
+
+  @override
+  String get transferWhen => 'Yeroo ergitan';
+
+  @override
+  String get transferReference => 'Lakkoofsa daldalaa';
+
+  @override
+  String get transferReferenceHint => 'SMS ykn nagahee irraa';
+
+  @override
+  String get transferScreenshot => 'Ykn suuraa dabarsaa itti dabalaa';
+
+  @override
+  String get transferScreenshotAdded => 'Suuraan dabalameera';
+
+  @override
+  String get transferOneIsEnough => 'Lakkoofsa daldalaa ykn suuraa: tokko ga\'aadha.';
+
+  @override
+  String get transferSentIt => 'Ergeera';
+
+  @override
+  String get transferThanks =>
+      'Galatoomaa. Dabarsa ibsa herregaa keenya waliin ni mirkaneessina, yeroo baay\'ee guyyaa hojii tokko keessatti, yommuu mirkanaa\'u ergaa isinii ergina.';
+
+  @override
+  String get transferNotOpen => 'Dabarsaan kaffaluun ammallee hin banamne. Booda yaalaa.';
+
+  @override
+  String get transferTitle => 'Dabarsa baankiin kaffalaa';
+
+  @override
+  String get transferInstead => 'Kanaa mannaa dabarsa baankiin kaffalaa';
+
+  @override
+  String get transferPaidBy => 'Dabarsaan kaffaleera';
+
+  @override
+  String get transferMine => 'Dabarsaawwan keessan';
+
+  @override
+  String get transferChecking => 'Mirkanaa\'aa jira';
+
+  @override
+  String get transferReceived => 'Ga\'eera';
+
+  @override
+  String get transferNotAccepted => 'Hin fudhatamne';
+
+  @override
+  String transferSentOn(String date) {
+    return 'Kan ergame $date';
+  }
+
+  @override
+  String get transferForPlan => 'Karoora';
+
+  @override
+  String get transferForFeatured => 'Dursee mul\'achuu';
+
+  @override
+  String get transferProofRequired => 'Lakkoofsa daldalaa SMS ykn nagahee irraa, ykn suuraa dabarsaa dabalaa.';
+
+  @override
+  String get transferAmountMismatch => 'Hanga isaa sirriitti kan kaffalamuu qabu ta\'uu qaba.';
+
+  @override
+  String get transferIdUsed => 'Lakkoofsi daldalaa kun kaffaltii biraaf fayyadameera.';
+
+  @override
+  String get transferShotUsed => 'Suuraan kun kaffaltii biraaf fayyadameera.';
+
+  @override
+  String get transferAlreadyChecking => 'Dabarsa kanaaf ergame amma mirkaneessaa jirra. Deebii keenya eegaa.';
+
+  @override
+  String get transferChooseAccount => 'Herrega itti ergitan';
+
+  @override
+  String get featuredTitle => '«Ekub barbaadi» keessatti dursee haa mul\'atu';
+
+  @override
+  String featuredIntro(String perDay) {
+    return 'Namoonni baay\'een dursanii ni argu. Guyyaatti $perDay, dabarsa baankii ykn waaleetiin kaffalama.';
+  }
+
+  @override
+  String get featuredDays => 'Guyyaa meeqaaf';
+
+  @override
+  String featuredTotal(String amount) {
+    return 'Waliigala: $amount';
+  }
+
+  @override
+  String get featuredContinue => 'Gara kaffaltiitti itti fufaa';
+
+  @override
+  String featuredActive(String date) {
+    return 'Hanga $date «Ekub barbaadi» keessatti dursee mul\'ata.';
+  }
+
+  @override
+  String featuredWaiting(String days, String amount) {
+    return 'Guyyaa $days ${amount}n, dabarsa keessan eegaa jira.';
+  }
+
+  @override
+  String featuredChecking(String days, String amount) {
+    return 'Dabarsa $amount guyyaa ${days}f ergitan mirkaneessaa jirra. Erga mirkanaa\'ee ni jalqaba.';
+  }
+
+  @override
+  String featuredRefused(String reason) {
+    return 'Dabarsi keessan dhumaa hin fudhatamne: $reason';
+  }
+
+  @override
+  String get featuredMenu => 'Dursee haa mul\'atu';
 }

@@ -7,6 +7,7 @@ import '../features/contributions/contribution_screen.dart';
 import '../features/contributions/contributions_screen.dart';
 import '../features/discover/discover_screen.dart';
 import '../features/disputes/disputes_screen.dart';
+import '../features/ekubs/featured_screen.dart';
 import '../features/ekubs/ekub_form_screen.dart';
 import '../features/ekubs/round_screen.dart';
 import '../features/ekubs/ekub_screen.dart';
@@ -99,6 +100,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'edit',
                         parentNavigatorKey: rootNavigatorKey,
                         builder: (_, s) => EkubFormScreen(id: s.pathParameters['id']),
+                      ),
+                      GoRoute(
+                        path: 'featured',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) => FeaturedScreen(groupId: s.pathParameters['id']!),
                       ),
                       GoRoute(
                         path: 'rounds/:roundId',
