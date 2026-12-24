@@ -1,0 +1,25 @@
+{
+  "name": "@digital-ekub/videos",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Promo and how-to videos for Digital Ekub, made with Remotion (React rendered to MP4).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "node scripts/make-audio.mjs",
+    "render": "node render.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "~5.9.3"
+  }
+}
