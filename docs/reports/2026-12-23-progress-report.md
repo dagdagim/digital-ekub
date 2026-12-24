@@ -1,7 +1,7 @@
 # Digital Ekub: progress report (23 December 2026)
 
 Branch `feat/manual-payments-draw-trust`. Everything up to the security pass (0f99762) is pushed.
-The 16 commits after it are **local only** and wait for your go-ahead to push.
+The commits after it (42cd510 to this report) are **local only** and wait for your go-ahead to push.
 
 ## 1. The work list
 
@@ -83,7 +83,7 @@ To rebuild the set on another development database, run `npm run demo:seed -- --
 
 ## 5. Next steps (each needs you)
 
-- **Push** the 16 local commits (75e109b and the 15 before it). Say the word.
+- **Push** the local commits (42cd510 through this report). Say the word.
 - **Rotate the smshub API key**: it was pasted into a chat. Use the new one only as a Vercel secret.
 - **Hosting on Vercel** (Hobby plan, free):
   - Postgres on Vercel, Upstash Redis, Cloudflare R2, Firebase, smshub.
