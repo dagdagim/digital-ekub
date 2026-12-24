@@ -5,7 +5,7 @@ import { ApiError, call } from '@digital-ekub/web-kit/client';
 import { ActionForm, Notice, Value } from '@digital-ekub/web-kit/ui';
 import { fileHref } from '@/lib/file-links';
 import { actionLabel, allowed, operation, type Operation } from '@/lib/operations';
-import { QUEUES, type Queue } from '@/lib/queues';
+import { QUEUES, queueQuery, type Queue } from '@/lib/queues';
 import type { Section } from '@/lib/sections';
 import { ACTIONS } from '@/lib/words';
 import { useMe } from './Providers';
@@ -148,7 +148,7 @@ export function useQueues(): QueueState[] {
   const results = useQueries({
     queries: mine.map((q) => ({
       queryKey: ['queue', q.op, q.query],
-      queryFn: () => call('GET', operation(q.op).path, { query: { ...q.query, limit: 50 } }),
+      queryFn: () => call('GET', operation(q.op).path, { query: queueQuery(q, operation(q.op).paginated) }),
       refetchInterval: 60_000,
     })),
   });

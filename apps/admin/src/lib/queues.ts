@@ -190,4 +190,11 @@ export const QUEUES: Queue[] = [
   },
 ];
 
+/**
+ * The query a queue is counted with: its filter, plus a page size only where the API pages the
+ * list. A list that does not page (turn swaps) refuses parameters it does not know.
+ */
+export const queueQuery = (q: Queue, paginated: boolean): Record<string, string | number> =>
+  paginated ? { ...q.query, limit: 50 } : { ...q.query };
+
 export const queueHref = (q: Queue) => `/${q.section}?${new URLSearchParams(q.query).toString()}`;

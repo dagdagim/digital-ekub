@@ -6,7 +6,7 @@ import { actionLabel, detailOperations, fillPath, OPERATIONS, operation } from '
 import { ID_LINKS, SECTIONS, section } from '@/lib/sections';
 import { withNested } from '@/components/common';
 import { GUIDES } from '@/lib/guides';
-import { QUEUES } from '@/lib/queues';
+import { QUEUES, queueQuery } from '@/lib/queues';
 import { layoutRecord } from '@/lib/record';
 import { ACTIONS, since } from '@/lib/words';
 import { birthDate } from '@/components/IdCheck';
@@ -273,5 +273,22 @@ describe('operation helpers', () => {
       'request-info',
     ]);
     expect(views.map((v) => v.path)).toEqual(['/api/v1/admin/kyc/{id}/documents/{docId}/view-url']);
+  });
+});
+
+describe('home queues', () => {
+  it('ask each list only with parameters it accepts (a page size only where it pages)', () => {
+    for (const q of QUEUES) {
+      const op = operation(q.op);
+      const known = new Set([...op.query.map((p) => p.name), ...(op.paginated ? ['limit', 'cursor'] : [])]);
+      for (const key of Object.keys(queueQuery(q, op.paginated))) {
+        expect(known.has(key), `${q.op} does not take "${key}"`).toBe(true);
+      }
+    }
+  });
+
+  it('counts turn swaps without a page size', () => {
+    const swaps = QUEUES.find((q) => q.section === 'swaps')!;
+    expect(queueQuery(swaps, operation(swaps.op).paginated)).toEqual({ status: 'AWAITING_APPROVAL' });
   });
 });
