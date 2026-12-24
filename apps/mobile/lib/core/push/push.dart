@@ -71,26 +71,41 @@ class NoPushService implements PushService {
 /// adapter sends to tokens (PushTokenDto.fcmToken), so both move together in a follow-up
 /// (ADR 0007); until then the token API is used on purpose.
 class FcmPushService implements PushService {
-  FcmPushService(this.config);
+  /// With [config] (the FCM_* dart-defines) Firebase starts from those settings. Without, it
+  /// starts from the app's own google-services.json (Android), and when the build has none, push
+  /// is simply [PushPermission.unavailable].
+  FcmPushService([this.config]);
 
-  final PushConfig config;
+  final PushConfig? config;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+  Future<FirebaseMessaging?>? _ready;
 
   /// MainActivity opens the system's notification settings for this app.
   static const _channel = MethodChannel('et.digitalekub/notifications');
 
-  Future<FirebaseMessaging> _messaging() async {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: FirebaseOptions(
-          apiKey: config.apiKey,
-          appId: config.appId,
-          messagingSenderId: config.messagingSenderId,
-          projectId: config.projectId,
-        ),
-      );
+  /// Starts Firebase once; null when this build carries no Firebase settings.
+  Future<FirebaseMessaging?> _messaging() => _ready ??= _start();
+
+  Future<FirebaseMessaging?> _start() async {
+    final c = config;
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: c == null
+              ? null
+              : FirebaseOptions(
+                  apiKey: c.apiKey,
+                  appId: c.appId,
+                  messagingSenderId: c.messagingSenderId,
+                  projectId: c.projectId,
+                ),
+        );
+      }
+      return FirebaseMessaging.instance;
+    } on Object {
+      // No google-services.json in this build (or no Firebase on this platform): no push.
+      return null;
     }
-    return FirebaseMessaging.instance;
   }
 
   static PushPermission _from(AuthorizationStatus s) => switch (s) {
@@ -99,12 +114,18 @@ class FcmPushService implements PushService {
   };
 
   @override
-  Future<PushPermission> permission() async =>
-      _from((await (await _messaging()).getNotificationSettings()).authorizationStatus);
+  Future<PushPermission> permission() async {
+    final messaging = await _messaging();
+    if (messaging == null) return PushPermission.unavailable;
+    return _from((await messaging.getNotificationSettings()).authorizationStatus);
+  }
 
   @override
-  Future<PushPermission> requestPermission() async =>
-      _from((await (await _messaging()).requestPermission()).authorizationStatus);
+  Future<PushPermission> requestPermission() async {
+    final messaging = await _messaging();
+    if (messaging == null) return PushPermission.unavailable;
+    return _from((await messaging.requestPermission()).authorizationStatus);
+  }
 
   @override
   Future<void> openSettings() async {
@@ -123,6 +144,7 @@ class FcmPushService implements PushService {
     required void Function(Map<String, Object?> data) onMessage,
   }) async {
     final messaging = await _messaging();
+    if (messaging == null) return;
     // ignore: deprecated_member_use, see the class comment.
     final token = await messaging.getToken();
     if (token != null) await register(token);

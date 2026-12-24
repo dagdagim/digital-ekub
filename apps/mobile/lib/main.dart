@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -33,7 +34,11 @@ Future<void> main() async {
   final guides = await GuideMemory.load(secrets.read);
   final lite = await secrets.read(LiteModeController.storageKey) != null;
   final permissionsAsked = await secrets.read(PermissionsAskedController.storageKey) != null;
-  final PushService push = env.push != null ? FcmPushService(env.push!) : const NoPushService();
+  // Android builds start Firebase from android/app/google-services.json; elsewhere push needs the
+  // FCM_* dart-defines. Without either, push is off and screens refresh when opened.
+  final PushService push = env.push != null || defaultTargetPlatform == TargetPlatform.android
+      ? FcmPushService(env.push)
+      : const NoPushService();
 
   runApp(
     ProviderScope(

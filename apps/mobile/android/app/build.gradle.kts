@@ -4,9 +4,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase push: google-services.json (from the Firebase console, project degital-ekub) is kept
+// out of git. With it, the app starts Firebase from the file; without it, the app builds and runs
+// with push switched off (or set through the FCM_* dart-defines instead).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "et.digitalekub.digital_ekub"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler 13 must be compiled against API 37; targetSdk (runtime behaviour) is unchanged.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
