@@ -3698,4 +3698,10 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get videoPromo => 'ዲጂታል እቁብ ምንድን ነው?';
+
+  @override
+  String get videoHussV2 => 'ከዲጂታል እቁብ በፊት እና በኋላ';
+
+  @override
+  String get videoHuss => 'የአበበ የቁጠባ ታሪክ';
 }

@@ -3779,4 +3779,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoPromo => 'What is Digital Ekub?';
+
+  @override
+  String get videoHussV2 => 'Before and after Digital Ekub';
+
+  @override
+  String get videoHuss => 'Abebe\'s savings story';
 }

@@ -3825,4 +3825,10 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get videoPromo => 'Digital Ekub maali?';
+
+  @override
+  String get videoHussV2 => 'Digital Ekub dura fi booda';
+
+  @override
+  String get videoHuss => 'Seenaa qusannaa Abebe';
 }

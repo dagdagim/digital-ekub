@@ -249,6 +249,11 @@ export const GUIDES: Guide[] = [
         body: 'Public Ekubs with open places. You can ask to join, and the organizer decides.',
       },
       {
+        target: '.video-strip',
+        title: 'Watch how it works',
+        body: 'Short videos for each step. Open one when you are not sure what to do next.',
+      },
+      {
         target: '.ekub-cards',
         title: 'Compare before you ask',
         body: 'Look at what you pay, how often and how many rounds there are. Join only what you can pay every round.',
@@ -273,6 +278,33 @@ export const GUIDES: Guide[] = [
         target: '#can-join',
         title: 'Ask to join',
         body: 'We tell you if something is missing, such as your ID. The organizer answers your request.',
+      },
+    ],
+  },
+  {
+    id: 'videos',
+    path: '/videos',
+    steps: [
+      {
+        target: '.video-grid',
+        title: 'Every video',
+        body: 'What Digital Ekub is, then each step from your account to your payout. Open one to watch it.',
+      },
+    ],
+  },
+  {
+    id: 'video-one',
+    path: '/videos/*',
+    steps: [
+      {
+        target: '.watch-player',
+        title: 'Watch it here',
+        body: 'Play, pause and turn the sound up or down. It shows the same steps as on your phone.',
+      },
+      {
+        target: '.watch-more',
+        title: 'The other videos',
+        body: 'Go on to the next step, or pick any other video.',
       },
     ],
   },

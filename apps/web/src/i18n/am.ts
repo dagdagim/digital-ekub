@@ -1332,4 +1332,38 @@ export const am: Readonly<Record<string, string>> = {
   // Trust stars
   '{stars} out of 5 stars': 'ከ5 ኮከቦች {stars}',
   "Organizer's payment record": 'የአደራጁ የክፍያ ታሪክ',
+  // Videos
+  'How-to videos': 'እንዴት እንደሚሰራ ቪዲዮዎች',
+  'Short videos that show each step on a phone. Stuck somewhere? Watch the one for it.':
+    'እያንዳንዱን ደረጃ በስልክ ላይ የሚያሳዩ አጫጭር ቪዲዮዎች። የሆነ ቦታ ላይ ቸገረዎት? የሱን ቪዲዮ ይመልከቱ።',
+  'This video is not here': 'ይህ ቪዲዮ እዚህ የለም',
+  'It may have been renamed. Every video is on the videos page.':
+    'ስሙ ተቀይሮ ሊሆን ይችላል። ሁሉም ቪዲዮዎች በቪዲዮዎች ገጽ ላይ አሉ።',
+  'All videos': 'ሁሉም ቪዲዮዎች',
+  'The video could not load. Check your internet and try again.':
+    'ቪዲዮው መጫን አልቻለም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።',
+  'Next: {title}': 'ቀጣይ፦ {title}',
+  'More videos': 'ሌሎች ቪዲዮዎች',
+  'What is Digital Ekub?': 'ዲጂታል እቁብ ምንድን ነው?',
+  'Before and after Digital Ekub': 'ከዲጂታል እቁብ በፊት እና በኋላ',
+  "Abebe's savings story": 'የአበበ የቁጠባ ታሪክ',
+  'Complete your profile': 'መገለጫዎን ያጠናቅቁ',
+  'Pass the ID check': 'የመታወቂያ ማረጋገጫውን ያልፉ',
+  'Fill in the join form': 'የመቀላቀያ ቅጹን ይሙሉ',
+  "Join someone else's Ekub": 'የሌላ ሰው ዕቁብ ይቀላቀሉ',
+  'Make a payment': 'ክፍያ ይፈጽሙ',
+  'How the live draw works': 'ቀጥታ እጣው እንዴት እንደሚሰራ',
+  'Withdraw your pot': 'ድርሻዎን ይቀበሉ',
+  'Connect Telegram': 'ቴሌግራምን ያገናኙ',
+  'Watch how it works': 'እንዴት እንደሚሰራ ይመልከቱ',
+  'Short videos for each step. Open one when you are not sure what to do next.':
+    'ለእያንዳንዱ ደረጃ አጫጭር ቪዲዮዎች። ቀጥሎ ምን እንደሚያደርጉ ካላወቁ አንዱን ይክፈቱ።',
+  'Every video': 'ሁሉም ቪዲዮዎች',
+  'What Digital Ekub is, then each step from your account to your payout. Open one to watch it.':
+    'ዲጂታል እቁብ ምን እንደሆነ፣ ከዚያም ከመለያዎ እስከ ድርሻዎ ድረስ እያንዳንዱ ደረጃ። ለማየት አንዱን ይክፈቱ።',
+  'Watch it here': 'እዚህ ይመልከቱ',
+  'Play, pause and turn the sound up or down. It shows the same steps as on your phone.':
+    'ያጫውቱ፣ ያቁሙ፣ ድምጹንም ከፍ ወይም ዝቅ ያድርጉ። በስልክዎ ላይ ያሉትን ደረጃዎች ያሳያል።',
+  'The other videos': 'ሌሎቹ ቪዲዮዎች',
+  'Go on to the next step, or pick any other video.': 'ወደሚቀጥለው ደረጃ ይቀጥሉ፣ ወይም ሌላ ቪዲዮ ይምረጡ።',
 };

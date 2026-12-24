@@ -23,9 +23,12 @@ class HowToVideo {
   String length() => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }
 
-/// The promo first, then the how-tos in the order someone new needs them.
+/// The promos first (the explainer, then the two TikTok films), then the how-tos in the order
+/// someone new needs them.
 final howToVideos = <HowToVideo>[
   HowToVideo('promo', (l) => l.videoPromo, 42, Icons.play_arrow_rounded),
+  HowToVideo('huss-v2', (l) => l.videoHussV2, 60, Icons.movie_outlined),
+  HowToVideo('huss', (l) => l.videoHuss, 53, Icons.savings_outlined),
   HowToVideo('how-to-create-account', (l) => l.videoCreateAccount, 34, Icons.phone_iphone),
   HowToVideo('how-to-complete-profile', (l) => l.videoCompleteProfile, 33, Icons.person_outline),
   HowToVideo('how-to-pass-kyc', (l) => l.videoPassKyc, 38, Icons.badge_outlined),

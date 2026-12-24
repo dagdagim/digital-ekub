@@ -7019,6 +7019,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is Digital Ekub?'**
   String get videoPromo;
+
+  /// No description provided for @videoHussV2.
+  ///
+  /// In en, this message translates to:
+  /// **'Before and after Digital Ekub'**
+  String get videoHussV2;
+
+  /// No description provided for @videoHuss.
+  ///
+  /// In en, this message translates to:
+  /// **'Abebe\'s savings story'**
+  String get videoHuss;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

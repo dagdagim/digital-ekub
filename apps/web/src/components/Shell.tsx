@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { href: '/ekubs', label: t('My Ekubs'), icon: 'circle' },
     { href: '/contributions', label: t('Payments'), icon: 'coins', also: ['/payouts'] },
     ...(canOrganize ? [{ href: '/organizer', label: t('Organise'), icon: 'briefcase' as const }] : []),
-    { href: '/discover', label: t('Discover'), icon: 'compass' },
+    { href: '/discover', label: t('Discover'), icon: 'compass', also: ['/videos'] },
   ];
   const tabs: Place[] = [
     places[0]!,
@@ -169,7 +169,7 @@ function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
   /** Places the phone's tab bar has no room for. */
   const phone: Place[] = [
     ...(canOrganize ? [{ href: '/organizer', label: t('Organise'), icon: 'briefcase' as const }] : []),
-    { href: '/discover', label: t('Discover'), icon: 'compass' },
+    { href: '/discover', label: t('Discover'), icon: 'compass', also: ['/videos'] },
   ];
   const item = (p: Place, className?: string) => (
     <li key={p.href} className={className}>

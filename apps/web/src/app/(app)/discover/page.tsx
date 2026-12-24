@@ -9,8 +9,9 @@ import { useApi, type Data } from '@/lib/api';
 import { refFrom } from '@/lib/share';
 import { useT } from '@/i18n/I18n';
 import { TrustBadge } from '@/components/turns';
+import { VideoStrip } from '@/components/videos';
 
-/** Public Ekubs open to join (only when public Ekub is enabled, docs/17 D-03). */
+/** The videos, then public Ekubs open to join (only when public Ekub is enabled, docs/17 D-03). */
 export default function Discover() {
   const t = useT();
   const q = useApi('/api/v1/discovery/ekubs', { query: { limit: 50 } });
@@ -22,6 +23,7 @@ export default function Discover() {
   return (
     <>
       <PageHead title={t('Discover')} sub={t('Public Ekubs with open places')} />
+      <VideoStrip />
       {off ? (
         <div className="card">
           <EmptyState

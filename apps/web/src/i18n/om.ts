@@ -1388,4 +1388,39 @@ export const om: Readonly<Record<string, string>> = {
   // Trust stars
   '{stars} out of 5 stars': 'Urjii 5 keessaa {stars}',
   "Organizer's payment record": 'Seenaa kaffaltii qindeessaa',
+  // Videos
+  'How-to videos': 'Viidiyoo qajeelfamaa',
+  'Short videos that show each step on a phone. Stuck somewhere? Watch the one for it.':
+    "Viidiyoo gaggabaaboo tarkaanfii hunda bilbila irratti agarsiisan. Bakka tokkotti rakkattanii? Isa sanaaf ta'e ilaalaa.",
+  'This video is not here': 'Viidiyoon kun asii hin jiru',
+  'It may have been renamed. Every video is on the videos page.':
+    "Maqaan isaa jijjiiramee ta'uu danda'a. Viidiyoon hundi fuula viidiyoo irra jira.",
+  'All videos': 'Viidiyoo hunda',
+  'The video could not load. Check your internet and try again.':
+    "Viidiyoon hin banamne. Interneetii keessan ilaalaatii irra deebi'aa yaalaa.",
+  'Next: {title}': 'Itti aanu: {title}',
+  'More videos': 'Viidiyoo biroo',
+  'What is Digital Ekub?': 'Digital Ekub maali?',
+  'Before and after Digital Ekub': 'Digital Ekub dura fi booda',
+  "Abebe's savings story": 'Seenaa qusannaa Abebe',
+  'Complete your profile': 'Odeeffannoo keessan guutaa',
+  'Pass the ID check': 'Mirkaneessa eenyummaa darbaa',
+  'Fill in the join form': 'Unka itti makamuu guutaa',
+  "Join someone else's Ekub": 'Ekub nama biraa itti makamaa',
+  'Make a payment': 'Kaffaltii raawwadhaa',
+  'How the live draw works': 'Carraan kallattii akkamitti hojjeta',
+  'Withdraw your pot': 'Qarshii keessan fudhadhaa',
+  'Connect Telegram': 'Telegram walqabsiisaa',
+  'Watch how it works': 'Akkamitti akka hojjetu ilaalaa',
+  'Short videos for each step. Open one when you are not sure what to do next.':
+    'Viidiyoo gaggabaaboo tarkaanfii hundaaf. Itti aansee maal akka gootan yoo hin beekne tokko banaa.',
+  'Every video': 'Viidiyoo hunda',
+  'What Digital Ekub is, then each step from your account to your payout. Open one to watch it.':
+    "Digital Ekub maal akka ta'e, achiis tarkaanfii herrega keessanii hanga kaffaltii keessaniitti. Ilaaluuf tokko banaa.",
+  'Watch it here': 'Asitti ilaalaa',
+  'Play, pause and turn the sound up or down. It shows the same steps as on your phone.':
+    'Taphachiisaa, dhaabaa, sagalees ol kaasaa ykn gadi buusaa. Tarkaanfii bilbila keessan irra jiru agarsiisa.',
+  'The other videos': 'Viidiyoo kaan',
+  'Go on to the next step, or pick any other video.':
+    'Gara tarkaanfii itti aanutti darbaa, ykn viidiyoo biraa filadhaa.',
 };

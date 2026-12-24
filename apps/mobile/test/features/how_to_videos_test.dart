@@ -7,9 +7,9 @@ import '../support/harness.dart';
 
 void main() {
   test('every video has a title in each language and a sensible length', () {
-    // The promo, then the ten how-tos.
-    expect(howToVideos.map((v) => v.id).toSet(), hasLength(11));
-    expect(howToVideos.first.id, 'promo');
+    // The promo and the two TikTok films, then the ten how-tos.
+    expect(howToVideos.map((v) => v.id).toSet(), hasLength(13));
+    expect(howToVideos.take(3).map((v) => v.id), ['promo', 'huss-v2', 'huss']);
     for (final v in howToVideos) {
       expect(v.seconds, inInclusiveRange(15, 90), reason: v.id);
       expect(v.length(), matches(RegExp(r'^\d:\d\d$')));
@@ -22,7 +22,8 @@ void main() {
     await tester.pumpWidget(screen(const HowToVideosScreen(), FakeApi()));
     await tester.pumpAndSettle();
     expect(find.text('What is Digital Ekub?'), findsOneWidget);
-    expect(find.text('Create an account'), findsOneWidget);
+    expect(find.text('Before and after Digital Ekub'), findsOneWidget);
+    expect(find.text('1:00'), findsOneWidget);
     await tester.dragUntilVisible(find.text('Connect Telegram'), find.byType(ListView).first, const Offset(0, -200));
     expect(find.text('Connect Telegram'), findsOneWidget);
     expect(find.text('0:27'), findsOneWidget);
