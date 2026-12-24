@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
+import '../../shared/goal_bar.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
 import 'ekub_draft.dart' show toAmount;
@@ -41,18 +42,35 @@ class GoalPanel extends ConsumerWidget {
           ),
           const SizedBox(height: Space.s3),
           if (p != null) ...[
-            Semantics(
-              label: l.goalPercent('${p.percent}'),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  key: const Key('goal.bar'),
-                  value: p.percent / 100,
-                  minHeight: 10,
-                  color: c.good,
-                  backgroundColor: c.sunken,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${p.percent}%',
+                  style: t.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: p.reached ? c.goldText : c.good,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
+                const SizedBox(width: Space.s2),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      p.reached ? l.goalReachedLine : l.goalLeftLine(formatMoney(p.left, locale)),
+                      style: t.bodySmall,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.s2),
+            GoalBar(
+              key: const Key('goal.bar'),
+              percent: p.percent,
+              reached: p.reached,
+              semanticsLabel: l.goalPercent('${p.percent}'),
             ),
             const SizedBox(height: Space.s3),
             Row(
@@ -93,7 +111,7 @@ class GoalPanel extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _MyGoalSheet(g),
+      builder: (_) => MyGoalSheet(groupId: g.id, mine: g.myGoalProgress?.source == 'MINE' ? g.myGoalProgress : null),
     );
     if (changed == true) ref.invalidate(ekubProvider(g.id));
   }
@@ -118,17 +136,24 @@ class _Fact extends StatelessWidget {
   }
 }
 
-class _MyGoalSheet extends ConsumerStatefulWidget {
-  const _MyGoalSheet(this.g);
+/// Set, change or remove the member's own goal in one Ekub. Pops `true` when something changed.
+class MyGoalSheet extends ConsumerStatefulWidget {
+  const MyGoalSheet({super.key, required this.groupId, this.mine, this.groupName});
 
-  final GroupResponse g;
+  final String groupId;
+
+  /// Their current own goal, if any.
+  final GoalProgressResponse? mine;
+
+  /// Shown above the form when the sheet is opened away from the Ekub (My goals).
+  final String? groupName;
 
   @override
-  ConsumerState<_MyGoalSheet> createState() => _MyGoalSheetState();
+  ConsumerState<MyGoalSheet> createState() => _MyGoalSheetState();
 }
 
-class _MyGoalSheetState extends ConsumerState<_MyGoalSheet> {
-  late final GoalProgressResponse? _mine = widget.g.myGoalProgress?.source == 'MINE' ? widget.g.myGoalProgress : null;
+class _MyGoalSheetState extends ConsumerState<MyGoalSheet> {
+  late final GoalProgressResponse? _mine = widget.mine;
   late final _name = TextEditingController(text: _mine?.name ?? '');
   late final _amount = TextEditingController(text: _mine?.target.amount.replaceFirst(RegExp(r'\.00$'), '') ?? '');
   bool _busy = false;
@@ -174,6 +199,7 @@ class _MyGoalSheetState extends ConsumerState<_MyGoalSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l.goalSetMine, style: Theme.of(context).textTheme.titleLarge),
+          if (widget.groupName != null) Text(widget.groupName!, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: Space.s3),
           TextField(
             key: const Key('goal.name'),
@@ -197,7 +223,7 @@ class _MyGoalSheetState extends ConsumerState<_MyGoalSheet> {
             onPressed: _ok && !_busy
                 ? () => _run(
                     () => api.setMyGoal(
-                      id: widget.g.id,
+                      id: widget.groupId,
                       body: GoalDto(name: _name.text.trim(), amount: toAmount(_amount.text)!),
                     ),
                   )
@@ -207,7 +233,7 @@ class _MyGoalSheetState extends ConsumerState<_MyGoalSheet> {
           if (_mine != null)
             TextButton(
               key: const Key('goal.remove'),
-              onPressed: _busy ? null : () => _run(() => api.clearMyGoal(id: widget.g.id)),
+              onPressed: _busy ? null : () => _run(() => api.clearMyGoal(id: widget.groupId)),
               child: Text(l.goalRemove),
             ),
         ],

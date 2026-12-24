@@ -8,6 +8,7 @@ import '../../shared/errors.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
 import '../discover/discover_screen.dart' show RulesPanel;
+import '../ekubs/turns.dart' show TrustChip;
 
 /// Joins an Ekub from an invitation code or link: preview the Ekub and its rules, then accept
 /// the agreement exactly as shown (its hash goes with the acceptance).
@@ -137,6 +138,14 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
               Semantics(header: true, child: Text(p.name, style: t.headlineSmall)),
               const SizedBox(height: Space.s1),
               Text(l.organizedBy(p.organizer.displayName), style: t.bodyMedium),
+              const SizedBox(height: Space.s1),
+              Row(
+                children: [
+                  Text(l.organizerRecord, style: t.bodySmall),
+                  const SizedBox(width: Space.s2),
+                  Flexible(child: TrustChip(p.organizer.trust)),
+                ],
+              ),
               if (p.description != null) ...[
                 const SizedBox(height: Space.s3),
                 Text(p.description!, style: t.bodyMedium),

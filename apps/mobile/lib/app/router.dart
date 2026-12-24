@@ -8,7 +8,10 @@ import '../features/contributions/contribution_screen.dart';
 import '../features/contributions/contributions_screen.dart';
 import '../features/discover/discover_screen.dart';
 import '../features/disputes/disputes_screen.dart';
+import '../features/ekubs/chat_screen.dart';
 import '../features/ekubs/featured_screen.dart';
+import '../features/ekubs/live_draw_screen.dart';
+import '../features/ekubs/my_goals_screen.dart';
 import '../features/ekubs/ekub_form_screen.dart';
 import '../features/ekubs/round_screen.dart';
 import '../features/ekubs/ekub_screen.dart';
@@ -24,6 +27,7 @@ import '../features/profile/payout_accounts_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/security_screen.dart';
 import '../features/profile/subscription_screen.dart';
+import '../features/profile/telegram_screen.dart';
 import '../features/profile/certificates_screen.dart';
 import '../features/profile/helping_screen.dart';
 import '../features/profile/referrals_screen.dart';
@@ -109,6 +113,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (_, s) => FeaturedScreen(groupId: s.pathParameters['id']!),
                       ),
                       GoRoute(
+                        path: 'live-draw',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) => LiveDrawScreen(groupId: s.pathParameters['id']!),
+                      ),
+                      GoRoute(
+                        path: 'chat',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) => ChatScreen(groupId: s.pathParameters['id']!),
+                      ),
+                      GoRoute(
                         path: 'rounds/:roundId',
                         parentNavigatorKey: rootNavigatorKey,
                         builder: (_, s) =>
@@ -165,6 +179,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationPrefsScreen()),
       GoRoute(path: '/subscription', builder: (_, _) => const SubscriptionScreen()),
+      GoRoute(path: '/goals', builder: (_, _) => const MyGoalsScreen()),
+      GoRoute(path: '/telegram', builder: (_, _) => const TelegramScreen()),
     ],
   );
   ref.onDispose(() {

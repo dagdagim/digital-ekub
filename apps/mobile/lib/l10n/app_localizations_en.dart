@@ -3406,4 +3406,323 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveStruggle => 'Take your time. Good light on your face helps.';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String starsOf(String stars) {
+    return '$stars out of 5 stars';
+  }
+
+  @override
+  String get organizerRecord => 'Organizer\'s payment record';
+
+  @override
+  String get goalReachedLine => 'Goal reached. Well done!';
+
+  @override
+  String goalLeftLine(String amount) {
+    return '$amount left to go';
+  }
+
+  @override
+  String get chatTitle => 'Group chat';
+
+  @override
+  String chatMembers(String count) {
+    return '$count members';
+  }
+
+  @override
+  String get chatWrite => 'Write a message';
+
+  @override
+  String get chatSafety =>
+      'Pay only to the account shown in the app. Nobody from Digital Ekub will ask for your PIN or a code here.';
+
+  @override
+  String get chatReadOnly => 'This chat is read-only now.';
+
+  @override
+  String get chatNotSent => 'Not sent. Tap to try again.';
+
+  @override
+  String get chatRemoved => 'Message removed';
+
+  @override
+  String get chatRemove => 'Remove message';
+
+  @override
+  String get chatRemoveConfirm => 'Remove this message for everyone in the group?';
+
+  @override
+  String get chatOrganizer => 'Organizer';
+
+  @override
+  String chatPaid(String name, String round) {
+    return '$name paid for round $round';
+  }
+
+  @override
+  String chatPaidLate(String name, String round) {
+    return '$name paid for round $round (late)';
+  }
+
+  @override
+  String chatJoined(String name) {
+    return '$name joined the Ekub';
+  }
+
+  @override
+  String chatRoundOpened(String round) {
+    return 'Round $round is open';
+  }
+
+  @override
+  String chatDueBy(String time) {
+    return 'Pay by $time';
+  }
+
+  @override
+  String chatRoundDone(String round) {
+    return 'Round $round is complete';
+  }
+
+  @override
+  String chatPotTo(String name, String round) {
+    return '$name receives the pot of round $round';
+  }
+
+  @override
+  String get chatEkubDone => 'The Ekub is complete. Thank you, everyone!';
+
+  @override
+  String get chatAnnouncement => 'Announcement from the organizer';
+
+  @override
+  String get chatDrawn => 'The turn order was drawn';
+
+  @override
+  String get liveDrawTitle => 'Live draw';
+
+  @override
+  String get liveDrawNone => 'No live draw is planned.';
+
+  @override
+  String get liveDrawCancel => 'Cancel the live draw';
+
+  @override
+  String get liveDrawCancelConfirm => 'Members are told it was cancelled. You can plan a new one after.';
+
+  @override
+  String get liveDrawCancelled => 'The live draw was cancelled';
+
+  @override
+  String liveDrawFailed(String reason) {
+    return 'The draw could not be held: $reason';
+  }
+
+  @override
+  String get liveDrawFailedShort => 'The live draw could not be held';
+
+  @override
+  String get liveDrawWhyNotFull => 'not every place was taken';
+
+  @override
+  String get liveDrawWhyNotConfirmed => 'not every member had confirmed';
+
+  @override
+  String get liveDrawWhyMembersChanged => 'the members changed after it was announced';
+
+  @override
+  String get liveDrawWhyAlreadyDrawn => 'the order was already drawn';
+
+  @override
+  String get liveDrawWhyOther => 'something went wrong';
+
+  @override
+  String get liveDrawStarting => 'Starting…';
+
+  @override
+  String liveDrawAt(String time) {
+    return 'Live draw at $time';
+  }
+
+  @override
+  String get liveDrawTogether => 'Everyone watches the order appear at the same moment.';
+
+  @override
+  String liveDrawInIt(String count) {
+    return '$count members in the draw';
+  }
+
+  @override
+  String get liveDrawFingerprint => 'Sealed fingerprint';
+
+  @override
+  String liveDrawFingerprintWhy(String time) {
+    return 'Published $time, before anyone could know the order. After the draw, your phone checks that the seed matches it.';
+  }
+
+  @override
+  String liveDrawTurn(String n) {
+    return 'Turn $n';
+  }
+
+  @override
+  String get liveDrawAllDrawn => 'Every turn is drawn';
+
+  @override
+  String get liveDrawChecked => 'Checked on this phone';
+
+  @override
+  String get liveDrawSeedMatches => 'The seed matches the sealed fingerprint';
+
+  @override
+  String get liveDrawOrderMatches => 'The order follows from the seed';
+
+  @override
+  String get liveDrawReplay => 'Watch again';
+
+  @override
+  String liveDrawYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get liveDrawYourTurn => 'Your turn';
+
+  @override
+  String get liveDrawWatch => 'Watch live';
+
+  @override
+  String get liveDrawHold => 'Hold a live draw';
+
+  @override
+  String get liveDrawHoldHint => 'Pick a time: every member gets a notice and watches the order appear together.';
+
+  @override
+  String get liveDrawWhen => 'When should the draw start?';
+
+  @override
+  String get liveDrawWhenHint => 'Give members time to open the app.';
+
+  @override
+  String get liveDrawIn5 => 'In 5 minutes';
+
+  @override
+  String get liveDrawIn15 => 'In 15 minutes';
+
+  @override
+  String get liveDrawIn60 => 'In 1 hour';
+
+  @override
+  String get liveDrawPick => 'Pick a date and time';
+
+  @override
+  String get myGoalsTitle => 'My goals';
+
+  @override
+  String get myGoalsIntro =>
+      'Set a goal in any of your Ekubs, such as a car or school fees, and watch how much is left.';
+
+  @override
+  String get myGoalsNoEkubs => 'No Ekubs yet';
+
+  @override
+  String get myGoalsNoEkubsHint => 'Join or start an Ekub, then set what you are saving for.';
+
+  @override
+  String myGoalsSummary(String goals, String reached) {
+    return '$goals goals · $reached reached';
+  }
+
+  @override
+  String myGoalsOf(String target) {
+    return 'saved of $target';
+  }
+
+  @override
+  String myGoalsSavedOf(String saved, String target) {
+    return '$saved of $target';
+  }
+
+  @override
+  String myGoalsOnTrack(String count) {
+    return 'On track: $count more payments in this Ekub';
+  }
+
+  @override
+  String myGoalsBeyond(String count, String left) {
+    return 'Needs $count payments; this Ekub has $left left';
+  }
+
+  @override
+  String get myGoalsAddTitle => 'Add a goal';
+
+  @override
+  String get myGoalsAddHint => 'What are you saving for here?';
+
+  @override
+  String get myGoalsNoAutoPay => 'You pay each contribution yourself, as usual. Goals only show your progress.';
+
+  @override
+  String get tgTitle => 'Telegram bot';
+
+  @override
+  String get tgIntro => 'Reminders and draw results in Telegram';
+
+  @override
+  String get tgLinked => 'Telegram is linked';
+
+  @override
+  String get tgNotLinked => 'Telegram is not linked';
+
+  @override
+  String get tgDoesRemind => 'Payment reminders the day before and on the due day';
+
+  @override
+  String get tgDoesDraw => 'Draw results and live draw notices';
+
+  @override
+  String get tgDoesProof =>
+      'Send your payment screenshot in the chat; it goes to the same review as an upload in the app';
+
+  @override
+  String get tgConnect => 'Connect Telegram';
+
+  @override
+  String get tgOpenAgain => 'Open Telegram again';
+
+  @override
+  String tgPending(String time) {
+    return 'In Telegram, tap Start. The link works once, until $time.';
+  }
+
+  @override
+  String get tgCheck => 'I tapped Start: check';
+
+  @override
+  String get tgSafe => 'The link carries a one-time code made for your account only. Don\'t forward it to anyone.';
+
+  @override
+  String get tgNotAvailable => 'The Telegram bot is not switched on yet. Check back soon.';
+
+  @override
+  String tgLinkedSince(String date) {
+    return 'Linked since $date';
+  }
+
+  @override
+  String get tgUnlink => 'Unlink Telegram';
+
+  @override
+  String get tgUnlinkConfirm => 'The bot stops sending you messages. You can link it again any time.';
+
+  @override
+  String get tgUnlinked => 'Telegram unlinked';
 }

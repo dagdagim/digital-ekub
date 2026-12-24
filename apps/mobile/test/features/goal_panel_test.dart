@@ -1,5 +1,6 @@
 import 'package:api_client/api_client.dart';
 import 'package:digital_ekub/features/ekubs/goal_panel.dart';
+import 'package:digital_ekub/shared/goal_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,7 +35,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Saving for: School fees'), findsOneWidget);
-    expect(tester.widget<LinearProgressIndicator>(find.byKey(const Key('goal.bar'))).value, 0.25);
+    expect(tester.widget<GoalBar>(find.byKey(const Key('goal.bar'))).percent, 25);
+    expect(find.text('25%'), findsOneWidget);
     expect(find.text('3,000 birr'), findsOneWidget);
     expect(find.text('9,000 birr'), findsOneWidget);
     expect(find.text('The goal the organizer set for everyone.'), findsOneWidget);

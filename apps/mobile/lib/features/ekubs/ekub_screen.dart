@@ -45,6 +45,19 @@ class EkubScreen extends ConsumerWidget {
             title: Text(g?.name ?? ''),
             actions: [
               const GuideButton(),
+              if (g != null && g.access == 'MEMBER')
+                IconButton(
+                  key: const Key('ekub.chat'),
+                  tooltip: l.chatTitle,
+                  onPressed: () => context.push('/ekubs/${g.id}/chat'),
+                  icon: Badge(
+                    isLabelVisible: (g.chatUnread ?? 0) > 0,
+                    label: Text((g.chatUnread ?? 0) > 99 ? '99+' : '${g.chatUnread}'),
+                    backgroundColor: context.colors.gold,
+                    textColor: EkubColors.sunInk,
+                    child: const Icon(Icons.forum_outlined),
+                  ),
+                ),
               if (g != null) GuideTarget(id: 'more', child: _MoreMenu(g)),
             ],
           ),

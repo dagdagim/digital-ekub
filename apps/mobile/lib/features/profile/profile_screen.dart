@@ -191,6 +191,12 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () => context.push('/contributions'),
               ),
               ListRow(
+                key: const Key('profile.goals'),
+                leading: const LeadIcon(Icons.flag_outlined),
+                title: Text(l.myGoalsTitle),
+                onTap: () => context.push('/goals'),
+              ),
+              ListRow(
                 key: const Key('profile.helping'),
                 leading: const LeadIcon(Icons.family_restroom_outlined),
                 title: Text(l.helpTitle),
@@ -212,6 +218,12 @@ class ProfileScreen extends ConsumerWidget {
                 leading: const LeadIcon(Icons.notifications_none),
                 title: Text(l.prefsTitle),
                 onTap: () => context.push('/notifications'),
+              ),
+              ListRow(
+                key: const Key('profile.telegram'),
+                leading: const LeadIcon(Icons.send_outlined),
+                title: Text(l.tgTitle),
+                onTap: () => context.push('/telegram'),
               ),
               ListRow(
                 leading: const LeadIcon(Icons.shield_outlined),

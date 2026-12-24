@@ -17,7 +17,19 @@ Map<String, Object?> groupJson({
   'status': status,
   'operatingMode': 'TRACKING',
   'verificationStatus': 'NOT_REQUIRED',
-  'organizer': {'displayName': 'Abebe K.', 'verified': true},
+  'organizer': {
+    'displayName': 'Abebe K.',
+    'verified': true,
+    'trust': {
+      'score': 92,
+      'stars': 4.5,
+      'level': 'EXCELLENT',
+      'onTime': 11,
+      'late': 1,
+      'missed': 0,
+      'trustedPayer': true,
+    },
+  },
   'rules': {
     'version': 1,
     'status': 'ACTIVE',

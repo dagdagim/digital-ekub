@@ -12,6 +12,7 @@ import '../../shared/share.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
 import '../data.dart';
+import '../ekubs/turns.dart' show TrustChip;
 import 'ekub_deck.dart';
 
 /// Public Ekubs to join: search, a few filters, and the customer's own join requests.
@@ -252,6 +253,14 @@ class DiscoverDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s8),
             children: [
               Text(l.organizedBy(g.organizer.displayName), style: t.bodyMedium),
+              const SizedBox(height: Space.s1),
+              Row(
+                children: [
+                  Text(l.organizerRecord, style: t.bodySmall),
+                  const SizedBox(width: Space.s2),
+                  Flexible(child: TrustChip(g.organizer.trust)),
+                ],
+              ),
               if (g.description != null) ...[
                 const SizedBox(height: Space.s2),
                 Text(g.description!, style: t.bodyMedium),

@@ -1,5 +1,6 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
@@ -7,8 +8,10 @@ import '../../core/net/problem.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
+import '../../shared/stars.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
+import 'live_draw_screen.dart' show liveDrawProvider;
 
 // Turns on the Ekub screen: the open draw, trading turns, the payment-state words of a round and
 // each member's paying record. The same words as the website (apps/web/src/lib/turns.ts).
@@ -49,11 +52,17 @@ String trustLevelText(AppLocalizations l, String level) => switch (level) {
 
 String trustRecordText(AppLocalizations l, TrustResponse t) => l.trustRecord('${t.onTime}', '${t.late}', '${t.missed}');
 
-/// "Trusted payer", or how the member usually pays; the record is read out with it.
+/// Stars as words for screen readers and labels: "4.5".
+String starsText(num stars) => stars == stars.roundToDouble() ? stars.toStringAsFixed(0) : stars.toStringAsFixed(1);
+
+/// How the member pays, as five stars (up with each on-time payment, down with each late or missed
+/// one), the number beside them, and the "Trusted payer" badge when they earned it. A member with
+/// nothing due yet is "New". The record (on time, late, missed) is read out with it.
 class TrustChip extends StatelessWidget {
-  const TrustChip(this.trust, {super.key});
+  const TrustChip(this.trust, {super.key, this.size = 14});
 
   final TrustResponse trust;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -61,37 +70,53 @@ class TrustChip extends StatelessWidget {
     final c = context.colors;
     final t = Theme.of(context).textTheme;
     final record = trustRecordText(l, trust);
-    if (trust.trustedPayer) {
-      return Semantics(
-        label: '${l.trustedPayer}. $record',
-        excludeSemantics: true,
-        child: Container(
-          key: const Key('trust.trusted'),
-          padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 2),
-          decoration: BoxDecoration(color: c.goodSoft, borderRadius: BorderRadius.circular(Radii.sm)),
-          child: Row(
+    final stars = trust.stars;
+    final label = stars == null
+        ? '${l.trustNew}. $record'
+        : '${l.starsOf(starsText(stars))}${trust.trustedPayer ? '. ${l.trustedPayer}' : ''}. $record';
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Wrap(
+        key: const Key('trust.stars'),
+        spacing: Space.s2,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlyphIcon(Glyph.verified, size: 14, color: c.good),
-              const SizedBox(width: 4),
+              StarRating(stars?.toDouble(), size: size),
+              const SizedBox(width: 6),
               Text(
-                l.trustedPayer,
-                style: t.labelSmall?.copyWith(color: c.good, fontWeight: FontWeight.w600),
+                stars == null ? l.trustNew : starsText(stars),
+                style: t.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: stars == null ? c.ink3 : c.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ],
           ),
-        ),
-      );
-    }
-    final color = switch (trust.level) {
-      'EXCELLENT' || 'GOOD' => c.good,
-      'LOW' => c.bad,
-      _ => c.ink3,
-    };
-    return Semantics(
-      label: '${trustLevelText(l, trust.level)}. $record',
-      excludeSemantics: true,
-      child: Text(trustLevelText(l, trust.level), style: t.labelSmall?.copyWith(color: color)),
+          if (trust.trustedPayer)
+            Container(
+              key: const Key('trust.trusted'),
+              padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: 2),
+              decoration: BoxDecoration(color: c.goodSoft, borderRadius: BorderRadius.circular(Radii.sm)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GlyphIcon(Glyph.verified, size: 13, color: c.good),
+                  const SizedBox(width: 4),
+                  Text(
+                    l.trustedPayer,
+                    style: t.labelSmall?.copyWith(color: c.good, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -112,6 +137,9 @@ class DrawPanel extends ConsumerWidget {
     final d = ref.watch(drawsProvider(g.id)).value;
     if (d == null || d.method != 'RANDOM_DRAW') return const SizedBox.shrink();
     final last = d.draws.firstOrNull;
+    final live = ref.watch(liveDrawProvider(g.id)).value?.live;
+    final announced = live?.status == 'SCHEDULED' ? live : null;
+    void watch() => context.push('/ekubs/${g.id}/live-draw');
     return Padding(
       key: const Key('draw.panel'),
       padding: const EdgeInsets.only(bottom: Space.s4),
@@ -123,8 +151,46 @@ class DrawPanel extends ConsumerWidget {
           const SizedBox(height: Space.s1),
           Text(l.drawIntro, style: t.bodySmall),
           const SizedBox(height: Space.s3),
-          if (last != null) ...[
+          if (announced != null) ...[
+            Container(
+              key: const Key('draw.announced'),
+              padding: const EdgeInsets.all(Space.s3),
+              decoration: BoxDecoration(
+                color: c.goldSoft,
+                borderRadius: BorderRadius.circular(Radii.md),
+                border: Border.all(color: c.gold),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.live_tv_rounded, color: c.goldText),
+                  const SizedBox(width: Space.s3),
+                  Expanded(
+                    child: Text(
+                      l.liveDrawAt(formatDateTime(announced.startsAt, locale)),
+                      style: t.titleSmall?.copyWith(color: c.goldText),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.s3),
+            FilledButton.icon(
+              key: const Key('draw.watch'),
+              onPressed: watch,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(l.liveDrawWatch),
+            ),
+          ] else if (last != null) ...[
             Text(l.drawHeld(formatDateTime(last.drawnAt, locale)), style: t.bodySmall),
+            if (last.commitment != null) ...[
+              const SizedBox(height: Space.s2),
+              OutlinedButton.icon(
+                key: const Key('draw.replay'),
+                onPressed: watch,
+                icon: const Icon(Icons.replay_rounded, size: 18),
+                label: Text(l.liveDrawReplay),
+              ),
+            ],
             const SizedBox(height: Space.s2),
             for (final r in [...last.result]..sort((a, b) => a.position.compareTo(b.position)))
               Padding(
@@ -162,8 +228,21 @@ class DrawPanel extends ConsumerWidget {
             ),
           ] else if (d.canDraw) ...[
             Text(l.drawReady),
+            if (live?.status == 'FAILED') ...[
+              const SizedBox(height: Space.s2),
+              NoticeBox(text: l.liveDrawFailedShort, tone: NoticeTone.warn),
+            ],
             const SizedBox(height: Space.s3),
-            FilledButton(key: const Key('draw.hold'), onPressed: () => _hold(context, ref), child: Text(l.drawHold)),
+            FilledButton.icon(
+              key: const Key('draw.live'),
+              onPressed: () => _announce(context, ref),
+              icon: const Icon(Icons.live_tv_rounded),
+              label: Text(l.liveDrawHold),
+            ),
+            const SizedBox(height: Space.s2),
+            Text(l.liveDrawHoldHint, style: t.bodySmall),
+            const SizedBox(height: Space.s2),
+            OutlinedButton(key: const Key('draw.hold'), onPressed: () => _hold(context, ref), child: Text(l.drawHold)),
           ] else
             Text(l.drawWaiting, style: t.bodySmall),
         ],
@@ -173,6 +252,35 @@ class DrawPanel extends ConsumerWidget {
 
   static TextStyle? _mono(TextTheme t, EkubColors c) =>
       t.bodySmall?.copyWith(fontFamily: 'monospace', color: c.ink3, fontSize: 12);
+
+  Future<void> _announce(BuildContext context, WidgetRef ref) async {
+    final when = await showModalBottomSheet<DateTime>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const AnnounceDrawSheet(),
+    );
+    if (when == null || !context.mounted) return;
+    final ok = await runCommand(
+      context,
+      () => ref.read(commandsProvider).run(
+        'EkubMembers_announceLiveDraw',
+        {'id': g.id, 'startsAt': when.toUtc().toIso8601String()},
+        (key) => ref
+            .read(apiProvider)
+            .ekubMembers
+            .announceLiveDraw(
+              id: g.id,
+              body: AnnounceLiveDrawDto(startsAt: when.toUtc()),
+              idempotencyKey: key,
+            ),
+      ),
+    );
+    if (!ok || !context.mounted) return;
+    ref
+      ..invalidate(liveDrawProvider(g.id))
+      ..invalidate(drawsProvider(g.id));
+    await context.push('/ekubs/${g.id}/live-draw');
+  }
 
   Future<void> _hold(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
@@ -191,6 +299,68 @@ class DrawPanel extends ConsumerWidget {
         ..invalidate(membersProvider(g.id))
         ..invalidate(roundsProvider(g.id));
     }
+  }
+}
+
+/// When the live draw starts: soon, in a while, or a time the organiser picks.
+class AnnounceDrawSheet extends StatelessWidget {
+  const AnnounceDrawSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final now = DateTime.now();
+    Widget choice(String key, String label, Duration after) => ListTile(
+      key: Key('draw.when.$key'),
+      leading: const Icon(Icons.schedule_rounded),
+      title: Text(label),
+      onTap: () => Navigator.of(context).pop(now.add(after)),
+    );
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+              child: Text(l.liveDrawWhen, style: t.titleLarge),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.s4, Space.s1, Space.s4, Space.s2),
+              child: Text(l.liveDrawWhenHint, style: t.bodySmall),
+            ),
+            choice('5m', l.liveDrawIn5, const Duration(minutes: 5)),
+            choice('15m', l.liveDrawIn15, const Duration(minutes: 15)),
+            choice('1h', l.liveDrawIn60, const Duration(hours: 1)),
+            ListTile(
+              key: const Key('draw.when.pick'),
+              leading: const Icon(Icons.event_rounded),
+              title: Text(l.liveDrawPick),
+              onTap: () async {
+                final nav = Navigator.of(context);
+                final day = await showDatePicker(
+                  context: context,
+                  initialDate: now,
+                  firstDate: now,
+                  lastDate: now.add(const Duration(days: 13)),
+                );
+                if (day == null || !context.mounted) return;
+                final time = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay.fromDateTime(now.add(const Duration(hours: 1))),
+                );
+                if (time == null) return;
+                final at = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+                if (at.isAfter(now.add(const Duration(minutes: 1)))) nav.pop(at);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

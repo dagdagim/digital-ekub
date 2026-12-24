@@ -12,6 +12,7 @@ const _g = '11111111-2222-4333-8444-555555555555';
 
 Map<String, Object?> _trust({bool trusted = false, String level = 'GOOD'}) => {
   'score': trusted ? 96 : 70,
+  'stars': trusted ? 5 : 3.5,
   'level': trusted ? 'EXCELLENT' : level,
   'onTime': trusted ? 24 : 7,
   'late': trusted ? 0 : 2,
@@ -88,12 +89,19 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Trusted payer'), findsOneWidget);
-    expect(find.text('Often late'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('3.5'), findsOneWidget);
+    expect(find.byKey(const Key('trust.trusted')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('3.5 out of 5 stars')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('24 on time, 0 late, 0 missed')), findsOneWidget);
   });
 
   testWidgets('the organizer holds the draw once everyone is in', (tester) async {
     final api = FakeApi()
+      ..on(
+        'GET /api/v1/ekubs/$_g/draws/live',
+        (_) => Reply(200, {'serverTime': '2027-01-02T08:00:00.000Z', 'live': null}),
+      )
       ..on(
         'GET /api/v1/ekubs/$_g/draws',
         (_) => Reply(200, {
@@ -131,6 +139,10 @@ void main() {
 
   testWidgets('a held draw shows every turn and the seed to check it', (tester) async {
     final api = FakeApi()
+      ..on(
+        'GET /api/v1/ekubs/$_g/draws/live',
+        (_) => Reply(200, {'serverTime': '2027-01-02T08:00:00.000Z', 'live': null}),
+      )
       ..on(
         'GET /api/v1/ekubs/$_g/draws',
         (_) => Reply(200, {

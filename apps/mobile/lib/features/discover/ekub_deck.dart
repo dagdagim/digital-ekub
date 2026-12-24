@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
+import '../ekubs/turns.dart' show TrustChip;
 
 /// Ekubs open to join, one card at a time: swipe (or use the arrows) to the next, tap a card to
 /// see more of it, and open its page to join. The card in front is lifted and the next ones peek
@@ -215,6 +216,8 @@ class _DeckCard extends StatelessWidget {
                           ],
                         ],
                       ),
+                      const SizedBox(height: 4),
+                      TrustChip(g.organizer.trust, size: 13),
                     ],
                   ),
                 ),

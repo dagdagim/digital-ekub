@@ -3328,4 +3328,320 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get liveStruggle => 'አይቸኩሉ። ፊትዎ ላይ ጥሩ ብርሃን መኖሩ ይረዳል።';
+
+  @override
+  String get today => 'ዛሬ';
+
+  @override
+  String get yesterday => 'ትናንት';
+
+  @override
+  String starsOf(String stars) {
+    return 'ከ5 ኮከቦች $stars';
+  }
+
+  @override
+  String get organizerRecord => 'የአደራጁ የክፍያ ታሪክ';
+
+  @override
+  String get goalReachedLine => 'ግቡ ተሳክቷል። እንኳን ደስ አለዎት!';
+
+  @override
+  String goalLeftLine(String amount) {
+    return '$amount ቀርቷል';
+  }
+
+  @override
+  String get chatTitle => 'የቡድን ውይይት';
+
+  @override
+  String chatMembers(String count) {
+    return '$count አባላት';
+  }
+
+  @override
+  String get chatWrite => 'መልእክት ይጻፉ';
+
+  @override
+  String get chatSafety => 'በመተግበሪያው ላይ ወደሚታየው ሂሳብ ብቻ ይክፈሉ። ከዲጂታል እቁብ ማንም ሰው እዚህ የሚስጥር ቁጥርዎን ወይም ኮድ አይጠይቅም።';
+
+  @override
+  String get chatReadOnly => 'ይህ ውይይት አሁን ለንባብ ብቻ ነው።';
+
+  @override
+  String get chatNotSent => 'አልተላከም። እንደገና ለመሞከር ይንኩ።';
+
+  @override
+  String get chatRemoved => 'መልእክቱ ተሰርዟል';
+
+  @override
+  String get chatRemove => 'መልእክቱን አስወግድ';
+
+  @override
+  String get chatRemoveConfirm => 'ይህን መልእክት ለቡድኑ አባላት በሙሉ ይሰርዙት?';
+
+  @override
+  String get chatOrganizer => 'አደራጅ';
+
+  @override
+  String chatPaid(String name, String round) {
+    return '$name ለዙር $round ከፍለዋል';
+  }
+
+  @override
+  String chatPaidLate(String name, String round) {
+    return '$name ለዙር $round ከፍለዋል (ዘግይቶ)';
+  }
+
+  @override
+  String chatJoined(String name) {
+    return '$name እቁቡን ተቀላቅለዋል';
+  }
+
+  @override
+  String chatRoundOpened(String round) {
+    return 'ዙር $round ተከፍቷል';
+  }
+
+  @override
+  String chatDueBy(String time) {
+    return 'እስከ $time ይክፈሉ';
+  }
+
+  @override
+  String chatRoundDone(String round) {
+    return 'ዙር $round ተጠናቋል';
+  }
+
+  @override
+  String chatPotTo(String name, String round) {
+    return '$name የዙር $round እጣውን ይቀበላሉ';
+  }
+
+  @override
+  String get chatEkubDone => 'እቁቡ ተጠናቋል። ሁላችሁንም እናመሰግናለን!';
+
+  @override
+  String get chatAnnouncement => 'ከአደራጁ የተሰጠ ማስታወቂያ';
+
+  @override
+  String get chatDrawn => 'የተራ ቅደም ተከተሉ በእጣ ተወስኗል';
+
+  @override
+  String get liveDrawTitle => 'ቀጥታ እጣ';
+
+  @override
+  String get liveDrawNone => 'የታቀደ ቀጥታ እጣ የለም።';
+
+  @override
+  String get liveDrawCancel => 'ቀጥታ እጣውን ሰርዝ';
+
+  @override
+  String get liveDrawCancelConfirm => 'አባላት እንደተሰረዘ ይነገራቸዋል። ከዚያ በኋላ አዲስ ማቀድ ይችላሉ።';
+
+  @override
+  String get liveDrawCancelled => 'ቀጥታ እጣው ተሰርዟል';
+
+  @override
+  String liveDrawFailed(String reason) {
+    return 'እጣው ሊካሄድ አልቻለም፦ $reason';
+  }
+
+  @override
+  String get liveDrawFailedShort => 'ቀጥታ እጣው ሊካሄድ አልቻለም';
+
+  @override
+  String get liveDrawWhyNotFull => 'ሁሉም ቦታዎች አልተያዙም';
+
+  @override
+  String get liveDrawWhyNotConfirmed => 'ሁሉም አባላት አላረጋገጡም';
+
+  @override
+  String get liveDrawWhyMembersChanged => 'ከተገለጸ በኋላ አባላት ተቀይረዋል';
+
+  @override
+  String get liveDrawWhyAlreadyDrawn => 'ቅደም ተከተሉ ቀድሞ ተወስኗል';
+
+  @override
+  String get liveDrawWhyOther => 'አንድ ችግር ተፈጥሯል';
+
+  @override
+  String get liveDrawStarting => 'እየጀመረ ነው…';
+
+  @override
+  String liveDrawAt(String time) {
+    return 'ቀጥታ እጣ በ$time';
+  }
+
+  @override
+  String get liveDrawTogether => 'ሁሉም ሰው ቅደም ተከተሉ ሲገለጥ በአንድ ጊዜ ይመለከታል።';
+
+  @override
+  String liveDrawInIt(String count) {
+    return 'በእጣው ውስጥ $count አባላት';
+  }
+
+  @override
+  String get liveDrawFingerprint => 'የታሸገ አሻራ';
+
+  @override
+  String liveDrawFingerprintWhy(String time) {
+    return 'በ$time ታትሟል፣ ማንም ቅደም ተከተሉን ከማወቁ በፊት። ከእጣው በኋላ ስልክዎ ዘሩ እንደሚዛመድ ያረጋግጣል።';
+  }
+
+  @override
+  String liveDrawTurn(String n) {
+    return 'ተራ $n';
+  }
+
+  @override
+  String get liveDrawAllDrawn => 'ሁሉም ተራዎች ተወስነዋል';
+
+  @override
+  String get liveDrawChecked => 'በዚህ ስልክ ላይ ተረጋግጧል';
+
+  @override
+  String get liveDrawSeedMatches => 'ዘሩ ከታሸገው አሻራ ጋር ይዛመዳል';
+
+  @override
+  String get liveDrawOrderMatches => 'ቅደም ተከተሉ ከዘሩ የመጣ ነው';
+
+  @override
+  String get liveDrawReplay => 'እንደገና ይመልከቱ';
+
+  @override
+  String liveDrawYou(String name) {
+    return '$name (እርስዎ)';
+  }
+
+  @override
+  String get liveDrawYourTurn => 'የእርስዎ ተራ';
+
+  @override
+  String get liveDrawWatch => 'በቀጥታ ይመልከቱ';
+
+  @override
+  String get liveDrawHold => 'ቀጥታ እጣ ያካሂዱ';
+
+  @override
+  String get liveDrawHoldHint => 'ጊዜ ይምረጡ፦ እያንዳንዱ አባል ማሳወቂያ ይደርሰዋል፣ ቅደም ተከተሉም ሲገለጥ አብረው ይመለከታሉ።';
+
+  @override
+  String get liveDrawWhen => 'እጣው መቼ ይጀምር?';
+
+  @override
+  String get liveDrawWhenHint => 'አባላት መተግበሪያውን እንዲከፍቱ ጊዜ ይስጡ።';
+
+  @override
+  String get liveDrawIn5 => 'በ5 ደቂቃ ውስጥ';
+
+  @override
+  String get liveDrawIn15 => 'በ15 ደቂቃ ውስጥ';
+
+  @override
+  String get liveDrawIn60 => 'በ1 ሰዓት ውስጥ';
+
+  @override
+  String get liveDrawPick => 'ቀን እና ሰዓት ይምረጡ';
+
+  @override
+  String get myGoalsTitle => 'ግቦቼ';
+
+  @override
+  String get myGoalsIntro => 'በማንኛውም እቁብዎ ውስጥ ግብ ያስቀምጡ፣ ለምሳሌ መኪና ወይም የትምህርት ቤት ክፍያ፣ እና ምን ያህል እንደቀረ ይመልከቱ።';
+
+  @override
+  String get myGoalsNoEkubs => 'እስካሁን እቁብ የለም';
+
+  @override
+  String get myGoalsNoEkubsHint => 'እቁብ ይቀላቀሉ ወይም ይጀምሩ፣ ከዚያ ለምን እንደሚቆጥቡ ያስቀምጡ።';
+
+  @override
+  String myGoalsSummary(String goals, String reached) {
+    return '$goals ግቦች · $reached ተሳክተዋል';
+  }
+
+  @override
+  String myGoalsOf(String target) {
+    return 'ከ$target ተቆጥቧል';
+  }
+
+  @override
+  String myGoalsSavedOf(String saved, String target) {
+    return '$saved ከ$target';
+  }
+
+  @override
+  String myGoalsOnTrack(String count) {
+    return 'በትክክለኛው መንገድ ላይ፦ በዚህ እቁብ $count ተጨማሪ ክፍያዎች';
+  }
+
+  @override
+  String myGoalsBeyond(String count, String left) {
+    return '$count ክፍያዎች ያስፈልጋሉ፤ ይህ እቁብ $left ቀርቶታል';
+  }
+
+  @override
+  String get myGoalsAddTitle => 'ግብ ያክሉ';
+
+  @override
+  String get myGoalsAddHint => 'እዚህ ለምን እየቆጠቡ ነው?';
+
+  @override
+  String get myGoalsNoAutoPay => 'እያንዳንዱን መዋጮ እንደተለመደው ራስዎ ይከፍላሉ። ግቦች እድገትዎን ብቻ ያሳያሉ።';
+
+  @override
+  String get tgTitle => 'የቴሌግራም ቦት';
+
+  @override
+  String get tgIntro => 'ማስታወሻዎች እና የእጣ ውጤቶች በቴሌግራም';
+
+  @override
+  String get tgLinked => 'ቴሌግራም ተገናኝቷል';
+
+  @override
+  String get tgNotLinked => 'ቴሌግራም አልተገናኘም';
+
+  @override
+  String get tgDoesRemind => 'ከክፍያ ቀን አንድ ቀን በፊት እና በዕለቱ ማስታወሻዎች';
+
+  @override
+  String get tgDoesDraw => 'የእጣ ውጤቶች እና የቀጥታ እጣ ማሳወቂያዎች';
+
+  @override
+  String get tgDoesProof => 'የክፍያ ቅጽበታዊ ገጽ እይታዎን በውይይቱ ይላኩ፤ በመተግበሪያው እንደሚጫን ተመሳሳይ ግምገማ ያልፋል';
+
+  @override
+  String get tgConnect => 'ቴሌግራምን ያገናኙ';
+
+  @override
+  String get tgOpenAgain => 'ቴሌግራምን እንደገና ይክፈቱ';
+
+  @override
+  String tgPending(String time) {
+    return 'በቴሌግራም ውስጥ Start ይንኩ። ሊንኩ አንድ ጊዜ ብቻ፣ እስከ $time ድረስ ይሰራል።';
+  }
+
+  @override
+  String get tgCheck => 'Start ነክቻለሁ፦ አረጋግጥ';
+
+  @override
+  String get tgSafe => 'ሊንኩ ለእርስዎ ሂሳብ ብቻ የተሰራ የአንድ ጊዜ ኮድ ይዟል። ለማንም አያስተላልፉት።';
+
+  @override
+  String get tgNotAvailable => 'የቴሌግራም ቦቱ ገና አልበራም። በቅርቡ ይመልከቱ።';
+
+  @override
+  String tgLinkedSince(String date) {
+    return 'ከ$date ጀምሮ ተገናኝቷል';
+  }
+
+  @override
+  String get tgUnlink => 'ቴሌግራምን ያላቅቁ';
+
+  @override
+  String get tgUnlinkConfirm => 'ቦቱ መልእክቶችን መላክ ያቆማል። በማንኛውም ጊዜ እንደገና ማገናኘት ይችላሉ።';
+
+  @override
+  String get tgUnlinked => 'ቴሌግራም ተላቋል';
 }

@@ -3448,4 +3448,326 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get liveStruggle => 'Hin ariifatin. Ifni gaariin fuula kee irratti ni gargaara.';
+
+  @override
+  String get today => 'Har\'a';
+
+  @override
+  String get yesterday => 'Kaleessa';
+
+  @override
+  String starsOf(String stars) {
+    return 'Urjii 5 keessaa $stars';
+  }
+
+  @override
+  String get organizerRecord => 'Seenaa kaffaltii qindeessaa';
+
+  @override
+  String get goalReachedLine => 'Galmi milkaa\'eera. Baga gammaddan!';
+
+  @override
+  String goalLeftLine(String amount) {
+    return '$amount hafeera';
+  }
+
+  @override
+  String get chatTitle => 'Haasawa garee';
+
+  @override
+  String chatMembers(String count) {
+    return 'Miseensota $count';
+  }
+
+  @override
+  String get chatWrite => 'Ergaa barreessi';
+
+  @override
+  String get chatSafety =>
+      'Herrega appii keessatti mul\'atu qofatti kaffalaa. Namni Digital Ekub irraa as PIN ykn koodii keessan hin gaafatu.';
+
+  @override
+  String get chatReadOnly => 'Haasawni kun amma dubbisuuf qofa.';
+
+  @override
+  String get chatNotSent => 'Hin ergamne. Irra deebi\'uuf tuqi.';
+
+  @override
+  String get chatRemoved => 'Ergaan haqameera';
+
+  @override
+  String get chatRemove => 'Ergaa haqi';
+
+  @override
+  String get chatRemoveConfirm => 'Ergaa kana miseensota garee hundaaf haqxaa?';
+
+  @override
+  String get chatOrganizer => 'Qindeessaa';
+
+  @override
+  String chatPaid(String name, String round) {
+    return '$name marsaa ${round}f kaffaleera';
+  }
+
+  @override
+  String chatPaidLate(String name, String round) {
+    return '$name marsaa ${round}f kaffaleera (turtiin)';
+  }
+
+  @override
+  String chatJoined(String name) {
+    return '$name Ekubii makameera';
+  }
+
+  @override
+  String chatRoundOpened(String round) {
+    return 'Marsaan $round banameera';
+  }
+
+  @override
+  String chatDueBy(String time) {
+    return 'Hanga $time kaffalaa';
+  }
+
+  @override
+  String chatRoundDone(String round) {
+    return 'Marsaan $round xumurameera';
+  }
+
+  @override
+  String chatPotTo(String name, String round) {
+    return '$name qarshii marsaa $round fudhata';
+  }
+
+  @override
+  String get chatEkubDone => 'Ekubiin xumurameera. Hunda keessan galatoomaa!';
+
+  @override
+  String get chatAnnouncement => 'Beeksisa qindeessaa irraa';
+
+  @override
+  String get chatDrawn => 'Tartiibni carraadhaan murteeffameera';
+
+  @override
+  String get liveDrawTitle => 'Carraa kallattii';
+
+  @override
+  String get liveDrawNone => 'Carraan kallattii karoorfame hin jiru.';
+
+  @override
+  String get liveDrawCancel => 'Carraa kallattii haqi';
+
+  @override
+  String get liveDrawCancelConfirm => 'Miseensonni akka haqame ni beeksifamu. Booda haaraa karoorsuu dandeessu.';
+
+  @override
+  String get liveDrawCancelled => 'Carraan kallattii haqameera';
+
+  @override
+  String liveDrawFailed(String reason) {
+    return 'Carraan gaggeeffamuu hin dandeenye: $reason';
+  }
+
+  @override
+  String get liveDrawFailedShort => 'Carraan kallattii gaggeeffamuu hin dandeenye';
+
+  @override
+  String get liveDrawWhyNotFull => 'iddoon hundi hin qabamne';
+
+  @override
+  String get liveDrawWhyNotConfirmed => 'miseensonni hundi hin mirkaneessine';
+
+  @override
+  String get liveDrawWhyMembersChanged => 'erga beeksifamee booda miseensonni jijjiiramaniiru';
+
+  @override
+  String get liveDrawWhyAlreadyDrawn => 'tartiibni dursee murteeffameera';
+
+  @override
+  String get liveDrawWhyOther => 'rakkoon uumameera';
+
+  @override
+  String get liveDrawStarting => 'Jalqabaa jira…';
+
+  @override
+  String liveDrawAt(String time) {
+    return 'Carraa kallattii $time';
+  }
+
+  @override
+  String get liveDrawTogether => 'Namni hundi yeroo tokkotti tartiibni yommuu mul\'atu ilaala.';
+
+  @override
+  String liveDrawInIt(String count) {
+    return 'Miseensota $count carraa keessa';
+  }
+
+  @override
+  String get liveDrawFingerprint => 'Mallattoo cufame';
+
+  @override
+  String liveDrawFingerprintWhy(String time) {
+    return '$time maxxanfame, osoo namni tokkollee tartiiba hin beekin. Carraa booda bilbilli keessan sanyiin walsimuu isaa mirkaneessa.';
+  }
+
+  @override
+  String liveDrawTurn(String n) {
+    return 'Gahee $n';
+  }
+
+  @override
+  String get liveDrawAllDrawn => 'Gaheen hundi murteeffameera';
+
+  @override
+  String get liveDrawChecked => 'Bilbila kana irratti mirkanaa\'eera';
+
+  @override
+  String get liveDrawSeedMatches => 'Sanyiin mallattoo cufame waliin walsima';
+
+  @override
+  String get liveDrawOrderMatches => 'Tartiibni sanyii irraa argame';
+
+  @override
+  String get liveDrawReplay => 'Irra deebi\'ii ilaali';
+
+  @override
+  String liveDrawYou(String name) {
+    return '$name (isin)';
+  }
+
+  @override
+  String get liveDrawYourTurn => 'Gahee keessan';
+
+  @override
+  String get liveDrawWatch => 'Kallattiin ilaali';
+
+  @override
+  String get liveDrawHold => 'Carraa kallattii gaggeessi';
+
+  @override
+  String get liveDrawHoldHint =>
+      'Yeroo filadhu: miseensi hundi beeksisa argata, tartiibni yommuu mul\'atus waliin ilaalu.';
+
+  @override
+  String get liveDrawWhen => 'Carraan yoom haa jalqabu?';
+
+  @override
+  String get liveDrawWhenHint => 'Miseensonni appii akka banan yeroo kennaa.';
+
+  @override
+  String get liveDrawIn5 => 'Daqiiqaa 5 keessatti';
+
+  @override
+  String get liveDrawIn15 => 'Daqiiqaa 15 keessatti';
+
+  @override
+  String get liveDrawIn60 => 'Sa\'aatii 1 keessatti';
+
+  @override
+  String get liveDrawPick => 'Guyyaa fi sa\'aatii filadhu';
+
+  @override
+  String get myGoalsTitle => 'Galmoota koo';
+
+  @override
+  String get myGoalsIntro =>
+      'Ekubii keessan kamiyyuu keessatti galma kaa\'aa, fakkeenyaaf konkolaataa ykn kaffaltii mana barumsaa, hammam akka hafe ilaalaa.';
+
+  @override
+  String get myGoalsNoEkubs => 'Ammaaf Ekubiin hin jiru';
+
+  @override
+  String get myGoalsNoEkubsHint => 'Ekubii makamaa ykn jalqabaa, achiis maaliif akka qusattan kaa\'aa.';
+
+  @override
+  String myGoalsSummary(String goals, String reached) {
+    return 'Galmoota $goals · $reached milkaa\'an';
+  }
+
+  @override
+  String myGoalsOf(String target) {
+    return '$target keessaa qusatame';
+  }
+
+  @override
+  String myGoalsSavedOf(String saved, String target) {
+    return '$saved $target keessaa';
+  }
+
+  @override
+  String myGoalsOnTrack(String count) {
+    return 'Karaa sirrii irra: kaffaltii $count dabalataa Ekubii kana keessatti';
+  }
+
+  @override
+  String myGoalsBeyond(String count, String left) {
+    return 'Kaffaltii $count barbaachisa; Ekubiin kun $left qofa hafa';
+  }
+
+  @override
+  String get myGoalsAddTitle => 'Galma dabali';
+
+  @override
+  String get myGoalsAddHint => 'As maaliif qusachaa jirtu?';
+
+  @override
+  String get myGoalsNoAutoPay =>
+      'Gumaacha hunda akkuma duraan ofii keessaniin kaffaltu. Galmoonni guddina keessan qofa agarsiisu.';
+
+  @override
+  String get tgTitle => 'Bootii Telegram';
+
+  @override
+  String get tgIntro => 'Yaadachiistota fi bu\'aa carraa Telegram irratti';
+
+  @override
+  String get tgLinked => 'Telegram walqabateera';
+
+  @override
+  String get tgNotLinked => 'Telegram hin walqabanne';
+
+  @override
+  String get tgDoesRemind => 'Yaadachiisa kaffaltii guyyaa tokko dura fi guyyaa sana';
+
+  @override
+  String get tgDoesDraw => 'Bu\'aa carraa fi beeksisa carraa kallattii';
+
+  @override
+  String get tgDoesProof =>
+      'Suuraa kaffaltii keessanii haasawa keessatti ergaa; akkuma appii keessatti fe\'amu sakatta\'iinsa wal fakkaataa darba';
+
+  @override
+  String get tgConnect => 'Telegram walqabsiisi';
+
+  @override
+  String get tgOpenAgain => 'Telegram irra deebi\'ii bani';
+
+  @override
+  String tgPending(String time) {
+    return 'Telegram keessatti Start tuqaa. Liinkiin al tokko qofa, hanga $time hojjeta.';
+  }
+
+  @override
+  String get tgCheck => 'Start tuqeera: mirkaneessi';
+
+  @override
+  String get tgSafe => 'Liinkiin koodii al tokkoo herrega keessan qofaaf hojjetame qaba. Nama kamiifuu hin dabarsinaa.';
+
+  @override
+  String get tgNotAvailable => 'Bootiin Telegram ammaaf hin banamne. Dhiyootti deebi\'aa ilaalaa.';
+
+  @override
+  String tgLinkedSince(String date) {
+    return '$date irraa jalqabee walqabateera';
+  }
+
+  @override
+  String get tgUnlink => 'Telegram addaan kuti';
+
+  @override
+  String get tgUnlinkConfirm =>
+      'Bootiin ergaa isinii erguu dhaaba. Yeroo kamiyyuu irra deebi\'uu walqabsiisuu dandeessu.';
+
+  @override
+  String get tgUnlinked => 'Telegram addaan cite';
 }

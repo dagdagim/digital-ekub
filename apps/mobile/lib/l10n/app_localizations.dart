@@ -6371,6 +6371,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take your time. Good light on your face helps.'**
   String get liveStruggle;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @starsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} out of 5 stars'**
+  String starsOf(String stars);
+
+  /// No description provided for @organizerRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer\'s payment record'**
+  String get organizerRecord;
+
+  /// No description provided for @goalReachedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached. Well done!'**
+  String get goalReachedLine;
+
+  /// No description provided for @goalLeftLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left to go'**
+  String goalLeftLine(String amount);
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat'**
+  String get chatTitle;
+
+  /// No description provided for @chatMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String chatMembers(String count);
+
+  /// No description provided for @chatWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get chatWrite;
+
+  /// No description provided for @chatSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay only to the account shown in the app. Nobody from Digital Ekub will ask for your PIN or a code here.'**
+  String get chatSafety;
+
+  /// No description provided for @chatReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is read-only now.'**
+  String get chatReadOnly;
+
+  /// No description provided for @chatNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get chatNotSent;
+
+  /// No description provided for @chatRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Message removed'**
+  String get chatRemoved;
+
+  /// No description provided for @chatRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove message'**
+  String get chatRemove;
+
+  /// No description provided for @chatRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this message for everyone in the group?'**
+  String get chatRemoveConfirm;
+
+  /// No description provided for @chatOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer'**
+  String get chatOrganizer;
+
+  /// No description provided for @chatPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid for round {round}'**
+  String chatPaid(String name, String round);
+
+  /// No description provided for @chatPaidLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid for round {round} (late)'**
+  String chatPaidLate(String name, String round);
+
+  /// No description provided for @chatJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the Ekub'**
+  String chatJoined(String name);
+
+  /// No description provided for @chatRoundOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} is open'**
+  String chatRoundOpened(String round);
+
+  /// No description provided for @chatDueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by {time}'**
+  String chatDueBy(String time);
+
+  /// No description provided for @chatRoundDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} is complete'**
+  String chatRoundDone(String round);
+
+  /// No description provided for @chatPotTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} receives the pot of round {round}'**
+  String chatPotTo(String name, String round);
+
+  /// No description provided for @chatEkubDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The Ekub is complete. Thank you, everyone!'**
+  String get chatEkubDone;
+
+  /// No description provided for @chatAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement from the organizer'**
+  String get chatAnnouncement;
+
+  /// No description provided for @chatDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn order was drawn'**
+  String get chatDrawn;
+
+  /// No description provided for @liveDrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live draw'**
+  String get liveDrawTitle;
+
+  /// No description provided for @liveDrawNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No live draw is planned.'**
+  String get liveDrawNone;
+
+  /// No description provided for @liveDrawCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the live draw'**
+  String get liveDrawCancel;
+
+  /// No description provided for @liveDrawCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Members are told it was cancelled. You can plan a new one after.'**
+  String get liveDrawCancelConfirm;
+
+  /// No description provided for @liveDrawCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The live draw was cancelled'**
+  String get liveDrawCancelled;
+
+  /// No description provided for @liveDrawFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The draw could not be held: {reason}'**
+  String liveDrawFailed(String reason);
+
+  /// No description provided for @liveDrawFailedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The live draw could not be held'**
+  String get liveDrawFailedShort;
+
+  /// No description provided for @liveDrawWhyNotFull.
+  ///
+  /// In en, this message translates to:
+  /// **'not every place was taken'**
+  String get liveDrawWhyNotFull;
+
+  /// No description provided for @liveDrawWhyNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'not every member had confirmed'**
+  String get liveDrawWhyNotConfirmed;
+
+  /// No description provided for @liveDrawWhyMembersChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'the members changed after it was announced'**
+  String get liveDrawWhyMembersChanged;
+
+  /// No description provided for @liveDrawWhyAlreadyDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'the order was already drawn'**
+  String get liveDrawWhyAlreadyDrawn;
+
+  /// No description provided for @liveDrawWhyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'something went wrong'**
+  String get liveDrawWhyOther;
+
+  /// No description provided for @liveDrawStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get liveDrawStarting;
+
+  /// No description provided for @liveDrawAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Live draw at {time}'**
+  String liveDrawAt(String time);
+
+  /// No description provided for @liveDrawTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone watches the order appear at the same moment.'**
+  String get liveDrawTogether;
+
+  /// No description provided for @liveDrawInIt.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members in the draw'**
+  String liveDrawInIt(String count);
+
+  /// No description provided for @liveDrawFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed fingerprint'**
+  String get liveDrawFingerprint;
+
+  /// No description provided for @liveDrawFingerprintWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {time}, before anyone could know the order. After the draw, your phone checks that the seed matches it.'**
+  String liveDrawFingerprintWhy(String time);
+
+  /// No description provided for @liveDrawTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {n}'**
+  String liveDrawTurn(String n);
+
+  /// No description provided for @liveDrawAllDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Every turn is drawn'**
+  String get liveDrawAllDrawn;
+
+  /// No description provided for @liveDrawChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on this phone'**
+  String get liveDrawChecked;
+
+  /// No description provided for @liveDrawSeedMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'The seed matches the sealed fingerprint'**
+  String get liveDrawSeedMatches;
+
+  /// No description provided for @liveDrawOrderMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'The order follows from the seed'**
+  String get liveDrawOrderMatches;
+
+  /// No description provided for @liveDrawReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch again'**
+  String get liveDrawReplay;
+
+  /// No description provided for @liveDrawYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String liveDrawYou(String name);
+
+  /// No description provided for @liveDrawYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get liveDrawYourTurn;
+
+  /// No description provided for @liveDrawWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch live'**
+  String get liveDrawWatch;
+
+  /// No description provided for @liveDrawHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a live draw'**
+  String get liveDrawHold;
+
+  /// No description provided for @liveDrawHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time: every member gets a notice and watches the order appear together.'**
+  String get liveDrawHoldHint;
+
+  /// No description provided for @liveDrawWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When should the draw start?'**
+  String get liveDrawWhen;
+
+  /// No description provided for @liveDrawWhenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give members time to open the app.'**
+  String get liveDrawWhenHint;
+
+  /// No description provided for @liveDrawIn5.
+  ///
+  /// In en, this message translates to:
+  /// **'In 5 minutes'**
+  String get liveDrawIn5;
+
+  /// No description provided for @liveDrawIn15.
+  ///
+  /// In en, this message translates to:
+  /// **'In 15 minutes'**
+  String get liveDrawIn15;
+
+  /// No description provided for @liveDrawIn60.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1 hour'**
+  String get liveDrawIn60;
+
+  /// No description provided for @liveDrawPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time'**
+  String get liveDrawPick;
+
+  /// No description provided for @myGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My goals'**
+  String get myGoalsTitle;
+
+  /// No description provided for @myGoalsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal in any of your Ekubs, such as a car or school fees, and watch how much is left.'**
+  String get myGoalsIntro;
+
+  /// No description provided for @myGoalsNoEkubs.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ekubs yet'**
+  String get myGoalsNoEkubs;
+
+  /// No description provided for @myGoalsNoEkubsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Join or start an Ekub, then set what you are saving for.'**
+  String get myGoalsNoEkubsHint;
+
+  /// No description provided for @myGoalsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{goals} goals · {reached} reached'**
+  String myGoalsSummary(String goals, String reached);
+
+  /// No description provided for @myGoalsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'saved of {target}'**
+  String myGoalsOf(String target);
+
+  /// No description provided for @myGoalsSavedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} of {target}'**
+  String myGoalsSavedOf(String saved, String target);
+
+  /// No description provided for @myGoalsOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track: {count} more payments in this Ekub'**
+  String myGoalsOnTrack(String count);
+
+  /// No description provided for @myGoalsBeyond.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {count} payments; this Ekub has {left} left'**
+  String myGoalsBeyond(String count, String left);
+
+  /// No description provided for @myGoalsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get myGoalsAddTitle;
+
+  /// No description provided for @myGoalsAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you saving for here?'**
+  String get myGoalsAddHint;
+
+  /// No description provided for @myGoalsNoAutoPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay each contribution yourself, as usual. Goals only show your progress.'**
+  String get myGoalsNoAutoPay;
+
+  /// No description provided for @tgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram bot'**
+  String get tgTitle;
+
+  /// No description provided for @tgIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and draw results in Telegram'**
+  String get tgIntro;
+
+  /// No description provided for @tgLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is linked'**
+  String get tgLinked;
+
+  /// No description provided for @tgNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is not linked'**
+  String get tgNotLinked;
+
+  /// No description provided for @tgDoesRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reminders the day before and on the due day'**
+  String get tgDoesRemind;
+
+  /// No description provided for @tgDoesDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw results and live draw notices'**
+  String get tgDoesDraw;
+
+  /// No description provided for @tgDoesProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your payment screenshot in the chat; it goes to the same review as an upload in the app'**
+  String get tgDoesProof;
+
+  /// No description provided for @tgConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Telegram'**
+  String get tgConnect;
+
+  /// No description provided for @tgOpenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Telegram again'**
+  String get tgOpenAgain;
+
+  /// No description provided for @tgPending.
+  ///
+  /// In en, this message translates to:
+  /// **'In Telegram, tap Start. The link works once, until {time}.'**
+  String tgPending(String time);
+
+  /// No description provided for @tgCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'I tapped Start: check'**
+  String get tgCheck;
+
+  /// No description provided for @tgSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'The link carries a one-time code made for your account only. Don\'t forward it to anyone.'**
+  String get tgSafe;
+
+  /// No description provided for @tgNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The Telegram bot is not switched on yet. Check back soon.'**
+  String get tgNotAvailable;
+
+  /// No description provided for @tgLinkedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked since {date}'**
+  String tgLinkedSince(String date);
+
+  /// No description provided for @tgUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink Telegram'**
+  String get tgUnlink;
+
+  /// No description provided for @tgUnlinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The bot stops sending you messages. You can link it again any time.'**
+  String get tgUnlinkConfirm;
+
+  /// No description provided for @tgUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram unlinked'**
+  String get tgUnlinked;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
