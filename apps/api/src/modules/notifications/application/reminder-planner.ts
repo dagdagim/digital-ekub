@@ -25,6 +25,30 @@ export function dueReminder(dueAt: Date, now: Date): (typeof REMINDER_OFFSETS)[n
   return found;
 }
 
+/** Addis Ababa is UTC+3 all year (no daylight saving). */
+const ADDIS_OFFSET_MS = 3 * 3_600_000;
+const addisDay = (d: Date) => new Date(d.getTime() + ADDIS_OFFSET_MS).toISOString().slice(0, 10);
+const addisHour = (d: Date) => new Date(d.getTime() + ADDIS_OFFSET_MS).getUTCHours();
+
+/** The "payment day today" reminder goes out from this hour (Addis Ababa) on the due date. */
+export const DUE_TODAY_FROM_HOUR = 7;
+
+/**
+ * True on the morning of the payment day: the deadline falls on today's date in Addis Ababa, it is
+ * at least DUE_TODAY_FROM_HOUR there, and the deadline is still 3 hours or more away (closer than
+ * that, the 2-hour reminder speaks for itself).
+ */
+export function isDueTodayMorning(dueAt: Date, now: Date): boolean {
+  return (
+    addisDay(dueAt) === addisDay(now) &&
+    addisHour(now) >= DUE_TODAY_FROM_HOUR &&
+    dueAt.getTime() - now.getTime() >= 3 * 3_600_000
+  );
+}
+
+/** Members hear that their Ekub is ending when the last turn's payout is this close. */
+export const ENDING_NOTICE_DAYS = 7;
+
 /** Daily reminders for an unpaid, overdue contribution stop after this many days (or at default). */
 export const OVERDUE_REMINDER_DAYS = 14;
 const DAY_MS = 86_400_000;
@@ -57,6 +81,18 @@ export class ReminderPlanner {
     });
     let n = 0;
     for (const ob of obligations) {
+      if (isDueTodayMorning(ob.dueAt, now)) {
+        n += await this.notifications.notify({
+          userId: ob.membership.userId,
+          template: 'CONTRIBUTION_DUE_TODAY',
+          vars: (locale) => ({
+            groupName: ob.group.name,
+            amount: formatAmount(ob.amountDue + ob.lateFeeDue),
+            dueDate: formatDate(ob.dueAt, locale),
+          }),
+          dedupeKey: `due-today:${ob.id}`,
+        });
+      }
       const r = dueReminder(ob.dueAt, now);
       if (!r) continue;
       n += await this.notifications.notify({
@@ -103,6 +139,52 @@ export class ReminderPlanner {
         }),
         dedupeKey: `overdue-daily:${ob.id}:D${days}`,
       });
+    }
+    return n;
+  }
+
+  /**
+   * Active Ekubs whose last turn is paid out within ENDING_NOTICE_DAYS: each active member hears
+   * once that the Ekub is ending, with the date.
+   */
+  async planEndingReminders(): Promise<number> {
+    const now = this.clock.now();
+    const rounds = await this.prisma.round.findMany({
+      where: {
+        scheduledPayoutAt: { gt: now, lte: addDays(now, ENDING_NOTICE_DAYS) },
+        status: { notIn: ['COMPLETED', 'CANCELLED'] },
+        group: { status: 'ACTIVE' },
+      },
+      select: {
+        groupId: true,
+        roundNumber: true,
+        scheduledPayoutAt: true,
+        group: { select: { name: true } },
+      },
+      take: 2000,
+    });
+    if (!rounds.length) return 0;
+    const last = await this.prisma.round.groupBy({
+      by: ['groupId'],
+      where: { groupId: { in: [...new Set(rounds.map((r) => r.groupId))] } },
+      _max: { roundNumber: true },
+    });
+    const lastOf = new Map(last.map((l) => [l.groupId, l._max.roundNumber]));
+    let n = 0;
+    for (const r of rounds) {
+      if (lastOf.get(r.groupId) !== r.roundNumber) continue;
+      const members = await this.prisma.membership.findMany({
+        where: { groupId: r.groupId, status: 'ACTIVE' },
+        select: { id: true, userId: true },
+      });
+      for (const m of members) {
+        n += await this.notifications.notify({
+          userId: m.userId,
+          template: 'EKUB_ENDING_SOON',
+          vars: (locale) => ({ groupName: r.group.name, endDate: formatDate(r.scheduledPayoutAt, locale) }),
+          dedupeKey: `ekub-ending:${m.id}`,
+        });
+      }
     }
     return n;
   }

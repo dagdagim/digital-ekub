@@ -93,6 +93,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
         return {
           reminders: await this.reminders.planContributionReminders(),
           overdue: await this.reminders.planOverdueReminders(),
+          ending: await this.reminders.planEndingReminders(),
         };
       case 'dispatch-sweep':
         return { requeued: await this.notifications.sweepDue() };

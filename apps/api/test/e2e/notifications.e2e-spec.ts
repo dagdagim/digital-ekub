@@ -212,6 +212,49 @@ describe('NTF contribution reminders', () => {
   });
 });
 
+describe('NTF Ekub ending soon', () => {
+  it('tells every active member once when the last turn is paid within a week, not before', async () => {
+    const g = await activeGroup(t);
+    const planner = t.app.get(ReminderPlanner);
+    const rows = () =>
+      t.prisma.notification.findMany({ where: { templateKey: 'EKUB_ENDING_SOON', dedupeKey: { in: keys } } });
+    const memberships = await t.prisma.membership.findMany({ where: { groupId: g.id, status: 'ACTIVE' } });
+    const keys = memberships.map((m) => `ekub-ending:${m.id}`);
+    expect(memberships).toHaveLength(g.members.length);
+
+    // An earlier turn inside the week does not count: only the last one ends the Ekub.
+    await t.prisma.round.update({
+      where: { id: g.roundId },
+      data: { scheduledPayoutAt: new Date(Date.now() + 2 * 86_400_000) },
+    });
+    await planner.planEndingReminders();
+    expect(await rows()).toHaveLength(0);
+
+    const last = await t.prisma.round.findFirstOrThrow({
+      where: { groupId: g.id },
+      orderBy: { roundNumber: 'desc' },
+    });
+    await t.prisma.round.update({
+      where: { id: last.id },
+      data: { scheduledPayoutAt: new Date(Date.now() + 10 * 86_400_000) },
+    });
+    await planner.planEndingReminders();
+    expect(await rows()).toHaveLength(0); // more than a week away
+
+    await t.prisma.round.update({
+      where: { id: last.id },
+      data: { scheduledPayoutAt: new Date(Date.now() + 3 * 86_400_000) },
+    });
+    await planner.planEndingReminders();
+    await planner.planEndingReminders();
+    const sent = await rows();
+    // One row per member and channel (push + inbox), never twice.
+    expect(new Set(sent.map((r) => r.userId))).toEqual(new Set(g.members.map((m) => m.userId)));
+    expect(new Set(sent.map((r) => `${r.dedupeKey}:${r.channel}`)).size).toBe(sent.length);
+    expect(sent.every((r) => r.channel === 'PUSH' || r.channel === 'IN_APP')).toBe(true);
+  });
+});
+
 describe('NTF reminders for members with weak internet', () => {
   it('the day-before reminder goes by SMS as well as push and inbox', async () => {
     const g = await activeGroup(t);

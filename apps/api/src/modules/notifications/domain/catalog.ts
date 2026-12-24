@@ -482,6 +482,28 @@ export const TEMPLATES = {
       om: '{groupName}: {amount} hanga {dueDate}tti kaffalamuu qaba.',
     },
   },
+  CONTRIBUTION_DUE_TODAY: {
+    category: 'ROUND',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'amount', 'dueDate'],
+    title: { en: 'Payment day today', am: 'ዛሬ የመክፈያ ቀን ነው', om: "Har'a guyyaa kaffaltii" },
+    body: {
+      en: '{groupName}: today is your payment day. Pay {amount} by {dueDate}.',
+      am: '{groupName}፦ ዛሬ የመክፈያ ቀንዎ ነው። {amount} እስከ {dueDate} ይክፈሉ።',
+      om: "{groupName}: har'a guyyaa kaffaltii keessanii ti. {amount} hanga {dueDate}tti kaffalaa.",
+    },
+  },
+  EKUB_ENDING_SOON: {
+    category: 'GROUP',
+    channels: PUSH_INBOX,
+    vars: ['groupName', 'endDate'],
+    title: { en: 'Your Ekub is ending soon', am: 'እቁብዎ በቅርቡ ያበቃል', om: 'Iqqubni keessan dhiyootti xumurama' },
+    body: {
+      en: '{groupName} ends on {endDate}, when the last turn is paid out.',
+      am: '{groupName} የመጨረሻው ዙር ሲከፈል {endDate} ያበቃል።',
+      om: '{groupName} {endDate} irratti, yeroo marsaan dhumaa kaffalamu, xumurama.',
+    },
+  },
   PAYMENT_CONFIRMED: {
     category: 'PAYMENT',
     channels: ALL,
