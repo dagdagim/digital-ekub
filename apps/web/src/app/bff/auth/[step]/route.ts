@@ -87,7 +87,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ step: stri
         return keepDevice(await startSession(bff, res), d);
       }
       case 'register': {
-        const locale = input.locale === 'en' ? 'en' : 'am';
+        const locale = input.locale === 'en' || input.locale === 'om' ? input.locale : 'am';
         const res = await postToApi(bff, req, '/api/v1/auth/register', {
           phone: str(input.phone),
           locale,

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { guideFor, readGuide, writeGuide, type Guide, type GuideStep } from '../client/guide-state';
 import { Icon } from './Icon';
+import { useWords } from './kit';
 
 const OPEN = 'ekub:guide';
 const GAP = 14;
@@ -28,6 +29,7 @@ export function ScreenGuide({ guides }: { guides: Guide[] }) {
   const pathname = usePathname();
   const guide = guideFor(guides, pathname);
   const [run, setRun] = useState<{ id: string; steps: GuideStep[]; at: number } | null>(null);
+  const { t } = useWords();
   const card = useRef<HTMLDivElement>(null);
   const hole = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
@@ -148,30 +150,33 @@ export function ScreenGuide({ guides }: { guides: Guide[] }) {
         aria-labelledby="guide-title"
         aria-describedby="guide-body"
       >
-        <h2 id="guide-title">{step.title}</h2>
-        <p id="guide-body">{step.body}</p>
+        <h2 id="guide-title">{t(step.title)}</h2>
+        <p id="guide-body">{t(step.body)}</p>
         <div className="guide-foot">
-          <span className="guide-count" aria-label={`Step ${run.at + 1} of ${run.steps.length}`}>
+          <span
+            className="guide-count"
+            aria-label={t('Step {n} of {total}', { n: run.at + 1, total: run.steps.length })}
+          >
             {run.steps.map((_, i) => (
               <i key={i} className={i === run.at ? 'on' : ''} />
             ))}
           </span>
           {!last && (
             <button type="button" className="ghost" onClick={() => close(run.id)}>
-              Skip
+              {t('Skip')}
             </button>
           )}
           {run.at > 0 && (
             <button type="button" className="ghost" onClick={() => go(-1)}>
-              Back
+              {t('Back')}
             </button>
           )}
           <button type="button" className="primary guide-next" onClick={() => (last ? close(run.id) : go(1))}>
-            {last ? 'Got it' : 'Next'}
+            {last ? t('Got it') : t('Next')}
           </button>
         </div>
         <button type="button" className="guide-off" onClick={() => close(run.id, true)}>
-          Do not show guides again
+          {t('Do not show guides again')}
         </button>
       </div>
     </div>
@@ -179,19 +184,20 @@ export function ScreenGuide({ guides }: { guides: Guide[] }) {
 }
 
 /** Opens the guide of the current screen again. */
-export function GuideButton({ guides, label = 'Guide' }: { guides: Guide[]; label?: string }) {
+export function GuideButton({ guides, label }: { guides: Guide[]; label?: string }) {
   const pathname = usePathname();
+  const { t } = useWords();
   if (!guideFor(guides, pathname)) return null;
   return (
     <button
       type="button"
       className="guide-button"
-      aria-label="Show the guide to this screen"
-      title="Show the guide to this screen"
+      aria-label={t('Show the guide to this screen')}
+      title={t('Show the guide to this screen')}
       onClick={() => window.dispatchEvent(new Event(OPEN))}
     >
       <Icon name="help" />
-      <span>{label}</span>
+      <span>{label ?? t('Guide')}</span>
     </button>
   );
 }

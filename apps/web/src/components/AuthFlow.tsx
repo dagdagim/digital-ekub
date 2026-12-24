@@ -16,6 +16,9 @@ import {
   registerForm,
   resetPinForm,
 } from '@/lib/schemas';
+import { useLocale, useT, type T } from '@/i18n/I18n';
+import { LOCALE_NAMES, LOCALES } from '@/i18n/locale';
+import { msg } from '@/i18n/translate';
 
 type Mode = 'login' | 'register' | 'reset';
 type Step = 'start' | 'otp' | 'pin' | 'done';
@@ -45,13 +48,13 @@ async function step(name: string, body: unknown): Promise<{ status: number; data
 }
 
 const MESSAGES: Record<string, string> = {
-  RATE_LIMITED: 'Too many attempts. Wait a few minutes and try again.',
-  UPSTREAM_UNAVAILABLE: 'Digital Ekub is not reachable. Check your connection.',
-  CONTINUATION_TOKEN_INVALID: 'This step expired. Please start again.',
+  RATE_LIMITED: msg('Too many attempts. Wait a few minutes and try again.'),
+  UPSTREAM_UNAVAILABLE: msg('Digital Ekub is not reachable. Check your connection.'),
+  CONTINUATION_TOKEN_INVALID: msg('This step expired. Please start again.'),
 };
 
-function message(p: Problem): string {
-  return (p.code && MESSAGES[p.code]) || p.detail || p.title || 'Something went wrong';
+function message(t: T, p: Problem): string {
+  return (p.code && t(MESSAGES[p.code] ?? '')) || p.detail || p.title || t('Something went wrong');
 }
 
 /**
@@ -63,13 +66,15 @@ export function AuthFlow({ mode }: { mode: Mode }) {
   const next = useSearchParams().get('next');
   const keep = next ? `?next=${encodeURIComponent(next)}` : '';
   const [current, setCurrent] = useState<Step>('start');
-  const [values, setValues] = useState<Record<string, string | boolean>>({ locale: 'am' });
+  const t = useT();
+  const siteLocale = useLocale();
+  const [values, setValues] = useState<Record<string, string | boolean>>({ locale: siteLocale });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [challenge, setChallenge] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const set = (k: string, v: string | boolean) => setValues((s) => ({ ...s, [k]: v }));
-  const fail = (p: Problem) => setErrors({ form: message(p) });
+  const fail = (p: Problem) => setErrors({ form: message(t, p) });
 
   function parse<S extends z.ZodType>(schema: S): z.infer<S> | null {
     const r = schema.safeParse(values);
@@ -116,7 +121,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         return setCurrent('otp');
       }
       const p = phone.safeParse(values.phone);
-      if (!p.success) return setErrors({ phone: p.error.issues[0]?.message ?? 'Invalid phone' });
+      if (!p.success) return setErrors({ phone: p.error.issues[0]?.message ?? t('Invalid phone') });
       const r = await step('pin-reset', { phone: p.data });
       if (r.status !== 202) return fail(r.data);
       setChallenge(String(r.data.challengeId));
@@ -126,7 +131,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
   const verify = () =>
     run(async () => {
       const c = otp.safeParse(values.code);
-      if (!c.success) return setErrors({ code: c.error.issues[0]?.message ?? 'Invalid code' });
+      if (!c.success) return setErrors({ code: c.error.issues[0]?.message ?? t('Invalid code') });
       const r = await step('verify', { challengeId: challenge, code: c.data });
       set('code', '');
       if (r.status !== 200) return fail(r.data);
@@ -156,11 +161,11 @@ export function AuthFlow({ mode }: { mode: Mode }) {
     if (typeof v !== 'string' || v === '') return;
     const schema = name === 'phone' ? phone : name === 'code' ? otp : name === 'pin' ? pin : null;
     if (name === 'confirm') {
-      if (v !== values.pin) setErrors((s) => ({ ...s, confirm: 'The PINs do not match' }));
+      if (v !== values.pin) setErrors((s) => ({ ...s, confirm: t('The PINs do not match') }));
       return;
     }
     const r = schema?.safeParse(v);
-    if (r && !r.success) setErrors((s) => ({ ...s, [name]: r.error.issues[0]?.message ?? 'Check this' }));
+    if (r && !r.success) setErrors((s) => ({ ...s, [name]: r.error.issues[0]?.message ?? t('Check this') }));
   };
 
   const field = (
@@ -170,7 +175,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
     hint?: string,
   ) => {
     const id = `auth-${name}`;
-    const err = errors[name];
+    const err = errors[name] ? t(errors[name]) : undefined;
     const describedBy = [hint ? `${id}-hint` : '', err ? `${id}-err` : ''].filter(Boolean).join(' ');
     return (
       <div className="field">
@@ -210,24 +215,28 @@ export function AuthFlow({ mode }: { mode: Mode }) {
   };
 
   const title =
-    mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create your account' : 'Reset your PIN';
+    mode === 'login'
+      ? t('Welcome back')
+      : mode === 'register'
+        ? t('Create your account')
+        : t('Reset your PIN');
   const lede =
     mode === 'login'
-      ? 'Sign in with your phone number and 6-digit PIN.'
+      ? t('Sign in with your phone number and 6-digit PIN.')
       : mode === 'register'
-        ? 'Join an Ekub or start your own. It takes a minute.'
-        : 'We will send a code to your phone, then you choose a new PIN.';
+        ? t('Join an Ekub or start your own. It takes a minute.')
+        : t('We will send a code to your phone, then you choose a new PIN.');
   const stepNumber = current === 'start' ? 1 : current === 'otp' ? 2 : 3;
   const submitText =
     current === 'otp'
-      ? 'Verify'
+      ? t('Verify')
       : current === 'pin'
-        ? 'Save PIN'
+        ? t('Save PIN')
         : mode === 'login'
-          ? 'Sign in'
+          ? t('Sign in')
           : mode === 'register'
-            ? 'Create account'
-            : 'Send code';
+            ? t('Create account')
+            : t('Send code');
 
   return (
     <form
@@ -245,22 +254,23 @@ export function AuthFlow({ mode }: { mode: Mode }) {
       </div>
       {mode !== 'login' && current !== 'done' && (
         <p className="eyebrow auth-progress">
-          Step {stepNumber} of 3 · {current === 'start' ? 'Phone' : current === 'otp' ? 'SMS code' : 'PIN'}
+          {t('Step {n} of 3', { n: stepNumber })} ·{' '}
+          {current === 'start' ? t('Phone') : current === 'otp' ? t('SMS code') : t('PIN')}
         </p>
       )}
-      <h1>{current === 'done' ? 'PIN changed' : title}</h1>
+      <h1>{current === 'done' ? t('PIN changed') : title}</h1>
       {current === 'start' && <p className="lede">{lede}</p>}
 
       {current === 'start' && (
         <>
           {field(
             'phone',
-            'Phone number',
+            t('Phone number'),
             { inputMode: 'tel', autoComplete: 'tel', placeholder: '0911 234 567', autoFocus: true },
-            mode === 'login' ? undefined : 'We send a one-time code to this number.',
+            mode === 'login' ? undefined : t('We send a one-time code to this number.'),
           )}
           {mode === 'login' &&
-            field('pin', 'PIN', {
+            field('pin', t('PIN'), {
               type: 'password',
               inputMode: 'numeric',
               maxLength: 6,
@@ -270,15 +280,18 @@ export function AuthFlow({ mode }: { mode: Mode }) {
           {mode === 'register' && (
             <div className="field">
               <div className="field-label">
-                <label htmlFor="auth-locale">Language</label>
+                <label htmlFor="auth-locale">{t('Language of your messages')}</label>
               </div>
               <select
                 id="auth-locale"
                 value={String(values.locale)}
                 onChange={(e) => set('locale', e.target.value)}
               >
-                <option value="am">አማርኛ</option>
-                <option value="en">English</option>
+                {LOCALES.map((l) => (
+                  <option key={l} value={l} lang={l}>
+                    {LOCALE_NAMES[l]}
+                  </option>
+                ))}
               </select>
             </div>
           )}
@@ -289,10 +302,10 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         <>
           <p className="lede">
             {mode === 'login'
-              ? 'This browser is new to your account. We sent a 6-digit code by SMS.'
-              : 'We sent a 6-digit code by SMS. It is valid for a few minutes.'}
+              ? t('This browser is new to your account. We sent a 6-digit code by SMS.')
+              : t('We sent a 6-digit code by SMS. It is valid for a few minutes.')}
           </p>
-          {field('code', 'SMS code', {
+          {field('code', t('SMS code'), {
             inputMode: 'numeric',
             maxLength: 6,
             autoComplete: 'one-time-code',
@@ -305,9 +318,9 @@ export function AuthFlow({ mode }: { mode: Mode }) {
       {current === 'pin' && (
         <>
           <p className="lede">
-            Six digits, no repeated or sequential numbers. You use it to sign in and confirm payments.
+            {t('Six digits, no repeated or sequential numbers. You use it to sign in and confirm payments.')}
           </p>
-          {field('pin', mode === 'register' ? 'Choose a 6-digit PIN' : 'New 6-digit PIN', {
+          {field('pin', mode === 'register' ? t('Choose a 6-digit PIN') : t('New 6-digit PIN'), {
             type: 'password',
             inputMode: 'numeric',
             maxLength: 6,
@@ -315,7 +328,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
             autoFocus: true,
             className: 'code-input',
           })}
-          {field('confirm', 'Repeat the PIN', {
+          {field('confirm', t('Repeat the PIN'), {
             type: 'password',
             inputMode: 'numeric',
             maxLength: 6,
@@ -332,9 +345,9 @@ export function AuthFlow({ mode }: { mode: Mode }) {
                   aria-invalid={errors.acceptTerms ? true : undefined}
                   onChange={(e) => set('acceptTerms', e.target.checked)}
                 />
-                <span>I accept the terms of service and the privacy notice</span>
+                <span>{t('I accept the terms of service and the privacy notice')}</span>
               </label>
-              {errors.acceptTerms && <span className="field-error">{errors.acceptTerms}</span>}
+              {errors.acceptTerms && <span className="field-error">{t(errors.acceptTerms)}</span>}
             </div>
           )}
         </>
@@ -344,7 +357,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         <div className="notice good" role="status">
           <Icon name="checkCircle" />
           <div>
-            Your PIN was changed. <Link href="/login">Sign in</Link> with the new PIN.
+            {t('Your PIN was changed.')} <Link href="/login">{t('Sign in with the new PIN')}</Link>
           </div>
         </div>
       )}
@@ -358,7 +371,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
 
       {current !== 'done' && (
         <button type="submit" className={`primary ${busy ? 'busy' : ''}`} disabled={busy}>
-          {busy ? 'Please wait…' : submitText}
+          {busy ? t('Please wait…') : submitText}
         </button>
       )}
 
@@ -366,19 +379,19 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         {mode === 'login' && (
           <>
             <span>
-              New here? <Link href={`/register${keep}`}>Create an account</Link>
+              {t('New here?')} <Link href={`/register${keep}`}>{t('Create an account')}</Link>
             </span>
-            <Link href="/reset-pin">Forgot your PIN?</Link>
+            <Link href="/reset-pin">{t('Forgot your PIN?')}</Link>
           </>
         )}
         {mode === 'register' && (
           <span>
-            Already have an account? <Link href={`/login${keep}`}>Sign in</Link>
+            {t('Already have an account?')} <Link href={`/login${keep}`}>{t('Sign in')}</Link>
           </span>
         )}
         {mode === 'reset' && (
           <span>
-            Remembered it? <Link href="/login">Sign in</Link>
+            {t('Remembered it?')} <Link href="/login">{t('Sign in')}</Link>
           </span>
         )}
       </div>

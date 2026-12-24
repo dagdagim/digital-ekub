@@ -18,18 +18,30 @@ const CodeStyleContext = createContext<CodeStyle>('codes');
 export const CodeStyleProvider = CodeStyleContext.Provider;
 export const useCodeStyle = () => useContext(CodeStyleContext);
 
-/** An app's own words for the API's codes and field names; the rest is put in words by rule. */
+export type Translate = (text: string, vars?: Record<string, string | number>) => string;
+
+/** Fills `{name}` placeholders; the translation when an app gives none (the staff portal). */
+export const fillText: Translate = (text, vars) =>
+  vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : text;
+
+/**
+ * An app's own words for the API's codes and field names; the rest is put in words by rule.
+ * `t` translates the kit's own sentences and those words (the customer website's languages).
+ */
 export interface Words {
   codes?: Record<string, string>;
   labels?: Record<string, string>;
+  t?: Translate;
 }
 const WordsContext = createContext<Words>({});
 export const WordsProvider = WordsContext.Provider;
 export function useWords() {
   const w = useContext(WordsContext);
+  const t = w.t ?? fillText;
   return {
-    code: (v: string) => w.codes?.[v] ?? humanizeCode(v),
-    label: (name: string) => w.labels?.[name] ?? labelOf(name),
+    code: (v: string) => t(w.codes?.[v] ?? humanizeCode(v)),
+    label: (name: string) => t(w.labels?.[name] ?? labelOf(name)),
+    t,
   };
 }
 
@@ -259,10 +271,11 @@ export function EmptyState({ title, body, icon = 'inbox', action, tone, compact 
 }
 
 /** Placeholder lines while data loads. */
-export function Loading({ lines = 3, label = 'Loading' }: { lines?: number; label?: string }) {
+export function Loading({ lines = 3, label }: { lines?: number; label?: string }) {
+  const { t } = useWords();
   return (
     <div className="skeleton" role="status" aria-live="polite">
-      <span className="sr-only">{label}…</span>
+      <span className="sr-only">{label ?? t('Loading…')}</span>
       {Array.from({ length: lines }, (_, i) => (
         <span key={i} aria-hidden="true" />
       ))}
@@ -281,15 +294,16 @@ export function problemText(err: unknown): string {
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => unknown }) {
+  const { t } = useWords();
   return (
     <div className="notice bad" role="alert">
       <Icon name="alert" />
       <div>
-        <strong className="notice-title">We could not load this</strong>
-        {problemText(error)}{' '}
+        <strong className="notice-title">{t('We could not load this')}</strong>
+        {t(problemText(error))}{' '}
         {onRetry && (
           <button className="link" onClick={() => onRetry()}>
-            Try again
+            {t('Try again')}
           </button>
         )}
       </div>
@@ -315,8 +329,12 @@ export function QueryState<T>({
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const data = q.data as T;
   if (empty?.(data))
-    return <EmptyState compact {...(emptyState ?? { title: 'Nothing here yet', icon: 'inbox' })} />;
+    return <EmptyState compact {...(emptyState ?? { title: <NothingYet />, icon: 'inbox' })} />;
   return <>{children(data)}</>;
+}
+
+function NothingYet() {
+  return <>{useWords().t('Nothing here yet')}</>;
 }
 
 /* ------------------------------------------------------------------------------ tabs */

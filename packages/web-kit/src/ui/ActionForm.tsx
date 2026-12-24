@@ -18,7 +18,7 @@ import {
   type FormValues,
 } from './forms';
 import { Icon } from './Icon';
-import { useCodeStyle, useWords } from './kit';
+import { useCodeStyle, useWords, type Translate } from './kit';
 import { actionLabel, fillPath, type Operation } from './operations';
 import { Value } from './Value';
 
@@ -57,21 +57,35 @@ const DANGER = /(suspend|reject|revoke|discard|block|void|cancel|delete|escalate
 
 type Errors = Record<string, string>;
 
-function requiredText(f: Field): string {
-  if (f.optionLabels) return 'Choose one';
-  return f.kind === 'select' ? `Choose ${f.label.toLowerCase()}` : `Enter ${f.label.toLowerCase()}`;
+function requiredText(f: Field, t: Translate): string {
+  if (f.optionLabels) return t('Choose one');
+  return f.kind === 'select' ? t('Choose: {what}', { what: f.label }) : t('Enter: {what}', { what: f.label });
+}
+
+/** The fields in the app's language: labels, hints and option words. */
+function translateFields(fields: Field[], t: Translate): Field[] {
+  return fields.map((f) => ({
+    ...f,
+    label: t(f.label),
+    ...(f.description ? { description: t(f.description) } : {}),
+    ...(f.optionLabels
+      ? { optionLabels: Object.fromEntries(Object.entries(f.optionLabels).map(([k, v]) => [k, t(v)])) }
+      : {}),
+    ...(f.children ? { children: translateFields(f.children, t) } : {}),
+  }));
 }
 
 /** Required fields left empty, in form order (only in groups that are sent). */
-function missingRequired(fields: Field[], values: FormValues, out: Errors = {}): Errors {
+function missingRequired(fields: Field[], values: FormValues, t: Translate, out: Errors = {}): Errors {
   for (const f of fields) {
     if (f.kind === 'group') {
-      if (f.required || anyFilled(f.children ?? [], values)) missingRequired(f.children ?? [], values, out);
+      if (f.required || anyFilled(f.children ?? [], values))
+        missingRequired(f.children ?? [], values, t, out);
       continue;
     }
     if (!f.required || f.kind === 'checkbox') continue;
     const v = values[f.name];
-    if (typeof v !== 'string' || v.trim() === '') out[f.name] = requiredText(f);
+    if (typeof v !== 'string' || v.trim() === '') out[f.name] = requiredText(f, t);
   }
   return out;
 }
@@ -98,7 +112,7 @@ export function ActionForm({
   collapsed = true,
   label: labelText,
   primary,
-  doneText = 'Done.',
+  doneText,
   showResult = true,
   copy,
   given,
@@ -106,12 +120,12 @@ export function ActionForm({
   renderResult,
 }: Props) {
   const words = useCodeStyle() === 'words';
-  const { code } = useWords();
+  const { code, t } = useWords();
   const qc = useQueryClient();
   const formId = useId();
   const fields = useMemo(
-    () => applyCopy(fieldsOf(op.body), { copy, given, plain: words }),
-    [op.body, copy, given, words],
+    () => translateFields(applyCopy(fieldsOf(op.body), { copy, given, plain: words }), t),
+    [op.body, copy, given, words, t],
   );
   const missing = op.pathParams.filter((p) => !params[p]);
   const [open, setOpen] = useState(!collapsed);
@@ -147,7 +161,7 @@ export function ActionForm({
   const blur = (f: Field) => {
     const v = values[f.name];
     if (f.required && f.kind !== 'checkbox' && (typeof v !== 'string' || v.trim() === '')) {
-      setFieldErrors((s) => ({ ...s, [f.name]: requiredText(f) }));
+      setFieldErrors((s) => ({ ...s, [f.name]: requiredText(f, t) }));
     }
   };
 
@@ -164,8 +178,9 @@ export function ActionForm({
     setError(null);
     setResult(undefined);
     const errs: Errors = {};
-    for (const p of missing) if (!pathValues[p]) errs[`path:${p}`] = `Enter ${labelOf(p).toLowerCase()}`;
-    if (op.body) Object.assign(errs, missingRequired(fields, values));
+    for (const p of missing)
+      if (!pathValues[p]) errs[`path:${p}`] = t('Enter: {what}', { what: t(labelOf(p)) });
+    if (op.body) Object.assign(errs, missingRequired(fields, values, t));
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       return focusFirst(errs);
@@ -206,7 +221,7 @@ export function ActionForm({
         setError({ message: err.problem.detail ?? err.problem.title, details: err.problem });
         focusFirst(byField);
       } else {
-        setError({ message: err instanceof Error ? err.message : 'Request failed' });
+        setError({ message: err instanceof Error ? err.message : t('Request failed') });
       }
     } finally {
       setBusy(false);
@@ -221,7 +236,7 @@ export function ActionForm({
           setOpen(true);
           if (instant) void submit();
         }}
-        title={op.stepUp ? 'Asks you to confirm it is you' : undefined}
+        title={op.stepUp ? t('Asks you to confirm it is you') : undefined}
       >
         {label}
         {op.stepUp && <Icon name="lock" className="lock" />}
@@ -237,7 +252,7 @@ export function ActionForm({
         <h3 id={`${formId}-title`}>{label}</h3>
       </div>
       {(copy?.intro ?? (words ? null : op.description)) && (
-        <p className="action-desc">{copy?.intro ?? op.description}</p>
+        <p className="action-desc">{copy?.intro ? t(copy.intro) : op.description}</p>
       )}
       <div className="flags">
         {op.stepUp && (
@@ -253,7 +268,7 @@ export function ActionForm({
           return (
             <div className="field" key={p}>
               <div className="field-label">
-                <label htmlFor={id}>{p === 'id' ? 'Record id' : labelOf(p)}</label>
+                <label htmlFor={id}>{p === 'id' ? t('Record id') : t(labelOf(p))}</label>
               </div>
               <input
                 id={id}
@@ -288,7 +303,7 @@ export function ActionForm({
       </div>
       {error && (
         <div className="error" role="alert">
-          <strong>{error.details?.code ? code(error.details.code) : 'Could not complete this'}</strong>
+          <strong>{error.details?.code ? code(error.details.code) : t('Could not complete this')}</strong>
           {': '}
           {error.message}
           {unplaced.length > 0 && (
@@ -307,7 +322,7 @@ export function ActionForm({
         <div className="success action-result" role="status">
           <Icon name="checkCircle" />
           <div>
-            <strong>{doneText}</strong>
+            <strong>{doneText ?? t('Done.')}</strong>
             {renderResult
               ? renderResult(result)
               : showResult &&
@@ -325,11 +340,11 @@ export function ActionForm({
           className={`${danger ? 'danger' : 'primary'} ${busy ? 'busy' : ''}`}
           disabled={busy}
         >
-          {busy ? 'Working…' : (copy?.submit ?? label)}
+          {busy ? t('Working…') : copy?.submit ? t(copy.submit) : label}
         </button>
         {collapsed && (
           <button type="button" className="ghost" onClick={() => setOpen(false)}>
-            {result !== undefined ? 'Close' : 'Cancel'}
+            {result !== undefined ? t('Close') : t('Cancel')}
           </button>
         )}
       </div>
@@ -355,7 +370,7 @@ function FieldList({
   /** Changing a record: every field has its current value, so "optional" would say nothing. */
   editing: boolean;
 }) {
-  const { code } = useWords();
+  const { code, t } = useWords();
   return (
     <>
       {fields.map((f) => {
@@ -431,7 +446,7 @@ function FieldList({
                 value={typeof v === 'string' ? v : ''}
                 onChange={(e) => set(f.name, e.target.value)}
               >
-                <option value="">{f.required ? 'Choose…' : '—'}</option>
+                <option value="">{f.required ? t('Choose…') : '—'}</option>
                 {f.options?.map((o) => (
                   <option key={o} value={o}>
                     {f.optionLabels?.[o] ?? code(o)}
@@ -448,7 +463,7 @@ function FieldList({
                 {...common}
                 rows={f.kind === 'json' ? 5 : 3}
                 className={f.kind === 'json' ? 'mono' : ''}
-                placeholder={f.kind === 'json' ? 'JSON' : f.kind === 'list' ? 'One per line' : ''}
+                placeholder={f.kind === 'json' ? 'JSON' : f.kind === 'list' ? t('One per line') : ''}
                 value={typeof v === 'string' ? v : ''}
                 onChange={(e) => set(f.name, e.target.value)}
               />

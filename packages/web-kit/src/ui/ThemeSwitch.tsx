@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { useWords } from './kit';
 import { Icon, type IconName } from './Icon';
 import { parseTheme, THEME_COOKIE, type Theme } from './theme';
 
@@ -28,18 +29,19 @@ const CHOICES: Array<{ value: Theme; label: string; icon: IconName }> = [
 /** Light, dark, or the device's setting. Light is the default. */
 export function ThemeSwitch({ className }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, current, () => 'light' as Theme);
+  const { t } = useWords();
   return (
-    <div className={`theme-switch ${className ?? ''}`} role="group" aria-label="Appearance">
+    <div className={`theme-switch ${className ?? ''}`} role="group" aria-label={t('Appearance')}>
       {CHOICES.map((c) => (
         <button
           key={c.value}
           type="button"
           aria-pressed={theme === c.value}
-          title={c.value === 'system' ? 'Follow this device' : `${c.label} theme`}
+          title={c.value === 'system' ? t('Follow this device') : t(`${c.label} theme`)}
           onClick={() => apply(c.value)}
         >
           <Icon name={c.icon} />
-          {c.label}
+          {t(c.label)}
         </button>
       ))}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, configureClient } from '@digital-ekub/web-kit/client';
 import {
   BrandLoader,
@@ -9,7 +9,9 @@ import {
   CodeStyleProvider,
   LinksProvider,
   StepUpProvider,
+  WordsProvider,
 } from '@digital-ekub/web-kit/ui';
+import { useT } from '@/i18n/I18n';
 import { useApi, type Data } from '@/lib/api';
 
 configureClient({ app: 'web', loginPath: '/login' });
@@ -57,13 +59,22 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <LinksProvider value={linkFor}>
         <CodeStyleProvider value="words">
-          <MeProvider>
-            <PinStepUp>{children}</PinStepUp>
-          </MeProvider>
+          <KitWords>
+            <MeProvider>
+              <PinStepUp>{children}</PinStepUp>
+            </MeProvider>
+          </KitWords>
         </CodeStyleProvider>
       </LinksProvider>
     </QueryClientProvider>
   );
+}
+
+/** The shared kit (forms, guides, loading and error states) speaks the website's language. */
+export function KitWords({ children }: { children: ReactNode }) {
+  const t = useT();
+  const words = useMemo(() => ({ t }), [t]);
+  return <WordsProvider value={words}>{children}</WordsProvider>;
 }
 
 /** Locked actions (payout accounts, payout confirmation, session revocation, …) need the PIN again. */

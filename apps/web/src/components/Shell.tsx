@@ -14,6 +14,8 @@ import {
   type IconName,
 } from '@digital-ekub/web-kit/ui';
 import { useApi } from '@/lib/api';
+import { useT } from '@/i18n/I18n';
+import { LanguageSwitch } from '@/i18n/LanguageSwitch';
 import { GUIDES } from '@/lib/guides';
 import { ActingBanner } from './ActingBanner';
 import { useMe } from './Providers';
@@ -43,30 +45,31 @@ export function Shell({ children }: { children: ReactNode }) {
   const inbox = useApi('/api/v1/notifications', { query: { unreadOnly: true } }, { refetchInterval: 60_000 });
   const unread = inbox.data?.unreadCount ?? 0;
   const canOrganize = me.capabilities.canOrganize;
+  const t = useT();
 
   const places: Place[] = [
-    { href: '/', label: 'Home', icon: 'home' },
-    { href: '/ekubs', label: 'My Ekubs', icon: 'circle' },
-    { href: '/contributions', label: 'Payments', icon: 'coins', also: ['/payouts'] },
-    ...(canOrganize ? [{ href: '/organizer', label: 'Organise', icon: 'briefcase' as const }] : []),
-    { href: '/discover', label: 'Discover', icon: 'compass' },
+    { href: '/', label: t('Home'), icon: 'home' },
+    { href: '/ekubs', label: t('My Ekubs'), icon: 'circle' },
+    { href: '/contributions', label: t('Payments'), icon: 'coins', also: ['/payouts'] },
+    ...(canOrganize ? [{ href: '/organizer', label: t('Organise'), icon: 'briefcase' as const }] : []),
+    { href: '/discover', label: t('Discover'), icon: 'compass' },
   ];
   const tabs: Place[] = [
     places[0]!,
-    { ...places[1]!, label: 'Ekubs' },
-    { href: '/invitations', label: 'Join', icon: 'key' },
+    { ...places[1]!, label: t('Ekubs') },
+    { href: '/invitations', label: t('Join'), icon: 'key' },
     places[2]!,
   ];
 
   return (
     <div className="frame">
       <a href="#main" className="skip-link">
-        Skip to content
+        {t('Skip to content')}
       </a>
       <header className="bar">
         <div className="bar-inner">
           <Wordmark />
-          <nav className="bar-nav" aria-label="Main">
+          <nav className="bar-nav" aria-label={t('Main')}>
             {places.map((p) => (
               <Link key={p.href} href={p.href} aria-current={isHere(p, pathname) ? 'page' : undefined}>
                 {p.label}
@@ -76,12 +79,12 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="bar-end">
             <GuideButton guides={GUIDES} />
             <Link href="/invitations" className="button small bar-join">
-              <Icon name="key" /> Join with a code
+              <Icon name="key" /> {t('Join with a code')}
             </Link>
             <Link
               href="/notifications"
               className="bar-bell"
-              aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+              aria-label={unread ? t('Notifications, {n} unread', { n: unread }) : t('Notifications')}
             >
               <Icon name="bell" />
               {unread > 0 && <span className="count-badge">{unread > 99 ? '99+' : unread}</span>}
@@ -96,7 +99,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
-      <nav className="tabbar" aria-label="Main, phone">
+      <nav className="tabbar" aria-label={t('Main, phone')}>
         {tabs.map((p) => (
           <Link key={p.href} href={p.href} aria-current={isHere(p, pathname) ? 'page' : undefined}>
             <span className="tab-icon">
@@ -115,7 +118,8 @@ export function Shell({ children }: { children: ReactNode }) {
 function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
   const me = useMe();
   const pathname = usePathname();
-  const name = me.profile?.displayName ?? 'My account';
+  const t = useT();
+  const name = me.profile?.displayName ?? t('My account');
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -154,18 +158,18 @@ function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
   };
 
   const links: Place[] = [
-    { href: '/profile', label: 'Profile and ID', icon: 'user' },
-    { href: '/payout-accounts', label: 'Payout accounts', icon: 'bank' },
-    { href: '/helping', label: 'Help a relative', icon: 'users' },
-    { href: '/referrals', label: 'Invite friends', icon: 'send' },
-    { href: '/security', label: 'Devices and sign-ins', icon: 'shield' },
-    { href: '/disputes', label: 'Disputes', icon: 'scale' },
-    { href: '/subscription', label: 'Subscription', icon: 'card' },
+    { href: '/profile', label: t('Profile and ID'), icon: 'user' },
+    { href: '/payout-accounts', label: t('Payout accounts'), icon: 'bank' },
+    { href: '/helping', label: t('Help a relative'), icon: 'users' },
+    { href: '/referrals', label: t('Invite friends'), icon: 'send' },
+    { href: '/security', label: t('Devices and sign-ins'), icon: 'shield' },
+    { href: '/disputes', label: t('Disputes'), icon: 'scale' },
+    { href: '/subscription', label: t('Subscription'), icon: 'card' },
   ];
   /** Places the phone's tab bar has no room for. */
   const phone: Place[] = [
-    ...(canOrganize ? [{ href: '/organizer', label: 'Organise', icon: 'briefcase' as const }] : []),
-    { href: '/discover', label: 'Discover', icon: 'compass' },
+    ...(canOrganize ? [{ href: '/organizer', label: t('Organise'), icon: 'briefcase' as const }] : []),
+    { href: '/discover', label: t('Discover'), icon: 'compass' },
   ];
   const item = (p: Place, className?: string) => (
     <li key={p.href} className={className}>
@@ -183,7 +187,7 @@ function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
         className="account-button"
         aria-expanded={open}
         aria-controls="account-menu"
-        aria-label="Account menu"
+        aria-label={t('Account menu')}
         onClick={() => setOpen((o) => !o)}
       >
         <Avatar name={name} />
@@ -199,8 +203,9 @@ function AccountMenu({ canOrganize }: { canOrganize: boolean }) {
             {links.map((p) => item(p))}
           </ul>
           <ThemeSwitch />
+          <LanguageSwitch />
           <button className="menu-out" onClick={signOut}>
-            <Icon name="logout" /> Sign out
+            <Icon name="logout" /> {t('Sign out')}
           </button>
         </div>
       )}
