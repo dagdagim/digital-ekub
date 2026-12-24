@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { formatDue } from '@/components/ekub';
 import { Async, Avatar, Card, Money, Notice, PageHead } from '@/components/ui';
 import { errorText, useApi, useCommand } from '@/lib/api';
+import { useT, type T } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 interface Owed {
   obligationId: string;
@@ -25,23 +27,24 @@ interface Event {
 /** One Ekub from the organizer's side: who still owes, what happened, and CSV reports. */
 export default function OrganizerEkub() {
   const { id } = useParams<{ id: string }>();
+  const t = useT();
   const group = useApi('/api/v1/ekubs/{id}', { params: { id } });
   const outstanding = useApi('/api/v1/organizer/ekubs/{id}/outstanding', { params: { id } });
   const activity = useApi('/api/v1/organizer/ekubs/{id}/activity', { params: { id } });
   return (
     <>
       <PageHead
-        title="Payments and reports"
-        back={{ href: '/organizer', label: 'Organise' }}
-        sub={<Link href={`/ekubs/${id}`}>{group.data?.name ?? 'Open the Ekub'}</Link>}
+        title={t('Payments and reports')}
+        back={{ href: '/organizer', label: t('Organise') }}
+        sub={<Link href={`/ekubs/${id}`}>{group.data?.name ?? t('Open the Ekub')}</Link>}
       />
       <div className="split">
         <div>
-          <Card id="owes" title="Who still owes">
+          <Card id="owes" title={t('Who still owes')}>
             <Async
               q={outstanding}
               empty={(d) => rowsOf<Owed>(d).length === 0}
-              emptyState={{ icon: 'checkCircle', title: 'Nobody owes anything', tone: 'good' }}
+              emptyState={{ icon: 'checkCircle', title: t('Nobody owes anything'), tone: 'good' }}
             >
               {(d) => (
                 <ul className="list">
@@ -51,13 +54,15 @@ export default function OrganizerEkub() {
                       <span className="list-main">
                         <span className="list-title">{o.member}</span>
                         <span className="list-meta">
-                          <span>Round {o.roundNumber}</span>
+                          <span>{t('Round {n}', { n: o.roundNumber })}</span>
                           <span className={o.daysOverdue > 0 ? 'late' : undefined}>
                             {o.daysOverdue > 0
-                              ? `${o.daysOverdue} ${o.daysOverdue === 1 ? 'day' : 'days'} late`
-                              : `Due ${formatDue(o.dueAt)}`}
+                              ? o.daysOverdue === 1
+                                ? t('1 day late')
+                                : t('{n} days late', { n: o.daysOverdue })
+                              : t('Due {date}', { date: formatDue(o.dueAt) })}
                           </span>
-                          {o.awaitingConfirmation && <span>Says they paid, not confirmed yet</span>}
+                          {o.awaitingConfirmation && <span>{t('Says they paid, not confirmed yet')}</span>}
                         </span>
                       </span>
                       <span className="list-end">
@@ -69,17 +74,17 @@ export default function OrganizerEkub() {
               )}
             </Async>
           </Card>
-          <Card id="activity" title="What happened">
+          <Card id="activity" title={t('What happened')}>
             <Async
               q={activity}
               empty={(d) => rowsOf<Event>(d).length === 0}
-              emptyState={{ icon: 'clock', title: 'Nothing yet' }}
+              emptyState={{ icon: 'clock', title: t('Nothing yet') }}
             >
               {(d) => (
                 <ol className="happened">
                   {rowsOf<Event>(d).map((e) => (
                     <li key={e.id}>
-                      <span>{eventText(e.action)}</span>
+                      <span>{eventText(e.action, t)}</span>
                       <time dateTime={e.occurredAt}>{formatDue(e.occurredAt)}</time>
                     </li>
                   ))}
@@ -88,7 +93,7 @@ export default function OrganizerEkub() {
             </Async>
           </Card>
         </div>
-        <Card id="reports" title="Reports">
+        <Card id="reports" title={t('Reports')}>
           <Reports id={id} />
         </Card>
       </div>
@@ -99,46 +104,47 @@ export default function OrganizerEkub() {
 const rowsOf = <T,>(d: unknown): T[] => (d as { data?: T[] } | null)?.data ?? [];
 
 const EVENTS: Record<string, string> = {
-  'application.approved': 'A join request was accepted',
-  'application.rejected': 'A join request was declined',
-  'application.submitted': 'Someone asked to join',
-  'application.withdrawn': 'A join request was taken back',
-  'contribution.confirmed': 'A payment was confirmed',
-  'contribution.payment_started': 'A member started a payment',
-  'contribution.recorded_offplatform': 'A member said they paid',
-  'ekub.activated': 'The Ekub started',
-  'ekub.announcement_posted': 'An announcement was posted',
-  'ekub.created': 'The Ekub was created',
-  'ekub.positions_assigned': 'The payout order was set',
-  'ekub.rule_change_applied': 'A rule was changed',
-  'ekub.rule_change_proposed': 'A rule change was proposed',
-  'ekub.submitted': 'The Ekub was submitted',
-  'ekub.updated': 'The details were edited',
-  'invitation.accepted': 'A member joined by invitation',
-  'invitation.created': 'An invitation was created',
-  'invitation.revoked': 'An invitation was withdrawn',
-  'membership.confirmed': 'A member confirmed their place',
-  'membership.exited': 'A member left',
-  'membership.removed': 'A member was removed',
-  'membership.role_changed': 'A member’s role changed',
-  'obligation.defaulted': 'A payment was marked as unpaid',
+  'application.approved': msg('A join request was accepted'),
+  'application.rejected': msg('A join request was declined'),
+  'application.submitted': msg('Someone asked to join'),
+  'application.withdrawn': msg('A join request was taken back'),
+  'contribution.confirmed': msg('A payment was confirmed'),
+  'contribution.payment_started': msg('A member started a payment'),
+  'contribution.recorded_offplatform': msg('A member said they paid'),
+  'ekub.activated': msg('The Ekub started'),
+  'ekub.announcement_posted': msg('An announcement was posted'),
+  'ekub.created': msg('The Ekub was created'),
+  'ekub.positions_assigned': msg('The payout order was set'),
+  'ekub.rule_change_applied': msg('A rule was changed'),
+  'ekub.rule_change_proposed': msg('A rule change was proposed'),
+  'ekub.submitted': msg('The Ekub was submitted'),
+  'ekub.updated': msg('The details were edited'),
+  'invitation.accepted': msg('A member joined by invitation'),
+  'invitation.created': msg('An invitation was created'),
+  'invitation.revoked': msg('An invitation was withdrawn'),
+  'membership.confirmed': msg('A member confirmed their place'),
+  'membership.exited': msg('A member left'),
+  'membership.removed': msg('A member was removed'),
+  'membership.role_changed': msg('A member’s role changed'),
+  'obligation.defaulted': msg('A payment was marked as unpaid'),
 };
 
 /** An audit action in words; an action this page does not know yet reads as its own name. */
-function eventText(action: string): string {
+function eventText(action: string, t: T): string {
   const words = action.replace(/[._]/g, ' ');
-  return EVENTS[action] ?? words.charAt(0).toUpperCase() + words.slice(1);
+  return t(EVENTS[action] ?? words.charAt(0).toUpperCase() + words.slice(1));
 }
 
 const TYPES = ['CONTRIBUTION_STATEMENT', 'ROUND_SUMMARY', 'MEMBER_STANDING'] as const;
 const TYPE_TEXT: Record<(typeof TYPES)[number], string> = {
-  CONTRIBUTION_STATEMENT: 'All payments',
-  ROUND_SUMMARY: 'Summary of each round',
-  MEMBER_STANDING: 'How each member is doing',
+  CONTRIBUTION_STATEMENT: msg('All payments'),
+  ROUND_SUMMARY: msg('Summary of each round'),
+  MEMBER_STANDING: msg('How each member is doing'),
 };
 
 /** Reports run in the background; the page follows the job until the download link is ready. */
 function Reports({ id }: { id: string }) {
+  const t = useT();
   const [type, setType] = useState<(typeof TYPES)[number]>('CONTRIBUTION_STATEMENT');
   const [reportId, setReportId] = useState<string | null>(null);
   const create = useCommand('post', '/api/v1/organizer/ekubs/{id}/reports', { invalidates: [] });
@@ -155,18 +161,20 @@ function Reports({ id }: { id: string }) {
   );
   return (
     <>
-      <p className="muted">A spreadsheet (CSV) of this Ekub. Your plan decides which ones you can create.</p>
+      <p className="muted">
+        {t('A spreadsheet (CSV) of this Ekub. Your plan decides which ones you can create.')}
+      </p>
       <div className="stack">
         <div className="field">
-          <label htmlFor="report-type">Report</label>
+          <label htmlFor="report-type">{t('Report')}</label>
           <select
             id="report-type"
             value={type}
             onChange={(e) => setType(e.target.value as (typeof TYPES)[number])}
           >
-            {TYPES.map((t) => (
-              <option key={t} value={t}>
-                {TYPE_TEXT[t]}
+            {TYPES.map((k) => (
+              <option key={k} value={k}>
+                {t(TYPE_TEXT[k])}
               </option>
             ))}
           </select>
@@ -181,7 +189,7 @@ function Reports({ id }: { id: string }) {
             )
           }
         >
-          Create report
+          {t('Create report')}
         </button>
       </div>
       {create.error && (
@@ -195,13 +203,15 @@ function Reports({ id }: { id: string }) {
             const { status, downloadUrl } = (r ?? {}) as { status?: string; downloadUrl?: string | null };
             if (downloadUrl)
               return (
-                <Notice tone="good" title="Your report is ready">
-                  <a href={downloadUrl}>Download it</a> within a minute, or create it again.
+                <Notice tone="good" title={t('Your report is ready')}>
+                  <a href={downloadUrl}>{t('Download it')}</a> {t('within a minute, or create it again.')}
                 </Notice>
               );
             return (
               <Notice tone={status === 'FAILED' ? 'bad' : 'plain'}>
-                {status === 'FAILED' ? 'The report could not be made. Try again.' : 'Making your report…'}
+                {status === 'FAILED'
+                  ? t('The report could not be made. Try again.')
+                  : t('Making your report…')}
               </Notice>
             );
           }}

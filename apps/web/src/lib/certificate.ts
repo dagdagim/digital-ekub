@@ -1,3 +1,4 @@
+import { msg } from '@/i18n/translate';
 /** The certificate number and the tag from its QR link (the API checks both again). */
 export const CERT_NUMBER = /^[A-Z0-9-]{4,30}$/;
 export const CERT_TAG = /^[0-9a-f]{16}$/;
@@ -12,14 +13,14 @@ export function birr(amount: string): string {
 }
 
 export const IDENTITY_TEXT: Record<string, string> = {
-  FAYDA_VERIFIED: 'Identity checked with a Fayda ID or passport',
-  BASIC: 'Identity checked with an ID document',
-  PHONE_ONLY: 'Phone number checked; no ID document',
+  FAYDA_VERIFIED: msg('Identity checked with a Fayda ID or passport'),
+  BASIC: msg('Identity checked with an ID document'),
+  PHONE_ONLY: msg('Phone number checked; no ID document'),
 };
 
 export const FREQUENCY_TEXT: Record<string, string> = {
-  DAILY: 'daily',
-  WEEKLY: 'weekly',
-  BIWEEKLY: 'every two weeks',
-  MONTHLY: 'monthly',
+  DAILY: msg('daily'),
+  WEEKLY: msg('weekly'),
+  BIWEEKLY: msg('every two weeks'),
+  MONTHLY: msg('monthly'),
 };

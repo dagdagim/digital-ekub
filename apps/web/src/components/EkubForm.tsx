@@ -21,12 +21,14 @@ import {
   type DraftErrors,
   type Frequency,
 } from '@/lib/ekub-draft';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const FREQUENCIES: Array<{ key: Frequency; label: string }> = [
-  { key: 'DAILY', label: 'Daily' },
-  { key: 'WEEKLY', label: 'Weekly' },
-  { key: 'BIWEEKLY', label: 'Every 2 weeks' },
-  { key: 'MONTHLY', label: 'Monthly' },
+  { key: 'DAILY', label: msg('Daily') },
+  { key: 'WEEKLY', label: msg('Weekly') },
+  { key: 'BIWEEKLY', label: msg('Every 2 weeks') },
+  { key: 'MONTHLY', label: msg('Monthly') },
 ];
 
 /**
@@ -47,6 +49,7 @@ export function EkubForm({
   onDone: (id: string) => void;
 }) {
   const qc = useQueryClient();
+  const t = useT();
   const [d, setD] = useState<Draft>(() => initial ?? emptyDraft());
   const [ownText, setOwnText] = useState(Boolean(initial));
   const [errors, setErrors] = useState<DraftErrors>({});
@@ -126,7 +129,7 @@ export function EkubForm({
   ) => {
     const { hint, after, ...props } = options;
     return (
-      <Field id={`ekub-${name}`} label={label} hint={hint} error={errors[name]}>
+      <Field id={`ekub-${name}`} label={label} hint={hint} error={errors[name] && t(errors[name]!)}>
         {(aria) => (
           <span className={after ? 'affix' : 'affix plain'}>
             <input
@@ -169,7 +172,7 @@ export function EkubForm({
           </label>
         ))}
       </div>
-      {errors[name] && <span className="field-error">{errors[name]}</span>}
+      {errors[name] && <span className="field-error">{t(errors[name]!)}</span>}
     </fieldset>
   );
 
@@ -177,9 +180,18 @@ export function EkubForm({
     <div className="ekub-form-layout">
       <form ref={form} className="ekub-form" onSubmit={submit} noValidate>
         <section>
-          <h2>The Ekub</h2>
-          {text('name', 'Name', { placeholder: 'Bole Merchants Ekub', maxLength: 120, autoComplete: 'off' })}
-          <Field id="ekub-description" label="What it is for" optional error={errors.description}>
+          <h2>{t('The Ekub')}</h2>
+          {text('name', t('Name'), {
+            placeholder: t('Bole Merchants Ekub'),
+            maxLength: 120,
+            autoComplete: 'off',
+          })}
+          <Field
+            id="ekub-description"
+            label={t('What it is for')}
+            optional
+            error={errors.description && t(errors.description)}
+          >
             {(aria) => (
               <textarea
                 id="ekub-description"
@@ -193,60 +205,77 @@ export function EkubForm({
             )}
           </Field>
           <details className="goal-fields" open={Boolean(draft.goalName || draft.goalAmount) || undefined}>
-            <summary>Saving for something? Add a goal</summary>
+            <summary>{t('Saving for something? Add a goal')}</summary>
             <p className="hint">
-              Members see how much they have saved towards it and how much is left. Each can set their own
-              too.
+              {t(
+                'Members see how much they have saved towards it and how much is left. Each can set their own too.',
+              )}
             </p>
             <div className="pair">
-              {text('goalName', 'What for', { placeholder: 'School fees for September', maxLength: 120 })}
-              {text('goalAmount', 'Target for each member', {
+              {text('goalName', t('What for'), {
+                placeholder: t('School fees for September'),
+                maxLength: 120,
+              })}
+              {text('goalAmount', t('Target for each member'), {
                 inputMode: 'decimal',
                 placeholder: '12,000',
-                after: 'birr',
+                after: t('birr'),
               })}
             </div>
           </details>
           {!edit &&
-            pick('visibility', 'Who can find it', [
-              { key: 'PRIVATE', label: 'Only people I invite', body: 'They join with your code or link.' },
-              { key: 'PUBLIC', label: 'Anyone', body: 'Listed in Discover after a review.' },
+            pick('visibility', t('Who can find it'), [
+              {
+                key: 'PRIVATE',
+                label: t('Only people I invite'),
+                body: t('They join with your code or link.'),
+              },
+              { key: 'PUBLIC', label: t('Anyone'), body: t('Listed in Discover after a review.') },
             ])}
         </section>
 
         <section>
-          <h2>Money and rounds</h2>
+          <h2>{t('Money and rounds')}</h2>
           <div className="pair">
-            {text('amount', 'Each member pays', {
+            {text('amount', t('Each member pays'), {
               inputMode: 'decimal',
               placeholder: '2,500',
-              after: 'birr',
+              after: t('birr'),
             })}
-            {text('members', 'Number of members', {
+            {text('members', t('Number of members'), {
               inputMode: 'numeric',
               placeholder: '12',
-              hint: 'One round for each member.',
+              hint: t('One round for each member.'),
             })}
           </div>
-          {pick('frequency', 'How often', FREQUENCIES, setFrequency)}
+          {pick(
+            'frequency',
+            t('How often'),
+            FREQUENCIES.map((f) => ({ ...f, label: t(f.label) })),
+            setFrequency,
+          )}
           <div className="pair">
-            {text('startDate', 'First round starts', { type: 'date' })}
-            {text('payByTime', 'Pay before', { type: 'time', hint: 'Addis Ababa time.' })}
+            {text('startDate', t('First round starts'), { type: 'date' })}
+            {text('payByTime', t('Pay before'), { type: 'time', hint: t('Addis Ababa time.') })}
           </div>
           {draft.operatingMode === 'TRACKING' &&
-            pick('collector', 'Who collects the money', [
+            pick('collector', t('Who collects the money'), [
               {
                 key: 'RECIPIENT_DIRECT',
-                label: 'Whoever’s turn it is',
-                body: 'Members pay that person directly.',
+                label: t('Whoever’s turn it is'),
+                body: t('Members pay that person directly.'),
               },
-              { key: 'ORGANIZER', label: 'The organizer', body: 'You collect, then hand over the pot.' },
+              {
+                key: 'ORGANIZER',
+                label: t('The organizer'),
+                body: t('You collect, then hand over the pot.'),
+              },
             ])}
           {draft.operatingMode === 'TRACKING' && draft.collector === 'ORGANIZER' && (
             <PayTo
               current={draft.currentPayTo}
               value={draft.payToAccountId}
-              error={errors.payToAccountId}
+              error={errors.payToAccountId && t(errors.payToAccountId)}
               onPick={(id) => set('payToAccountId', id)}
             />
           )}
@@ -254,76 +283,83 @@ export function EkubForm({
 
         <details className="more">
           <summary>
-            <strong>Deadlines, late payments and who can join</strong>
-            <span>These answers suit most Ekubs. Open to change them.</span>
+            <strong>{t('Deadlines, late payments and who can join')}</strong>
+            <span>{t('These answers suit most Ekubs. Open to change them.')}</span>
           </summary>
           <div className="more-body">
             <div className="pair">
-              {text('payWithinDays', 'Days to pay', {
+              {text('payWithinDays', t('Days to pay'), {
                 inputMode: 'numeric',
-                hint: 'Counted from the day a round starts.',
-                after: 'days',
+                hint: t('Counted from the day a round starts.'),
+                after: t('days'),
               })}
-              {text('graceHours', 'Extra time before it is late', {
+              {text('graceHours', t('Extra time before it is late'), {
                 inputMode: 'numeric',
-                hint: 'After the deadline.',
-                after: 'hours',
+                hint: t('After the deadline.'),
+                after: t('hours'),
               })}
-              {text('payoutAfterDays', 'Hand over the pot after', {
+              {text('payoutAfterDays', t('Hand over the pot after'), {
                 inputMode: 'numeric',
-                hint: 'Counted from the end of the extra time.',
-                after: 'days',
+                hint: t('Counted from the end of the extra time.'),
+                after: t('days'),
               })}
-              {text('defaultAfterDays', 'Treat as unpaid after', {
+              {text('defaultAfterDays', t('Treat as unpaid after'), {
                 inputMode: 'numeric',
-                hint: 'Then you settle it with the member.',
-                after: 'days',
+                hint: t('Then you settle it with the member.'),
+                after: t('days'),
               })}
             </div>
-            {pick('order', 'Who takes the pot when', [
+            {pick('order', t('Who takes the pot when'), [
               {
                 key: 'PREDETERMINED_ROTATION',
-                label: 'Joining order',
-                body: 'Fixed before the first round.',
+                label: t('Joining order'),
+                body: t('Fixed before the first round.'),
               },
-              { key: 'ORGANIZER_MANAGED', label: 'I decide', body: 'Every member confirms the order.' },
-              { key: 'MEMBER_AGREED', label: 'Members agree', body: 'They can swap until all confirm.' },
+              { key: 'ORGANIZER_MANAGED', label: t('I decide'), body: t('Every member confirms the order.') },
+              {
+                key: 'MEMBER_AGREED',
+                label: t('Members agree'),
+                body: t('They can swap until all confirm.'),
+              },
             ])}
-            {pick('shortfall', 'If someone does not pay', [
-              { key: 'BLOCK_UNTIL_SETTLED', label: 'Wait', body: 'The pot moves once it is full.' },
+            {pick('shortfall', t('If someone does not pay'), [
+              { key: 'BLOCK_UNTIL_SETTLED', label: t('Wait'), body: t('The pot moves once it is full.') },
               {
                 key: 'PAY_PRO_RATA_WITH_CONSENT',
-                label: 'Pay what is there',
-                body: 'If the receiver accepts. The rest follows.',
+                label: t('Pay what is there'),
+                body: t('If the receiver accepts. The rest follows.'),
               },
               {
                 key: 'ORGANIZER_GUARANTEE',
-                label: 'I cover it',
-                body: 'You pay for them and collect later.',
+                label: t('I cover it'),
+                body: t('You pay for them and collect later.'),
               },
             ])}
-            {pick('lateFee', 'Late fee', [
-              { key: 'NONE', label: 'None' },
-              { key: 'FIXED', label: 'Fixed amount' },
-              { key: 'BASIS_POINTS', label: 'Percentage' },
+            {pick('lateFee', t('Late fee'), [
+              { key: 'NONE', label: t('None') },
+              { key: 'FIXED', label: t('Fixed amount') },
+              { key: 'BASIS_POINTS', label: t('Percentage') },
             ])}
             {draft.lateFee === 'FIXED' && (
               <div className="pair">
-                {text('lateFeeAmount', 'Fee for a late payment', { inputMode: 'decimal', after: 'birr' })}
+                {text('lateFeeAmount', t('Fee for a late payment'), {
+                  inputMode: 'decimal',
+                  after: t('birr'),
+                })}
               </div>
             )}
             {draft.lateFee === 'BASIS_POINTS' && (
               <div className="pair">
-                {text('lateFeePercent', 'Fee for a late payment', { inputMode: 'decimal', after: '%' })}
+                {text('lateFeePercent', t('Fee for a late payment'), { inputMode: 'decimal', after: '%' })}
               </div>
             )}
-            {pick('minKyc', 'ID check members need', [
-              { key: 'L1_BASIC', label: 'Basic' },
-              { key: 'L2_VERIFIED', label: 'Full' },
+            {pick('minKyc', t('ID check members need'), [
+              { key: 'L1_BASIC', label: t('Basic') },
+              { key: 'L2_VERIFIED', label: t('Full') },
             ])}
             {!edit && (
               <div className="pair">
-                {text('minAge', 'Minimum age', { inputMode: 'numeric', after: 'years' })}
+                {text('minAge', t('Minimum age'), { inputMode: 'numeric', after: t('years') })}
               </div>
             )}
             <label className="check">
@@ -332,35 +368,35 @@ export function EkubForm({
                 checked={draft.approveEach}
                 onChange={(e) => set('approveEach', e.target.checked)}
               />
-              <span>I approve each person before they join</span>
+              <span>{t('I approve each person before they join')}</span>
             </label>
             {!edit &&
-              pick('operatingMode', 'What Digital Ekub does', [
-                { key: 'TRACKING', label: 'Keeps the book', body: 'Money moves between members.' },
+              pick('operatingMode', t('What Digital Ekub does'), [
+                { key: 'TRACKING', label: t('Keeps the book'), body: t('Money moves between members.') },
                 {
                   key: 'PROVIDER_COLLECTED',
-                  label: 'Collects the money',
-                  body: 'Only where this service is open.',
+                  label: t('Collects the money'),
+                  body: t('Only where this service is open.'),
                 },
               ])}
           </div>
         </details>
 
         <section>
-          <h2>The agreement</h2>
-          {pick('locale', 'Language', [
+          <h2>{t('The agreement')}</h2>
+          {pick('locale', t('Language'), [
             { key: 'en', label: 'English' },
             { key: 'am', label: 'አማርኛ' },
           ])}
           <Field
             id="ekub-agreement"
-            label="What every member accepts"
+            label={t('What every member accepts')}
             hint={
               written
-                ? 'Members read and accept exactly this text.'
-                : 'Written from your answers. You can change it.'
+                ? t('Members read and accept exactly this text.')
+                : t('Written from your answers. You can change it.')
             }
-            error={errors.agreement}
+            error={errors.agreement && t(errors.agreement)}
           >
             {(aria) => (
               <textarea
@@ -368,7 +404,7 @@ export function EkubForm({
                 name="agreement"
                 rows={7}
                 value={draft.agreement}
-                placeholder={written ? '' : 'Fill in the amount and the number of members first.'}
+                placeholder={written ? '' : t('Fill in the amount and the number of members first.')}
                 onChange={(e) => {
                   setOwnText(true);
                   set('agreement', e.target.value);
@@ -380,31 +416,31 @@ export function EkubForm({
         </section>
 
         {problem && (
-          <Notice tone="bad" role="alert" title="This could not be saved">
+          <Notice tone="bad" role="alert" title={t('This could not be saved')}>
             {problem}
           </Notice>
         )}
         <div className="ekub-form-end">
           <button type="submit" className={`primary ${busy ? 'busy' : ''}`} disabled={busy}>
-            {busy ? 'Saving…' : submitLabel}
+            {busy ? t('Saving…') : submitLabel}
           </button>
-          {!edit && <p>Only you see the draft. Invite people next, then open it for joining.</p>}
+          {!edit && <p>{t('Only you see the draft. Invite people next, then open it for joining.')}</p>}
         </div>
       </form>
 
-      <aside className="sun outlook" aria-label="What this adds up to">
-        <h2>The pot each round</h2>
-        {sum.pot ? <Money value={sum.pot} size="xl" /> : <span className="outlook-none">? birr</span>}
+      <aside className="sun outlook" aria-label={t('What this adds up to')}>
+        <h2>{t('The pot each round')}</h2>
+        {sum.pot ? <Money value={sum.pot} size="xl" /> : <span className="outlook-none">? {t('birr')}</span>}
         {sum.members !== null && sum.members >= 2 && sum.members <= 500 && (
           <RoundTrack total={sum.members} current={null} done={0} />
         )}
         <dl>
           <div>
-            <dt>First payment due</dt>
+            <dt>{t('First payment due')}</dt>
             <dd>{sum.firstDeadline ? `${formatDay(sum.firstDeadline)}, ${draft.payByTime}` : '…'}</dd>
           </div>
           <div>
-            <dt>Last round starts</dt>
+            <dt>{t('Last round starts')}</dt>
             <dd>{sum.lastRound ? formatDay(sum.lastRound) : '…'}</dd>
           </div>
         </dl>
@@ -428,12 +464,13 @@ function Field({
   optional?: boolean;
   children: (aria: { 'aria-invalid'?: true; 'aria-describedby'?: string }) => ReactNode;
 }) {
+  const t = useT();
   const note = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
   return (
     <div className="field">
       <div className="field-label">
         <label htmlFor={id}>{label}</label>
-        {optional && <span className="optional">Optional</span>}
+        {optional && <span className="optional">{t('Optional')}</span>}
       </div>
       {children({ 'aria-invalid': error ? true : undefined, 'aria-describedby': note })}
       {error ? (
@@ -466,20 +503,21 @@ function PayTo({
   error?: string;
   onPick: (id: string) => void;
 }) {
+  const t = useT();
   const q = useApi('/api/v1/users/me/payout-accounts');
   const ready = (q.data ?? []).filter((a) => a.status === 'ACTIVE');
   return (
     <fieldset className="choice tall pay-to">
-      <legend>Where members pay you</legend>
+      <legend>{t('Where members pay you')}</legend>
       <p className="hint">
         {current && !value
-          ? `Now: ${current}. Pick another to change it.`
-          : 'Members see this account when they pay. Pick one of your receiving accounts.'}
+          ? t('Now: {account}. Pick another to change it.', { account: current })
+          : t('Members see this account when they pay. Pick one of your receiving accounts.')}
       </p>
       {q.isLoading ? null : ready.length === 0 ? (
         <Notice tone="warn">
-          You have no receiving account ready. <a href="/payout-accounts">Add one first</a>: it can be used
-          after its short waiting time.
+          {t('You have no receiving account ready.')} <a href="/payout-accounts">{t('Add one first')}</a>:{' '}
+          {t('it can be used after its short waiting time.')}
         </Notice>
       ) : (
         <div className="choice-row">
@@ -502,7 +540,7 @@ function PayTo({
           ))}
         </div>
       )}
-      {error && <span className="field-error">{error}</span>}
+      {error && <span className="field-error">{t(error)}</span>}
     </fieldset>
   );
 }

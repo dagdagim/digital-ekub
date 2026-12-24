@@ -8,10 +8,12 @@ import { PaymentResult } from '@/components/results';
 import { Action, Async, Card, Icon, Money, Notice, PageHead, StatusBadge } from '@/components/ui';
 import { useApi } from '@/lib/api';
 import { CONTRIBUTION_ACTIONS } from '@/lib/operations';
+import { useT } from '@/i18n/I18n';
 
 /** One payment: how much, by when, and paying it or saying how it was paid. */
 export default function Contribution() {
   const { id } = useParams<{ id: string }>();
+  const t = useT();
   const q = useApi(
     '/api/v1/contributions/{id}',
     { params: { id } },
@@ -31,47 +33,55 @@ export default function Contribution() {
           return (
             <>
               <PageHead
-                title={`Round ${c.roundNumber}`}
-                back={{ href: '/contributions', label: 'Payments' }}
+                title={t('Round {n}', { n: c.roundNumber })}
+                back={{ href: '/contributions', label: t('Payments') }}
                 sub={<Link href={`/ekubs/${c.group.id}`}>{c.group.name}</Link>}
               />
               <section className={c.settledAt ? 'panel paid' : 'sun now'} aria-labelledby="amount-title">
-                <h2 id="amount-title">{c.settledAt ? 'You paid' : late ? 'You are late with' : 'You pay'}</h2>
+                <h2 id="amount-title">
+                  {c.settledAt ? t('You paid') : late ? t('You are late with') : t('You pay')}
+                </h2>
                 <Money value={c.totalDue} size="xl" />
                 <p>
                   {c.settledAt
-                    ? `On ${formatDue(c.settledAt)}`
+                    ? t('On {date}', { date: formatDue(c.settledAt) })
                     : late
-                      ? `It was due ${formatDue(c.dueAt)}`
-                      : `Before ${formatDue(c.dueAt)}. It counts as late after ${formatDue(c.graceEndsAt)}.`}
+                      ? t('It was due {date}', { date: formatDue(c.dueAt) })
+                      : t('Before {date}. It counts as late after {grace}.', {
+                          date: formatDue(c.dueAt),
+                          grace: formatDue(c.graceEndsAt),
+                        })}
                   {hasLateFee && (
                     <>
                       {' '}
-                      Includes a late fee of <Money value={c.lateFeeDue} />.
+                      {t('Includes a late fee of')} <Money value={c.lateFeeDue} />.
                     </>
                   )}
                 </p>
                 {c.settlement && (
                   <p>
-                    <StatusBadge value={c.settlement.status} /> {EVIDENCE[c.settlement.evidenceClass] ?? ''}
+                    <StatusBadge value={c.settlement.status} />{' '}
+                    {t(EVIDENCE[c.settlement.evidenceClass] ?? '')}
                   </p>
                 )}
                 {c.allowedActions.includes('VIEW_RECEIPT') && (
                   <button onClick={() => setShowReceipt((s) => !s)} aria-expanded={showReceipt}>
-                    <Icon name="receipt" /> {showReceipt ? 'Hide receipt' : 'Show receipt'}
+                    <Icon name="receipt" /> {showReceipt ? t('Hide receipt') : t('Show receipt')}
                   </button>
                 )}
               </section>
               {showReceipt && <Receipt id={id} />}
               {c.status === 'PROCESSING' && (
-                <Notice tone="info">Your payment is on its way. This page updates by itself.</Notice>
+                <Notice tone="info">{t('Your payment is on its way. This page updates by itself.')}</Notice>
               )}
               {!c.settledAt && actions.length > 0 && (
                 <Card
-                  title={c.operatingMode === 'TRACKING' ? 'How to pay' : 'Pay'}
+                  title={c.operatingMode === 'TRACKING' ? t('How to pay') : t('Pay')}
                   description={
                     c.operatingMode === 'TRACKING'
-                      ? 'Give or send the money to the person who collects it, as your Ekub agreed. Then say so here, and they confirm they received it.'
+                      ? t(
+                          'Give or send the money to the person who collects it, as your Ekub agreed. Then say so here, and they confirm they received it.',
+                        )
                       : undefined
                   }
                 >
@@ -81,15 +91,15 @@ export default function Contribution() {
                         key={a}
                         opKey={CONTRIBUTION_ACTIONS[a]!.op}
                         params={{ id }}
-                        label={CONTRIBUTION_ACTIONS[a]!.label}
+                        label={t(CONTRIBUTION_ACTIONS[a]!.label)}
                         primary={i === 0}
-                        doneText={a === 'PAY' ? 'Payment started.' : 'Saved. We asked them to confirm.'}
+                        doneText={a === 'PAY' ? t('Payment started.') : t('Saved. We asked them to confirm.')}
                         copy={
                           a === 'PAY' && c.paymentOptions.length > 0
                             ? {
                                 fields: {
                                   providerCode: {
-                                    label: 'Pay with',
+                                    label: t('Pay with'),
                                     options: c.paymentOptions.map(
                                       (o) => [o.providerCode, o.displayName] as const,
                                     ),
@@ -114,9 +124,10 @@ export default function Contribution() {
 
 /** The receipt, laid out like the slip a member would keep. */
 function Receipt({ id }: { id: string }) {
+  const t = useT();
   const q = useApi('/api/v1/contributions/{id}/receipt', { params: { id } });
   return (
-    <section className="slip" aria-label="Receipt">
+    <section className="slip" aria-label={t('Receipt')}>
       <Async q={q}>
         {(r) => (
           <>
@@ -126,17 +137,17 @@ function Receipt({ id }: { id: string }) {
             </div>
             <Money value={r.amount} size="xl" />
             <dl className="slip-lines">
-              <Line name="Paid by">{r.payer}</Line>
-              <Line name="Ekub">{r.group.name}</Line>
-              <Line name="Round">{r.roundNumber}</Line>
-              <Line name="Date">
+              <Line name={t('Paid by')}>{r.payer}</Line>
+              <Line name={t('Ekub')}>{r.group.name}</Line>
+              <Line name={t('Round')}>{r.roundNumber}</Line>
+              <Line name={t('Date')}>
                 {r.paidAtEthiopian}
                 <br />
                 {formatDue(r.paidAt)}
               </Line>
-              {r.method && <Line name="Paid with">{r.method.replace(/_/g, ' ').toLowerCase()}</Line>}
-              {r.paymentReference && <Line name="Reference">{r.paymentReference}</Line>}
-              <Line name="Proof">{EVIDENCE[r.evidenceClass] ?? r.evidenceClass}</Line>
+              {r.method && <Line name={t('Paid with')}>{r.method.replace(/_/g, ' ').toLowerCase()}</Line>}
+              {r.paymentReference && <Line name={t('Reference')}>{r.paymentReference}</Line>}
+              <Line name={t('Proof')}>{t(EVIDENCE[r.evidenceClass] ?? r.evidenceClass)}</Line>
             </dl>
           </>
         )}

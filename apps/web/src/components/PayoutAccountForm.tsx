@@ -7,10 +7,12 @@ import { PROVIDERS } from '@/lib/form-copy';
 import { checkAccount, isBank, type AccountErrors } from '@/lib/payout-account';
 import { ProviderLogo } from './ProviderLogo';
 import { Icon, Notice } from './ui';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const GROUPS = [
-  { title: 'Mobile money', codes: PROVIDERS.filter(([c]) => !isBank(c)) },
-  { title: 'Banks', codes: PROVIDERS.filter(([c]) => isBank(c)) },
+  { title: msg('Mobile money'), codes: PROVIDERS.filter(([c]) => !isBank(c)) },
+  { title: msg('Banks'), codes: PROVIDERS.filter(([c]) => isBank(c)) },
 ];
 
 /** Pick the wallet or bank by its logo; the next question then asks for the right kind of number. */
@@ -26,6 +28,7 @@ export function PayoutAccountForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [provider, setProvider] = useState('');
   const [number, setNumber] = useState('');
   const [holder, setHolder] = useState(holderName);
@@ -55,14 +58,14 @@ export function PayoutAccountForm({
 
   return (
     <form ref={form} className="account-form panel" onSubmit={submit} noValidate>
-      <h2>Add an account</h2>
+      <h2>{t('Add an account')}</h2>
       {GROUPS.map((g) => (
         <fieldset
           key={g.title}
           className="provider-pick"
           data-guide={g.title === 'Banks' ? 'banks' : 'wallets'}
         >
-          <legend>{g.title}</legend>
+          <legend>{t(g.title)}</legend>
           <div className="provider-grid">
             {g.codes.map(([code, name]) => (
               <label key={code}>
@@ -88,12 +91,14 @@ export function PayoutAccountForm({
           </div>
         </fieldset>
       ))}
-      {errors.provider && <span className="field-error">{errors.provider}</span>}
+      {errors.provider && <span className="field-error">{t(errors.provider)}</span>}
 
       {provider && (
         <div className="form-fields">
           <div className="field">
-            <label htmlFor="account-number">{bank ? 'Account number' : 'Phone number of the wallet'}</label>
+            <label htmlFor="account-number">
+              {bank ? t('Account number') : t('Phone number of the wallet')}
+            </label>
             <input
               id="account-number"
               name="number"
@@ -112,12 +117,12 @@ export function PayoutAccountForm({
             />
             {errors.number && (
               <span className="field-error" id="account-number-err">
-                {errors.number}
+                {t(errors.number)}
               </span>
             )}
           </div>
           <div className="field">
-            <label htmlFor="account-holder">Name on the account</label>
+            <label htmlFor="account-holder">{t('Name on the account')}</label>
             <input
               id="account-holder"
               name="holder"
@@ -132,7 +137,7 @@ export function PayoutAccountForm({
               }}
             />
             <span className={errors.holder ? 'field-error' : 'hint'} id="account-holder-note">
-              {errors.holder ?? 'It must match the name on your ID.'}
+              {t(errors.holder ?? 'It must match the name on your ID.')}
             </span>
           </div>
           {!first && (
@@ -143,7 +148,7 @@ export function PayoutAccountForm({
                   checked={makeDefault}
                   onChange={(e) => setMakeDefault(e.target.checked)}
                 />
-                <span>Send my pots to this account</span>
+                <span>{t('Send my pots to this account')}</span>
               </label>
             </div>
           )}
@@ -152,16 +157,16 @@ export function PayoutAccountForm({
       {add.error && (
         <Notice tone="bad" role="alert">
           {add.error instanceof ApiError && add.error.problem.code === 'CONFLICT'
-            ? 'You already added this account.'
+            ? t('You already added this account.')
             : errorText(add.error)}
         </Notice>
       )}
       <div className="form-actions">
         <button type="submit" className={`primary ${add.isPending ? 'busy' : ''}`} disabled={add.isPending}>
-          {add.isPending ? 'Saving…' : 'Save account'}
+          {add.isPending ? t('Saving…') : t('Save account')}
         </button>
         <button type="button" className="ghost" onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

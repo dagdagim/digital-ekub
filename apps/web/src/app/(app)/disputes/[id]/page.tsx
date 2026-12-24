@@ -8,6 +8,7 @@ import { Action, Async, Card, Icon, Notice, PageHead, StatusBadge } from '@/comp
 import { errorText, useApi, useCommand } from '@/lib/api';
 import { topicText } from '@/lib/form-copy';
 import type { DisputeSummary } from '../page';
+import { useT } from '@/i18n/I18n';
 
 interface DisputeDetail extends DisputeSummary {
   description: string;
@@ -21,6 +22,7 @@ const OVER = ['RESOLVED', 'REJECTED', 'CLOSED', 'WITHDRAWN'];
 /** One case: what was reported, the conversation with the team, and the files added to it. */
 export default function Dispute() {
   const { id } = useParams<{ id: string }>();
+  const t = useT();
   const q = useApi('/api/v1/disputes/{id}', { params: { id } });
   return (
     <div className="narrow-page">
@@ -31,18 +33,20 @@ export default function Dispute() {
           return (
             <>
               <PageHead
-                title={topicText(d.category)}
-                back={{ href: '/disputes', label: 'Disputes' }}
+                title={t(topicText(d.category))}
+                back={{ href: '/disputes', label: t('Disputes') }}
                 meta={
                   <>
                     <StatusBadge value={d.status} />
                     <span className="num">{d.referenceCode}</span>
-                    {!over && d.slaDueAt && <span>We answer by {formatDue(d.slaDueAt)}</span>}
+                    {!over && d.slaDueAt && (
+                      <span>{t('We answer by {date}', { date: formatDue(d.slaDueAt) })}</span>
+                    )}
                   </>
                 }
               />
               {d.resolutionSummary && (
-                <Notice tone="good" title="Our decision">
+                <Notice tone="good" title={t('Our decision')}>
                   {d.resolutionSummary}
                 </Notice>
               )}
@@ -50,25 +54,25 @@ export default function Dispute() {
                 <li className={d.role === 'RAISER' ? 'mine' : ''}>
                   <p>{d.description}</p>
                   <time dateTime={d.createdAt}>
-                    {d.role === 'RAISER' ? 'You' : 'The other side'} · {formatDue(d.createdAt)}
+                    {d.role === 'RAISER' ? t('You') : t('The other side')} · {formatDue(d.createdAt)}
                   </time>
                 </li>
                 {d.messages.map((m) => (
                   <li key={m.id} className={m.mine ? 'mine' : ''}>
                     <p>{m.body}</p>
                     <time dateTime={m.createdAt}>
-                      {m.mine ? 'You' : 'Digital Ekub'} · {formatDue(m.createdAt)}
+                      {m.mine ? t('You') : t('Digital Ekub')} · {formatDue(m.createdAt)}
                     </time>
                   </li>
                 ))}
               </ol>
               {d.evidence.length > 0 && (
-                <Card title="Files">
+                <Card title={t('Files')}>
                   <ul className="files">
                     {d.evidence.map((e) => (
                       <li key={e.id}>
                         <Icon name="receipt" />
-                        {e.description ?? (e.mine ? 'A file you added' : 'A file from the other side')}
+                        {e.description ?? (e.mine ? t('A file you added') : t('A file from the other side'))}
                         <span className="muted">{formatDue(e.createdAt)}</span>
                       </li>
                     ))}
@@ -80,16 +84,16 @@ export default function Dispute() {
                   <Action
                     opKey="POST /api/v1/disputes/{id}/messages"
                     params={{ id }}
-                    label="Write a message"
+                    label={t('Write a message')}
                     primary
-                    doneText="Sent."
+                    doneText={t('Sent.')}
                   />
                   <AddFile id={id} />
                   {d.role === 'RAISER' && (
                     <Action
                       opKey="POST /api/v1/disputes/{id}/withdraw"
                       params={{ id }}
-                      label="Take it back"
+                      label={t('Take it back')}
                     />
                   )}
                 </div>
@@ -104,10 +108,11 @@ export default function Dispute() {
 
 /** A photo, screenshot or PDF for the case, scanned before anyone can open it. */
 function AddFile({ id }: { id: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [fileId, setFileId] = useState<string | null>(null);
   const add = useCommand('post', '/api/v1/disputes/{id}/evidence', { onSuccess: () => setOpen(false) });
-  if (!open) return <button onClick={() => setOpen(true)}>Add a file</button>;
+  if (!open) return <button onClick={() => setOpen(true)}>{t('Add a file')}</button>;
   return (
     <form
       className="action-form"
@@ -118,9 +123,9 @@ function AddFile({ id }: { id: string }) {
     >
       <FilePicker
         id="dispute-file"
-        label="File"
+        label={t('File')}
         purpose="DISPUTE_EVIDENCE"
-        hint="A photo, screenshot or PDF, like an SMS or a bank receipt."
+        hint={t('A photo, screenshot or PDF, like an SMS or a bank receipt.')}
         onReady={setFileId}
       />
       {add.error && (
@@ -130,10 +135,10 @@ function AddFile({ id }: { id: string }) {
       )}
       <div className="form-actions">
         <button type="submit" className="primary" disabled={!fileId || add.isPending}>
-          Add it to the case
+          {t('Add it to the case')}
         </button>
         <button type="button" className="ghost" onClick={() => setOpen(false)}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

@@ -4,16 +4,19 @@ import { useState } from 'react';
 import { formatDue } from '@/components/ekub';
 import { Async, Card, Icon, Notice, PageHead, Segmented } from '@/components/ui';
 import { errorText, useApi, useCommand } from '@/lib/api';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const CATEGORY: Record<string, string> = {
-  SECURITY: 'Security',
-  PAYMENT: 'Payment',
-  ROUND: 'Round',
-  GROUP: 'Ekub',
-  MARKETING: 'News',
+  SECURITY: msg('Security'),
+  PAYMENT: msg('Payment'),
+  ROUND: msg('Round'),
+  GROUP: msg('Ekub'),
+  MARKETING: msg('News'),
 };
 
 export default function Notifications() {
+  const t = useT();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const q = useApi('/api/v1/notifications', { query: { limit: 50, unreadOnly: unreadOnly || undefined } });
   const read = useCommand('post', '/api/v1/notifications/{id}/read', {
@@ -26,22 +29,22 @@ export default function Notifications() {
   return (
     <div className="narrow-page">
       <PageHead
-        title="Notifications"
-        sub={unread > 0 ? `${unread} unread` : 'You are up to date.'}
+        title={t('Notifications')}
+        sub={unread > 0 ? t('{n} unread', { n: unread }) : t('You are up to date.')}
         actions={
           <button onClick={() => readAll.mutate({})} disabled={readAll.isPending || unread === 0}>
-            <Icon name="check" /> Mark all as read
+            <Icon name="check" /> {t('Mark all as read')}
           </button>
         }
       />
       <div className="toolbar">
         <Segmented
-          label="Show"
+          label={t('Show')}
           value={unreadOnly ? 'unread' : 'all'}
           onChange={(k) => setUnreadOnly(k === 'unread')}
           options={[
-            { key: 'all', label: 'All' },
-            { key: 'unread', label: 'Unread' },
+            { key: 'all', label: t('All') },
+            { key: 'unread', label: t('Unread') },
           ]}
         />
       </div>
@@ -57,8 +60,8 @@ export default function Notifications() {
           empty={(d) => d.data.length === 0}
           emptyState={{
             icon: 'bell',
-            title: unreadOnly ? 'No unread notifications' : 'No notifications yet',
-            body: 'Payment reminders, round results and messages from your Ekubs appear here.',
+            title: unreadOnly ? t('No unread notifications') : t('No notifications yet'),
+            body: t('Payment reminders, round results and messages from your Ekubs appear here.'),
           }}
         >
           {(d) => (
@@ -68,17 +71,17 @@ export default function Notifications() {
                   <span className="notif-dot" aria-hidden="true" />
                   <div>
                     <div className="notif-title">
-                      {!n.readAt && <span className="sr-only">Unread: </span>}
+                      {!n.readAt && <span className="sr-only">{t('Unread:')} </span>}
                       {n.title}
                     </div>
                     <p className="notif-body">{n.body}</p>
                     <span className="notif-meta">
-                      {CATEGORY[n.category] ?? n.category} · {formatDue(n.createdAt)}
+                      {t(CATEGORY[n.category] ?? n.category)} · {formatDue(n.createdAt)}
                     </span>
                   </div>
                   {!n.readAt && (
                     <button className="small ghost" onClick={() => read.mutate({ params: { id: n.id } })}>
-                      Mark as read
+                      {t('Mark as read')}
                     </button>
                   )}
                 </li>

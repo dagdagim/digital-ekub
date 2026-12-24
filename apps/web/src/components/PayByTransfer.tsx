@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT, type T } from '@/i18n/I18n';
 import { ApiError } from '@digital-ekub/web-kit/client';
 import { formatDue } from '@/components/ekub';
 import { FilePicker } from '@/components/FilePicker';
@@ -14,8 +15,8 @@ type Account = Data<'/api/v1/company-accounts'>['data'][number];
 type Amount = { amount: string; currency: string };
 export type TransferPurpose = 'SUBSCRIPTION_INVOICE' | 'FEATURED_LISTING';
 
-function transferError(e: unknown): string {
-  if (e instanceof ApiError && TRANSFER_ERRORS[e.problem.code]) return TRANSFER_ERRORS[e.problem.code]!;
+function transferError(e: unknown, t: T): string {
+  if (e instanceof ApiError && TRANSFER_ERRORS[e.problem.code]) return t(TRANSFER_ERRORS[e.problem.code]!);
   return errorText(e);
 }
 
@@ -37,6 +38,7 @@ export function PayByTransfer({
   accounts?: Account[];
   onDone?: () => void;
 }) {
+  const t = useT();
   const fetched = useApi('/api/v1/company-accounts', {}, { enabled: !accounts });
   const list = accounts ?? fetched.data?.data;
   const [account, setAccount] = useState<string>('');
@@ -59,14 +61,15 @@ export function PayByTransfer({
   if (report.isSuccess) {
     return (
       <Notice tone="good" role="status">
-        Thank you. We check transfers against our statement, usually within one working day, and send you a
-        message when it is confirmed.
+        {t(
+          'Thank you. We check transfers against our statement, usually within one working day, and send you a message when it is confirmed.',
+        )}
       </Notice>
     );
   }
-  if (!list) return <p className="muted">Loading where to send it…</p>;
+  if (!list) return <p className="muted">{t('Loading where to send it…')}</p>;
   if (list.length === 0) {
-    return <Notice tone="warn">Paying by transfer is not open yet. Try again later.</Notice>;
+    return <Notice tone="warn">{t('Paying by transfer is not open yet. Try again later.')}</Notice>;
   }
   return (
     <form
@@ -89,9 +92,9 @@ export function PayByTransfer({
       }}
     >
       <p>
-        Send exactly <Money value={amount} /> to one of these accounts:
+        {t('Send exactly')} <Money value={amount} /> {t('to one of these accounts:')}
       </p>
-      <ul className="transfer-accounts" role="radiogroup" aria-label="Account you sent it to">
+      <ul className="transfer-accounts" role="radiogroup" aria-label={t('Account you sent it to')}>
         {list.map((a) => (
           <li key={a.id}>
             <label className={chosen === a.id ? 'selected' : undefined}>
@@ -117,14 +120,14 @@ export function PayByTransfer({
                   void navigator.clipboard.writeText(a.accountNumber).then(() => setCopied(a.id))
                 }
               >
-                {copied === a.id ? 'Copied' : 'Copy number'}
+                {copied === a.id ? t('Copied') : t('Copy number')}
               </button>
             </label>
           </li>
         ))}
       </ul>
       <div className="field">
-        <label htmlFor="transfer-when">When you sent it</label>
+        <label htmlFor="transfer-when">{t('When you sent it')}</label>
         <input
           id="transfer-when"
           type="datetime-local"
@@ -135,26 +138,26 @@ export function PayByTransfer({
         />
       </div>
       <div className="field">
-        <label htmlFor="transfer-ref">Transaction ID</label>
+        <label htmlFor="transfer-ref">{t('Transaction ID')}</label>
         <input
           id="transfer-ref"
           autoComplete="off"
           maxLength={200}
-          placeholder="From the SMS or the receipt"
+          placeholder={t('From the SMS or the receipt')}
           value={reference}
           onChange={(e) => setReference(e.target.value)}
         />
       </div>
       <FilePicker
         id="transfer-shot"
-        label="Or a screenshot of the transfer"
+        label={t('Or a screenshot of the transfer')}
         purpose="ATTESTATION_EVIDENCE"
-        hint="A screenshot or photo of the confirmation. One of the two is enough."
+        hint={t('A screenshot or photo of the confirmation. One of the two is enough.')}
         onReady={setFileId}
       />
       {report.error && (
         <Notice tone="bad" role="alert">
-          {transferError(report.error)}
+          {transferError(report.error, t)}
         </Notice>
       )}
       <div className="form-actions">
@@ -163,7 +166,7 @@ export function PayByTransfer({
           className={`primary ${report.isPending ? 'busy' : ''}`}
           disabled={!chosen || !proof || report.isPending}
         >
-          I sent it
+          {t('I sent it')}
         </button>
       </div>
     </form>
@@ -172,19 +175,20 @@ export function PayByTransfer({
 
 /** What the customer paid by transfer and how the check went. */
 export function MyTransfers() {
+  const t = useT();
   const q = useApi('/api/v1/manual-payments');
   if (!q.data?.data.length) return null;
   return (
-    <Card id="transfers" title="Your transfers">
+    <Card id="transfers" title={t('Your transfers')}>
       <Async q={q}>
         {(d) => (
           <ul className="list">
             {d.data.map((p) => (
               <li key={p.id} className="list-row no-lead">
                 <span className="list-main">
-                  <span className="list-title">{PURPOSE_TEXT[p.purpose] ?? p.purpose}</span>
+                  <span className="list-title">{t(PURPOSE_TEXT[p.purpose] ?? p.purpose)}</span>
                   <span className="list-meta">
-                    <span>Sent {formatDue(p.paidAt)}</span>
+                    <span>{t('Sent {date}', { date: formatDue(p.paidAt) })}</span>
                     {p.externalReference && <span className="num">{p.externalReference}</span>}
                     {p.rejectionReason && <span className="late">{p.rejectionReason}</span>}
                   </span>
@@ -194,7 +198,7 @@ export function MyTransfers() {
                   <span
                     className={`badge ${p.status === 'APPROVED' ? 'good' : p.status === 'REJECTED' ? 'bad' : 'warn'}`}
                   >
-                    {TRANSFER_STATUS[p.status] ?? p.status}
+                    {t(TRANSFER_STATUS[p.status] ?? p.status)}
                   </span>
                 </span>
               </li>

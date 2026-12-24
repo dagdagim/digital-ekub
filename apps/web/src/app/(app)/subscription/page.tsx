@@ -7,55 +7,62 @@ import { Action, Async, Card, Money, Notice, PageHead, StatusBadge } from '@/com
 import { formatDay, formatDue } from '@/components/ekub';
 import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { errorText, useApi, useCommand } from '@/lib/api';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const EVERY: Record<string, string> = {
-  MONTHLY: 'a month',
-  QUARTERLY: 'every three months',
-  YEARLY: 'a year',
+  MONTHLY: msg('a month'),
+  QUARTERLY: msg('every three months'),
+  YEARLY: msg('a year'),
 };
 
 /** The organizer's plan: what it allows, the other plans, and what was paid for them. */
 export default function Subscription() {
+  const t = useT();
   const mine = useApi('/api/v1/subscriptions/me');
   const plans = useApi('/api/v1/subscription-plans');
   const invoices = useApi('/api/v1/invoices');
   const transfers = useApi('/api/v1/manual-payments');
   const checking = new Set(
-    (transfers.data?.data ?? []).filter((t) => t.status === 'PENDING').map((t) => t.targetId),
+    (transfers.data?.data ?? []).filter((x) => x.status === 'PENDING').map((x) => x.targetId),
   );
   return (
     <div className="narrow-page">
-      <PageHead title="Subscription" />
+      <PageHead title={t('Subscription')} />
       <Async q={mine} lines={4}>
         {({ subscription: s, entitlements: e }) => (
           <section className="panel plan" aria-labelledby="plan-title">
-            <h2 id="plan-title">{s?.plan.name ?? `${humanizeCode(e.tier)} plan`}</h2>
+            <h2 id="plan-title">{s?.plan.name ?? t('{tier} plan', { tier: humanizeCode(e.tier) })}</h2>
             <p>
-              Run up to <strong>{e.maxActiveGroups} Ekubs</strong> at a time, with up to{' '}
-              <strong>{e.maxMembersPerGroup} members</strong> in each.
+              {t('Run up to {groups} Ekubs at a time, with up to {members} members in each.', {
+                groups: e.maxActiveGroups,
+                members: e.maxMembersPerGroup,
+              })}
             </p>
             {s && (
               <>
                 <p className="muted">
-                  <StatusBadge value={s.status} /> {s.cancelAtPeriodEnd ? 'Ends' : 'Renews'}{' '}
-                  {formatDay(s.currentPeriodEnd)}
+                  <StatusBadge value={s.status} />{' '}
+                  {t(s.cancelAtPeriodEnd ? 'Ends {date}' : 'Renews {date}', {
+                    date: formatDay(s.currentPeriodEnd),
+                  })}
                 </p>
                 {!s.cancelAtPeriodEnd && (
-                  <Action opKey="POST /api/v1/subscriptions/me/cancel" label="Cancel subscription" />
+                  <Action opKey="POST /api/v1/subscriptions/me/cancel" label={t('Cancel subscription')} />
                 )}
               </>
             )}
           </section>
         )}
       </Async>
-      <h2 className="part">Plans</h2>
+      <h2 className="part">{t('Plans')}</h2>
       <Async
         q={plans}
         empty={(d) => d.length === 0}
         emptyState={{
           icon: 'card',
-          title: 'No other plans right now',
-          body: 'You keep the plan above.',
+          title: t('No other plans right now'),
+          body: t('You keep the plan above.'),
         }}
       >
         {(rows) => (
@@ -67,23 +74,24 @@ export default function Subscription() {
                 <section key={p.id} className="panel plan" aria-label={p.name}>
                   <h3>{p.name}</h3>
                   <p>
-                    <Money value={p.price} size="lg" /> {EVERY[p.billingInterval] ?? ''}
+                    <Money value={p.price} size="lg" /> {t(EVERY[p.billingInterval] ?? '')}
                   </p>
                   <p className="muted">
-                    {limits.maxActiveGroups && `${limits.maxActiveGroups} Ekubs`}
-                    {limits.maxMembersPerGroup && ` · ${limits.maxMembersPerGroup} members in each`}
+                    {limits.maxActiveGroups && t('{n} Ekubs', { n: limits.maxActiveGroups })}
+                    {limits.maxMembersPerGroup &&
+                      ` · ${t('{n} members in each', { n: limits.maxMembersPerGroup })}`}
                   </p>
                   {current ? (
                     <p>
-                      <span className="badge gold">Your plan</span>
+                      <span className="badge gold">{t('Your plan')}</span>
                     </p>
                   ) : (
                     <>
                       <Action
                         opKey="POST /api/v1/subscriptions"
-                        label={`Choose ${p.name}`}
+                        label={t('Choose {name}', { name: p.name })}
                         given={{ planId: p.id }}
-                        doneText="Payment started."
+                        doneText={t('Payment started.')}
                         renderResult={(r) => <PaymentResult result={r} />}
                       />
                       <ByTransfer planId={p.id} />
@@ -96,20 +104,22 @@ export default function Subscription() {
         )}
       </Async>
       {(invoices.data?.length ?? 0) > 0 && (
-        <Card title="Invoices">
+        <Card title={t('Invoices')}>
           <ul className="list">
             {invoices.data!.map((i) => (
               <li key={i.id} className="list-row no-lead">
                 <span className="list-main">
                   <span className="list-title">{i.number}</span>
                   <span className="list-meta">
-                    {i.paidAt ? `Paid ${formatDue(i.paidAt)}` : `Due ${formatDue(i.dueAt)}`}
+                    {i.paidAt
+                      ? t('Paid {date}', { date: formatDue(i.paidAt) })
+                      : t('Due {date}', { date: formatDue(i.dueAt) })}
                   </span>
                 </span>
                 <span className="row-end">
                   <Money value={i.total} />
                   {checking.has(i.id) ? (
-                    <span className="badge warn">Being checked</span>
+                    <span className="badge warn">{t('Being checked')}</span>
                   ) : (
                     <StatusBadge value={i.status} />
                   )}
@@ -127,6 +137,7 @@ export default function Subscription() {
 
 /** A plan paid by bank or wallet transfer: the invoice, where to send it, then "I sent it". */
 function ByTransfer({ planId }: { planId: string }) {
+  const t = useT();
   const start = useCommand('post', '/api/v1/subscriptions/by-transfer', {
     invalidates: ['/api/v1/invoices', '/api/v1/subscriptions/me'],
   });
@@ -148,7 +159,7 @@ function ByTransfer({ planId }: { planId: string }) {
         disabled={start.isPending}
         onClick={() => start.mutate({ body: { planId } })}
       >
-        Pay by bank transfer instead
+        {t('Pay by bank transfer instead')}
       </button>
       {start.error && (
         <Notice tone="bad" role="alert">
@@ -161,12 +172,13 @@ function ByTransfer({ planId }: { planId: string }) {
 
 /** An open invoice: "I sent it" for a transfer already made. */
 function SentIt({ invoiceId, total }: { invoiceId: string; total: { amount: string; currency: string } }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
       <div className="row-panel">
         <button type="button" className="small" onClick={() => setOpen(true)}>
-          I paid by transfer
+          {t('I paid by transfer')}
         </button>
       </div>
     );

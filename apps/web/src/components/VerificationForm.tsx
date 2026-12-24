@@ -18,9 +18,11 @@ import {
   photosFrom,
   type Level,
 } from '@/lib/kyc-check';
+import { useT } from '@/i18n/I18n';
 
 /** Submit identity documents for a verification level (docs/10 §4). */
 export function VerificationForm({ onDone }: { onDone?: () => void }) {
+  const t = useT();
   const [level, setLevel] = useState<Level>('L1_BASIC');
   const rules = LEVELS[level];
   const [docType, setDocType] = useState<string>(rules.identity[0]);
@@ -58,7 +60,7 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       }}
     >
       <div className="field">
-        <label htmlFor="kyc-level">Kind of check</label>
+        <label htmlFor="kyc-level">{t('Kind of check')}</label>
         <select
           id="kyc-level"
           value={level}
@@ -70,17 +72,17 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
         >
           {Object.entries(LEVELS).map(([k, v]) => (
             <option key={k} value={k}>
-              {v.label}
+              {t(v.label)}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="kyc-doc-type">Identity document</label>
+        <label htmlFor="kyc-doc-type">{t('Identity document')}</label>
         <select id="kyc-doc-type" value={docType} onChange={(e) => setDocType(e.target.value)}>
-          {rules.identity.map((t) => (
-            <option key={t} value={t}>
-              {DOC_LABELS[t]}
+          {rules.identity.map((d) => (
+            <option key={d} value={d}>
+              {t(DOC_LABELS[d] ?? d)}
             </option>
           ))}
         </select>
@@ -88,9 +90,9 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       <div className="field">
         <div className="field-label">
           <label htmlFor="kyc-doc-number">
-            {isFan && rules.numberRequired ? 'Fayda number (FAN)' : 'Document number'}
+            {isFan && rules.numberRequired ? t('Fayda number (FAN)') : t('Document number')}
           </label>
-          {!rules.numberRequired && <span className="optional">Optional</span>}
+          {!rules.numberRequired && <span className="optional">{t('Optional')}</span>}
         </div>
         <input
           id="kyc-doc-number"
@@ -106,8 +108,8 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
             className={number.trim() && !fanLooksRight(number) ? 'field-error' : 'hint'}
           >
             {number.trim() && !fanLooksRight(number)
-              ? 'The FAN has 16 digits.'
-              : 'The 16 digits printed on your Fayda card.'}
+              ? t('The FAN has 16 digits.')
+              : t('The 16 digits printed on your Fayda card.')}
           </span>
         )}
       </div>
@@ -121,19 +123,24 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       )}
       <FilePicker
         id="kyc-doc-file"
-        label={needsBack ? 'Front of the ID' : 'Photo of the document'}
+        label={needsBack ? t('Front of the ID') : t('Photo of the document')}
         onReady={file('FRONT')}
         hint={PHOTO_HINT}
       />
       {needsBack && (
-        <FilePicker id="kyc-doc-back" label="Back of the ID" onReady={file('ID_BACK')} hint={PHOTO_HINT} />
+        <FilePicker
+          id="kyc-doc-back"
+          label={t('Back of the ID')}
+          onReady={file('ID_BACK')}
+          hint={PHOTO_HINT}
+        />
       )}
       {rules.full &&
         FACES.map(([f, label]) => (
           <FilePicker
             key={f}
             id={`kyc-${f.toLowerCase()}`}
-            label={label}
+            label={t(label)}
             onReady={file(f)}
             hint={FACE_HINT}
           />
@@ -145,7 +152,7 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
       )}
       {submit.isSuccess && (
         <Notice tone="good" role="status">
-          Submitted. We will let you know when it is reviewed.
+          {t('Submitted. We will let you know when it is reviewed.')}
         </Notice>
       )}
       <div className="form-actions">
@@ -154,9 +161,13 @@ export function VerificationForm({ onDone }: { onDone?: () => void }) {
           className={`primary ${submit.isPending ? 'busy' : ''}`}
           disabled={missing.length > 0 || submit.isPending}
         >
-          Submit for review
+          {t('Submit for review')}
         </button>
-        {missing.length > 0 && <span className="hint">Still needed: {missing.join(', ')}.</span>}
+        {missing.length > 0 && (
+          <span className="hint">
+            {t('Still needed: {list}.', { list: missing.map((m) => t(m)).join(', ') })}
+          </span>
+        )}
       </div>
     </form>
   );
@@ -175,6 +186,7 @@ interface Handoff {
  * takes arrive here while this page checks every few seconds.
  */
 function PhoneHandoff({ onPhotos }: { onPhotos: (files: Record<string, string>, front?: string) => void }) {
+  const t = useT();
   const [h, setH] = useState<Handoff | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -186,7 +198,7 @@ function PhoneHandoff({ onPhotos }: { onPhotos: (files: Record<string, string>, 
   const id = h?.id;
   useEffect(() => {
     if (!open || !id) return;
-    const t = setInterval(async () => {
+    const timer = setInterval(async () => {
       try {
         const next = await call<Handoff>('GET', `/api/v1/kyc/handoffs/${id}`);
         setH((old) => ({ ...next, token: old?.token }));
@@ -196,7 +208,7 @@ function PhoneHandoff({ onPhotos }: { onPhotos: (files: Record<string, string>, 
         // A missed check is retried on the next tick.
       }
     }, 3000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, [open, id]);
 
   const start = async () => {
@@ -228,33 +240,33 @@ function PhoneHandoff({ onPhotos }: { onPhotos: (files: Record<string, string>, 
     <div className="handoff-box">
       {link && h && open ? (
         <>
-          <Qr text={link} label="Scan with your phone's camera to take the photos there" size={168} />
+          <Qr text={link} label={t("Scan with your phone's camera to take the photos there")} size={168} />
           <div>
             <strong>
-              {h.status === 'CONNECTED' ? 'Your phone is connected' : 'Scan this with your phone'}
+              {h.status === 'CONNECTED' ? t('Your phone is connected') : t('Scan this with your phone')}
             </strong>
             <p className="hint">
               {h.status === 'CONNECTED'
-                ? `Take the photos on the phone. ${h.missing.length} still to take.`
-                : 'Open the camera and point it at the code. It works for 10 minutes.'}
+                ? t('Take the photos on the phone. {n} still to take.', { n: h.missing.length })
+                : t('Open the camera and point it at the code. It works for 10 minutes.')}
             </p>
             <button type="button" onClick={() => void cancel()}>
-              Stop using the phone
+              {t('Stop using the phone')}
             </button>
           </div>
         </>
       ) : h?.status === 'COMPLETED' ? (
         <Notice tone="good" role="status">
-          The photos from your phone are in. Check the number, then submit.
+          {t('The photos from your phone are in. Check the number, then submit.')}
         </Notice>
       ) : (
         <div>
-          <strong>No camera here?</strong>
-          <p className="hint">Take the ID and face photos with your phone. Nothing to install.</p>
+          <strong>{t('No camera here?')}</strong>
+          <p className="hint">{t('Take the ID and face photos with your phone. Nothing to install.')}</p>
           <button type="button" className={busy ? 'busy' : ''} onClick={() => void start()}>
-            Use my phone&apos;s camera
+            {t("Use my phone's camera")}
           </button>
-          {h?.status === 'EXPIRED' && <p className="hint">That code has expired. Make a new one.</p>}
+          {h?.status === 'EXPIRED' && <p className="hint">{t('That code has expired. Make a new one.')}</p>}
           {error && <span className="field-error">{error}</span>}
         </div>
       )}

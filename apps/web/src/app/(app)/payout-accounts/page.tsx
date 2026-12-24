@@ -8,10 +8,12 @@ import { PayoutAccountForm } from '@/components/PayoutAccountForm';
 import { ProviderLogo } from '@/components/ProviderLogo';
 import { useApi } from '@/lib/api';
 import { providerName } from '@/lib/form-copy';
+import { useT } from '@/i18n/I18n';
 
 /** Where the pot goes. Adding or removing an account asks for the PIN (docs/10 §2). */
 export default function PayoutAccounts() {
   const me = useMe();
+  const t = useT();
   const q = useApi('/api/v1/users/me/payout-accounts');
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
@@ -19,12 +21,14 @@ export default function PayoutAccounts() {
   return (
     <div className="narrow-page">
       <PageHead
-        title="Payout accounts"
-        sub="Where we send the pot when it is your turn. For your safety a new account waits a short time before its first payout."
+        title={t('Payout accounts')}
+        sub={t(
+          'Where we send the pot when it is your turn. For your safety a new account waits a short time before its first payout.',
+        )}
       />
       {added && (
         <Notice tone="good" role="status">
-          Account added.
+          {t('Account added.')}
         </Notice>
       )}
       <Card>
@@ -33,8 +37,8 @@ export default function PayoutAccounts() {
           empty={(d) => d.length === 0}
           emptyState={{
             icon: 'bank',
-            title: 'No account yet',
-            body: 'Add your telebirr, M-Pesa, CBE Birr or bank account.',
+            title: t('No account yet'),
+            body: t('Add your telebirr, M-Pesa, CBE Birr or bank account.'),
           }}
         >
           {(rows) => (
@@ -45,16 +49,16 @@ export default function PayoutAccounts() {
                   <span className="list-main">
                     <span className="list-title">
                       {providerName(a.providerCode)}
-                      {a.isDefault && <span className="badge gold">Receives your pots</span>}
+                      {a.isDefault && <span className="badge gold">{t('Receives your pots')}</span>}
                     </span>
                     <span className="list-meta">
                       <span className="num">{a.accountIdentifierMasked}</span>
                       <span>{a.accountHolderName}</span>
                       {a.status === 'PENDING_COOLDOWN' && a.cooldownUntil && (
-                        <span>Ready {formatDue(a.cooldownUntil)}</span>
+                        <span>{t('Ready {date}', { date: formatDue(a.cooldownUntil) })}</span>
                       )}
                       {a.nameMatchStatus === 'MISMATCH' && (
-                        <span className="late">The name does not match your ID</span>
+                        <span className="late">{t('The name does not match your ID')}</span>
                       )}
                     </span>
                   </span>
@@ -62,7 +66,7 @@ export default function PayoutAccounts() {
                     <Action
                       opKey="DELETE /api/v1/users/me/payout-accounts/{id}"
                       params={{ id: a.id }}
-                      label="Remove"
+                      label={t('Remove')}
                     />
                   </span>
                 </li>
@@ -90,7 +94,7 @@ export default function PayoutAccounts() {
             setAdding(true);
           }}
         >
-          <Icon name="plus" /> Add an account
+          <Icon name="plus" /> {t('Add an account')}
         </button>
       )}
     </div>

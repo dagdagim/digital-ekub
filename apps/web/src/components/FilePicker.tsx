@@ -3,13 +3,15 @@
 import { useState } from 'react';
 import { Icon } from '@digital-ekub/web-kit/ui';
 import { errorText } from '@/lib/api';
-import { uploadFile, UPLOAD_TYPES, type UploadPurpose, type UploadStep } from '@/lib/upload';
+import { uploadFile, UploadError, UPLOAD_TYPES, type UploadPurpose, type UploadStep } from '@/lib/upload';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const STEP_TEXT: Record<UploadStep, string> = {
-  hashing: 'Preparing…',
-  uploading: 'Uploading…',
-  scanning: 'Checking the file…',
-  ready: 'Ready',
+  hashing: msg('Preparing…'),
+  uploading: msg('Uploading…'),
+  scanning: msg('Checking the file…'),
+  ready: msg('Ready'),
 };
 
 /** One file: uploads as soon as it is chosen, so the form only submits checked files. */
@@ -18,7 +20,7 @@ export function FilePicker({
   label,
   onReady,
   purpose = 'KYC_DOCUMENT',
-  hint = 'JPG, PNG or PDF. A clear photo of the whole document.',
+  hint = msg('JPG, PNG or PDF. A clear photo of the whole document.'),
 }: {
   id: string;
   label: string;
@@ -26,6 +28,7 @@ export function FilePicker({
   hint?: string;
   onReady: (fileId: string | null) => void;
 }) {
+  const t = useT();
   const [state, setState] = useState<{ step?: UploadStep; error?: string }>({});
   return (
     <div className="field wide">
@@ -42,18 +45,18 @@ export function FilePicker({
             const f = await uploadFile(file, purpose, (step) => setState({ step }));
             onReady(f.id);
           } catch (err) {
-            setState({ error: errorText(err) });
+            setState({ error: err instanceof UploadError ? t(err.message) : errorText(err) });
           }
         }}
       />
       {state.step && (
         <p className={`file-status ${state.step === 'ready' ? 'ready' : ''}`} role="status">
           <Icon name={state.step === 'ready' ? 'checkCircle' : 'upload'} />
-          {STEP_TEXT[state.step]}
+          {t(STEP_TEXT[state.step])}
         </p>
       )}
       {state.error && <span className="field-error">{state.error}</span>}
-      {!state.step && !state.error && <span className="hint">{hint}</span>}
+      {!state.step && !state.error && <span className="hint">{t(hint)}</span>}
     </div>
   );
 }

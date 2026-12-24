@@ -5,6 +5,7 @@ import { Async, Card, EmptyState, Notice, PageHead } from '@/components/ui';
 import { formatDay } from '@/components/ekub';
 import { useActingFor, useSwitchAccount, RELATIONSHIP_TEXT } from '@/lib/acting';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
+import { useT } from '@/i18n/I18n';
 
 type Relationship = Data<'/api/v1/proxies'>['helping'][number];
 
@@ -14,21 +15,24 @@ type Relationship = Data<'/api/v1/proxies'>['helping'][number];
  * sent to their phone, and either of them can end it at any time.
  */
 export default function Helping() {
+  const t = useT();
   const q = useApi('/api/v1/proxies');
   const acting = useActingFor();
   if (acting) {
     return (
       <>
-        <PageHead title="Help a relative" />
-        <Notice tone="info">Go back to your own account to change who you help.</Notice>
+        <PageHead title={t('Help a relative')} />
+        <Notice tone="info">{t('Go back to your own account to change who you help.')}</Notice>
       </>
     );
   }
   return (
     <>
       <PageHead
-        title="Help a relative"
-        sub="Pay and follow Ekubs for a parent or relative, from your own phone or computer. They agree with a code we send them."
+        title={t('Help a relative')}
+        sub={t(
+          'Pay and follow Ekubs for a parent or relative, from your own phone or computer. They agree with a code we send them.',
+        )}
       />
       <Async q={q} lines={4}>
         {(d) => {
@@ -37,7 +41,7 @@ export default function Helping() {
           return (
             <div className="grid-2">
               <div>
-                <Card title="People I help">
+                <Card title={t('People I help')}>
                   {helping.length ? (
                     <ul className="helping-list">
                       {helping.map((r) => (
@@ -45,12 +49,12 @@ export default function Helping() {
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState title="Nobody yet" body="Add the first person below." />
+                    <EmptyState title={t('Nobody yet')} body={t('Add the first person below.')} />
                   )}
                 </Card>
                 <AskToHelp />
               </div>
-              <Card title="People who help me">
+              <Card title={t('People who help me')}>
                 {helpedBy.length ? (
                   <ul className="helping-list">
                     {helpedBy.map((r) => (
@@ -58,7 +62,9 @@ export default function Helping() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="hint">Nobody acts for you. If a relative asks, you get a code by SMS.</p>
+                  <p className="hint">
+                    {t('Nobody acts for you. If a relative asks, you get a code by SMS.')}
+                  </p>
                 )}
               </Card>
             </div>
@@ -70,6 +76,7 @@ export default function Helping() {
 }
 
 function HelpingRow({ r }: { r: Relationship }) {
+  const t = useT();
   const switchTo = useSwitchAccount();
   const revoke = useCommand('post', '/api/v1/proxies/{id}/revoke', { invalidates: ['/api/v1/proxies'] });
   const [sure, setSure] = useState(false);
@@ -79,12 +86,12 @@ function HelpingRow({ r }: { r: Relationship }) {
         <strong>{r.member.name}</strong>
         <span className="hint">
           {' '}
-          · {RELATIONSHIP_TEXT[r.relationship]}{' '}
+          · {t(RELATIONSHIP_TEXT[r.relationship] ?? r.relationship)}{' '}
           {r.member.phoneMasked && <span className="num">· {r.member.phoneMasked}</span>}
         </span>
       </div>
       {r.status === 'PENDING_CONSENT' ? (
-        <p className="hint">Waiting for their code. Ask again below if it expired.</p>
+        <p className="hint">{t('Waiting for their code. Ask again below if it expired.')}</p>
       ) : (
         <div className="row-links">
           <button
@@ -92,7 +99,7 @@ function HelpingRow({ r }: { r: Relationship }) {
             className="primary small"
             onClick={() => switchTo({ userId: r.member.userId, name: r.member.name })}
           >
-            Act for {r.member.name}
+            {t('Act for {name}', { name: r.member.name })}
           </button>
           {sure ? (
             <button
@@ -101,11 +108,11 @@ function HelpingRow({ r }: { r: Relationship }) {
               disabled={revoke.isPending}
               onClick={() => revoke.mutate({ params: { id: r.id } })}
             >
-              Yes, stop helping
+              {t('Yes, stop helping')}
             </button>
           ) : (
             <button type="button" className="link" onClick={() => setSure(true)}>
-              Stop helping
+              {t('Stop helping')}
             </button>
           )}
         </div>
@@ -116,6 +123,7 @@ function HelpingRow({ r }: { r: Relationship }) {
 }
 
 function HelperRow({ r }: { r: Relationship }) {
+  const t = useT();
   const revoke = useCommand('post', '/api/v1/proxies/{id}/revoke', { invalidates: ['/api/v1/proxies'] });
   return (
     <li>
@@ -123,7 +131,7 @@ function HelperRow({ r }: { r: Relationship }) {
         <strong>{r.proxy.name}</strong>
         <span className="hint">
           {' '}
-          · since {r.consentedAt ? formatDay(r.consentedAt) : formatDay(r.createdAt)}
+          · {t('since {date}', { date: formatDay(r.consentedAt ?? r.createdAt) })}
         </span>
       </div>
       <button
@@ -132,7 +140,7 @@ function HelperRow({ r }: { r: Relationship }) {
         disabled={revoke.isPending}
         onClick={() => revoke.mutate({ params: { id: r.id } })}
       >
-        Remove
+        {t('Remove')}
       </button>
       {revoke.error && <span className="field-error">{errorText(revoke.error)}</span>}
     </li>
@@ -140,6 +148,7 @@ function HelperRow({ r }: { r: Relationship }) {
 }
 
 function AskToHelp() {
+  const t = useT();
   const [phone, setPhone] = useState('');
   const [relationship, setRelationship] = useState<Relationship['relationship']>('PARENT');
   const [code, setCode] = useState('');
@@ -156,7 +165,7 @@ function AskToHelp() {
 
   if (pending) {
     return (
-      <Card title="Their code">
+      <Card title={t('Their code')}>
         <form
           className="stack tight"
           onSubmit={(e) => {
@@ -166,10 +175,12 @@ function AskToHelp() {
           }}
         >
           <p className="hint">
-            We sent a 6-digit code to their phone. Ask them for it, and only if they agree that you help them.
+            {t(
+              'We sent a 6-digit code to their phone. Ask them for it, and only if they agree that you help them.',
+            )}
           </p>
           <div className="field">
-            <label htmlFor="proxy-code">Their code</label>
+            <label htmlFor="proxy-code">{t('Their code')}</label>
             <input
               id="proxy-code"
               inputMode="numeric"
@@ -190,10 +201,10 @@ function AskToHelp() {
               className={`primary ${confirm.isPending ? 'busy' : ''}`}
               disabled={code.length !== 6 || confirm.isPending}
             >
-              Confirm
+              {t('Confirm')}
             </button>
             <button type="button" onClick={() => ask.reset()}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>
@@ -201,7 +212,7 @@ function AskToHelp() {
     );
   }
   return (
-    <Card title="Help someone new">
+    <Card title={t('Help someone new')}>
       <form
         className="stack tight"
         onSubmit={(e) => {
@@ -211,7 +222,7 @@ function AskToHelp() {
         }}
       >
         <div className="field">
-          <label htmlFor="proxy-phone">Their phone number</label>
+          <label htmlFor="proxy-phone">{t('Their phone number')}</label>
           <input
             id="proxy-phone"
             type="tel"
@@ -222,10 +233,10 @@ function AskToHelp() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
-          <span className="hint">They must already have a Digital Ekub account.</span>
+          <span className="hint">{t('They must already have a Digital Ekub account.')}</span>
         </div>
         <div className="field">
-          <label htmlFor="proxy-relationship">They are</label>
+          <label htmlFor="proxy-relationship">{t('They are')}</label>
           <select
             id="proxy-relationship"
             value={relationship}
@@ -233,7 +244,7 @@ function AskToHelp() {
           >
             {Object.entries(RELATIONSHIP_TEXT).map(([k, v]) => (
               <option key={k} value={k}>
-                {v}
+                {t(v)}
               </option>
             ))}
           </select>
@@ -245,7 +256,7 @@ function AskToHelp() {
         )}
         <div className="form-actions">
           <button type="submit" className={`primary ${ask.isPending ? 'busy' : ''}`} disabled={ask.isPending}>
-            Send them a code
+            {t('Send them a code')}
           </button>
         </div>
       </form>

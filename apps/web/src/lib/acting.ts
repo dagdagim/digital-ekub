@@ -1,5 +1,7 @@
 'use client';
 
+import { msg } from '@/i18n/translate';
+
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
@@ -22,10 +24,10 @@ export function useSwitchAccount() {
 }
 
 export const RELATIONSHIP_TEXT: Record<string, string> = {
-  CHILD: 'My son or daughter',
-  SPOUSE: 'My husband or wife',
-  SIBLING: 'My brother or sister',
-  PARENT: 'My mother or father',
-  RELATIVE: 'Another relative',
-  OTHER: 'Someone else I help',
+  CHILD: msg('My son or daughter'),
+  SPOUSE: msg('My husband or wife'),
+  SIBLING: msg('My brother or sister'),
+  PARENT: msg('My mother or father'),
+  RELATIVE: msg('Another relative'),
+  OTHER: msg('Someone else I help'),
 };

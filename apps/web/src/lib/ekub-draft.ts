@@ -1,3 +1,4 @@
+import { msg } from '@/i18n/translate';
 import { timesMoney } from '@digital-ekub/web-kit/format';
 
 /*
@@ -186,31 +187,34 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
     const n = whole(v);
     return n !== null && n >= min && n <= hi;
   };
-  if (d.name.trim().length < 3) e.name = 'Give it a name of at least 3 letters';
+  if (d.name.trim().length < 3) e.name = msg('Give it a name of at least 3 letters');
   const amount = toAmount(d.amount);
-  if (!amount || /^0\.00$/.test(amount)) e.amount = 'Enter the amount in birr, like 2500';
-  if (members === null || members < 2 || members > 500) e.members = 'Enter a number from 2 to 500';
+  if (!amount || /^0\.00$/.test(amount)) e.amount = msg('Enter the amount in birr, like 2500');
+  if (members === null || members < 2 || members > 500) e.members = msg('Enter a number from 2 to 500');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.startDate) || d.startDate < addisDate(1, now))
-    e.startDate = 'Choose a date from tomorrow on';
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.payByTime)) e.payByTime = 'Enter a time, like 18:00';
+    e.startDate = msg('Choose a date from tomorrow on');
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.payByTime)) e.payByTime = msg('Enter a time, like 18:00');
   if (within === null || within > max)
-    e.payWithinDays = max === 0 ? 'A daily Ekub is paid the same day: enter 0' : `Enter 0 to ${max} days`;
-  if (!range(d.graceHours, 0, 168)) e.graceHours = 'Enter 0 to 168 hours';
-  if (!range(d.payoutAfterDays, 0, 14)) e.payoutAfterDays = 'Enter 0 to 14 days';
+    e.payWithinDays =
+      max === 0
+        ? msg('A daily Ekub is paid the same day: enter 0')
+        : (WITHIN_TEXT[max] ?? `Enter 0 to ${max} days`);
+  if (!range(d.graceHours, 0, 168)) e.graceHours = msg('Enter 0 to 168 hours');
+  if (!range(d.payoutAfterDays, 0, 14)) e.payoutAfterDays = msg('Enter 0 to 14 days');
   if (d.operatingMode === 'TRACKING' && d.collector === 'ORGANIZER' && !d.payToAccountId && !d.currentPayTo)
-    e.payToAccountId = 'Choose the account members pay into';
-  if (!range(d.defaultAfterDays, 1, 90)) e.defaultAfterDays = 'Enter 1 to 90 days';
-  if (d.lateFee === 'FIXED' && !toAmount(d.lateFeeAmount)) e.lateFeeAmount = 'Enter the fee in birr';
+    e.payToAccountId = msg('Choose the account members pay into');
+  if (!range(d.defaultAfterDays, 1, 90)) e.defaultAfterDays = msg('Enter 1 to 90 days');
+  if (d.lateFee === 'FIXED' && !toAmount(d.lateFeeAmount)) e.lateFeeAmount = msg('Enter the fee in birr');
   if (d.lateFee === 'BASIS_POINTS' && !feePercent(d.lateFeePercent))
-    e.lateFeePercent = 'Enter a percentage, like 2';
-  if (!range(d.minAge, 18, 100)) e.minAge = 'Enter 18 or more';
+    e.lateFeePercent = msg('Enter a percentage, like 2');
+  if (!range(d.minAge, 18, 100)) e.minAge = msg('Enter 18 or more');
   if (d.goalName.trim() || d.goalAmount.trim()) {
-    if (d.goalName.trim().length < 3) e.goalName = 'Say what it is for, in at least 3 letters';
+    if (d.goalName.trim().length < 3) e.goalName = msg('Say what it is for, in at least 3 letters');
     const goal = toAmount(d.goalAmount);
-    if (!goal || /^0\.00$/.test(goal)) e.goalAmount = 'Enter the target in birr, like 12000';
+    if (!goal || /^0\.00$/.test(goal)) e.goalAmount = msg('Enter the target in birr, like 12000');
   }
   if (d.agreement.trim().length < 50)
-    e.agreement = 'Write at least 50 characters, so everyone agrees to the same thing';
+    e.agreement = msg('Write at least 50 characters, so everyone agrees to the same thing');
   return e;
 }
 
@@ -297,12 +301,19 @@ const API_FIELD: Record<string, keyof Draft> = {
   'goal.amount': 'goalAmount',
 };
 const API_CODE: Record<string, string> = {
-  OUT_OF_RANGE: 'This is outside the allowed range',
-  PLAN_LIMIT: 'Your plan does not allow this many members',
-  MUST_BE_FUTURE: 'Choose a date from tomorrow on',
-  TOO_HIGH: 'This fee is higher than allowed',
-  LENGTH: 'Write at least 50 characters',
-  REQUIRED: 'Fill this in',
+  OUT_OF_RANGE: msg('This is outside the allowed range'),
+  PLAN_LIMIT: msg('Your plan does not allow this many members'),
+  MUST_BE_FUTURE: msg('Choose a date from tomorrow on'),
+  TOO_HIGH: msg('This fee is higher than allowed'),
+  LENGTH: msg('Write at least 50 characters'),
+  REQUIRED: msg('Fill this in'),
+};
+
+/** The day limits of each rhythm, as whole sentences. */
+const WITHIN_TEXT: Record<number, string> = {
+  6: msg('Enter 0 to 6 days'),
+  13: msg('Enter 0 to 13 days'),
+  27: msg('Enter 0 to 27 days'),
 };
 
 export function apiErrors(
@@ -311,7 +322,7 @@ export function apiErrors(
   const e: DraftErrors = {};
   for (const item of list) {
     const key = item.field ? API_FIELD[item.field] : undefined;
-    if (key) e[key] ??= API_CODE[item.code ?? ''] ?? item.message ?? 'Check this answer';
+    if (key) e[key] ??= API_CODE[item.code ?? ''] ?? item.message ?? msg('Check this answer');
   }
   return e;
 }

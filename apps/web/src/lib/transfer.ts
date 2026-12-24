@@ -1,24 +1,25 @@
 /** Paying Digital Ekub by bank or wallet transfer: plain words and exact amounts (never floats). */
+import { msg } from '@/i18n/translate';
 
 export const PURPOSE_TEXT: Record<string, string> = {
-  SUBSCRIPTION_INVOICE: 'Plan',
-  FEATURED_LISTING: 'Featured listing',
+  SUBSCRIPTION_INVOICE: msg('Plan'),
+  FEATURED_LISTING: msg('Featured listing'),
 };
 
 export const TRANSFER_STATUS: Record<string, string> = {
-  PENDING: 'Being checked',
-  APPROVED: 'Received',
-  REJECTED: 'Not accepted',
+  PENDING: msg('Being checked'),
+  APPROVED: msg('Received'),
+  REJECTED: msg('Not accepted'),
 };
 
 /** Error codes the "I sent it" form explains in its own words. */
 export const TRANSFER_ERRORS: Record<string, string> = {
-  PROOF_REQUIRED: 'Add the transaction ID from the SMS or receipt, or a screenshot of the transfer.',
-  AMOUNT_MISMATCH: 'The amount must be exactly what is due.',
-  TRANSACTION_ID_ALREADY_USED: 'This transaction ID was already used for another payment.',
-  SCREENSHOT_ALREADY_USED: 'This screenshot was already used for another payment.',
-  PAYMENT_ALREADY_IN_PROGRESS: 'We are already checking a transfer for this. Wait for our answer.',
-  INVOICE_NOT_PAYABLE: 'This can no longer be paid. Refresh the page.',
+  PROOF_REQUIRED: msg('Add the transaction ID from the SMS or receipt, or a screenshot of the transfer.'),
+  AMOUNT_MISMATCH: msg('The amount must be exactly what is due.'),
+  TRANSACTION_ID_ALREADY_USED: msg('This transaction ID was already used for another payment.'),
+  SCREENSHOT_ALREADY_USED: msg('This screenshot was already used for another payment.'),
+  PAYMENT_ALREADY_IN_PROGRESS: msg('We are already checking a transfer for this. Wait for our answer.'),
+  INVOICE_NOT_PAYABLE: msg('This can no longer be paid. Refresh the page.'),
 };
 
 /** "50.00" → 5000 santim; null for anything that is not a plain amount. */

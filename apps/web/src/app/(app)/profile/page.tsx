@@ -10,19 +10,30 @@ import { NotificationPrefs } from '@/components/NotificationPrefs';
 import { SavingsCertificates } from '@/components/SavingsCertificates';
 import { TrustBadge } from '@/components/turns';
 import { trustRecord } from '@/lib/turns';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 const LEVEL_TEXT: Record<string, { title: string; body: string }> = {
   L0_PHONE: {
-    title: 'Your ID is not checked yet',
-    body: 'Most Ekubs ask for it, and you need it to organise one.',
+    title: msg('Your ID is not checked yet'),
+    body: msg('Most Ekubs ask for it, and you need it to organise one.'),
   },
-  L1_BASIC: { title: 'Your ID is checked', body: 'You can organise private Ekubs and join most groups.' },
-  L2_VERIFIED: { title: 'Fully verified', body: 'You can join and organise every kind of Ekub.' },
+  L1_BASIC: {
+    title: msg('Your ID is checked'),
+    body: msg('You can organise private Ekubs and join most groups.'),
+  },
+  L2_VERIFIED: { title: msg('Fully verified'), body: msg('You can join and organise every kind of Ekub.') },
+};
+const LOCALE_TEXT: Record<string, string> = {
+  am: 'አማርኛ',
+  om: 'Afaan Oromoo',
+  en: 'English',
 };
 const PROFILE_FIELDS = ['givenName', 'fatherName', 'grandfatherName', 'displayName', 'dateOfBirth'] as const;
 
 export default function Profile() {
   const me = useMe();
+  const t = useT();
   const verification = useApi('/api/v1/users/me/verification');
   const prefs = useApi('/api/v1/users/me/notification-preferences');
   const latest = verification.data?.latest;
@@ -30,7 +41,7 @@ export default function Profile() {
   const level = verification.data?.currentLevel ?? me.kycLevel;
   const form = <VerificationForm onDone={() => void verification.refetch()} />;
   const p = me.profile;
-  const name = p?.displayName ?? 'Your profile';
+  const name = p?.displayName ?? t('Your profile');
   const fullName = [p?.givenName, p?.fatherName, p?.grandfatherName].filter(Boolean).join(' ');
   const address = Object.values((p?.address ?? {}) as Record<string, string | null>)
     .filter(Boolean)
@@ -48,52 +59,52 @@ export default function Profile() {
       />
       <div className="grid-2">
         <div>
-          <Card id="about" title="About you">
+          <Card id="about" title={t('About you')}>
             <dl className="fields plain">
-              <Line name="Full name">{fullName || <Missing />}</Line>
-              <Line name="Born">{p?.dateOfBirth ? formatDay(p.dateOfBirth) : <Missing />}</Line>
-              <Line name="Phone">
+              <Line name={t('Full name')}>{fullName || <Missing />}</Line>
+              <Line name={t('Born')}>{p?.dateOfBirth ? formatDay(p.dateOfBirth) : <Missing />}</Line>
+              <Line name={t('Phone')}>
                 <span className="num">{me.phoneMasked}</span>
               </Line>
-              {address && <Line name="Address">{address}</Line>}
-              <Line name="Paying record">
-                <TrustBadge trust={me.trust} /> <span className="muted">{trustRecord(me.trust)}</span>
+              {address && <Line name={t('Address')}>{address}</Line>}
+              <Line name={t('Paying record')}>
+                <TrustBadge trust={me.trust} /> <span className="muted">{trustRecord(me.trust, t)}</span>
               </Line>
-              <Line name="Messages in">{me.preferredLocale === 'am' ? 'አማርኛ' : 'English'}</Line>
+              <Line name={t('Messages in')}>{LOCALE_TEXT[me.preferredLocale] ?? 'English'}</Line>
             </dl>
             <div className="page-actions profile-actions">
               <Action
                 opKey="PATCH /api/v1/users/me"
-                label="Edit profile"
+                label={t('Edit profile')}
                 initial={{ ...p, preferredLocale: me.preferredLocale, etag: me.etag }}
                 prefill={Object.fromEntries([...PROFILE_FIELDS, 'preferredLocale'].map((f) => [f, f]))}
-                doneText="Profile saved."
+                doneText={t('Profile saved.')}
               />
               <PhoneChange />
             </div>
           </Card>
-          <Card id="messages" title="Messages">
+          <Card id="messages" title={t('Messages')}>
             <Async q={prefs}>{(d) => <NotificationPrefs prefs={d.data} />}</Async>
           </Card>
           <SavingsCertificates />
         </div>
-        <Card id="your-id" title="Your ID">
+        <Card id="your-id" title={t('Your ID')}>
           <Async q={verification} lines={4}>
             {(v) => {
               const level = LEVEL_TEXT[v.currentLevel] ?? { title: v.currentLevel, body: '' };
               return (
                 <>
-                  <Notice tone={v.currentLevel === 'L0_PHONE' ? 'plain' : 'good'} title={level.title}>
-                    {level.body}
+                  <Notice tone={v.currentLevel === 'L0_PHONE' ? 'plain' : 'good'} title={t(level.title)}>
+                    {level.body && t(level.body)}
                   </Notice>
                   {waiting && v.latest?.submittedAt && (
-                    <Notice tone="info" title="We are checking your document">
-                      Submitted. We will let you know when it is reviewed.
+                    <Notice tone="info" title={t('We are checking your document')}>
+                      {t('Submitted. We will let you know when it is reviewed.')}
                     </Notice>
                   )}
                   {v.latest?.status === 'REJECTED' && (
-                    <Notice tone="bad" title="We could not accept your document">
-                      <Value value={v.latest.rejectionReason} /> Please send it again.
+                    <Notice tone="bad" title={t('We could not accept your document')}>
+                      <Value value={v.latest.rejectionReason} /> {t('Please send it again.')}
                     </Notice>
                   )}
                   {v.latest &&
@@ -110,36 +121,42 @@ export default function Profile() {
           </Async>
           {!ready && (
             <p className="kyc-hint">
-              First add your full name and date of birth with “Edit profile”. They must match the document.
+              {t(
+                'First add your full name and date of birth with “Edit profile”. They must match the document.',
+              )}
             </p>
           )}
           {waiting || level === 'L2_VERIFIED' ? null : level === 'L0_PHONE' ? (
             form
           ) : (
             <details className="all-rules">
-              <summary>Get the full check</summary>
+              <summary>{t('Get the full check')}</summary>
               {form}
             </details>
           )}
         </Card>
       </div>
       <section className="leave" aria-labelledby="leave-title">
-        <h2 id="leave-title">Delete my account</h2>
+        <h2 id="leave-title">{t('Delete my account')}</h2>
         <p className="muted">
-          The law asks us to keep financial records for some years. Everything else is removed.
-          {me.deletionScheduledFor && ` Your account will be deleted ${formatDue(me.deletionScheduledFor)}.`}
+          {t('The law asks us to keep financial records for some years. Everything else is removed.')}
+          {me.deletionScheduledFor &&
+            ` ${t('Your account will be deleted {date}.', { date: formatDue(me.deletionScheduledFor) })}`}
         </p>
         {me.deletionScheduledFor ? (
-          <Action opKey="DELETE /api/v1/users/me/deletion-request" label="Keep my account" />
+          <Action opKey="DELETE /api/v1/users/me/deletion-request" label={t('Keep my account')} />
         ) : (
-          <Action opKey="POST /api/v1/users/me/deletion-request" label="Request deletion" />
+          <Action opKey="POST /api/v1/users/me/deletion-request" label={t('Request deletion')} />
         )}
       </section>
     </>
   );
 }
 
-const Missing = () => <span className="muted">Not added yet</span>;
+function Missing() {
+  const t = useT();
+  return <span className="muted">{t('Not added yet')}</span>;
+}
 
 function Line({ name, children }: { name: string; children: React.ReactNode }) {
   return (
@@ -152,26 +169,27 @@ function Line({ name, children }: { name: string; children: React.ReactNode }) {
 
 /** Two steps: the new number, then the code we send to it. */
 function PhoneChange() {
+  const t = useT();
   const [challengeId, setChallengeId] = useState<string | null>(null);
   if (challengeId)
     return (
       <Action
         key={challengeId}
         opKey="POST /api/v1/users/me/phone-change/confirm"
-        label="Confirm the new number"
+        label={t('Confirm the new number')}
         collapsed={false}
         given={{ challengeId }}
         copy={{
-          intro: 'We sent a code to the new number.',
-          fields: { code: { label: 'SMS code' } },
+          intro: t('We sent a code to the new number.'),
+          fields: { code: { label: t('SMS code') } },
         }}
-        doneText="Your phone number is changed."
+        doneText={t('Your phone number is changed.')}
       />
     );
   return (
     <Action
       opKey="POST /api/v1/users/me/phone-change"
-      label="Change phone number"
+      label={t('Change phone number')}
       onDone={(r) => setChallengeId((r as { challengeId?: string } | null)?.challengeId ?? null)}
     />
   );

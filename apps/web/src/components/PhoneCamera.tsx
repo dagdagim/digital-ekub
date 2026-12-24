@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Notice } from '@digital-ekub/web-kit/ui';
 import { sha256Hex, UPLOAD_MAX_BYTES } from '@/lib/upload';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 interface Handoff {
   id: string;
@@ -20,17 +22,33 @@ interface Problem {
 
 /** The front of the ID is sent as the document it is; a card also needs its back. */
 const FRONTS = [
-  ['FAYDA_NATIONAL_ID', 'Fayda national ID'],
-  ['PASSPORT', 'Passport'],
+  ['FAYDA_NATIONAL_ID', msg('Fayda national ID')],
+  ['PASSPORT', msg('Passport')],
 ] as const;
 const CARDS = new Set(['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'DRIVING_LICENSE']);
 
 const STEPS: Record<string, { label: string; hint: string; face: boolean }> = {
-  FRONT: { label: 'Front of the ID', hint: 'All of the card in the photo, nothing covered.', face: false },
-  ID_BACK: { label: 'Back of the ID', hint: 'Turn the card over.', face: false },
-  SELFIE: { label: 'Your face, looking straight', hint: 'Good light, no hat or dark glasses.', face: true },
-  SELFIE_LEFT: { label: 'Your face, turned to the left', hint: 'Turn your head a little.', face: true },
-  SELFIE_RIGHT: { label: 'Your face, turned to the right', hint: 'Turn your head a little.', face: true },
+  FRONT: {
+    label: msg('Front of the ID'),
+    hint: msg('All of the card in the photo, nothing covered.'),
+    face: false,
+  },
+  ID_BACK: { label: msg('Back of the ID'), hint: msg('Turn the card over.'), face: false },
+  SELFIE: {
+    label: msg('Your face, looking straight'),
+    hint: msg('Good light, no hat or dark glasses.'),
+    face: true,
+  },
+  SELFIE_LEFT: {
+    label: msg('Your face, turned to the left'),
+    hint: msg('Turn your head a little.'),
+    face: true,
+  },
+  SELFIE_RIGHT: {
+    label: msg('Your face, turned to the right'),
+    hint: msg('Turn your head a little.'),
+    face: true,
+  },
 };
 
 async function post<T>(path: string, body: unknown, key?: string): Promise<T> {
@@ -42,7 +60,7 @@ async function post<T>(path: string, body: unknown, key?: string): Promise<T> {
   });
   const data = (await res.json().catch(() => ({}))) as T & Problem;
   if (!res.ok)
-    throw Object.assign(new Error(data.detail ?? data.title ?? 'It did not work'), { code: data.code });
+    throw Object.assign(new Error(data.detail ?? data.title ?? msg('It did not work')), { code: data.code });
   return data;
 }
 
@@ -51,12 +69,13 @@ async function post<T>(path: string, body: unknown, key?: string): Promise<T> {
  * computer still needs, and finish. Photos go straight to storage, as from the computer.
  */
 export function PhoneCamera({ token }: { token: string }) {
+  const t = useT();
   const [h, setH] = useState<Handoff | null>(null);
   const [key, setKey] = useState<string>('');
   const [front, setFront] = useState<string>('FAYDA_NATIONAL_ID');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(
-    token ? null : 'This link is not complete. Scan the code again.',
+    token ? null : msg('This link is not complete. Scan the code again.'),
   );
   const [done, setDone] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
@@ -72,26 +91,28 @@ export function PhoneCamera({ token }: { token: string }) {
         // The code works once; keep it out of the address bar and history.
         window.history.replaceState(null, '', '/k/used');
       })
-      .catch(() => setError('This code has expired or was already used. Make a new one on your computer.'));
+      .catch(() =>
+        setError(msg('This code has expired or was already used. Make a new one on your computer.')),
+      );
   }, [token]);
 
   if (error) {
     return (
-      <Notice tone="bad" role="alert" title="Cannot continue">
-        {error}
+      <Notice tone="bad" role="alert" title={t('Cannot continue')}>
+        {t(error)}
       </Notice>
     );
   }
-  if (!h) return <p className="muted">Connecting…</p>;
+  if (!h) return <p className="muted">{t('Connecting…')}</p>;
   if (done) {
     return (
-      <Notice tone="good" role="status" title="All photos are in">
-        Go back to your computer. Your photos are there: check them and press Send.
+      <Notice tone="good" role="status" title={t('All photos are in')}>
+        {t('Go back to your computer. Your photos are there: check them and press Send.')}
       </Notice>
     );
   }
 
-  const takenFront = Object.keys(h.files).find((t) => FRONTS.some(([f]) => f === t) || CARDS.has(t));
+  const takenFront = Object.keys(h.files).find((k) => FRONTS.some(([f]) => f === k) || CARDS.has(k));
   const frontType = takenFront ?? front;
   const steps = [
     'FRONT',
@@ -106,11 +127,11 @@ export function PhoneCamera({ token }: { token: string }) {
     if (!file) return;
     setStepError(null);
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      setStepError('Take a photo (JPEG or PNG).');
+      setStepError(t('Take a photo (JPEG or PNG).'));
       return;
     }
     if (file.size > UPLOAD_MAX_BYTES) {
-      setStepError('This photo is too large. Take it again.');
+      setStepError(t('This photo is too large. Take it again.'));
       return;
     }
     const type = step === 'FRONT' ? frontType : step;
@@ -126,10 +147,10 @@ export function PhoneCamera({ token }: { token: string }) {
         Object.entries(intent.uploadHeaders).filter(([k]) => k.toLowerCase() !== 'content-length'),
       );
       const put = await fetch(intent.uploadUrl, { method: 'PUT', headers, body: file, credentials: 'omit' });
-      if (!put.ok) throw new Error('The photo did not upload. Check your connection and try again.');
+      if (!put.ok) throw new Error(t('The photo did not upload. Check your connection and try again.'));
       setH(await post<Handoff>(`${h.id}/photos`, { type, fileId: intent.fileId }, key));
     } catch (e) {
-      setStepError(e instanceof Error ? e.message : 'It did not work. Try again.');
+      setStepError(e instanceof Error ? e.message : t('It did not work. Try again.'));
     } finally {
       setBusy(null);
     }
@@ -142,7 +163,7 @@ export function PhoneCamera({ token }: { token: string }) {
       await post(`${h.id}/complete`, {}, key);
       setDone(true);
     } catch (e) {
-      setStepError(e instanceof Error ? e.message : 'Some photos are still missing.');
+      setStepError(e instanceof Error ? e.message : t('Some photos are still missing.'));
     } finally {
       setBusy(null);
     }
@@ -150,13 +171,13 @@ export function PhoneCamera({ token }: { token: string }) {
 
   return (
     <div className="phone-camera">
-      <h1>Take your ID photos</h1>
+      <h1>{t('Take your ID photos')}</h1>
       <p className="muted">
-        Your computer is waiting for these. They go only to Digital Ekub&apos;s ID check.
+        {t("Your computer is waiting for these. They go only to Digital Ekub's ID check.")}
       </p>
       {!takenFront && (
         <fieldset className="choice">
-          <legend>Which ID do you have?</legend>
+          <legend>{t('Which ID do you have?')}</legend>
           <div className="choice-row">
             {FRONTS.map(([value, label]) => (
               <label key={value}>
@@ -168,7 +189,7 @@ export function PhoneCamera({ token }: { token: string }) {
                   onChange={() => setFront(value)}
                 />
                 <span>
-                  <strong>{label}</strong>
+                  <strong>{t(label)}</strong>
                 </span>
               </label>
             ))}
@@ -187,11 +208,11 @@ export function PhoneCamera({ token }: { token: string }) {
           return (
             <li key={step} className={ok ? 'done' : ''}>
               <span>
-                <strong>{s.label}</strong>
-                <small>{ok ? 'Done' : s.hint}</small>
+                <strong>{t(s.label)}</strong>
+                <small>{ok ? t('Done') : t(s.hint)}</small>
               </span>
               <label className={`button ${ok ? '' : 'primary'} ${busy === step ? 'busy' : ''}`}>
-                {ok ? 'Take again' : 'Take photo'}
+                {ok ? t('Take again') : t('Take photo')}
                 <input
                   type="file"
                   accept="image/jpeg,image/png"
@@ -211,7 +232,7 @@ export function PhoneCamera({ token }: { token: string }) {
         disabled={h.missing.length > 0 || busy !== null}
         onClick={() => void finish()}
       >
-        I have taken them all
+        {t('I have taken them all')}
       </button>
     </div>
   );

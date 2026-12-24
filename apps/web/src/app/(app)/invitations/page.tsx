@@ -6,6 +6,7 @@ import { RulesSummary } from '@/components/ekub';
 import { Card, Icon, Money, Notice, PageHead, Stat, Stats, StatusBadge } from '@/components/ui';
 import { errorText, useCommand } from '@/lib/api';
 import { invitationSecret, TOKEN_FRAGMENT } from '@/lib/invite';
+import { useT } from '@/i18n/I18n';
 
 /**
  * Joining with an invitation: preview the Ekub and its agreement first, then accept that exact
@@ -13,6 +14,7 @@ import { invitationSecret, TOKEN_FRAGMENT } from '@/lib/invite';
  */
 export default function Invitations() {
   const router = useRouter();
+  const t = useT();
   const [code, setCode] = useState('');
   const [touched, setTouched] = useState(false);
   const preview = useCommand('post', '/api/v1/invitations/preview', { invalidates: [] });
@@ -40,8 +42,10 @@ export default function Invitations() {
   return (
     <div className="join">
       <PageHead
-        title="Join with an invitation"
-        sub="Enter the code or paste the link the organizer sent you. You see the Ekub and its agreement before you join."
+        title={t('Join with an invitation')}
+        sub={t(
+          'Enter the code or paste the link the organizer sent you. You see the Ekub and its agreement before you join.',
+        )}
       />
       <Card>
         <form
@@ -55,7 +59,7 @@ export default function Invitations() {
         >
           <div className="field">
             <div className="field-label">
-              <label htmlFor="invite-code">Invitation code</label>
+              <label htmlFor="invite-code">{t('Invitation code')}</label>
             </div>
             <input
               id="invite-code"
@@ -72,11 +76,11 @@ export default function Invitations() {
             />
             {invalid ? (
               <span className="field-error" id="invite-code-help">
-                Enter the 8-character code (like K7Q2-M9XB) or the whole link.
+                {t('Enter the 8-character code (like K7Q2-M9XB) or the whole link.')}
               </span>
             ) : (
               <span className="hint" id="invite-code-help">
-                8 characters, or the whole invitation link.
+                {t('8 characters, or the whole invitation link.')}
               </span>
             )}
           </div>
@@ -86,12 +90,12 @@ export default function Invitations() {
               className={`primary ${preview.isPending ? 'busy' : ''}`}
               disabled={preview.isPending}
             >
-              Preview
+              {t('Preview')}
             </button>
           </div>
         </form>
         {preview.error && (
-          <Notice tone="bad" role="alert" title="We could not open this invitation">
+          <Notice tone="bad" role="alert" title={t('We could not open this invitation')}>
             {errorText(preview.error)}
           </Notice>
         )}
@@ -101,7 +105,7 @@ export default function Invitations() {
         <section aria-labelledby="preview-title">
           <div className="preview-head">
             <div className="page-head-title">
-              <span className="eyebrow">You are invited to</span>
+              <span className="eyebrow">{t('You are invited to')}</span>
               <h2 id="preview-title" className="preview-title">
                 {data.name}
               </h2>
@@ -109,11 +113,11 @@ export default function Invitations() {
                 <StatusBadge value={data.status} />
                 <span className="ref">{data.referenceCode}</span>
                 <span>
-                  Organised by {data.organizer.displayName}
+                  {t('Organised by {name}', { name: data.organizer.displayName })}
                   {data.organizer.verified && (
                     <span className="verified">
                       {' '}
-                      <Icon name="shield" /> verified
+                      <Icon name="shield" /> {t('verified')}
                     </span>
                   )}
                 </span>
@@ -121,20 +125,22 @@ export default function Invitations() {
             </div>
           </div>
           {data.description && <p className="sub">{data.description}</p>}
-          <Stats label="Invitation summary">
-            <Stat label="You pay each round" value={<Money value={data.rules.contribution} />} />
-            <Stat label="Pot each round" value={<Money value={data.payoutPerRound} />} tone="accent" />
+          <Stats label={t('Invitation summary')}>
+            <Stat label={t('You pay each round')} value={<Money value={data.rules.contribution} />} />
+            <Stat label={t('Pot each round')} value={<Money value={data.payoutPerRound} />} tone="accent" />
             <Stat
-              label="Places left"
+              label={t('Places left')}
               value={<span className="num">{data.capacityLeft}</span>}
-              note={`of ${data.rules.maxMembers}`}
+              note={t('of {total}', { total: data.rules.maxMembers })}
             />
           </Stats>
-          <Card title="The agreement">
+          <Card title={t('The agreement')}>
             <RulesSummary rules={data.rules} />
             <div className="accept-bar">
               <p>
-                By joining you agree to the rules shown above. The organizer and members are told you joined.
+                {t(
+                  'By joining you agree to the rules shown above. The organizer and members are told you joined.',
+                )}
               </p>
               <button
                 className={`primary ${accept.isPending ? 'busy' : ''}`}
@@ -150,7 +156,7 @@ export default function Invitations() {
                   )
                 }
               >
-                Accept and join
+                {t('Accept and join')}
               </button>
             </div>
             {accept.error && (

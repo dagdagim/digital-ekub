@@ -5,6 +5,7 @@ import { Async, EmptyState, Icon, Money, PageHead, StatusBadge } from '@/compone
 import { formatDue } from '@/components/ekub';
 import { useMe } from '@/components/Providers';
 import { useApi } from '@/lib/api';
+import { useT, type T } from '@/i18n/I18n';
 
 type Amount = { amount: string; currency: string };
 /** The dashboard is not described in the contract; this is what organizer.service.ts returns. */
@@ -33,16 +34,17 @@ interface Dashboard {
 /** Every Ekub the customer runs: what has come in this round, and what needs them. */
 export default function Organizer() {
   const me = useMe();
+  const t = useT();
   const q = useApi('/api/v1/organizer/dashboard');
   if (!me.capabilities.canOrganize)
     return (
       <EmptyState
         icon="briefcase"
-        title="Verify your ID to organise"
-        body="An organizer is responsible for other people’s money, so we check who they are first."
+        title={t('Verify your ID to organise')}
+        body={t('An organizer is responsible for other people’s money, so we check who they are first.')}
         action={
           <Link href="/profile" className="button primary">
-            Verify my ID
+            {t('Verify my ID')}
           </Link>
         }
       />
@@ -50,10 +52,10 @@ export default function Organizer() {
   return (
     <>
       <PageHead
-        title="Organise"
+        title={t('Organise')}
         actions={
           <Link href="/ekubs/new" className="button primary">
-            <Icon name="plus" /> Create an Ekub
+            <Icon name="plus" /> {t('Create an Ekub')}
           </Link>
         }
       />
@@ -63,8 +65,8 @@ export default function Organizer() {
         empty={(d) => (d as Dashboard | null)?.groups.length === 0}
         emptyState={{
           icon: 'briefcase',
-          title: 'You do not organise an Ekub yet',
-          body: 'Create one, invite the people you trust, and start when it is full.',
+          title: t('You do not organise an Ekub yet'),
+          body: t('Create one, invite the people you trust, and start when it is full.'),
         }}
       >
         {(d) => (
@@ -72,10 +74,13 @@ export default function Organizer() {
             {(d as unknown as Dashboard).groups.map((g) => {
               const r = g.currentRound;
               const needs = [
-                g.outstanding.overdueCount > 0 && count(g.outstanding.overdueCount, 'late payment'),
-                g.pendingApplications > 0 && count(g.pendingApplications, 'join request'),
-                g.pendingPayouts > 0 && count(g.pendingPayouts, 'payout', 'to finish'),
-                g.openDisputes > 0 && count(g.openDisputes, 'open dispute'),
+                g.outstanding.overdueCount > 0 &&
+                  plural(t, g.outstanding.overdueCount, '1 late payment', '{n} late payments'),
+                g.pendingApplications > 0 &&
+                  plural(t, g.pendingApplications, '1 join request', '{n} join requests'),
+                g.pendingPayouts > 0 &&
+                  plural(t, g.pendingPayouts, '1 payout to finish', '{n} payouts to finish'),
+                g.openDisputes > 0 && plural(t, g.openDisputes, '1 open dispute', '{n} open disputes'),
               ].filter(Boolean);
               return (
                 <section key={g.id} className="panel run" aria-label={g.name}>
@@ -88,24 +93,27 @@ export default function Organizer() {
                   {r ? (
                     <div className="run-money">
                       <p>
-                        <Money value={r.collected} size="lg" /> of <Money value={r.expected} />
+                        <Money value={r.collected} size="lg" /> {t('of')} <Money value={r.expected} />
                       </p>
                       <progress className="meter" value={r.settledObligations} max={r.totalObligations || 1}>
-                        {r.settledObligations} of {r.totalObligations}
+                        {t('{n} of {total}', { n: r.settledObligations, total: r.totalObligations })}
                       </progress>
                       <p className="muted">
-                        Round {r.roundNumber} · {r.settledObligations} of {r.totalObligations} paid ·{' '}
-                        {r.overdueByDeadline ? 'was due' : 'due'} {formatDue(r.contributionDeadline)}
+                        {t('Round {n}', { n: r.roundNumber })} ·{' '}
+                        {t('{n} of {total} paid', { n: r.settledObligations, total: r.totalObligations })} ·{' '}
+                        {t(r.overdueByDeadline ? 'was due {date}' : 'due {date}', {
+                          date: formatDue(r.contributionDeadline),
+                        })}
                       </p>
                     </div>
                   ) : (
-                    <p className="muted">No round is running.</p>
+                    <p className="muted">{t('No round is running.')}</p>
                   )}
                   <div className="run-foot">
                     <span className={needs.length > 0 ? 'late' : 'muted'}>
-                      {needs.length > 0 ? needs.join(' · ') : 'Nothing needs you'}
+                      {needs.length > 0 ? needs.join(' · ') : t('Nothing needs you')}
                     </span>
-                    <Link href={`/organizer/${g.id}`}>Payments and reports</Link>
+                    <Link href={`/organizer/${g.id}`}>{t('Payments and reports')}</Link>
                   </div>
                 </section>
               );
@@ -117,5 +125,4 @@ export default function Organizer() {
   );
 }
 
-const count = (n: number, what: string, rest = '') =>
-  `${n} ${what}${n === 1 ? '' : 's'}${rest && ` ${rest}`}`;
+const plural = (t: T, n: number, one: string, many: string) => (n === 1 ? t(one) : t(many, { n }));

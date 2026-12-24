@@ -3,9 +3,12 @@
 import { Async, Card, Icon, PageHead } from '@/components/ui';
 import { errorText, useApi, useCommand } from '@/lib/api';
 import { formatDate } from '@digital-ekub/web-kit/format';
+import { useT } from '@/i18n/I18n';
+import { msg } from '@/i18n/translate';
 
 /** Where the account is signed in. Ending sessions asks for the PIN. */
 export default function Security() {
+  const t = useT();
   const sessions = useApi('/api/v1/auth/sessions');
   const devices = useApi('/api/v1/auth/devices');
   const endSession = useCommand('delete', '/api/v1/auth/sessions/{id}', {
@@ -19,8 +22,8 @@ export default function Security() {
   return (
     <div className="narrow-page">
       <PageHead
-        title="Sessions & devices"
-        sub="Where your account is signed in. End anything you do not recognise."
+        title={t('Sessions & devices')}
+        sub={t('Where your account is signed in. End anything you do not recognise.')}
       />
       {error && (
         <p className="notice bad" role="alert">
@@ -30,10 +33,10 @@ export default function Security() {
       )}
       <Card
         id="sessions"
-        title="Signed-in sessions"
+        title={t('Signed-in sessions')}
         actions={
           <button className="danger small" onClick={() => everywhere.mutate({})}>
-            Sign out everywhere
+            {t('Sign out everywhere')}
           </button>
         }
       >
@@ -47,21 +50,27 @@ export default function Security() {
                   </span>
                   <div className="list-main">
                     <span className="list-title">
-                      {s.deviceModel ?? platformName(s.platform)}
-                      {s.current && <span className="badge good">This device</span>}
+                      {s.deviceModel ?? t(platformName(s.platform))}
+                      {s.current && <span className="badge good">{t('This device')}</span>}
                     </span>
                     <span className="list-meta">
-                      Last used {formatDate(s.lastUsedAt)} · signed in {formatDate(s.createdAt)}
+                      {t('Last used {used} · signed in {signed}', {
+                        used: formatDate(s.lastUsedAt),
+                        signed: formatDate(s.createdAt),
+                      })}
                     </span>
                   </div>
                   {!s.current && (
                     <div className="list-end">
                       <button
                         className="small"
-                        aria-label={`End the ${s.platform} session last used ${new Date(s.lastUsedAt).toLocaleString()}`}
+                        aria-label={t('End the {platform} session last used {date}', {
+                          platform: s.platform ?? '',
+                          date: formatDate(s.lastUsedAt),
+                        })}
                         onClick={() => endSession.mutate({ params: { id: s.id } })}
                       >
-                        End session
+                        {t('End session')}
                       </button>
                     </div>
                   )}
@@ -73,8 +82,8 @@ export default function Security() {
       </Card>
       <Card
         id="devices"
-        title="Trusted devices"
-        description="A trusted device signs in with the PIN only. Forget a device you no longer use."
+        title={t('Trusted devices')}
+        description={t('A trusted device signs in with the PIN only. Forget a device you no longer use.')}
       >
         <Async q={devices} empty={(d) => d.length === 0}>
           {(rows) => (
@@ -86,22 +95,22 @@ export default function Security() {
                   </span>
                   <div className="list-main">
                     <span className="list-title">
-                      {d.model ?? platformName(d.platform)}
-                      {d.current && <span className="badge good">This device</span>}
+                      {d.model ?? t(platformName(d.platform))}
+                      {d.current && <span className="badge good">{t('This device')}</span>}
                     </span>
                     <span className="list-meta">
-                      {d.trusted ? 'Trusted' : 'Not trusted'}
-                      {d.lastSeenAt ? ` · last seen ${formatDate(d.lastSeenAt)}` : ''}
+                      {d.trusted ? t('Trusted') : t('Not trusted')}
+                      {d.lastSeenAt ? ` · ${t('last seen {date}', { date: formatDate(d.lastSeenAt) })}` : ''}
                     </span>
                   </div>
                   {!d.current && (
                     <div className="list-end">
                       <button
                         className="small ghost"
-                        aria-label={`Forget ${d.model ?? d.platform}`}
+                        aria-label={t('Forget {name}', { name: d.model ?? d.platform ?? '' })}
                         onClick={() => forget.mutate({ params: { id: d.id } })}
                       >
-                        Forget
+                        {t('Forget')}
                       </button>
                     </div>
                   )}
@@ -116,6 +125,6 @@ export default function Security() {
 }
 
 function platformName(p: string | null): string {
-  if (!p) return 'Unknown device';
-  return { WEB: 'Web browser', ANDROID: 'Android phone', IOS: 'iPhone' }[p] ?? p;
+  if (!p) return msg('Unknown device');
+  return { WEB: msg('Web browser'), ANDROID: msg('Android phone'), IOS: 'iPhone' }[p] ?? p;
 }

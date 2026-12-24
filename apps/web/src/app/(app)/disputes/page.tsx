@@ -6,6 +6,7 @@ import { Action, Async, Card, Icon, PageHead, StatusBadge } from '@/components/u
 import { formatDue } from '@/components/ekub';
 import { useApi } from '@/lib/api';
 import { topicText } from '@/lib/form-copy';
+import { useT } from '@/i18n/I18n';
 
 /** Not described in the contract; what disputes.service.ts returns. */
 export interface DisputeSummary {
@@ -21,22 +22,25 @@ export interface DisputeSummary {
 /** Problems the customer raised, or that were raised about them. */
 export default function Disputes() {
   const router = useRouter();
+  const t = useT();
   const q = useApi('/api/v1/disputes', { query: { limit: 50 } });
   const ekubs = useApi('/api/v1/ekubs', { query: { limit: 50 } });
   const groups = (ekubs.data?.data ?? []).map((g) => [g.id, g.name] as const);
   return (
     <div className="narrow-page">
       <PageHead
-        title="Disputes"
-        sub="Something wrong with a payment, a pot or an Ekub? Tell us and our team looks into it."
+        title={t('Disputes')}
+        sub={t('Something wrong with a payment, a pot or an Ekub? Tell us and our team looks into it.')}
       />
       <div className="page-actions">
         <Action
           opKey="POST /api/v1/disputes"
-          label="Report a problem"
+          label={t('Report a problem')}
           primary
           copy={
-            groups.length > 0 ? { fields: { groupId: { label: 'Which Ekub', options: groups } } } : undefined
+            groups.length > 0
+              ? { fields: { groupId: { label: t('Which Ekub'), options: groups } } }
+              : undefined
           }
           onDone={(r) => {
             const id = (r as { id?: string } | null)?.id;
@@ -48,7 +52,11 @@ export default function Disputes() {
         <Async
           q={q}
           empty={(d) => listOf(d).length === 0}
-          emptyState={{ icon: 'scale', title: 'No disputes', body: 'Anything you report is kept here.' }}
+          emptyState={{
+            icon: 'scale',
+            title: t('No disputes'),
+            body: t('Anything you report is kept here.'),
+          }}
         >
           {(d) => (
             <ul className="list">
@@ -56,9 +64,9 @@ export default function Disputes() {
                 <li key={x.id}>
                   <Link href={`/disputes/${x.id}`} className="list-row no-lead">
                     <span className="list-main">
-                      <span className="list-title">{topicText(x.category)}</span>
+                      <span className="list-title">{t(topicText(x.category))}</span>
                       <span className="list-meta">
-                        <span>{x.role === 'RAISER' ? 'Reported by you' : 'Reported about you'}</span>
+                        <span>{x.role === 'RAISER' ? t('Reported by you') : t('Reported about you')}</span>
                         <span>{formatDue(x.createdAt)}</span>
                         <span className="num">{x.referenceCode}</span>
                       </span>

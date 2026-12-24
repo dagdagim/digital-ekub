@@ -16,6 +16,7 @@ import {
 import { labelOf, type FormCopy } from '@digital-ekub/web-kit/forms';
 import { FORM_COPY } from '@/lib/form-copy';
 import { op } from '@/lib/operations';
+import { useT } from '@/i18n/I18n';
 
 export {
   Avatar,
@@ -89,6 +90,7 @@ export function Rows<R extends object>({
   columns: Array<keyof R & string>;
   href?: (row: R) => string;
 }) {
+  const t = useT();
   return (
     <div className="table-wrap">
       <table>
@@ -96,12 +98,12 @@ export function Rows<R extends object>({
           <tr>
             {columns.map((c) => (
               <th key={c} className={cellClass(rows.find((r) => r[c] != null)?.[c])}>
-                {labelOf(c)}
+                {t(labelOf(c))}
               </th>
             ))}
             {href && (
               <th>
-                <span className="sr-only">Open</span>
+                <span className="sr-only">{t('Open')}</span>
               </th>
             )}
           </tr>
