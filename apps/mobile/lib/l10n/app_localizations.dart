@@ -5957,6 +5957,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show it first'**
   String get featuredMenu;
+
+  /// No description provided for @orderDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn at random, in the open'**
+  String get orderDraw;
+
+  /// No description provided for @collectCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Run by Digital Ekub: members pay Digital Ekub, which pays out each round'**
+  String get collectCompany;
+
+  /// No description provided for @feesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What Digital Ekub charges'**
+  String get feesTitle;
+
+  /// No description provided for @feeService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service fee, from each payout'**
+  String get feeService;
+
+  /// No description provided for @feeGuarantee.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarantee fund, covers members who stop paying'**
+  String get feeGuarantee;
+
+  /// No description provided for @feeLateShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of late fees'**
+  String get feeLateShare;
+
+  /// No description provided for @feeOnRound.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on one full round'**
+  String feeOnRound(String amount);
+
+  /// No description provided for @feeExample.
+  ///
+  /// In en, this message translates to:
+  /// **'One full round: a pot of {pot}; the member whose turn it is receives {receive}.'**
+  String feeExample(String pot, String receive);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1073,5 +1073,15 @@
   "@featuredChecking": {"placeholders": {"days": {"type": "String"}, "amount": {"type": "String"}}},
   "featuredRefused": "Your last transfer was not accepted: {reason}",
   "@featuredRefused": {"placeholders": {"reason": {"type": "String"}}},
-  "featuredMenu": "Show it first"
+  "featuredMenu": "Show it first",
+  "orderDraw": "Drawn at random, in the open",
+  "collectCompany": "Run by Digital Ekub: members pay Digital Ekub, which pays out each round",
+  "feesTitle": "What Digital Ekub charges",
+  "feeService": "Service fee, from each payout",
+  "feeGuarantee": "Guarantee fund, covers members who stop paying",
+  "feeLateShare": "Share of late fees",
+  "feeOnRound": "{amount} on one full round",
+  "@feeOnRound": {"placeholders": {"amount": {"type": "String"}}},
+  "feeExample": "One full round: a pot of {pot}; the member whose turn it is receives {receive}.",
+  "@feeExample": {"placeholders": {"pot": {"type": "String"}, "receive": {"type": "String"}}}
 }

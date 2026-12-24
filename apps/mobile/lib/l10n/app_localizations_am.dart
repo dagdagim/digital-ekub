@@ -3109,4 +3109,32 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get featuredMenu => 'መጀመሪያ እንዲታይ';
+
+  @override
+  String get orderDraw => 'በግልጽ በዕጣ';
+
+  @override
+  String get collectCompany => 'በዲጂታል ዕቁብ የሚመራ፦ አባላት ለዲጂታል ዕቁብ ይከፍላሉ፣ እሱም በየዙሩ ይከፍላል';
+
+  @override
+  String get feesTitle => 'ዲጂታል ዕቁብ የሚያስከፍለው';
+
+  @override
+  String get feeService => 'የአገልግሎት ክፍያ፣ ከእያንዳንዱ ክፍያ';
+
+  @override
+  String get feeGuarantee => 'የዋስትና ፈንድ፣ መክፈል ያቆሙ አባላትን ይሸፍናል';
+
+  @override
+  String get feeLateShare => 'ከመዘግየት ቅጣት ድርሻ';
+
+  @override
+  String feeOnRound(String amount) {
+    return 'በአንድ ሙሉ ዙር $amount';
+  }
+
+  @override
+  String feeExample(String pot, String receive) {
+    return 'አንድ ሙሉ ዙር፦ $pot ዕቁብ፤ ተራው የደረሰው አባል $receive ይቀበላል።';
+  }
 }

@@ -3220,4 +3220,33 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get featuredMenu => 'Dursee haa mul\'atu';
+
+  @override
+  String get orderDraw => 'Ifatti carraan';
+
+  @override
+  String get collectCompany =>
+      'Digital Ekub\'n kan geggeeffamu: miseensonni Digital Ekub\'f kaffalu, innis marsaa hundaan kaffala';
+
+  @override
+  String get feesTitle => 'Kaffaltii Digital Ekub';
+
+  @override
+  String get feeService => 'Kaffaltii tajaajilaa, kaffaltii hunda irraa';
+
+  @override
+  String get feeGuarantee => 'Fandii wabii, miseensota kaffaluu dhaaban ni haguuga';
+
+  @override
+  String get feeLateShare => 'Qooda adabbii turtii';
+
+  @override
+  String feeOnRound(String amount) {
+    return 'Marsaa guutuu tokko irratti $amount';
+  }
+
+  @override
+  String feeExample(String pot, String receive) {
+    return 'Marsaa guutuu tokko: qarshii $pot; miseensi marsaan isaa ga\'e $receive fudhata.';
+  }
 }

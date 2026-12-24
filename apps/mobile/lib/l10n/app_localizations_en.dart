@@ -3183,4 +3183,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featuredMenu => 'Show it first';
+
+  @override
+  String get orderDraw => 'Drawn at random, in the open';
+
+  @override
+  String get collectCompany => 'Run by Digital Ekub: members pay Digital Ekub, which pays out each round';
+
+  @override
+  String get feesTitle => 'What Digital Ekub charges';
+
+  @override
+  String get feeService => 'Service fee, from each payout';
+
+  @override
+  String get feeGuarantee => 'Guarantee fund, covers members who stop paying';
+
+  @override
+  String get feeLateShare => 'Share of late fees';
+
+  @override
+  String feeOnRound(String amount) {
+    return '$amount on one full round';
+  }
+
+  @override
+  String feeExample(String pot, String receive) {
+    return 'One full round: a pot of $pot; the member whose turn it is receives $receive.';
+  }
 }

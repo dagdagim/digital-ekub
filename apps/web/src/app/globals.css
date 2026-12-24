@@ -2474,3 +2474,20 @@ button.link.danger {
 .row-panel {
   grid-column: 1 / -1;
 }
+
+/* ================================================================ featured and company charges */
+.ekub-card-name .badge {
+  margin-left: var(--s-2);
+}
+.featured-strip {
+  margin-bottom: var(--s-6);
+}
+.platform-fees {
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.platform-fees h3 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-md, 1rem);
+}

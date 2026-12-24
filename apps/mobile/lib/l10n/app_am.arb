@@ -992,5 +992,13 @@
   "featuredWaiting": "{days} ቀናት በ{amount}፣ ዝውውርዎን በመጠበቅ ላይ።",
   "featuredChecking": "ለ{days} ቀናት የላኩትን {amount} እያረጋገጥን ነው። ሲረጋገጥ ይጀምራል።",
   "featuredRefused": "የመጨረሻው ዝውውርዎ ተቀባይነት አላገኘም፦ {reason}",
-  "featuredMenu": "መጀመሪያ እንዲታይ"
+  "featuredMenu": "መጀመሪያ እንዲታይ",
+  "orderDraw": "በግልጽ በዕጣ",
+  "collectCompany": "በዲጂታል ዕቁብ የሚመራ፦ አባላት ለዲጂታል ዕቁብ ይከፍላሉ፣ እሱም በየዙሩ ይከፍላል",
+  "feesTitle": "ዲጂታል ዕቁብ የሚያስከፍለው",
+  "feeService": "የአገልግሎት ክፍያ፣ ከእያንዳንዱ ክፍያ",
+  "feeGuarantee": "የዋስትና ፈንድ፣ መክፈል ያቆሙ አባላትን ይሸፍናል",
+  "feeLateShare": "ከመዘግየት ቅጣት ድርሻ",
+  "feeOnRound": "በአንድ ሙሉ ዙር {amount}",
+  "feeExample": "አንድ ሙሉ ዙር፦ {pot} ዕቁብ፤ ተራው የደረሰው አባል {receive} ይቀበላል።"
 }

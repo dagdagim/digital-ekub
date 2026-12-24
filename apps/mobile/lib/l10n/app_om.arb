@@ -992,5 +992,13 @@
   "featuredWaiting": "Guyyaa {days} {amount}n, dabarsa keessan eegaa jira.",
   "featuredChecking": "Dabarsa {amount} guyyaa {days}f ergitan mirkaneessaa jirra. Erga mirkanaa'ee ni jalqaba.",
   "featuredRefused": "Dabarsi keessan dhumaa hin fudhatamne: {reason}",
-  "featuredMenu": "Dursee haa mul'atu"
+  "featuredMenu": "Dursee haa mul'atu",
+  "orderDraw": "Ifatti carraan",
+  "collectCompany": "Digital Ekub'n kan geggeeffamu: miseensonni Digital Ekub'f kaffalu, innis marsaa hundaan kaffala",
+  "feesTitle": "Kaffaltii Digital Ekub",
+  "feeService": "Kaffaltii tajaajilaa, kaffaltii hunda irraa",
+  "feeGuarantee": "Fandii wabii, miseensota kaffaluu dhaaban ni haguuga",
+  "feeLateShare": "Qooda adabbii turtii",
+  "feeOnRound": "Marsaa guutuu tokko irratti {amount}",
+  "feeExample": "Marsaa guutuu tokko: qarshii {pot}; miseensi marsaan isaa ga'e {receive} fudhata."
 }

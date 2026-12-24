@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { ApiError } from '@digital-ekub/web-kit/client';
 import { formatDay, frequencyText } from '@/components/ekub';
 import { Async, EmptyState, Icon, Money, PageHead } from '@/components/ui';
-import { useApi } from '@/lib/api';
+import { useApi, type Data } from '@/lib/api';
 import { refFrom } from '@/lib/share';
 
 /** Public Ekubs open to join (only when public Ekub is enabled, docs/17 D-03). */
@@ -43,37 +43,62 @@ export default function Discover() {
           }}
         >
           {(d) => (
-            <div className="ekub-cards">
-              {d.data.map((g) => (
-                <Link key={g.id} href={`/discover/${g.id}${suffix}`} className="ekub-card">
-                  <span className="ekub-card-top">
-                    <span className="ekub-card-name">
-                      <strong>{g.name}</strong>
-                      <span>
-                        By {g.organizer.displayName} · starts {formatDay(g.startDate)}
-                      </span>
-                    </span>
-                    <span className="ekub-card-pot">
-                      <Money value={g.payoutPerRound} size="lg" />
-                      <span>
-                        <Money value={g.contribution} /> {frequencyText(g.frequency).toLowerCase()}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="places">
-                    <strong>{g.availableSlots}</strong> of {g.maxMembers} places left
-                  </span>
-                  {g.goal && (
-                    <span className="goal-chip">
-                      <Icon name="star" /> Saving for {g.goal.name} · <Money value={g.goal.amount} /> each
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </div>
+            <>
+              {d.featured.length > 0 && (
+                <section aria-labelledby="featured-title" className="featured-strip">
+                  <h2 id="featured-title" className="part">
+                    Featured
+                  </h2>
+                  <div className="ekub-cards">
+                    {d.featured.map((g) => (
+                      <EkubCard key={g.id} g={g} suffix={suffix} />
+                    ))}
+                  </div>
+                </section>
+              )}
+              <div className="ekub-cards">
+                {d.data.map((g) => (
+                  <EkubCard key={g.id} g={g} suffix={suffix} />
+                ))}
+              </div>
+            </>
           )}
         </Async>
       )}
     </>
+  );
+}
+
+type Item = Data<'/api/v1/discovery/ekubs'>['data'][number];
+
+function EkubCard({ g, suffix }: { g: Item; suffix: string }) {
+  return (
+    <Link href={`/discover/${g.id}${suffix}`} className="ekub-card">
+      <span className="ekub-card-top">
+        <span className="ekub-card-name">
+          <strong>
+            {g.name}
+            {g.featured && <span className="badge gold">Featured</span>}
+          </strong>
+          <span>
+            By {g.organizer.displayName} · starts {formatDay(g.startDate)}
+          </span>
+        </span>
+        <span className="ekub-card-pot">
+          <Money value={g.payoutPerRound} size="lg" />
+          <span>
+            <Money value={g.contribution} /> {frequencyText(g.frequency).toLowerCase()}
+          </span>
+        </span>
+      </span>
+      <span className="places">
+        <strong>{g.availableSlots}</strong> of {g.maxMembers} places left
+      </span>
+      {g.goal && (
+        <span className="goal-chip">
+          <Icon name="star" /> Saving for {g.goal.name} · <Money value={g.goal.amount} /> each
+        </span>
+      )}
+    </Link>
   );
 }

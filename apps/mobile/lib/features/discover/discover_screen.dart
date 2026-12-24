@@ -164,7 +164,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       ],
                     ),
                   ),
-                  data: (p) => EkubDeck(items: p.data, onOpen: (g) => context.push('/discover/${g.id}')),
+                  // Paid featured Ekubs first (they carry their own badge), then the rest once.
+                  data: (p) => EkubDeck(
+                    items: [...p.featured, ...p.data.where((g) => !p.featured.any((f) => f.id == g.id))],
+                    onOpen: (g) => context.push('/discover/${g.id}'),
+                  ),
                 ),
               ),
             ],
@@ -387,6 +391,7 @@ class RulesPanel extends StatelessWidget {
               'PREDETERMINED_ROTATION' => l.orderJoin,
               'ORGANIZER_MANAGED' => l.orderMine,
               'MEMBER_AGREED' => l.orderAgreed,
+              'RANDOM_DRAW' => l.orderDraw,
               _ => humanize(r.payoutAllocationMethod),
             },
           ),
@@ -396,6 +401,7 @@ class RulesPanel extends StatelessWidget {
               'RECIPIENT_DIRECT' => l.collectTurn,
               'ORGANIZER' => l.collectOrganizer,
               'PLATFORM' => l.appTitle,
+              'COMPANY' => l.collectCompany,
               _ => humanize(r.contributionCollector),
             },
           ),
@@ -423,7 +429,70 @@ class RulesPanel extends StatelessWidget {
           ),
           const SizedBox(height: Space.s2),
         ],
+        if (r.platformFees != null) PlatformFeesView(r.platformFees!),
       ],
+    );
+  }
+}
+
+/// Company-run Ekubs: every charge Digital Ekub takes, with what it means for one full round.
+class PlatformFeesView extends StatelessWidget {
+  const PlatformFeesView(this.fees, {super.key});
+
+  final PlatformFeesResponse fees;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    String said(PlatformFeeItem f) {
+      final d = f.disclosure;
+      final text = switch (locale) {
+        'am' => d.am,
+        'om' => d.om ?? d.en,
+        _ => d.en,
+      };
+      return text.isEmpty ? f.label : text;
+    }
+
+    final rows = [
+      (l.feeService, fees.payoutServiceFee),
+      (l.feeGuarantee, fees.guaranteeFund),
+      (l.feeLateShare, fees.lateFeeShare),
+    ].where((r) => r.$2 != null).toList();
+    return Padding(
+      key: const Key('rules.fees'),
+      padding: const EdgeInsets.symmetric(vertical: Space.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.feesTitle, style: t.titleSmall),
+          const SizedBox(height: Space.s2),
+          if (rows.isEmpty) Text(l.feeNone, style: t.bodyMedium),
+          for (final (name, f) in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: t.bodySmall),
+                  Text(
+                    [
+                      said(f!),
+                      if (f.exampleAmount != null) l.feeOnRound(formatMoney(f.exampleAmount!, locale)),
+                    ].join(' · '),
+                    style: t.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          Text(
+            l.feeExample(formatMoney(fees.example.pot, locale), formatMoney(fees.example.youReceive, locale)),
+            style: t.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }

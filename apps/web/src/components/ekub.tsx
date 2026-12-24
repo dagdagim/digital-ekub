@@ -143,11 +143,13 @@ const PAYOUT_ORDER: Record<string, string> = {
   PREDETERMINED_ROTATION: 'Fixed before the start, in the order people joined',
   ORGANIZER_MANAGED: 'Set by the organizer; every member confirms it',
   MEMBER_AGREED: 'Agreed between the members; everyone confirms it',
+  RANDOM_DRAW: 'Drawn at random, in the open; anyone can check the draw',
 };
 const COLLECTOR: Record<string, string> = {
   RECIPIENT_DIRECT: 'The member whose turn it is collects directly',
   ORGANIZER: 'The organizer collects and hands over the pot',
   PLATFORM: 'Collected through Digital Ekub',
+  COMPANY: 'Run by Digital Ekub: members pay Digital Ekub, which pays out each round',
 };
 const KYC_LEVEL: Record<string, string> = {
   L0_PHONE: 'A confirmed phone number',
@@ -234,10 +236,54 @@ export function RulesSummary({
           </dd>
         </div>
       </dl>
+      {rules.platformFees && <PlatformFees fees={rules.platformFees} />}
       <details className="all-rules">
         <summary>All rules</summary>
         <Value value={rules} />
       </details>
     </>
+  );
+}
+
+type Fees = NonNullable<Rules['platformFees']>;
+
+/** Company-run Ekubs: every charge Digital Ekub takes, with what it means for one full round. */
+function PlatformFees({ fees }: { fees: Fees }) {
+  const rows = [
+    { name: 'Service fee, from each payout', item: fees.payoutServiceFee },
+    { name: 'Guarantee fund, covers members who stop paying', item: fees.guaranteeFund },
+    { name: 'Share of late fees', item: fees.lateFeeShare },
+  ].filter((r) => r.item);
+  return (
+    <section className="platform-fees" aria-labelledby="fees-title">
+      <h3 id="fees-title">What Digital Ekub charges</h3>
+      {rows.length === 0 ? (
+        <p>Nothing: no fees in this Ekub.</p>
+      ) : (
+        <dl className="fields">
+          {rows.map((r) => (
+            <div className="field" key={r.name}>
+              <dt>{r.name}</dt>
+              <dd>
+                {r.item!.disclosure.en || r.item!.label}
+                {r.item!.exampleAmount && (
+                  <span className="muted">
+                    {' '}
+                    · <Money value={r.item!.exampleAmount} /> on one full round
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className="muted">
+        One full round: a pot of <Money value={fees.example.pot} />; the member whose turn it is receives{' '}
+        <strong>
+          <Money value={fees.example.youReceive} />
+        </strong>
+        .
+      </p>
+    </section>
   );
 }
