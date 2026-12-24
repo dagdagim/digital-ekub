@@ -6,6 +6,7 @@ import { parseTheme, THEME_COOKIE } from '@digital-ekub/web-kit/ui';
 import '@digital-ekub/web-kit/styles.css';
 import './globals.css';
 import { fontVariables } from './fonts';
+import { TelegramMiniApp } from '@/components/TelegramMiniApp';
 import { I18nProvider } from '@/i18n/I18n';
 import { LANG_COOKIE, pickLocale } from '@/i18n/locale';
 
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} className={fontVariables} data-theme={theme}>
       <body data-density="comfortable">
         <I18nProvider locale={locale}>{children}</I18nProvider>
+        <TelegramMiniApp />
       </body>
     </html>
   );

@@ -12,7 +12,7 @@ import { ContributionsService } from '../contributions/application/contributions
 import { displayNameOf } from '../ekub/application/group-access';
 import { FilesService } from '../files/application/files.service';
 import { formatDate } from '../notifications/domain/schedule';
-import { TelegramApi } from '../notifications/infrastructure/telegram-api';
+import { TelegramApi, type SendOptions } from '../notifications/infrastructure/telegram-api';
 import { say } from './telegram-texts';
 
 /** A one-time link code is good for this long. */
@@ -136,7 +136,7 @@ export class TelegramService {
 
     if (text.startsWith('/start')) {
       const code = text.slice('/start'.length).trim();
-      if (!code) return this.reply(chatId, say(locale, link ? 'help' : 'welcome'));
+      if (!code) return this.reply(chatId, say(locale, link ? 'help' : 'welcome'), this.openApp(locale));
       return this.linkChat(chatId, m.from?.username ?? null, code, link, locale);
     }
     if (!link) return this.reply(chatId, say(locale, 'notLinked'));
@@ -158,7 +158,7 @@ export class TelegramService {
     const image =
       m.document && /^image\/(jpeg|png)$/.test(m.document.mime_type ?? '') ? m.document.file_id : null;
     if (photo || image) return this.onScreenshot(link, locale, (photo ?? image)!, new Date(m.date * 1000));
-    return this.reply(chatId, say(locale, 'help'));
+    return this.reply(chatId, say(locale, 'help'), this.openApp(locale));
   }
 
   private async linkChat(
@@ -354,8 +354,15 @@ export class TelegramService {
     (link as { state: unknown }).state = state;
   }
 
-  private async reply(chatId: string, text: string): Promise<void> {
-    await this.api.sendMessage(chatId, text);
+  private async reply(chatId: string, text: string, opts: SendOptions = {}): Promise<void> {
+    await this.api.sendMessage(chatId, text, opts);
+  }
+
+  /** A button that opens the website inside Telegram (a mini app); Telegram needs https. */
+  private openApp(locale: Locale): SendOptions {
+    const url = this.config.get('APP_PUBLIC_URL');
+    if (!url.startsWith('https://')) return {};
+    return { buttons: [[{ text: say(locale, 'openApp'), web_app: { url } }]] };
   }
 
   private async localeOf(userId: string): Promise<Locale> {

@@ -20,7 +20,11 @@ const SECRET = 'webhook-secret-'.padEnd(48, 'x');
 const BOT = 'digital_ekub_test_bot';
 
 let t: TestApp;
-const sent: Array<{ chatId: string; text: string; buttons?: Array<Array<{ callback_data?: string }>> }> = [];
+const sent: Array<{
+  chatId: string;
+  text: string;
+  buttons?: Array<Array<{ callback_data?: string; web_app?: { url: string } }>>;
+}> = [];
 const realFetch = globalThis.fetch;
 
 beforeAll(async () => {
@@ -46,6 +50,7 @@ beforeAll(async () => {
     TELEGRAM_BOT_TOKEN: `123456789:${'A'.repeat(35)}`,
     TELEGRAM_BOT_USERNAME: BOT,
     TELEGRAM_WEBHOOK_SECRET: SECRET,
+    APP_PUBLIC_URL: 'https://web.example.et',
   });
 });
 afterAll(async () => {
@@ -95,6 +100,21 @@ describe('Telegram bot', () => {
       username: null,
       linkedAt: null,
     });
+
+    // A first /start greets and offers the website as a Telegram mini app.
+    await hook({
+      message: {
+        message_id: updateId,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: 5003, type: 'private' },
+        from: { id: 5003, language_code: 'en' },
+        text: '/start',
+      },
+    }).expect(200);
+    expect(lastTo(5003)?.text).toContain('Connect Telegram');
+    expect(lastTo(5003)?.buttons).toEqual([
+      [{ text: 'Open Digital Ekub', web_app: { url: 'https://web.example.et' } }],
+    ]);
 
     const code = await linkCode(member);
     expect((await hook({}, 'wrong'.padEnd(48, 'x'))).status).toBe(401);

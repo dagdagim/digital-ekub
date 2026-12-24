@@ -6,6 +6,9 @@
  *
  * The same TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME and TELEGRAM_WEBHOOK_SECRET must be set on
  * the API. Neither secret is printed.
+ *
+ * With WEB_URL=https://… (the website) the bot's menu button also opens the website inside
+ * Telegram, as a mini app.
  */
 const base = process.argv[2];
 const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -30,6 +33,15 @@ const url = `${base.replace(/\/+$/, '')}/api/v1/telegram/webhook`;
   if (!json.ok) {
     console.error(`Telegram refused the webhook: ${json.description ?? res.status}`);
     process.exit(1);
+  }
+  const web = process.env.WEB_URL;
+  if (web && /^https:\/\//.test(web)) {
+    const menu = await fetch(`https://api.telegram.org/bot${token}/setChatMenuButton`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ menu_button: { type: 'web_app', text: 'Digital Ekub', web_app: { url: web } } }),
+    }).then((r) => r.json());
+    console.log(menu.ok ? `Menu button opens ${web}.` : `Menu button not set: ${menu.description}`);
   }
   const me = await fetch(`https://api.telegram.org/bot${token}/getMe`).then((r) => r.json());
   console.log(`Webhook set to ${url} for @${me.result?.username ?? 'the bot'}.`);

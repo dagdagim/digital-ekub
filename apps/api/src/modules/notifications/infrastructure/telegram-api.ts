@@ -5,6 +5,8 @@ export interface InlineButton {
   text: string;
   callback_data?: string;
   url?: string;
+  /** Opens a page inside Telegram as a mini app (https only). */
+  web_app?: { url: string };
 }
 
 export interface SendOptions {

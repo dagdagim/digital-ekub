@@ -5,8 +5,8 @@ type T = Record<Locale, string>;
 /** What the bot says, in the person's language. `{x}` are filled in by say(). */
 export const BOT_TEXT = {
   welcome: {
-    en: 'Welcome to Digital Ekub. To link your account, open the app, go to Profile → Telegram and tap “Link Telegram”.',
-    am: 'እንኳን ወደ Digital Ekub በደህና መጡ። መለያዎን ለማገናኘት መተግበሪያውን ከፍተው መገለጫ → ቴሌግራም ውስጥ «ቴሌግራም አገናኝ» ይጫኑ።',
+    en: 'Welcome to Digital Ekub. To link your account, open the app, go to Profile → Telegram and tap “Connect Telegram”.',
+    am: 'እንኳን ወደ Digital Ekub በደህና መጡ። መለያዎን ለማገናኘት መተግበሪያውን ከፍተው መገለጫ → ቴሌግራም ውስጥ «ቴሌግራምን ያገናኙ» ይጫኑ።',
     om: 'Baga gara Digital Ekub dhuftan. Herrega keessan walqabsiisuuf appii banaa, Profaayilii → Telegram keessatti “Telegram walqabsiisi” tuqaa.',
   },
   linked: {
@@ -15,8 +15,8 @@ export const BOT_TEXT = {
     om: '{name}, herrega Digital Ekub keessan waliin walqabateera. Yaadachiisni kaffaltii fi bu’aan carraa as isin ga’a.\n\nKaffaltii beeksisuuf, suuraa (screenshot) dabarsaa as ergaa.\n/next waan kaffalamuu qabu agarsiisa. /unlink ergaawwan dhaabsisa.',
   },
   codeInvalid: {
-    en: 'This link has expired or was already used. Open the app and tap “Link Telegram” again.',
-    am: 'ይህ ማገናኛ ጊዜው አልፎበታል ወይም ጥቅም ላይ ውሏል። መተግበሪያውን ከፍተው «ቴሌግራም አገናኝ» እንደገና ይጫኑ።',
+    en: 'This link has expired or was already used. Open the app and tap “Connect Telegram” again.',
+    am: 'ይህ ማገናኛ ጊዜው አልፎበታል ወይም ጥቅም ላይ ውሏል። መተግበሪያውን ከፍተው «ቴሌግራምን ያገናኙ» እንደገና ይጫኑ።',
     om: 'Liinkiin kun yeroon isaa darbeera ykn duraan itti fayyadameera. Appii banaatii “Telegram walqabsiisi” irra deebi’aa tuqaa.',
   },
   chatTaken: {
@@ -25,8 +25,8 @@ export const BOT_TEXT = {
     om: 'Herregni Telegram kun herrega Digital Ekub biraa waliin walqabateera. Dura /unlink ergaa.',
   },
   notLinked: {
-    en: 'Link your account first: open the app, go to Profile → Telegram and tap “Link Telegram”.',
-    am: 'መጀመሪያ መለያዎን ያገናኙ፦ መተግበሪያውን ከፍተው መገለጫ → ቴሌግራም ውስጥ «ቴሌግራም አገናኝ» ይጫኑ።',
+    en: 'Link your account first: open the app, go to Profile → Telegram and tap “Connect Telegram”.',
+    am: 'መጀመሪያ መለያዎን ያገናኙ፦ መተግበሪያውን ከፍተው መገለጫ → ቴሌግራም ውስጥ «ቴሌግራምን ያገናኙ» ይጫኑ።',
     om: 'Dura herrega keessan walqabsiisaa: appii banaa, Profaayilii → Telegram keessatti “Telegram walqabsiisi” tuqaa.',
   },
   unlinked: {
@@ -34,6 +34,7 @@ export const BOT_TEXT = {
     am: 'ተለያይቷል። ከእንግዲህ የ Digital Ekub መልዕክቶች እዚህ አይደርሱዎትም።',
     om: 'Addaan citeera. Kana booda ergaan Digital Ekub as isin hin ga’u.',
   },
+  openApp: { en: 'Open Digital Ekub', am: 'Digital Ekub ክፈት', om: 'Digital Ekub bani' },
   help: {
     en: 'Send a screenshot of your transfer to report a payment.\n/next: what is due\n/unlink: stop messages here',
     am: 'ክፍያ ለማሳወቅ የዝውውሩን ስክሪንሾት ይላኩ።\n/next፦ የሚከፈለው\n/unlink፦ መልዕክቶችን አቁም',
