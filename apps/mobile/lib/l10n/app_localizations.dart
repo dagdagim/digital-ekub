@@ -7127,6 +7127,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The terms changed while you were reading. Read them again.'**
   String get errorTermsChanged;
+
+  /// No description provided for @potOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More money than your plan allows'**
+  String get potOverTitle;
+
+  /// No description provided for @potOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each round’s pot would be {pot}. Your plan allows up to {max}.'**
+  String potOverBody(String pot, String max);
+
+  /// No description provided for @potOverFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the amount or the number of members, or choose a bigger plan.'**
+  String get potOverFix;
+
+  /// No description provided for @seeBiggerPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'See bigger plans'**
+  String get seeBiggerPlans;
+
+  /// No description provided for @errPotOverPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Each round’s pot is more than your plan allows.'**
+  String get errPotOverPlan;
+
+  /// No description provided for @planPotYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Each round’s pot can be up to {pot} when members pay you or each winner.'**
+  String planPotYours(String pot);
+
+  /// No description provided for @planPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot up to {pot} a round'**
+  String planPot(String pot);
+
+  /// No description provided for @planUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {name}'**
+  String planUpgrade(String name);
+
+  /// No description provided for @planUpgradeCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'The unused days of your plan come off the price.'**
+  String get planUpgradeCredit;
+
+  /// No description provided for @planLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can move to this plan when yours ends.'**
+  String get planLater;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

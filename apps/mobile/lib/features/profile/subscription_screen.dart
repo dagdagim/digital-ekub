@@ -67,6 +67,11 @@ class SubscriptionScreen extends ConsumerWidget {
                               l.planAllows('${e.maxActiveGroups}', '${e.maxMembersPerGroup}'),
                               style: t.bodyMedium?.copyWith(color: EkubColors.sunInk),
                             ),
+                            if (e.maxPotPerRound != null)
+                              Text(
+                                l.planPotYours(formatMoney(e.maxPotPerRound!, locale)),
+                                style: t.bodyMedium?.copyWith(color: EkubColors.sunInk),
+                              ),
                             if (s != null) ...[
                               const SizedBox(height: Space.s2),
                               Text(
@@ -113,7 +118,11 @@ class SubscriptionScreen extends ConsumerWidget {
                         for (final p in plans)
                           Padding(
                             padding: const EdgeInsets.only(bottom: Space.s3),
-                            child: _PlanCard(p, current: mine.value?.subscription?.plan.id == p.id),
+                            child: _PlanCard(
+                              p,
+                              current: mine.value?.subscription?.plan.id == p.id,
+                              live: _live(mine.value?.subscription),
+                            ),
                           ),
                       ],
                     ),
@@ -180,11 +189,28 @@ class SubscriptionScreen extends ConsumerWidget {
   }
 }
 
+const _months = {'MONTHLY': 1, 'QUARTERLY': 3, 'YEARLY': 12};
+
+/// The running plan, if any (a checkout still being paid is not one).
+SubscriptionResponse? _live(SubscriptionResponse? s) =>
+    s != null && const {'TRIALING', 'ACTIVE', 'PAST_DUE'}.contains(s.status) ? s : null;
+
+/// Price over a year in santim: a bigger plan costs more over a year, whatever its interval.
+BigInt _perYear(PlanResponse p) {
+  final parts = p.price.amount.split('.');
+  final cents = (parts.length > 1 ? parts[1] : '').padRight(2, '0').substring(0, 2);
+  final santim = BigInt.parse(parts[0]) * BigInt.from(100) + BigInt.parse(cents);
+  return santim * BigInt.from(12 ~/ (_months[p.billingInterval] ?? 1));
+}
+
 class _PlanCard extends ConsumerWidget {
-  const _PlanCard(this.p, {required this.current});
+  const _PlanCard(this.p, {required this.current, this.live});
 
   final PlanResponse p;
   final bool current;
+
+  /// The organiser's running plan: a bigger one is an upgrade, a smaller one waits until it ends.
+  final SubscriptionResponse? live;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -192,6 +218,9 @@ class _PlanCard extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final c = context.colors;
     final limits = p.limits is Map ? p.limits as Map : const {};
+    final locale = Localizations.localeOf(context).languageCode;
+    final bigger = live == null || _perYear(p) > _perYear(live!.plan);
+    final pot = limits['maxPotPerRound'];
     final every = switch (p.billingInterval) {
       'MONTHLY' => l.perMonth,
       'QUARTERLY' => l.perQuarter,
@@ -226,7 +255,20 @@ class _PlanCard extends ConsumerWidget {
               style: t.bodySmall,
             ),
           ),
-        if (!current) ...[
+        if (pot is String)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s1),
+            child: Text(
+              l.planPot(formatMoney(MoneyResponse(amount: pot, currency: 'ETB'), locale)),
+              style: t.bodySmall,
+            ),
+          ),
+        if (!current && !bigger) ...[
+          const SizedBox(height: Space.s3),
+          Text(l.planLater, style: t.bodySmall?.copyWith(color: c.ink3)),
+        ],
+        if (!current && bigger) ...[
+          if (live != null) ...[const SizedBox(height: Space.s3), Text(l.planUpgradeCredit, style: t.bodySmall)],
           const SizedBox(height: Space.s3),
           FilledButton(
             onPressed: () => showModalBottomSheet<void>(
@@ -235,7 +277,7 @@ class _PlanCard extends ConsumerWidget {
               showDragHandle: true,
               builder: (_) => _Subscribe(p),
             ),
-            child: Text(l.planChoose(p.name)),
+            child: Text(live != null ? l.planUpgrade(p.name) : l.planChoose(p.name)),
           ),
           TextButton(
             key: Key('plan.transfer.${p.id}'),

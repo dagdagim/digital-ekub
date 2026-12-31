@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { KycLevel, PlanTier } from '@prisma/client';
 import { kycAtLeast } from '../../../common/domain/kyc-level';
+import { Money } from '../../../common/money/money';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { Clock } from '../../../common/time/clock';
 import { AppConfigService } from '../../../config/config.service';
@@ -11,6 +12,12 @@ export interface Entitlements {
   tier: PlanTier;
   maxActiveGroups: number;
   maxMembersPerGroup: number;
+  /**
+   * Biggest pot a round (contribution × members), in santim, for Ekubs whose members pay the
+   * organizer or each winner; null when the plan sets none (and on the free tier, which cannot
+   * run those Ekubs at all).
+   */
+  maxPotPerRound: bigint | null;
   publicGroups: boolean;
   /** Organizer report types the plan includes (docs/05 §14); FREE has none. */
   reports: string[];
@@ -27,6 +34,15 @@ export interface Capabilities {
    * account is active. They need the organizer agreement, not a plan.
    */
   companyEkubs: boolean;
+  /** Birr ("50000.00"): see Entitlements.maxPotPerRound; null when the plan sets none. */
+  maxPotPerRound: string | null;
+}
+
+/** A plan's birr limit ("50000.00") in santim; anything else means no limit. */
+function santim(v: unknown): bigint | null {
+  if (typeof v !== 'string' || !/^\d{1,13}\.\d{2}$/.test(v)) return null;
+  const n = BigInt(v.replace('.', ''));
+  return n > 0n ? n : null;
 }
 
 /** Group statuses that count against the organizer's active-group limit. */
@@ -68,6 +84,7 @@ export class EntitlementsService {
       // Admin-set in the staff portal; the deployment default applies until it is.
       maxMembersPerGroup:
         (await this.settings.get('plans.free_max_members', db)) ?? this.config.get('FREE_PLAN_MAX_MEMBERS'),
+      maxPotPerRound: null,
       publicGroups: false,
       reports: [],
     };
@@ -79,6 +96,7 @@ export class EntitlementsService {
       tier: sub.plan.tier,
       maxActiveGroups: int(limits.maxActiveGroups, free.maxActiveGroups),
       maxMembersPerGroup: Math.min(500, int(limits.maxMembersPerGroup, free.maxMembersPerGroup)),
+      maxPotPerRound: santim(limits.maxPotPerRound),
       publicGroups: limits.publicGroups === true,
       reports: Array.isArray(limits.reports)
         ? limits.reports.filter((r): r is string => typeof r === 'string')
@@ -104,6 +122,8 @@ export class EntitlementsService {
         canOrganize &&
         this.config.get('CUSTODY_ENABLED') &&
         (await this.prisma.companyAccount.count({ where: { status: 'ACTIVE' } })) > 0,
+      maxPotPerRound:
+        ent.maxPotPerRound === null ? null : Money.ofSantim(ent.maxPotPerRound).toDecimalString(),
     };
   }
 }

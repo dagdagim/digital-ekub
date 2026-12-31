@@ -3474,6 +3474,10 @@
               "type": "number",
               "description": "Members one Ekub can have. Example: 50 (at most 500). Empty: the free plan’s number."
             },
+            "maxPotPerRound": {
+              "type": "string",
+              "description": "Biggest pot one round can have, in birr: the contribution times the members. Example: 50000. Applies to Ekubs the organizer or each winner collects. Empty: no limit."
+            },
             "publicGroups": {
               "type": "boolean",
               "description": "Organizers on this plan can list public Ekubs in Discover."

@@ -5,7 +5,7 @@ import { PaymentResult } from '@/components/results';
 import { MyTransfers, PayByTransfer } from '@/components/PayByTransfer';
 import { Action, Async, Card, Money, Notice, PageHead, StatusBadge } from '@/components/ui';
 import { formatDay, formatDue } from '@/components/ekub';
-import { humanizeCode } from '@digital-ekub/web-kit/format';
+import { formatMoney, humanizeCode } from '@digital-ekub/web-kit/format';
 import { errorText, useApi, useCommand } from '@/lib/api';
 import { useT } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
@@ -15,6 +15,13 @@ const EVERY: Record<string, string> = {
   QUARTERLY: msg('every three months'),
   YEARLY: msg('a year'),
 };
+
+const MONTHS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 };
+const LIVE = ['TRIALING', 'ACTIVE', 'PAST_DUE'];
+/** Price over a year: a bigger plan costs more over a year, whatever its billing interval. */
+const perYear = (p: { price: { amount: string }; billingInterval: string }) =>
+  (Number(p.price.amount) * 12) / (MONTHS[p.billingInterval] ?? 1);
+const birr = (amount: string) => formatMoney({ amount, currency: 'ETB' });
 
 /** The organizer's plan: what it allows, the other plans, and what was paid for them. */
 export default function Subscription() {
@@ -39,6 +46,13 @@ export default function Subscription() {
                 members: e.maxMembersPerGroup,
               })}
             </p>
+            {e.maxPotPerRound && (
+              <p>
+                {t('Each round’s pot can be up to {pot} when members pay you or each winner.', {
+                  pot: formatMoney(e.maxPotPerRound),
+                })}
+              </p>
+            )}
             {s && (
               <>
                 <p className="muted">
@@ -68,34 +82,54 @@ export default function Subscription() {
         {(rows) => (
           <div className="plans">
             {rows.map((p) => {
-              const limits = (p.limits ?? {}) as { maxActiveGroups?: number; maxMembersPerGroup?: number };
-              const current = mine.data?.subscription?.plan.id === p.id;
+              const limits = (p.limits ?? {}) as {
+                maxActiveGroups?: number;
+                maxMembersPerGroup?: number;
+                maxPotPerRound?: string;
+              };
+              const sub = mine.data?.subscription;
+              const live = sub && LIVE.includes(sub.status) ? sub : null;
+              const current = sub?.plan.id === p.id;
+              const bigger = !live || perYear(p) > perYear(live.plan);
               return (
                 <section key={p.id} className="panel plan" aria-label={p.name}>
                   <h3>{p.name}</h3>
                   <p>
                     <Money value={p.price} size="lg" /> {t(EVERY[p.billingInterval] ?? '')}
                   </p>
-                  <p className="muted">
-                    {limits.maxActiveGroups && t('{n} Ekubs', { n: limits.maxActiveGroups })}
-                    {limits.maxMembersPerGroup &&
-                      ` · ${t('{n} members in each', { n: limits.maxMembersPerGroup })}`}
-                  </p>
+                  <ul className="plan-limits">
+                    {limits.maxActiveGroups && <li>{t('{n} Ekubs', { n: limits.maxActiveGroups })}</li>}
+                    {limits.maxMembersPerGroup && (
+                      <li>{t('{n} members in each', { n: limits.maxMembersPerGroup })}</li>
+                    )}
+                    {limits.maxPotPerRound && (
+                      <li>{t('Pot up to {pot} a round', { pot: birr(limits.maxPotPerRound) })}</li>
+                    )}
+                  </ul>
                   {current ? (
                     <p>
                       <span className="badge gold">{t('Your plan')}</span>
                     </p>
-                  ) : (
+                  ) : bigger ? (
                     <>
+                      {live && (
+                        <p className="hint">{t('The unused days of your plan come off the price.')}</p>
+                      )}
                       <Action
                         opKey="POST /api/v1/subscriptions"
-                        label={t('Choose {name}', { name: p.name })}
+                        label={
+                          live
+                            ? t('Upgrade to {name}', { name: p.name })
+                            : t('Choose {name}', { name: p.name })
+                        }
                         given={{ planId: p.id }}
                         doneText={t('Payment started.')}
                         renderResult={(r) => <PaymentResult result={r} />}
                       />
                       <ByTransfer planId={p.id} />
                     </>
+                  ) : (
+                    <p className="hint">{t('You can move to this plan when yours ends.')}</p>
                   )}
                 </section>
               );

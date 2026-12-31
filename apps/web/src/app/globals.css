@@ -1897,6 +1897,17 @@ details.all-rules[open] summary {
 .plans .plan {
   margin: 0;
 }
+/* What a plan allows: one line each, quiet, so the price leads. */
+.plan-limits {
+  margin: var(--s-2) 0 var(--s-4);
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+.plan-limits li + li {
+  margin-top: var(--s-1);
+}
 dl.fields.plain dt,
 dl.fields.plain dd {
   font-size: 0.9375rem;

@@ -31,8 +31,8 @@ import { ACTIVE_PAYMENT } from '../../payments/domain/payment-state';
 import type { NextAction } from '../../payments/infrastructure/providers/provider.port';
 import { ProviderRegistry } from '../../payments/infrastructure/providers/provider.registry';
 import { EntitlementsService } from '../../users/application/entitlements.service';
+import { MONTHS, minBig, perYear, unusedValue } from './plan-upgrade';
 
-const MONTHS: Record<BillingInterval, number> = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 };
 const LIVE = ['TRIALING', 'ACTIVE', 'PAST_DUE'] as const;
 
 export function addMonths(d: Date, months: number): Date {
@@ -76,14 +76,25 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
   }
 
   async me(userId: string) {
-    const sub = await this.prisma.subscription.findFirst({
-      where: { userId, status: { in: ['PENDING', ...LIVE] } },
-      include: { plan: true },
-      orderBy: { createdAt: 'desc' },
-    });
+    // The running plan first: an upgrade being paid for does not hide it.
+    const sub =
+      (await this.prisma.subscription.findFirst({
+        where: { userId, status: { in: [...LIVE] } },
+        include: { plan: true },
+        orderBy: { createdAt: 'desc' },
+      })) ??
+      (await this.prisma.subscription.findFirst({
+        where: { userId, status: 'PENDING' },
+        include: { plan: true },
+        orderBy: { createdAt: 'desc' },
+      }));
+    const ent = await this.entitlements.of(userId);
     return {
       subscription: sub ? this.subscriptionView(sub) : null,
-      entitlements: await this.entitlements.of(userId),
+      entitlements: {
+        ...ent,
+        maxPotPerRound: ent.maxPotPerRound === null ? null : Money.ofSantim(ent.maxPotPerRound).toJSON(),
+      },
     };
   }
 
@@ -274,9 +285,17 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     const [whole, cents = ''] = input.price.trim().split('.');
     const price = Money.parse(`${whole}.${cents.padEnd(2, '0')}`, 'ETB', 'price');
     // Only the limits that were filled in; the rest fall back to the free plan's numbers.
-    const limits = Object.fromEntries(
+    const limits: Record<string, unknown> = Object.fromEntries(
       Object.entries({ ...input.limits }).filter(([, v]) => v !== undefined && v !== null),
     );
+    if (typeof limits.maxPotPerRound === 'string') {
+      const [w, c = ''] = limits.maxPotPerRound.trim().split('.');
+      limits.maxPotPerRound = Money.parse(
+        `${w}.${c.padEnd(2, '0')}`,
+        'ETB',
+        'limits.maxPotPerRound',
+      ).toDecimalString();
+    }
     const plan = await this.prisma.inTransaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`plan:${input.code}`}))`;
       const last = await tx.subscriptionPlan.findFirst({
@@ -319,9 +338,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     const { tx, payment, provider } = ctx;
     const { invoice, sub } = await this.lockFor(ctx);
     if (invoice.status === 'PAID') return;
-    const otherLive = await tx.subscription.count({
-      where: { userId: sub.userId, status: { in: [...LIVE] }, id: { not: sub.id } },
-    });
+    const otherLive = await this.otherLive(tx, sub);
     if (invoice.status !== 'OPEN' || sub.status !== 'PENDING' || otherLive > 0) {
       // Real money for a checkout that is gone: held in suspense for review/refund.
       await this.ledger.post(
@@ -357,6 +374,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       where: { id: invoice.id },
       data: { status: 'PAID', paidAt: now, ledgerTransactionId: posted.id },
     });
+    await this.endReplaced(tx, sub, now);
     await tx.subscription.update({
       where: { id: sub.id },
       data: {
@@ -417,21 +435,39 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
     const now = this.clock.now();
     await this.expireEndedFor(tx, userId, now);
-    const live = await tx.subscription.findFirst({ where: { userId, status: { in: [...LIVE] } } });
-    if (live) throw new AppError('SUBSCRIPTION_ALREADY_ACTIVE', undefined, { subscriptionId: live.id });
+    const live = await tx.subscription.findFirst({
+      where: { userId, status: { in: [...LIVE] } },
+      include: { plan: true },
+    });
+    if (live && perYear(plan) <= perYear(live.plan)) {
+      throw new AppError(
+        'SUBSCRIPTION_ALREADY_ACTIVE',
+        'Your plan is still running. You can move to a bigger plan now, or to a smaller one when this one ends.',
+        { subscriptionId: live.id },
+      );
+    }
     for (const pending of await tx.subscription.findMany({ where: { userId, status: 'PENDING' } })) {
       const busy = await this.inFlight(tx, pending.id);
       if (busy) throw new AppError('PAYMENT_ALREADY_IN_PROGRESS', undefined, busy);
       await this.abandon(tx, pending.id, now);
     }
-    // Referral credit comes off the price first; VAT is on what is left to pay.
-    const credit = await this.referrals.spend(tx, userId, plan.price);
-    const subtotal = plan.price - credit.discount;
+    // An upgrade: the days left on the running plan come off first (at least 1 birr stays to pay).
+    const unused = live && plan.price > 100n ? minBig(unusedValue(live, now), plan.price - 100n) : 0n;
+    // Referral credit comes off next; VAT is on what is left to pay.
+    const credit = await this.referrals.spend(tx, userId, plan.price - unused);
+    const subtotal = plan.price - unused - credit.discount;
     const tax = (subtotal * BigInt(this.config.get('SUBSCRIPTION_VAT_BPS'))) / 10_000n;
     const seq = await tx.$queryRaw<Array<{ n: bigint }>>`SELECT nextval('invoice_number_seq') AS n`;
     const n = seq[0]!.n;
     const sub = await tx.subscription.create({
-      data: { userId, planId: plan.id, status: 'PENDING', currentPeriodStart: now, currentPeriodEnd: now },
+      data: {
+        userId,
+        planId: plan.id,
+        status: 'PENDING',
+        currentPeriodStart: now,
+        currentPeriodEnd: now,
+        replacesId: live?.id ?? null,
+      },
     });
     const invoice = await tx.invoice.create({
       data: {
@@ -452,6 +488,16 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
             unitPrice: Money.ofSantim(plan.price).toDecimalString(),
             amount: Money.ofSantim(plan.price).toDecimalString(),
           },
+          ...(unused > 0n && live
+            ? [
+                {
+                  description: `Unused days of ${live.plan.name}`,
+                  quantity: 1,
+                  unitPrice: `-${Money.ofSantim(unused).toDecimalString()}`,
+                  amount: `-${Money.ofSantim(unused).toDecimalString()}`,
+                },
+              ]
+            : []),
           ...(credit.discount > 0n
             ? [
                 {
@@ -503,9 +549,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
     await tx.$queryRaw`SELECT id FROM subscriptions WHERE id = ${invoice.subscriptionId}::uuid FOR UPDATE`;
     const sub = await tx.subscription.findUniqueOrThrow({ where: { id: invoice.subscriptionId } });
-    const otherLive = await tx.subscription.count({
-      where: { userId: sub.userId, status: { in: [...LIVE] }, id: { not: sub.id } },
-    });
+    const otherLive = await this.otherLive(tx, sub);
     if (invoice.status !== 'OPEN' || sub.status !== 'PENDING' || otherLive > 0) {
       throw new AppError(
         'INVOICE_NOT_PAYABLE',
@@ -528,6 +572,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       where: { id: invoice.id },
       data: { status: 'PAID', paidAt: now, ledgerTransactionId: posted.id },
     });
+    await this.endReplaced(tx, sub, now);
     await tx.subscription.update({
       where: { id: sub.id },
       data: {
@@ -545,6 +590,34 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
   }
 
   // ---------------------------------------------------------------- internals
+
+  /** Live plans other than this one and the one it replaces: any means the money cannot apply. */
+  private otherLive(tx: Tx, sub: Subscription): Promise<number> {
+    return tx.subscription.count({
+      where: {
+        userId: sub.userId,
+        status: { in: [...LIVE] },
+        id: { notIn: [sub.id, ...(sub.replacesId ? [sub.replacesId] : [])] },
+      },
+    });
+  }
+
+  /** An upgrade is paid: the plan it replaces ends now (one live plan per person). */
+  private async endReplaced(tx: Tx, sub: Subscription, now: Date): Promise<void> {
+    if (!sub.replacesId) return;
+    const ended = await tx.subscription.updateMany({
+      where: { id: sub.replacesId, status: { in: [...LIVE] } },
+      data: { status: 'CANCELLED', cancelledAt: now },
+    });
+    if (ended.count > 0) {
+      await this.outbox.add(tx, {
+        aggregateType: 'subscription',
+        aggregateId: sub.replacesId,
+        eventType: 'subscription.upgraded',
+        payload: { subscriptionId: sub.replacesId, userId: sub.userId, replacedBy: sub.id },
+      });
+    }
+  }
 
   /** A payment for this subscription that may still succeed (provider checkout or reported transfer). */
   private async inFlight(tx: Tx, subscriptionId: string): Promise<Record<string, string> | null> {

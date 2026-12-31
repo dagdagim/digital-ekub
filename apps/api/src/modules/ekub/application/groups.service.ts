@@ -179,6 +179,7 @@ export class GroupsService {
           ent.maxMembersPerGroup,
           true,
           await this.receiving.companyAccountActive(tx),
+          ent.maxPotPerRound,
         ),
       );
       await this.assertMayCollect(tx, user.id, spec.contributionCollector, ent.tier);
@@ -380,6 +381,7 @@ export class GroupsService {
               ent.maxMembersPerGroup,
               true,
               await this.receiving.companyAccountActive(tx),
+              ent.maxPotPerRound,
             ),
           );
           if (next.contributionCollector !== base.contributionCollector) {
@@ -558,6 +560,7 @@ export class GroupsService {
           ent.maxMembersPerGroup,
           true,
           await this.receiving.companyAccountActive(tx),
+          ent.maxPotPerRound,
         ),
       );
       if (group.visibility === 'PUBLIC') {

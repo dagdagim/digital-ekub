@@ -631,6 +631,7 @@ class CapabilitiesResponse {
     required this.maxActiveGroups,
     required this.paidPlan,
     required this.companyEkubs,
+    this.maxPotPerRound,
   });
 
   factory CapabilitiesResponse.fromJson(Map<String, dynamic> json) => CapabilitiesResponse(
@@ -639,6 +640,7 @@ class CapabilitiesResponse {
     maxActiveGroups: json['maxActiveGroups'] as num,
     paidPlan: json['paidPlan'] as bool,
     companyEkubs: json['companyEkubs'] as bool,
+    maxPotPerRound: json['maxPotPerRound'] == null ? null : json['maxPotPerRound'] as String,
   );
 
   final bool canOrganize;
@@ -651,6 +653,9 @@ class CapabilitiesResponse {
   /// Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.
   final bool companyEkubs;
 
+  /// Birr: the biggest pot a round (contribution × members) the plan allows for Ekubs the organizer or each winner collects. null: no limit.
+  final String? maxPotPerRound;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'canOrganize': canOrganize,
@@ -658,6 +663,7 @@ class CapabilitiesResponse {
     'maxActiveGroups': maxActiveGroups,
     'paidPlan': paidPlan,
     'companyEkubs': companyEkubs,
+    'maxPotPerRound': ?maxPotPerRound,
   };
 }
 
@@ -2085,6 +2091,7 @@ class EntitlementsResponse {
     required this.tier,
     required this.maxActiveGroups,
     required this.maxMembersPerGroup,
+    this.maxPotPerRound,
     required this.publicGroups,
   });
 
@@ -2092,6 +2099,9 @@ class EntitlementsResponse {
     tier: json['tier'] as String,
     maxActiveGroups: json['maxActiveGroups'] as num,
     maxMembersPerGroup: json['maxMembersPerGroup'] as num,
+    maxPotPerRound: json['maxPotPerRound'] == null
+        ? null
+        : MoneyResponse.fromJson(asJsonMap(json['maxPotPerRound'])),
     publicGroups: json['publicGroups'] as bool,
   );
 
@@ -2099,6 +2109,9 @@ class EntitlementsResponse {
   final String tier;
   final num maxActiveGroups;
   final num maxMembersPerGroup;
+
+  /// Biggest pot a round (contribution × members) for Ekubs the organizer or winner collects; null: no limit
+  final MoneyResponse? maxPotPerRound;
   final bool publicGroups;
 
   /// JSON for a request body. Absent (null) optional fields are left out.
@@ -2106,6 +2119,7 @@ class EntitlementsResponse {
     'tier': tier,
     'maxActiveGroups': maxActiveGroups,
     'maxMembersPerGroup': maxMembersPerGroup,
+    'maxPotPerRound': ?maxPotPerRound?.toJson(),
     'publicGroups': publicGroups,
   };
 }

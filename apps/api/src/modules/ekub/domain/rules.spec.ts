@@ -4,6 +4,7 @@ import {
   agreementHash,
   changedRuleFields,
   mergeRules,
+  potPerRound,
   RulesContext,
   RulesInput,
   rulesView,
@@ -89,6 +90,27 @@ describe('rules', () => {
       'rules.startDate:MUST_BE_FUTURE',
       'rules.contributionCollector:MODE_MISMATCH',
     ]);
+  });
+
+  it('keeps the pot of a round (contribution × members) within the plan when the organizer or winner collects', () => {
+    // 1000 birr × 5 members = 5000 birr a round.
+    const spec = mergeRules(null, VALID_RULES);
+    expect(potPerRound(spec)).toBe(500_000n);
+    expect(() => validateRules(spec, { ...CTX, maxPotPerRound: 500_000n })).not.toThrow();
+    expect(() => validateRules(spec, { ...CTX, maxPotPerRound: null })).not.toThrow();
+    const e = errorOf(() => validateRules(spec, { ...CTX, maxPotPerRound: 400_000n }));
+    expect(fields(e)).toEqual(['rules.contributionAmount:POT_OVER_PLAN']);
+    expect(e.errors?.[0]?.message).toContain('5000.00 birr');
+    expect(e.errors?.[0]?.message).toContain('up to 4000.00');
+    const organizer = mergeRules(null, { ...VALID_RULES, contributionCollector: 'ORGANIZER' });
+    expect(fields(errorOf(() => validateRules(organizer, { ...CTX, maxPotPerRound: 400_000n })))).toContain(
+      'rules.contributionAmount:POT_OVER_PLAN',
+    );
+    // Ekubs paid through the Digital Ekub account need no plan, so no plan limit either.
+    const company = mergeRules(null, { ...VALID_RULES, contributionCollector: 'COMPANY' });
+    expect(() =>
+      validateRules(company, { ...CTX, maxPotPerRound: 400_000n, requireFutureStart: false }),
+    ).not.toThrow();
   });
 
   it('caps late fees at the configured percentage of the contribution', () => {

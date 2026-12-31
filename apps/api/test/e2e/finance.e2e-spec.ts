@@ -1,7 +1,7 @@
 import { LedgerService } from '../../src/modules/ledger/application/ledger.service';
 import { Accounts, PlatformAccount } from '../../src/modules/ledger/domain/accounts';
 import { RoundProgress } from '../../src/modules/payouts/application/round-progress';
-import { expectStatus, idem, stepUp, verifiedUser } from '../helpers/ekub';
+import { expectStatus, idem, rulesInput, stepUp, verifiedUser } from '../helpers/ekub';
 import {
   activeGroup,
   ActiveGroup,
@@ -656,17 +656,14 @@ describe('Plans as staff type them', () => {
     expect(row.limits).toEqual({ maxActiveGroups: 3 });
 
     const half = expectStatus(
-      await t.http
-        .post(api('/admin/plans'))
-        .set(as(operator))
-        .send({
-          code,
-          name: 'Basic',
-          tier: 'PREMIUM',
-          billingInterval: 'MONTHLY',
-          price: '149.5',
-          limits: {},
-        }),
+      await t.http.post(api('/admin/plans')).set(as(operator)).send({
+        code,
+        name: 'Basic',
+        tier: 'PREMIUM',
+        billingInterval: 'MONTHLY',
+        price: '149.5',
+        limits: {},
+      }),
       201,
     );
     expect((await t.prisma.subscriptionPlan.findUniqueOrThrow({ where: { id: half.body.id } })).price).toBe(
@@ -689,5 +686,117 @@ describe('Plans as staff type them', () => {
     expect(messages).toContain('like BASIC');
     expect(messages).toContain('like 299 or 299.50');
     expect(messages).toContain('at most 500');
+  });
+});
+
+describe('Bigger plans: more Ekubs, more money', () => {
+  async function plan(name: string, price: string, limits: Record<string, unknown>) {
+    const res = await t.http
+      .post(api('/admin/plans'))
+      .set(as(operator))
+      .send({
+        code: `${name.toUpperCase()}_${Date.now()}`,
+        name,
+        tier: 'PREMIUM',
+        billingInterval: 'MONTHLY',
+        price,
+        limits,
+      });
+    return expectStatus(res, 201).body as { id: string; limits: Record<string, unknown> };
+  }
+  const subscribe = (token: string, planId: string) =>
+    t.http
+      .post(api('/subscriptions'))
+      .set(bearer(token))
+      .set(idem())
+      .send({ planId, providerCode: 'SANDBOX', payerAccount: '+251911000002' });
+  const pay = async (paymentId: string) => {
+    const payment = await t.prisma.paymentTransaction.findUniqueOrThrow({ where: { id: paymentId } });
+    await deliverWebhooks(t, payment.reference);
+  };
+  // 1000 birr × 3 members: a 3000 birr pot each round.
+  const newEkub = (token: string) =>
+    t.http
+      .post(api('/ekubs'))
+      .set(bearer(token))
+      .set(idem())
+      .send({
+        name: 'Shiro Meda Ekub',
+        visibility: 'PRIVATE',
+        operatingMode: 'TRACKING',
+        rules: rulesInput(),
+      });
+
+  it('caps the pot by plan, and an upgrade credits the unused days and ends the old plan', async () => {
+    const basic = await plan('Basic', '150', { maxActiveGroups: 2, maxPotPerRound: '2000' });
+    expect(basic.limits).toEqual({ maxActiveGroups: 2, maxPotPerRound: '2000.00' });
+    const plus = await plan('Plus', '300', { maxActiveGroups: 5, maxPotPerRound: '50000' });
+    const mini = await plan('Mini', '100', { maxActiveGroups: 1 });
+
+    const u = await verifiedUser(t, 'L2_VERIFIED');
+    const first = expectStatus(await subscribe(u.accessToken, basic.id), 202);
+    await pay(first.body.payment.paymentId);
+    const me = expectStatus(await t.http.get(api('/subscriptions/me')).set(bearer(u.accessToken)), 200);
+    expect(me.body.entitlements).toMatchObject({ maxActiveGroups: 2, maxPotPerRound: { amount: '2000.00' } });
+
+    // Too much money for Basic: the organizer is told the numbers and to choose a bigger plan.
+    const over = await newEkub(u.accessToken);
+    expect(over.status).toBe(400);
+    const potError = over.body.errors.find((e: { code: string }) => e.code === 'POT_OVER_PLAN');
+    expect(potError).toMatchObject({ field: 'rules.contributionAmount' });
+    expect(potError.message).toContain('3000.00 birr');
+    expect(potError.message).toContain('Choose a bigger plan');
+
+    // A smaller plan waits until this one ends.
+    const down = await subscribe(u.accessToken, mini.id);
+    expect(down.status).toBe(409);
+    expect(down.body.code).toBe('SUBSCRIPTION_ALREADY_ACTIVE');
+
+    // A bigger one starts now; the unused days of Basic come off its price.
+    await sandbox(t).programNext('COLLECTION', 'SUCCEED');
+    const up = expectStatus(await subscribe(u.accessToken, plus.id), 202);
+    const subtotal = Number(up.body.invoice.subtotal.amount);
+    expect(subtotal).toBeGreaterThanOrEqual(150);
+    expect(subtotal).toBeLessThan(151);
+    const lines = (await t.prisma.invoice.findUniqueOrThrow({ where: { id: up.body.invoice.id } }))
+      .lines as Array<{ description: string }>;
+    expect(lines.map((l) => l.description)).toContain('Unused days of Basic');
+    // Until it is paid, Basic is still the plan shown.
+    const during = expectStatus(await t.http.get(api('/subscriptions/me')).set(bearer(u.accessToken)), 200);
+    expect(during.body.subscription).toMatchObject({ status: 'ACTIVE', plan: { name: 'Basic' } });
+
+    await pay(up.body.payment.paymentId);
+    const after = expectStatus(await t.http.get(api('/subscriptions/me')).set(bearer(u.accessToken)), 200);
+    expect(after.body.subscription).toMatchObject({ status: 'ACTIVE', plan: { name: 'Plus' } });
+    expect(after.body.entitlements).toMatchObject({
+      maxActiveGroups: 5,
+      maxPotPerRound: { amount: '50000.00' },
+    });
+    expect(
+      (await t.prisma.subscription.findUniqueOrThrow({ where: { id: first.body.subscription.id } })).status,
+    ).toBe('CANCELLED');
+    expect(
+      await t.prisma.subscription.count({
+        where: { userId: u.userId, status: { in: ['ACTIVE', 'TRIALING', 'PAST_DUE'] } },
+      }),
+    ).toBe(1);
+
+    expectStatus(await newEkub(u.accessToken), 201);
+  });
+
+  it('refuses a pot limit that is not birr, with an example', async () => {
+    const bad = await t.http
+      .post(api('/admin/plans'))
+      .set(as(operator))
+      .send({
+        code: `POT_${Date.now()}`,
+        name: 'Pot',
+        tier: 'PREMIUM',
+        billingInterval: 'MONTHLY',
+        price: '100',
+        limits: { maxPotPerRound: '50,000 birr' },
+      });
+    expect(bad.status).toBe(400);
+    expect(JSON.stringify(bad.body.errors)).toContain('like 50000');
   });
 });

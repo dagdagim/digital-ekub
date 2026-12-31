@@ -4457,6 +4457,11 @@ export interface components {
             paidPlan: boolean;
             /** @description Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan. */
             companyEkubs: boolean;
+            /**
+             * @description Birr: the biggest pot a round (contribution × members) the plan allows for Ekubs the organizer or each winner collects. null: no limit.
+             * @example 50000.00
+             */
+            maxPotPerRound: string | null;
         };
         CertificateEkub: {
             name: string;
@@ -5093,6 +5098,8 @@ export interface components {
             tier: "FREE" | "PREMIUM" | "PROFESSIONAL" | "ENTERPRISE";
             maxActiveGroups: number;
             maxMembersPerGroup: number;
+            /** @description Biggest pot a round (contribution × members) for Ekubs the organizer or winner collects; null: no limit */
+            maxPotPerRound: components["schemas"]["MoneyResponse"] | null;
             publicGroups: boolean;
         };
         EvidenceDto: {
@@ -6213,6 +6220,11 @@ export interface components {
              * @example 50
              */
             maxMembersPerGroup?: number;
+            /**
+             * @description Biggest pot one round can have, in birr: the contribution times the members. Example: 50000. Applies to Ekubs the organizer or each winner collects. Empty: no limit.
+             * @example 50000
+             */
+            maxPotPerRound?: string;
             /** @description Organizers on this plan can list public Ekubs in Discover. */
             publicGroups?: boolean;
             /** @description Reports organizers can download: CONTRIBUTION_STATEMENT, ROUND_SUMMARY, MEMBER_STANDING. One per line. */

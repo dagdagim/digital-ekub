@@ -2009,7 +2009,7 @@ model SubscriptionPlan {
   billingInterval BillingInterval @map("billing_interval")
   price           BigInt // santim, VAT treatment per open decision D-11
   currency        String          @default("ETB") @db.Char(3)
-  limits          Json // { maxActiveGroups, maxMembersPerGroup, reports: [...] }
+  limits          Json // { maxActiveGroups, maxMembersPerGroup, maxPotPerRound, publicGroups, reports }
   isActive        Boolean         @default(true) @map("is_active")
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
 
@@ -2028,12 +2028,16 @@ model Subscription {
   currentPeriodEnd   DateTime           @map("current_period_end") @db.Timestamptz(6)
   cancelAtPeriodEnd  Boolean            @default(false) @map("cancel_at_period_end")
   cancelledAt        DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  /// An upgrade: the live subscription this one ends when it is paid.
+  replacesId         String?            @map("replaces_id") @db.Uuid
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user     User             @relation(fields: [userId], references: [id], onDelete: Restrict)
-  plan     SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
-  invoices Invoice[]
+  user       User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  plan       SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices   Invoice[]
+  replaces   Subscription?    @relation("SubscriptionUpgrade", fields: [replacesId], references: [id], onDelete: Restrict)
+  replacedBy Subscription[]   @relation("SubscriptionUpgrade")
 
   // Partial unique (userId) WHERE status IN (TRIALING, ACTIVE, PAST_DUE) — constraints.sql
   @@index([status, currentPeriodEnd])

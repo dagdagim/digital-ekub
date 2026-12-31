@@ -1187,5 +1187,15 @@
   "termsAccept": "Haalawwan kana nan fudhadha",
   "errorSubscriptionRequired": "Miseensonni siif ykn mo'ataa tokkoon tokkoof akka kaffalan subscription barbaachisa. Karoora filadhu, ykn miseensonni herrega Digital Ekub-tti akka kaffalan godhi.",
   "errorTermsRequired": "Ekub karaa herrega Digital Ekub geggeessuu dura haalawwan isaa fudhadhu.",
-  "errorTermsChanged": "Osoo dubbisaa jirtuu haalawwan jijjiiraman. Irra deebi'ii dubbisi."
+  "errorTermsChanged": "Osoo dubbisaa jirtuu haalawwan jijjiiraman. Irra deebi'ii dubbisi.",
+  "potOverTitle": "Qarshii karoorri kee hayyamu caalu",
+  "potOverBody": "Qarshiin marsaa tokkoo {pot} ta'a. Karoorri kee hanga {max} qofa hayyama.",
+  "potOverFix": "Hanga qarshii ykn lakkoofsa miseensotaa hir'isi, ykn karoora guddaa filadhu.",
+  "seeBiggerPlans": "Karoorota guguddaa ilaali",
+  "errPotOverPlan": "Qarshiin marsaa tokkoo hanga karoorri kee hayyamu caala.",
+  "planPotYours": "Yeroo miseensonni siif ykn mo'ataa tokkoon tokkoof kaffalan, qarshiin marsaa tokkoo hanga {pot} ta'uu danda'a.",
+  "planPot": "Marsaa tokkotti hanga {pot}",
+  "planUpgrade": "Gara {name}-tti ol guddisi",
+  "planUpgradeCredit": "Guyyoonni karoora keetii hin fayyadamne gatii irraa hir'atu.",
+  "planLater": "Yeroo karoorri kee xumuramu gara karoora kanaatti ce'uu dandeessa."
 }

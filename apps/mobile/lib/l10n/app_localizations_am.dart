@@ -3759,4 +3759,42 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get errorTermsChanged => 'እያነበቡ ሳሉ ውሎቹ ተቀይረዋል። እንደገና ያንብቧቸው።';
+
+  @override
+  String get potOverTitle => 'እቅድዎ ከሚፈቅደው በላይ ገንዘብ';
+
+  @override
+  String potOverBody(String pot, String max) {
+    return 'የእያንዳንዱ ዙር ዕቁብ $pot ይሆናል። እቅድዎ እስከ $max ይፈቅዳል።';
+  }
+
+  @override
+  String get potOverFix => 'መጠኑን ወይም የአባላቱን ቁጥር ይቀንሱ፣ ወይም ትልቅ እቅድ ይምረጡ።';
+
+  @override
+  String get seeBiggerPlans => 'ትልልቅ እቅዶችን ይዩ';
+
+  @override
+  String get errPotOverPlan => 'የእያንዳንዱ ዙር ዕቁብ እቅድዎ ከሚፈቅደው በላይ ነው።';
+
+  @override
+  String planPotYours(String pot) {
+    return 'አባላት ለእርስዎ ወይም ለደረሰው አባል ሲከፍሉ የእያንዳንዱ ዙር ዕቁብ እስከ $pot ሊሆን ይችላል።';
+  }
+
+  @override
+  String planPot(String pot) {
+    return 'በዙር እስከ $pot ዕቁብ';
+  }
+
+  @override
+  String planUpgrade(String name) {
+    return 'ወደ $name ያሳድጉ';
+  }
+
+  @override
+  String get planUpgradeCredit => 'ያልተጠቀሙባቸው የእቅድዎ ቀናት ከዋጋው ይቀነሳሉ።';
+
+  @override
+  String get planLater => 'የአሁኑ እቅድዎ ሲያበቃ ወደዚህ እቅድ መቀየር ይችላሉ።';
 }

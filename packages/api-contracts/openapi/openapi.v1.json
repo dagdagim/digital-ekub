@@ -13890,6 +13890,12 @@
           "companyEkubs": {
             "type": "boolean",
             "description": "Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan."
+          },
+          "maxPotPerRound": {
+            "type": "string",
+            "nullable": true,
+            "example": "50000.00",
+            "description": "Birr: the biggest pot a round (contribution × members) the plan allows for Ekubs the organizer or each winner collects. null: no limit."
           }
         },
         "required": [
@@ -13897,7 +13903,8 @@
           "canCreatePublicEkub",
           "maxActiveGroups",
           "paidPlan",
-          "companyEkubs"
+          "companyEkubs",
+          "maxPotPerRound"
         ]
       },
       "CertificateEkub": {
@@ -16170,6 +16177,16 @@
           "maxMembersPerGroup": {
             "type": "number"
           },
+          "maxPotPerRound": {
+            "nullable": true,
+            "description": "Biggest pot a round (contribution × members) for Ekubs the organizer or winner collects; null: no limit",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
           "publicGroups": {
             "type": "boolean"
           }
@@ -16178,6 +16195,7 @@
           "tier",
           "maxActiveGroups",
           "maxMembersPerGroup",
+          "maxPotPerRound",
           "publicGroups"
         ]
       },
@@ -20325,6 +20343,11 @@
             "type": "number",
             "description": "Members one Ekub can have. Example: 50 (at most 500). Empty: the free plan’s number.",
             "example": 50
+          },
+          "maxPotPerRound": {
+            "type": "string",
+            "description": "Biggest pot one round can have, in birr: the contribution times the members. Example: 50000. Applies to Ekubs the organizer or each winner collects. Empty: no limit.",
+            "example": "50000"
           },
           "publicGroups": {
             "type": "boolean",

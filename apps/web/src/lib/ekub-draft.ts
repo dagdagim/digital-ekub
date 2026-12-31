@@ -307,6 +307,9 @@ const API_FIELD: Record<string, keyof Draft> = {
 const API_CODE: Record<string, string> = {
   OUT_OF_RANGE: msg('This is outside the allowed range'),
   PLAN_LIMIT: msg('Your plan does not allow this many members'),
+  POT_OVER_PLAN: msg(
+    'Each round’s pot is more than your plan allows. Lower the amount or members, or choose a bigger plan.',
+  ),
   MUST_BE_FUTURE: msg('Choose a date from tomorrow on'),
   TOO_HIGH: msg('This fee is higher than allowed'),
   LENGTH: msg('Write at least 50 characters'),

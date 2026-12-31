@@ -270,6 +270,17 @@ export class PlanLimitsDto {
   maxMembersPerGroup?: number;
 
   @ApiPropertyOptional({
+    type: String,
+    description:
+      'Biggest pot one round can have, in birr: the contribution times the members. Example: 50000. ' +
+      'Applies to Ekubs the organizer or each winner collects. Empty: no limit.',
+    example: '50000',
+  })
+  @IsOptional()
+  @Matches(BIRR, say('Biggest pot a round: birr, like 50000'))
+  maxPotPerRound?: string;
+
+  @ApiPropertyOptional({
     type: Boolean,
     description: 'Organizers on this plan can list public Ekubs in Discover.',
   })
@@ -520,6 +531,13 @@ export class EntitlementsResponse {
   @ApiProperty({ enum: ['FREE', 'PREMIUM', 'PROFESSIONAL', 'ENTERPRISE'] }) tier!: string;
   @ApiProperty() maxActiveGroups!: number;
   @ApiProperty() maxMembersPerGroup!: number;
+  @ApiProperty({
+    nullable: true,
+    type: MoneyResponse,
+    description:
+      'Biggest pot a round (contribution × members) for Ekubs the organizer or winner collects; null: no limit',
+  })
+  maxPotPerRound!: MoneyResponse | null;
   @ApiProperty() publicGroups!: boolean;
 }
 

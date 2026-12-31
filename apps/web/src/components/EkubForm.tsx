@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ApiError, call, newIdempotencyKey } from '@digital-ekub/web-kit/client';
+import { formatMoney } from '@digital-ekub/web-kit/format';
 import { Money, Notice } from '@/components/ui';
 import { OrganizerTerms, useOrganizerAgreement } from '@/components/OrganizerTerms';
 import { useMe } from '@/components/Providers';
@@ -76,6 +77,14 @@ export function EkubForm({
   const terms = useOrganizerAgreement(tracking && draft.collector === 'COMPANY' && collectorChanged);
   const needsTerms =
     tracking && draft.collector === 'COMPANY' && collectorChanged && terms.data?.accepted !== true;
+  // The plan caps a round's pot (each payment × members) when members pay the organizer or winner.
+  const potLimit = me.capabilities.maxPotPerRound;
+  const overPot =
+    tracking &&
+    draft.collector !== 'COMPANY' &&
+    potLimit !== null &&
+    sum.pot !== null &&
+    Number(sum.pot.amount) > Number(potLimit);
 
   const set = <K extends keyof Draft>(name: K, value: Draft[K]) => {
     setD((s) => ({ ...s, [name]: value }));
@@ -111,6 +120,11 @@ export function EkubForm({
     setProblem(null);
     const errs = check(draft);
     if (Object.keys(errs).length > 0) return show(errs);
+    if (overPot) {
+      setProblem(t('Lower the amount or the number of members, or choose a bigger plan.'));
+      form.current?.querySelector('.pot-over')?.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (needsPlan || needsTerms) {
       setProblem(
         needsPlan
@@ -306,6 +320,17 @@ export function EkubForm({
                   ]
                 : []),
             ])}
+          {overPot && sum.pot && potLimit && (
+            <div className="collect-needs pot-over">
+              <Notice tone="warn" title={t('More money than your plan allows')}>
+                {t('Each round’s pot would be {pot}. Your plan allows up to {max}.', {
+                  pot: formatMoney(sum.pot),
+                  max: formatMoney({ amount: potLimit, currency: 'ETB' }),
+                })}{' '}
+                <a href="/subscription">{t('See bigger plans')}</a>
+              </Notice>
+            </div>
+          )}
           {needsPlan && (
             <div className="collect-needs">
               <Notice tone="warn" title={t('This needs a subscription')}>

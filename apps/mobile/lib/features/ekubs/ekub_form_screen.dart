@@ -81,6 +81,24 @@ class _FormState extends ConsumerState<_Form> {
       me != null &&
       !me.capabilities.paidPlan;
 
+  /// Members pay the organiser or each winner, and a round's pot (each payment × members) is more
+  /// than the plan allows: the API would refuse it.
+  bool _overPot(MeResponse? me) {
+    final limit = me?.capabilities.maxPotPerRound;
+    final pot = outlook(d).pot;
+    return d.operatingMode == 'TRACKING' &&
+        d.collector != 'COMPANY' &&
+        limit != null &&
+        pot != null &&
+        _santim(pot.amount) > _santim(limit);
+  }
+
+  static BigInt _santim(String amount) {
+    final parts = amount.split('.');
+    final cents = (parts.length > 1 ? parts[1] : '').padRight(2, '0').substring(0, 2);
+    return BigInt.parse(parts[0]) * BigInt.from(100) + BigInt.parse(cents);
+  }
+
   /// Digital Ekub's account chosen, and its current terms not accepted yet.
   bool get _needsTerms =>
       d.operatingMode == 'TRACKING' &&
@@ -164,6 +182,10 @@ class _FormState extends ConsumerState<_Form> {
       setState(() => _problem = l.errCheckFields);
       return;
     }
+    if (_overPot(ref.read(meProvider).value)) {
+      setState(() => _problem = context.l10n.potOverFix);
+      return;
+    }
     if (_needsPlan(ref.read(meProvider).value)) {
       setState(() => _problem = l.needsPlanBody);
       return;
@@ -230,6 +252,7 @@ class _FormState extends ConsumerState<_Form> {
           if (f != null) {
             _apiErrors[f] = switch (entry.value) {
               'PLAN_LIMIT' => l.errPlanLimit,
+              'POT_OVER_PLAN' => l.errPotOverPlan,
               'MUST_BE_FUTURE' => l.errStartDate,
               'OUT_OF_RANGE' || 'TOO_HIGH' => l.errOutOfRange,
               _ => l.errCheckThis,
@@ -480,6 +503,27 @@ class _FormState extends ConsumerState<_Form> {
                   ],
                   onChanged: (v) => rules ? _set(() => d.collector = v) : null,
                 ),
+                if (_overPot(me)) ...[
+                  const SizedBox(height: Space.s1),
+                  NoticeBox(
+                    key: const Key('ekub.potOver'),
+                    tone: NoticeTone.warn,
+                    icon: Icons.workspace_premium_outlined,
+                    title: l.potOverTitle,
+                    text: l.potOverBody(
+                      formatMoney(outlook(d).pot!, locale),
+                      formatMoney(MoneyResponse(amount: me!.capabilities.maxPotPerRound!, currency: 'ETB'), locale),
+                    ),
+                  ),
+                  const SizedBox(height: Space.s2),
+                  OutlinedButton(
+                    onPressed: () async {
+                      await context.push('/subscription');
+                      ref.invalidate(meProvider);
+                    },
+                    child: Text(l.seeBiggerPlans),
+                  ),
+                ],
                 if (_needsPlan(me)) ...[
                   const SizedBox(height: Space.s1),
                   NoticeBox(

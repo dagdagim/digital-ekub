@@ -24,6 +24,7 @@ export class RulesPolicy {
     maxMembersLimit: number,
     requireFutureStart: boolean,
     companyAccountActive?: boolean,
+    maxPotPerRound?: bigint | null,
   ): RulesContext {
     return {
       today: this.today(),
@@ -34,6 +35,7 @@ export class RulesPolicy {
       operatingMode,
       requireFutureStart,
       companyAccountActive,
+      maxPotPerRound,
     };
   }
 }

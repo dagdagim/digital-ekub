@@ -127,6 +127,14 @@ export class CapabilitiesResponse {
       'Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.',
   })
   companyEkubs!: boolean;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: '50000.00',
+    description:
+      'Birr: the biggest pot a round (contribution × members) the plan allows for Ekubs the organizer or each winner collects. null: no limit.',
+  })
+  maxPotPerRound!: string | null;
 }
 
 /** How reliably someone pays (common/domain/trust.ts). */

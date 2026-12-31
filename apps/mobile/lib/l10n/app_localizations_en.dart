@@ -3840,4 +3840,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorTermsChanged => 'The terms changed while you were reading. Read them again.';
+
+  @override
+  String get potOverTitle => 'More money than your plan allows';
+
+  @override
+  String potOverBody(String pot, String max) {
+    return 'Each round’s pot would be $pot. Your plan allows up to $max.';
+  }
+
+  @override
+  String get potOverFix => 'Lower the amount or the number of members, or choose a bigger plan.';
+
+  @override
+  String get seeBiggerPlans => 'See bigger plans';
+
+  @override
+  String get errPotOverPlan => 'Each round’s pot is more than your plan allows.';
+
+  @override
+  String planPotYours(String pot) {
+    return 'Each round’s pot can be up to $pot when members pay you or each winner.';
+  }
+
+  @override
+  String planPot(String pot) {
+    return 'Pot up to $pot a round';
+  }
+
+  @override
+  String planUpgrade(String name) {
+    return 'Upgrade to $name';
+  }
+
+  @override
+  String get planUpgradeCredit => 'The unused days of your plan come off the price.';
+
+  @override
+  String get planLater => 'You can move to this plan when yours ends.';
 }

@@ -273,6 +273,16 @@ export interface RulesContext {
   requireFutureStart: boolean;
   /** At least one company receiving account is active (COMPANY collector). */
   companyAccountActive?: boolean;
+  /**
+   * The organizer's plan: biggest pot a round (contribution × members, santim) for Ekubs whose
+   * members pay the organizer or each winner. Unset or null: no limit.
+   */
+  maxPotPerRound?: bigint | null;
+}
+
+/** Contribution times members: what one round's winner receives before any fees. */
+export function potPerRound(spec: Pick<RulesSpec, 'contributionAmount' | 'maxMembers'>): bigint {
+  return spec.contributionAmount * BigInt(Math.max(0, Math.trunc(spec.maxMembers)));
 }
 
 /** Throws VALIDATION_FAILED (field errors) or SCHEDULE_INVALID. */
@@ -289,6 +299,18 @@ export function validateRules(spec: RulesSpec, ctx: RulesContext): void {
     spec.maxMembers > Math.min(500, ctx.maxMembersLimit)
   ) {
     err('maxMembers', spec.maxMembers > 1 && spec.maxMembers <= 500 ? 'PLAN_LIMIT' : 'OUT_OF_RANGE');
+  }
+  const planned =
+    spec.contributionCollector === 'ORGANIZER' || spec.contributionCollector === 'RECIPIENT_DIRECT';
+  if (planned && ctx.maxPotPerRound != null && potPerRound(spec) > ctx.maxPotPerRound) {
+    const birr = (v: bigint) => Money.ofSantim(v).toDecimalString();
+    errors.push({
+      field: 'rules.contributionAmount',
+      code: 'POT_OVER_PLAN',
+      message:
+        `A round's pot would be ${birr(potPerRound(spec))} birr (contribution × members). ` +
+        `Your plan allows up to ${birr(ctx.maxPotPerRound)}. Choose a bigger plan, or lower the amount or the members.`,
+    });
   }
   if (!isValidDate(spec.startDate)) err('startDate', 'INVALID');
   else if (ctx.requireFutureStart && spec.startDate <= ctx.today) err('startDate', 'MUST_BE_FUTURE');

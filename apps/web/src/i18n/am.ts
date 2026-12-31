@@ -1388,4 +1388,18 @@ export const am: Readonly<Record<string, string>> = {
   'I accept these terms': 'ውሎቹን እቀበላለሁ',
   'Members can pay you or each winner directly: that needs a subscription. Or they pay Digital Ekub’s account: then you accept its terms and commission instead.':
     'አባላት በቀጥታ ለእርስዎ ወይም ለደረሰው አባል መክፈል ይችላሉ፤ ይህ ደንበኝነት ይፈልጋል። ወይም ለዲጂታል እቁብ ሂሳብ ይከፍላሉ፤ ያኔ በምትኩ ውሎቹንና ኮሚሽኑን ይቀበላሉ።',
+  'Lower the amount or the number of members, or choose a bigger plan.':
+    'መጠኑን ወይም የአባላቱን ቁጥር ይቀንሱ፣ ወይም ትልቅ እቅድ ይምረጡ።',
+  'More money than your plan allows': 'እቅድዎ ከሚፈቅደው በላይ ገንዘብ',
+  'Each round’s pot would be {pot}. Your plan allows up to {max}.':
+    'የእያንዳንዱ ዙር ዕቁብ {pot} ይሆናል። እቅድዎ እስከ {max} ይፈቅዳል።',
+  'See bigger plans': 'ትልልቅ እቅዶችን ይዩ',
+  'Each round’s pot is more than your plan allows. Lower the amount or members, or choose a bigger plan.':
+    'የእያንዳንዱ ዙር ዕቁብ እቅድዎ ከሚፈቅደው በላይ ነው። መጠኑን ወይም አባላቱን ይቀንሱ፣ ወይም ትልቅ እቅድ ይምረጡ።',
+  'Each round’s pot can be up to {pot} when members pay you or each winner.':
+    'አባላት ለእርስዎ ወይም ለደረሰው አባል ሲከፍሉ የእያንዳንዱ ዙር ዕቁብ እስከ {pot} ሊሆን ይችላል።',
+  'Pot up to {pot} a round': 'በዙር እስከ {pot} ዕቁብ',
+  'The unused days of your plan come off the price.': 'ያልተጠቀሙባቸው የእቅድዎ ቀናት ከዋጋው ይቀነሳሉ።',
+  'Upgrade to {name}': 'ወደ {name} ያሳድጉ',
+  'You can move to this plan when yours ends.': 'የአሁኑ እቅድዎ ሲያበቃ ወደዚህ እቅድ መቀየር ይችላሉ።',
 };

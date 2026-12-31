@@ -86,7 +86,16 @@ export class RuleChangesService {
           ]);
         }
         const ent = await this.entitlements.of(group.organizerId, tx);
-        validateRules(next, this.policy.context(group.operatingMode, ent.maxMembersPerGroup, false));
+        validateRules(
+          next,
+          this.policy.context(
+            group.operatingMode,
+            ent.maxMembersPerGroup,
+            false,
+            undefined,
+            ent.maxPotPerRound,
+          ),
+        );
         await this.futureSchedule(tx, groupId, next);
 
         const last = await tx.ekubRuleVersion.aggregate({ where: { groupId }, _max: { version: true } });

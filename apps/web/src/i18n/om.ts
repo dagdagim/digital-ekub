@@ -1448,4 +1448,20 @@ export const om: Readonly<Record<string, string>> = {
   'I accept these terms': 'Haalawwan kana nan fudhadha',
   'Members can pay you or each winner directly: that needs a subscription. Or they pay Digital Ekub’s account: then you accept its terms and commission instead.':
     "Miseensonni kallattiin siif ykn mo'ataa tokkoon tokkoof kaffaluu danda'u: kun subscription barbaada. Ykn herrega Digital Ekub-tti kaffalu: yeroo sana qooda isaa haalawwan fi komishinii isaa fudhatta.",
+  'Lower the amount or the number of members, or choose a bigger plan.':
+    "Hanga qarshii ykn lakkoofsa miseensotaa hir'isi, ykn karoora guddaa filadhu.",
+  'More money than your plan allows': 'Qarshii karoorri kee hayyamu caalu',
+  'Each round’s pot would be {pot}. Your plan allows up to {max}.':
+    "Qarshiin marsaa tokkoo {pot} ta'a. Karoorri kee hanga {max} qofa hayyama.",
+  'See bigger plans': 'Karoorota guguddaa ilaali',
+  'Each round’s pot is more than your plan allows. Lower the amount or members, or choose a bigger plan.':
+    "Qarshiin marsaa tokkoo hanga karoorri kee hayyamu caala. Hanga qarshii ykn miseensota hir'isi, ykn karoora guddaa filadhu.",
+  'Each round’s pot can be up to {pot} when members pay you or each winner.':
+    "Yeroo miseensonni siif ykn mo'ataa tokkoon tokkoof kaffalan, qarshiin marsaa tokkoo hanga {pot} ta'uu danda'a.",
+  'Pot up to {pot} a round': 'Marsaa tokkotti hanga {pot}',
+  'The unused days of your plan come off the price.':
+    "Guyyoonni karoora keetii hin fayyadamne gatii irraa hir'atu.",
+  'Upgrade to {name}': 'Gara {name}-tti ol guddisi',
+  'You can move to this plan when yours ends.':
+    "Yeroo karoorri kee xumuramu gara karoora kanaatti ce'uu dandeessa.",
 };

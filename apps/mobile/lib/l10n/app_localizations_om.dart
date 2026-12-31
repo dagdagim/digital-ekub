@@ -3888,4 +3888,42 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get errorTermsChanged => 'Osoo dubbisaa jirtuu haalawwan jijjiiraman. Irra deebi\'ii dubbisi.';
+
+  @override
+  String get potOverTitle => 'Qarshii karoorri kee hayyamu caalu';
+
+  @override
+  String potOverBody(String pot, String max) {
+    return 'Qarshiin marsaa tokkoo $pot ta\'a. Karoorri kee hanga $max qofa hayyama.';
+  }
+
+  @override
+  String get potOverFix => 'Hanga qarshii ykn lakkoofsa miseensotaa hir\'isi, ykn karoora guddaa filadhu.';
+
+  @override
+  String get seeBiggerPlans => 'Karoorota guguddaa ilaali';
+
+  @override
+  String get errPotOverPlan => 'Qarshiin marsaa tokkoo hanga karoorri kee hayyamu caala.';
+
+  @override
+  String planPotYours(String pot) {
+    return 'Yeroo miseensonni siif ykn mo\'ataa tokkoon tokkoof kaffalan, qarshiin marsaa tokkoo hanga $pot ta\'uu danda\'a.';
+  }
+
+  @override
+  String planPot(String pot) {
+    return 'Marsaa tokkotti hanga $pot';
+  }
+
+  @override
+  String planUpgrade(String name) {
+    return 'Gara $name-tti ol guddisi';
+  }
+
+  @override
+  String get planUpgradeCredit => 'Guyyoonni karoora keetii hin fayyadamne gatii irraa hir\'atu.';
+
+  @override
+  String get planLater => 'Yeroo karoorri kee xumuramu gara karoora kanaatti ce\'uu dandeessa.';
 }

@@ -199,6 +199,9 @@ describe('company-account Ekubs need the organizer agreement, and no plan', () =
 
   it('asks again when staff change the commission, and lists every acceptance for staff', async () => {
     const organizer = await verifiedUser(t);
+    // The rate in force now: other suites share this database and may have set one already.
+    const before = (await agreement(organizer)).body.basisPoints as number;
+    expect(before).not.toBe(300);
     await acceptOrganizerAgreement(t, organizer);
 
     await commission(300);
@@ -220,7 +223,7 @@ describe('company-account Ekubs need the organizer agreement, and no plan', () =
       .expect(200);
     expect(list.body.data).toHaveLength(2);
     expect(list.body.data[0]).toMatchObject({ userId: organizer.userId, basisPoints: 300 });
-    expect(list.body.data[1]).toMatchObject({ basisPoints: 0 });
+    expect(list.body.data[1]).toMatchObject({ userId: organizer.userId, basisPoints: before });
 
     // Customers cannot read the staff list.
     const customer = await t.http.get(api('/admin/organizer-agreements')).set(bearer(organizer.accessToken));

@@ -1300,5 +1300,19 @@
   "termsAccept": "I accept these terms",
   "errorSubscriptionRequired": "Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.",
   "errorTermsRequired": "Accept the terms for Digital Ekub’s account before running an Ekub through it.",
-  "errorTermsChanged": "The terms changed while you were reading. Read them again."
+  "errorTermsChanged": "The terms changed while you were reading. Read them again.",
+  "potOverTitle": "More money than your plan allows",
+  "potOverBody": "Each round’s pot would be {pot}. Your plan allows up to {max}.",
+  "@potOverBody": {"placeholders": {"pot": {"type": "String"}, "max": {"type": "String"}}},
+  "potOverFix": "Lower the amount or the number of members, or choose a bigger plan.",
+  "seeBiggerPlans": "See bigger plans",
+  "errPotOverPlan": "Each round’s pot is more than your plan allows.",
+  "planPotYours": "Each round’s pot can be up to {pot} when members pay you or each winner.",
+  "@planPotYours": {"placeholders": {"pot": {"type": "String"}}},
+  "planPot": "Pot up to {pot} a round",
+  "@planPot": {"placeholders": {"pot": {"type": "String"}}},
+  "planUpgrade": "Upgrade to {name}",
+  "@planUpgrade": {"placeholders": {"name": {"type": "String"}}},
+  "planUpgradeCredit": "The unused days of your plan come off the price.",
+  "planLater": "You can move to this plan when yours ends."
 }
