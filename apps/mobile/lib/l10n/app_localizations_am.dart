@@ -4044,4 +4044,65 @@ class AppLocalizationsAm extends AppLocalizations {
   String ruleLateFeePercent(String percent) {
     return 'ከዘገየው ክፍያ $percent%';
   }
+
+  @override
+  String get comingSoon => 'በቅርቡ ይመጣል';
+
+  @override
+  String get errAfterMidnight => 'ከ00:00 በኋላ ያለ ሰዓት ይምረጡ፤ ዙሩ የሚጀምረው እኩለ ሌሊት ላይ ነው';
+
+  @override
+  String get errPayoutNextDay =>
+      'ገንዘቡን ቢያንስ ከ1 ቀን በኋላ ያስረክቡ። የሚከፈለው ከጠዋቱ 09:00 ላይ ነው፤ በዚያው ቀን ደግሞ ያ ሰዓት ክፍያዎች ከመዘግየታቸው በፊት ነው።';
+
+  @override
+  String get errPayoutTooLate => 'በጣም ዘግይቷል፦ የሚቀጥለው ዙር ክፍያ ከዚያ በፊት ይደርሳል። ያነሱ ቀናት ያስገቡ።';
+
+  @override
+  String get errGraceTooLong => 'በጣም ረጅም ነው፦ ገንዘቡ የሚሰጠው የሚቀጥለው ዙር ክፍያ ከደረሰ በኋላ ይሆናል። ያነሱ ሰዓታት ያስገቡ።';
+
+  @override
+  String get errorScheduleInvalid =>
+      'የክፍያ ቀነ ገደቡ፣ ተጨማሪ ጊዜው እና የማስረከቢያ ቀኑ አይጣጣሙም። ከሥራቸው ያሉትን ማስታወሻዎች ይመልከቱ፣ ወይም ገንዘቡን ከ1 ቀን በኋላ ያስረክቡ።';
+
+  @override
+  String get errorModeNotAvailable => 'ዲጂታል ዕቁብ ገና ገንዘብ አይሰበስብም። «መዝገብ ይይዛል»ን ይምረጡ።';
+
+  @override
+  String get errorPlanLimit => 'ዕቅድዎ ሌላ ዕቁብ አይፈቅድም። ትልቅ ዕቅድ ይምረጡ ወይም መጀመሪያ አንዱን ይዝጉ።';
+
+  @override
+  String get errorGroupState => 'ይህ ዕቁብ ከዚህ በኋላ በዚህ መንገድ ሊቀየር አይችልም።';
+
+  @override
+  String get errorChangedMeanwhile => 'በዚህ መሃል አንድ ሰው ይህን ዕቁብ ቀይሮታል። እንደገና ከፍተው ለውጥዎን ይድገሙት።';
+
+  @override
+  String get langEnglish => 'እንግሊዝኛ';
+
+  @override
+  String get langAmharic => 'አማርኛ';
+
+  @override
+  String get langOromo => 'አፋን ኦሮሞ';
+
+  @override
+  String agreementTranslated(String language) {
+    return 'አደራጁ $languageን መርጧል። ይህ በቋንቋዎ የተጻፈው ያው ስምምነት ነው።';
+  }
+
+  @override
+  String agreementWrittenIn(String language) {
+    return 'አደራጁ በ$language የጻፈው።';
+  }
+
+  @override
+  String get placeMovedConfirm => 'ከፈረሙ በኋላ የገንዘብ መቀበያ ተራዎ ተቀይሯል። ይመልከቱትና ቦታዎን እንደገና ያረጋግጡ። እንደገና መፈረም አያስፈልግዎትም።';
+
+  @override
+  String get rulesChangedSignAgain => 'ከፈረሙ በኋላ ደንቦቹ ተቀይረዋል። አንብበው እንደገና ይፈርሙ።';
+
+  @override
+  String get orderBeforeSigning =>
+      'አባላት ከመፈረማቸው በፊት ቢወሰን ይመረጣል። ፊርማዎች ይቆያሉ፤ በኋላ ዙሩን የሚቀይሩት አባል ብቻ ቦታውን እንደገና እንዲያረጋግጥ ይጠየቃል።';
 }

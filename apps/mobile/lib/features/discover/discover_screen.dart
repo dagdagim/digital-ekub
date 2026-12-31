@@ -386,7 +386,18 @@ class RulesPanel extends StatelessWidget {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).languageCode;
-    final agreement = r.agreement is Map ? (r.agreement as Map)['text'] : null;
+    // The standard text comes in every language, so each member reads it in theirs; text the
+    // organiser wrote is shown as written, with the language it is in.
+    final a = r.agreement is Map ? r.agreement as Map : const {};
+    final own = a['locale'] is String ? a['locale'] as String : 'en';
+    final translations = a['translations'] is Map ? a['translations'] as Map : null;
+    final translated = translations?[locale];
+    final agreement = translated is String ? translated : a['text'];
+    final languageName = switch (own) {
+      'am' => l.langAmharic,
+      'om' => l.langOromo,
+      _ => l.langEnglish,
+    };
     return Panel(
       padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
       divided: false,
@@ -443,6 +454,14 @@ class RulesPanel extends StatelessWidget {
             ),
             child: Text(agreement, style: t.bodyMedium),
           ),
+          if (own != locale)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.s1),
+              child: Text(
+                translated is String ? l.agreementTranslated(languageName) : l.agreementWrittenIn(languageName),
+                style: t.bodySmall?.copyWith(color: context.colors.ink3),
+              ),
+            ),
           const SizedBox(height: Space.s2),
         ],
         if (r.platformFees != null) PlatformFeesView(r.platformFees!),

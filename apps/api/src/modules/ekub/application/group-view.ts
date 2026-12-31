@@ -21,8 +21,16 @@ const IN_PROGRESS_ROUND: RoundStatus[] = [
 
 type Db = Tx | PrismaService;
 
-/** What the caller may do next; clients render buttons from this, the API still re-checks. */
-export function allowedActions(group: EkubGroup, m: Membership): string[] {
+/**
+ * What the caller may do next; clients render buttons from this, the API still re-checks.
+ * `full`: every place is taken, so there is nobody left to invite. `placedByJoining`: the order
+ * is the joining order and everyone already has their place, so there is no order to set.
+ */
+export function allowedActions(
+  group: EkubGroup,
+  m: Membership,
+  ctx: { full?: boolean; placedByJoining?: boolean } = {},
+): string[] {
   const a: string[] = [];
   if (!LIVE_MEMBERSHIP.includes(m.status)) return ['VIEW_ROUNDS'];
   const pre = PRE_ACTIVATION.includes(group.status);
@@ -37,7 +45,7 @@ export function allowedActions(group: EkubGroup, m: Membership): string[] {
   // Goals are informational: any live member sets their own; the organizer sets the group's.
   if (pre || running) a.push('SET_MY_GOAL');
   if (organizer && (pre || running)) a.push('EDIT_GOAL');
-  if (manager && (group.status === 'DRAFT' || group.status === 'RECRUITING')) a.push('INVITE');
+  if (manager && (group.status === 'DRAFT' || group.status === 'RECRUITING') && !ctx.full) a.push('INVITE');
   if (
     manager &&
     group.visibility === 'PUBLIC' &&
@@ -50,11 +58,20 @@ export function allowedActions(group: EkubGroup, m: Membership): string[] {
     if (group.status === 'DRAFT' || group.status === 'RECRUITING' || group.status === 'READY')
       a.push('EDIT_RULES');
     if (group.status === 'DRAFT') a.push('SUBMIT');
-    if (pre) a.push('ASSIGN_POSITIONS', 'CHANGE_ROLES', 'CANCEL');
+    if (pre && !ctx.placedByJoining) a.push('ASSIGN_POSITIONS');
+    if (pre) a.push('CHANGE_ROLES', 'CANCEL');
     if (group.status === 'READY') a.push('ACTIVATE');
     if (group.status === 'ACTIVE') a.push('PROPOSE_RULE_CHANGE');
   }
   return a;
+}
+
+/** Every live member of the group has a payout place. */
+async function everyonePlaced(db: Db, groupId: string): Promise<boolean> {
+  const unplaced = await db.membership.count({
+    where: { groupId, status: { in: LIVE_MEMBERSHIP }, payoutPositions: { none: {} } },
+  });
+  return unplaced === 0;
 }
 
 /** What a member has saved in a group: their settled contributions. */
@@ -110,7 +127,11 @@ export class GroupViews {
       myGoalProgress: myGoal ? goalProgress(myGoal, saved) : null,
       chatUnread: await chatUnread(db, group.id, m.id),
       activatedAt: group.activatedAt,
-      allowedActions: allowedActions(group, m),
+      allowedActions: allowedActions(group, m, {
+        full: group.memberCount >= spec.maxMembers,
+        placedByJoining:
+          spec.payoutAllocationMethod === 'PREDETERMINED_ROTATION' && (await everyonePlaced(db, group.id)),
+      }),
       etag: etagOf(group.version),
     };
   }

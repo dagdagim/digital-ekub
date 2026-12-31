@@ -3241,3 +3241,14 @@ button.link.danger {
   background: var(--gold-soft);
   color: var(--gold-text);
 }
+
+/* An option that is not offered yet: visible, so people know it is coming, but not choosable. */
+.choice label.is-off {
+  cursor: not-allowed;
+}
+.choice label.is-off > span {
+  opacity: 0.55;
+}
+.choice label.is-off:hover > span {
+  color: var(--ink-2);
+}

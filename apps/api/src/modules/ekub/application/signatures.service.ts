@@ -109,7 +109,13 @@ export class SignaturesService {
           membershipId_agreementHash: { membershipId: membership.id, agreementHash: rules.agreementHash },
         },
       });
-      if (existing) return existing;
+      if (existing) {
+        // Signed these exact rules before and was asked to confirm again (their place moved):
+        // the signature stands, the membership is confirmed again.
+        if (membership.status === 'PENDING_CONFIRMATION')
+          await this.engine.confirm(tx, membership, rules, rules.agreementHash, actor);
+        return existing;
+      }
       const file = (
         await this.files.requireClean(tx, principal.userId, [input.signatureFileId], 'SIGNATURE')
       )[0]!;

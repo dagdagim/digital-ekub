@@ -256,7 +256,7 @@ class AgreementDto {
     text: json['text'] == null ? null : json['text'] as String,
   );
 
-  /// One of: am, en.
+  /// One of: am, en, om.
   final String? locale;
   final String? text;
 
@@ -637,6 +637,7 @@ class CapabilitiesResponse {
     required this.maxActiveGroups,
     required this.paidPlan,
     required this.companyEkubs,
+    required this.collectedEkubs,
     this.maxPotPerRound,
   });
 
@@ -646,6 +647,7 @@ class CapabilitiesResponse {
     maxActiveGroups: json['maxActiveGroups'] as num,
     paidPlan: json['paidPlan'] as bool,
     companyEkubs: json['companyEkubs'] as bool,
+    collectedEkubs: json['collectedEkubs'] as bool,
     maxPotPerRound: json['maxPotPerRound'] == null ? null : json['maxPotPerRound'] as String,
   );
 
@@ -659,6 +661,9 @@ class CapabilitiesResponse {
   /// Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.
   final bool companyEkubs;
 
+  /// Ekubs where Digital Ekub collects the money (operating mode PROVIDER_COLLECTED) can be created now. While false, offer only TRACKING.
+  final bool collectedEkubs;
+
   /// Birr: the biggest pot a round (contribution × members) the plan allows for Ekubs the organizer or each winner collects. null: no limit.
   final String? maxPotPerRound;
 
@@ -669,6 +674,7 @@ class CapabilitiesResponse {
     'maxActiveGroups': maxActiveGroups,
     'paidPlan': paidPlan,
     'companyEkubs': companyEkubs,
+    'collectedEkubs': collectedEkubs,
     'maxPotPerRound': ?maxPotPerRound,
   };
 }
@@ -6617,7 +6623,7 @@ class RulesResponse {
   final PolicyNotesDto cancellationPolicy;
   final ExitPolicyDto exitPolicy;
 
-  /// { locale, text, hash }
+  /// { locale, text, hash, translations }: translations is { en, am, om } when the text is the standard one written from the answers, else null
   final Object agreement;
   final PayToResponse? payTo;
 

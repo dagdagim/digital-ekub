@@ -128,6 +128,11 @@ export class CapabilitiesResponse {
   })
   companyEkubs!: boolean;
   @ApiProperty({
+    description:
+      'Ekubs where Digital Ekub collects the money (operating mode PROVIDER_COLLECTED) can be created now. While false, offer only TRACKING.',
+  })
+  collectedEkubs!: boolean;
+  @ApiProperty({
     nullable: true,
     type: String,
     example: '50000.00',

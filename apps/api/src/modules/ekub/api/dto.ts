@@ -34,7 +34,7 @@ const ALLOCATION = ['PREDETERMINED_ROTATION', 'ORGANIZER_MANAGED', 'MEMBER_AGREE
 const COLLECTORS = ['RECIPIENT_DIRECT', 'ORGANIZER', 'PLATFORM', 'COMPANY'] as const;
 const SHORTFALL = ['BLOCK_UNTIL_SETTLED', 'PAY_PRO_RATA_WITH_CONSENT', 'ORGANIZER_GUARANTEE'] as const;
 const KYC = ['L0_PHONE', 'L1_BASIC', 'L2_VERIFIED'] as const;
-const LOCALES = ['am', 'en'] as const;
+const LOCALES = ['am', 'en', 'om'] as const;
 const GROUP_STATUSES = [
   'DRAFT',
   'PENDING_REVIEW',
@@ -127,7 +127,7 @@ export class AgreementDto {
   @ApiPropertyOptional({ enum: LOCALES })
   @IsOptional()
   @IsIn(LOCALES)
-  locale?: 'am' | 'en';
+  locale?: 'am' | 'en' | 'om';
 
   @ApiPropertyOptional({ maxLength: 20000 })
   @IsOptional()
@@ -681,10 +681,16 @@ export class RulesResponse {
   @ApiProperty({ type: MembershipRequirementsDto }) membershipRequirements!: object;
   @ApiProperty({ type: PolicyNotesDto }) cancellationPolicy!: object;
   @ApiProperty({ type: ExitPolicyDto }) exitPolicy!: object;
-  @ApiProperty({ type: Object, description: '{ locale, text, hash }' }) agreement!: {
+  @ApiProperty({
+    type: Object,
+    description:
+      '{ locale, text, hash, translations }: translations is { en, am, om } when the text is the standard one written from the answers, else null',
+  })
+  agreement!: {
     locale: string;
     text: string;
     hash: string;
+    translations: { en: string; am: string; om: string } | null;
   };
   @ApiProperty({ type: PayToResponse, nullable: true }) payTo!: PayToResponse | null;
   @ApiProperty({

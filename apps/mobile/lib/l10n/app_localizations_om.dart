@@ -4175,4 +4175,70 @@ class AppLocalizationsOm extends AppLocalizations {
   String ruleLateFeePercent(String percent) {
     return 'Kaffaltii tursiifame irraa $percent%';
   }
+
+  @override
+  String get comingSoon => 'Dhiyootti ni dhufa';
+
+  @override
+  String get errAfterMidnight => 'Sa\'aatii 00:00 booda jiru filadhu: marsaan halkan walakkaa jalqaba';
+
+  @override
+  String get errPayoutNextDay =>
+      'Maallaqa marsaa yoo xiqqaate guyyaa 1 booda kenni. Sa\'aatii 09:00tti kaffalama; guyyuma sana immoo sun kaffaltiin osoo hin tursiifamin dura.';
+
+  @override
+  String get errPayoutTooLate =>
+      'Baay\'ee tursiiseera: kaffaltiin marsaa itti aanu sana dura ga\'a. Guyyoota xiqqaa galchi.';
+
+  @override
+  String get errGraceTooLong =>
+      'Baay\'ee dheeraa dha: maallaqni erga kaffaltiin marsaa itti aanu ga\'ee booda kennama. Sa\'aatii xiqqaa galchi.';
+
+  @override
+  String get errorScheduleInvalid =>
+      'Guyyaan dhumaa, yeroon dabalataa fi guyyaan kennaa wal hin simatan. Yaada jala isaanii jiru ilaali, ykn maallaqa guyyaa 1 booda kenni.';
+
+  @override
+  String get errorModeNotAvailable => 'Digital Ekub ammaaf maallaqa hin walitti qabu. \"Galmee qabata\" filadhu.';
+
+  @override
+  String get errorPlanLimit => 'Karoorri kee Ekub biraa hin hayyamu. Karoora guddaa filadhu ykn dura tokko cufi.';
+
+  @override
+  String get errorGroupState => 'Ekubiin kun kana booda akkasitti jijjiiramuu hin danda\'u.';
+
+  @override
+  String get errorChangedMeanwhile =>
+      'Gidduu kanatti namni tokko Ekub kana jijjiireera. Irra deebi\'ii bani jijjiirama kee irra deebi\'i.';
+
+  @override
+  String get langEnglish => 'Afaan Ingiliffaa';
+
+  @override
+  String get langAmharic => 'Afaan Amaaraa';
+
+  @override
+  String get langOromo => 'Afaan Oromoo';
+
+  @override
+  String agreementTranslated(String language) {
+    return 'Qindeessaan $language filate. Kun waliigaltee wahuma afaan keetiin.';
+  }
+
+  @override
+  String agreementWrittenIn(String language) {
+    return 'Qindeessaan ${language}n barreesse.';
+  }
+
+  @override
+  String get placeMovedConfirm =>
+      'Erga mallatteessitee booda tartiibni ati maallaqa itti fudhattu jijjiirameera. Ilaaliitii bakka kee irra deebi\'ii mirkaneessi. Irra deebi\'ii mallatteessuun si hin barbaachisu.';
+
+  @override
+  String get rulesChangedSignAgain =>
+      'Erga mallatteessitee booda seerotni jijjiiramaniiru. Dubbisii irra deebi\'ii mallatteessi.';
+
+  @override
+  String get orderBeforeSigning =>
+      'Osoo miseensotni hin mallatteessin dura murteessuun wayya. Mallattooleen ni turu; miseensa marsaa isaa booda jijjiirte qofatu bakka isaa irra deebi\'ee akka mirkaneessu gaafatama.';
 }

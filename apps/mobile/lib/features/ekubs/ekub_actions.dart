@@ -413,6 +413,8 @@ class _OrderState extends ConsumerState<_Order> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l.actionPositions, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: Space.s1),
+              Text(l.orderBeforeSigning, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: Space.s3),
               Flexible(
                 child: ListView(

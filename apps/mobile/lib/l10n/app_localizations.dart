@@ -7601,6 +7601,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% of the late payment'**
   String ruleLateFeePercent(String percent);
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @errAfterMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time after 00:00: the round starts at midnight'**
+  String get errAfterMidnight;
+
+  /// No description provided for @errPayoutNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over the pot at least 1 day after. It is paid at 09:00, and on the same day that is before payments are late.'**
+  String get errPayoutNextDay;
+
+  /// No description provided for @errPayoutTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late: the next round\'s payment is due before then. Use fewer days.'**
+  String get errPayoutTooLate;
+
+  /// No description provided for @errGraceTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long: the pot would be handed over after the next round\'s payment is due. Use fewer hours.'**
+  String get errGraceTooLong;
+
+  /// No description provided for @errorScheduleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline, extra time and hand-over day do not fit together. Check the notes under them, or hand over the pot 1 day later.'**
+  String get errorScheduleInvalid;
+
+  /// No description provided for @errorModeNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub does not collect the money yet. Choose \"Keeps the record\".'**
+  String get errorModeNotAvailable;
+
+  /// No description provided for @errorPlanLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan does not allow another Ekub. Choose a bigger plan or close one first.'**
+  String get errorPlanLimit;
+
+  /// No description provided for @errorGroupState.
+  ///
+  /// In en, this message translates to:
+  /// **'This Ekub can no longer be changed this way.'**
+  String get errorGroupState;
+
+  /// No description provided for @errorChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone changed this Ekub meanwhile. Open it again and redo your change.'**
+  String get errorChangedMeanwhile;
+
+  /// No description provided for @langEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get langEnglish;
+
+  /// No description provided for @langAmharic.
+  ///
+  /// In en, this message translates to:
+  /// **'Amharic'**
+  String get langAmharic;
+
+  /// No description provided for @langOromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Afaan Oromo'**
+  String get langOromo;
+
+  /// No description provided for @agreementTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser chose {language}. This is the same agreement in your language.'**
+  String agreementTranslated(String language);
+
+  /// No description provided for @agreementWrittenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by the organiser in {language}.'**
+  String agreementWrittenIn(String language);
+
+  /// No description provided for @placeMovedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place in the payout order changed after you signed. Check it and confirm your place again. You do not need to sign again.'**
+  String get placeMovedConfirm;
+
+  /// No description provided for @rulesChangedSignAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules changed after you signed. Read them and sign again.'**
+  String get rulesChangedSignAgain;
+
+  /// No description provided for @orderBeforeSigning.
+  ///
+  /// In en, this message translates to:
+  /// **'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.'**
+  String get orderBeforeSigning;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

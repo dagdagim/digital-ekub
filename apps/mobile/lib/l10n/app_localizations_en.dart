@@ -4126,4 +4126,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String ruleLateFeePercent(String percent) {
     return '$percent% of the late payment';
   }
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get errAfterMidnight => 'Pick a time after 00:00: the round starts at midnight';
+
+  @override
+  String get errPayoutNextDay =>
+      'Hand over the pot at least 1 day after. It is paid at 09:00, and on the same day that is before payments are late.';
+
+  @override
+  String get errPayoutTooLate => 'Too late: the next round\'s payment is due before then. Use fewer days.';
+
+  @override
+  String get errGraceTooLong =>
+      'Too long: the pot would be handed over after the next round\'s payment is due. Use fewer hours.';
+
+  @override
+  String get errorScheduleInvalid =>
+      'The deadline, extra time and hand-over day do not fit together. Check the notes under them, or hand over the pot 1 day later.';
+
+  @override
+  String get errorModeNotAvailable => 'Digital Ekub does not collect the money yet. Choose \"Keeps the record\".';
+
+  @override
+  String get errorPlanLimit => 'Your plan does not allow another Ekub. Choose a bigger plan or close one first.';
+
+  @override
+  String get errorGroupState => 'This Ekub can no longer be changed this way.';
+
+  @override
+  String get errorChangedMeanwhile => 'Someone changed this Ekub meanwhile. Open it again and redo your change.';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langAmharic => 'Amharic';
+
+  @override
+  String get langOromo => 'Afaan Oromo';
+
+  @override
+  String agreementTranslated(String language) {
+    return 'The organiser chose $language. This is the same agreement in your language.';
+  }
+
+  @override
+  String agreementWrittenIn(String language) {
+    return 'Written by the organiser in $language.';
+  }
+
+  @override
+  String get placeMovedConfirm =>
+      'Your place in the payout order changed after you signed. Check it and confirm your place again. You do not need to sign again.';
+
+  @override
+  String get rulesChangedSignAgain => 'The rules changed after you signed. Read them and sign again.';
+
+  @override
+  String get orderBeforeSigning =>
+      'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.';
 }

@@ -179,14 +179,43 @@ const KYC_LEVEL: Record<string, string> = {
 };
 
 /** The agreement members accept, as words. */
+const LANGUAGE: Record<string, string> = {
+  en: msg('English'),
+  am: msg('Amharic'),
+  om: msg('Afaan Oromo'),
+};
+
+/**
+ * The agreement every member accepts. The standard text written from the answers comes in every
+ * language, so each member reads it in theirs; text the organizer wrote is shown as written,
+ * with the language it is in.
+ */
 export function Agreement({ rules }: { rules: Rules }) {
   const t = useT();
-  const a = rules.agreement as { text?: unknown; locale?: unknown; hash?: unknown };
+  const locale = useLocale();
+  const a = rules.agreement as {
+    text?: unknown;
+    locale?: unknown;
+    translations?: Record<string, string> | null;
+  };
   if (typeof a?.text !== 'string') return null;
+  const own = typeof a.locale === 'string' ? a.locale : 'en';
+  const translated = a.translations?.[locale];
+  const language = t(LANGUAGE[own] ?? own);
   return (
     <blockquote className="agreement">
-      {a.text}
-      <footer>{t('Agreement, rules version {n}', { n: rules.version })}</footer>
+      {translated ?? a.text}
+      <footer>
+        {t('Agreement, rules version {n}', { n: rules.version })}
+        {own !== locale &&
+          ` · ${
+            translated
+              ? t('The organizer chose {language}. This is the same agreement in your language.', {
+                  language,
+                })
+              : t('Written by the organizer in {language}.', { language })
+          }`}
+      </footer>
     </blockquote>
   );
 }

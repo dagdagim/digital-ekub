@@ -14,7 +14,7 @@ import '../disputes/disputes_screen.dart' show OpenDisputeSheet;
 import '../home/home_screen.dart';
 import 'ekub_actions.dart';
 import 'goal_panel.dart';
-import 'sign_screen.dart' show SignedCopies;
+import 'sign_screen.dart' show SignedCopies, signaturesProvider;
 import 'turns.dart';
 
 /// One Ekub: its state, rounds, my payments, payouts, members, announcements and rules. The
@@ -205,6 +205,16 @@ class _Header extends ConsumerWidget {
     final (:done, :current) = _progress(rounds);
     final where = current == null ? l.trackRounds('$total') : l.trackNow('$current', '$total');
     final mine = position == null ? null : l.trackMine('$position');
+    // Signed before and asked again: the same rules → only their place moved (a plain confirm
+    // keeps the signature); older rules → the rules changed, so they sign again.
+    final mySignatures = actions.contains('CONFIRM')
+        ? (ref.watch(signaturesProvider(g.id)).value ?? const <AgreementSignatureResponse>[])
+              .where((s) => s.membershipId == g.myMembership?.id)
+              .toList()
+        : const <AgreementSignatureResponse>[];
+    final hash = g.rules.agreement is Map ? (g.rules.agreement as Map)['hash'] : null;
+    final signedThese = mySignatures.any((s) => s.agreementHash == hash);
+    final signedOlder = !signedThese && mySignatures.isNotEmpty;
     final next = <Widget>[
       if (actions.contains('CONFIRM'))
         FilledButton.icon(
@@ -213,7 +223,7 @@ class _Header extends ConsumerWidget {
           icon: const Icon(Icons.how_to_reg_outlined, size: 18),
           label: Text(l.actionConfirm),
         ),
-      if (actions.contains('CONFIRM'))
+      if (actions.contains('CONFIRM') && !signedThese)
         TextButton(key: const Key('ekub.sign'), onPressed: () => signAgreement(context, g), child: Text(l.signInstead)),
       if (actions.contains('ACTIVATE'))
         FilledButton.icon(
@@ -300,7 +310,14 @@ class _Header extends ConsumerWidget {
           if (g.myMembership?.status == 'PENDING_CONFIRMATION' && actions.contains('CONFIRM'))
             Padding(
               padding: const EdgeInsets.only(bottom: Space.s3),
-              child: NoticeBox(text: l.confirmNeeded, tone: NoticeTone.warn),
+              child: NoticeBox(
+                text: signedThese
+                    ? l.placeMovedConfirm
+                    : signedOlder
+                    ? l.rulesChangedSignAgain
+                    : l.confirmNeeded,
+                tone: signedThese ? NoticeTone.info : NoticeTone.warn,
+              ),
             ),
           GuideTarget(
             id: 'actions',

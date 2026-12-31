@@ -40,7 +40,7 @@ export interface Draft {
   minKyc: 'L1_BASIC' | 'L2_VERIFIED';
   approveEach: boolean;
   minAge: string;
-  locale: 'en' | 'am';
+  locale: 'en' | 'am' | 'om';
   agreement: string;
   /** Goal Ekub: what members save for, and the target per member. Both or neither. */
   goalName: string;
@@ -62,11 +62,10 @@ export const TIMING: Record<
   MONTHLY: { payWithinDays: '5', graceHours: '48', payoutAfterDays: '1', maxPayWithin: 27 },
 };
 
-const EVERY: Record<Frequency, string> = {
-  DAILY: 'every day',
-  WEEKLY: 'every week',
-  BIWEEKLY: 'every two weeks',
-  MONTHLY: 'every month',
+const EVERY: Record<Draft['locale'], Record<Frequency, string>> = {
+  en: { DAILY: 'every day', WEEKLY: 'every week', BIWEEKLY: 'every two weeks', MONTHLY: 'every month' },
+  am: { DAILY: 'በየቀኑ', WEEKLY: 'በየሳምንቱ', BIWEEKLY: 'በየሁለት ሳምንቱ', MONTHLY: 'በየወሩ' },
+  om: { DAILY: 'guyyaa guyyaan', WEEKLY: 'torbaniin', BIWEEKLY: 'torban lamaan', MONTHLY: "ji'aan" },
 };
 
 /** Today in Addis Ababa plus `days`, as YYYY-MM-DD. */
@@ -74,7 +73,7 @@ export function addisDate(days: number, now = Date.now()): string {
   return new Date(now + 3 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-export function emptyDraft(now = Date.now()): Draft {
+export function emptyDraft(now = Date.now(), locale: Draft['locale'] = 'en'): Draft {
   return {
     name: '',
     description: '',
@@ -100,7 +99,7 @@ export function emptyDraft(now = Date.now()): Draft {
     minKyc: 'L1_BASIC',
     approveEach: false,
     minAge: '18',
-    locale: 'en',
+    locale,
     agreement: '',
     goalName: '',
     goalAmount: '',
@@ -153,28 +152,124 @@ const grouped = (amount: string) => {
   return `${w.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${f === '00' ? '' : `.${f}`}`;
 };
 
-/** The agreement in plain English, from the answers. The organizer can edit it. */
+/**
+ * The agreement in plain words, in the chosen language, from the answers. The organizer can
+ * edit it. Word for word the API's standard text (apps/api/.../standard-agreement.ts), so
+ * members can read an unchanged agreement in their own language.
+ */
 export function agreementText(d: Draft): string {
   const amount = toAmount(d.amount);
   const members = whole(d.members);
   if (!amount || !members) return '';
   const days = whole(d.payWithinDays) ?? 0;
+  const time = d.payByTime;
+  const sum = grouped(amount);
+  const every = EVERY[d.locale][d.frequency];
+  const feeAmount = d.lateFee === 'FIXED' ? toAmount(d.lateFeeAmount) : null;
+  const bp = d.lateFee === 'BASIS_POINTS' ? feePercent(d.lateFeePercent) : null;
+  const fixed = feeAmount && !/^0+\.00$/.test(feeAmount) ? grouped(feeAmount) : null;
+  const percent = bp ? String(bp / 100) : null;
+  if (d.locale === 'am') {
+    const when = days === 0 ? `ዙሩ በሚጀምርበት ቀን እስከ ${time} ድረስ` : `ዙሩ ከጀመረ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`;
+    const fee = fixed
+      ? ` ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${fixed} ብር ያስከፍላል።`
+      : percent
+        ? ` ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${percent}% ያስከፍላል።`
+        : '';
+    return (
+      `ይህ ዕቁብ ${members} አባላት አሉት። እያንዳንዱ አባል ${sum} ብር ${every} ይከፍላል፤ ${when}። ` +
+      'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ' +
+      `ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል።${fee}`
+    );
+  }
+  if (d.locale === 'om') {
+    const when =
+      days === 0
+        ? `guyyaa marsaan jalqabu hanga sa'aatii ${time}tti`
+        : `marsaan erga jalqabee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`;
+    const fee = fixed
+      ? ` Kaffaltiin yeroon hin kaffalamne qarshii ${fixed} dabalataan kaffalchiisa.`
+      : percent
+        ? ` Kaffaltiin yeroon hin kaffalamne ${percent}% dabalataan kaffalchiisa.`
+        : '';
+    return (
+      `Ekubiin kun miseensota ${members} qaba. Miseensi tokko tokkoon qarshii ${sum} ${every} kaffala; ${when}. ` +
+      'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. ' +
+      `Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa.${fee}`
+    );
+  }
   const when =
     days === 0
-      ? `by ${d.payByTime} on the day the round starts`
-      : `by ${d.payByTime}, ${days} ${days === 1 ? 'day' : 'days'} after the round starts`;
-  const feeAmount = toAmount(d.lateFeeAmount);
-  const fee =
-    d.lateFee === 'FIXED' && feeAmount
-      ? ` A late payment costs ${grouped(feeAmount)} birr more.`
-      : d.lateFee === 'BASIS_POINTS' && d.lateFeePercent
-        ? ` A late payment costs ${d.lateFeePercent}% more.`
-        : '';
+      ? `by ${time} on the day the round starts`
+      : `by ${time}, ${days} ${days === 1 ? 'day' : 'days'} after the round starts`;
+  const fee = fixed
+    ? ` A late payment costs ${fixed} birr more.`
+    : percent
+      ? ` A late payment costs ${percent}% more.`
+      : '';
   return (
-    `This Ekub has ${members} members. Each member pays ${grouped(amount)} birr ${EVERY[d.frequency]}, ${when}. ` +
+    `This Ekub has ${members} members. Each member pays ${sum} birr ${every}, ${when}. ` +
     `Each round one member receives the whole pot, in the agreed order, and every member receives it once. ` +
     `A member who has received the pot keeps paying until the last round.${fee}`
   );
+}
+
+/** The pot is handed over at this Addis Ababa time (the API's PAYOUT_LOCAL_TIME). */
+const PAYOUT_MINUTE = 9 * 60;
+
+/**
+ * The API's schedule rule, checked before saving: in every round the deadline comes after the
+ * round starts (midnight), the pot is handed over (09:00) after the payment is late, and no
+ * later than the next round's deadline. Returns the answer to change and what to say.
+ */
+export function scheduleProblem(d: Draft): { field: keyof Draft; message: string } | null {
+  const within = whole(d.payWithinDays);
+  const grace = whole(d.graceHours);
+  const after = whole(d.payoutAfterDays);
+  const time = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(d.payByTime);
+  if (within === null || grace === null || after === null || !time) return null;
+  // Minutes from the start of the round (00:00 on its first day).
+  const deadline = within * 1440 + Number(time[1]) * 60 + Number(time[2]);
+  if (deadline <= 0)
+    return { field: 'payByTime', message: msg('Pick a time after 00:00: the round starts at midnight') };
+  const late = deadline + grace * 60;
+  const lateDay = Math.floor(late / 1440);
+  const payout = (lateDay + after) * 1440 + PAYOUT_MINUTE;
+  // The earliest hand-over the API accepts: 09:00 after the payment is late.
+  const earliest = (lateDay + (lateDay * 1440 + PAYOUT_MINUTE > late ? 0 : 1)) * 1440 + PAYOUT_MINUTE;
+  // The shortest gap between one round's start and the next, as the API counts the rounds.
+  const members = whole(d.members);
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(d.startDate) ? d.startDate : null;
+  let gap = { DAILY: 1, WEEKLY: 7, BIWEEKLY: 14, MONTHLY: 28 }[d.frequency];
+  if (start && members && members >= 2 && d.frequency === 'MONTHLY') {
+    gap = Infinity;
+    for (let i = 0; i < members - 1; i++) {
+      const a = Date.parse(addPeriods(start, 'MONTHLY', i));
+      const b = Date.parse(addPeriods(start, 'MONTHLY', i + 1));
+      gap = Math.min(gap, Math.round((b - a) / 86_400_000));
+    }
+  }
+  const nextDeadline = gap * 1440 + deadline;
+  if (earliest > nextDeadline)
+    return {
+      field: 'graceHours',
+      message: msg(
+        "Too long: the pot would be handed over after the next round's payment is due. Use fewer hours.",
+      ),
+    };
+  if (payout <= late)
+    return {
+      field: 'payoutAfterDays',
+      message: msg(
+        'Hand over the pot at least 1 day after. It is paid at 09:00, and on the same day that is before payments are late.',
+      ),
+    };
+  if (payout > nextDeadline)
+    return {
+      field: 'payoutAfterDays',
+      message: msg("Too late: the next round's payment is due before then. Use fewer days."),
+    };
+  return null;
 }
 
 function feePercent(v: string): number | null {
@@ -207,6 +302,10 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
   if (!range(d.payoutAfterDays, 0, 14)) e.payoutAfterDays = msg('Enter 0 to 14 days');
   if (d.operatingMode === 'TRACKING' && d.collector === 'ORGANIZER' && !d.payToAccountId && !d.currentPayTo)
     e.payToAccountId = msg('Choose the account members pay into');
+  if (!e.payByTime && !e.payWithinDays && !e.graceHours && !e.payoutAfterDays) {
+    const problem = scheduleProblem(d);
+    if (problem) e[problem.field] = problem.message;
+  }
   if (!range(d.defaultAfterDays, 1, 90)) e.defaultAfterDays = msg('Enter 1 to 90 days');
   if (d.lateFee === 'FIXED' && !toAmount(d.lateFeeAmount)) e.lateFeeAmount = msg('Enter the fee in birr');
   if (d.lateFee === 'BASIS_POINTS' && !feePercent(d.lateFeePercent))

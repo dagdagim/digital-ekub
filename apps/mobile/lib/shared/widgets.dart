@@ -453,11 +453,20 @@ class Pill extends StatelessWidget {
 
 /// A choice among a few answers, each with a line that explains it (the web's radio cards).
 class ChoiceCards<T> extends StatelessWidget {
-  const ChoiceCards({super.key, required this.value, required this.options, required this.onChanged});
+  const ChoiceCards({
+    super.key,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.disabled = const {},
+  });
 
   final T value;
   final List<(T, String, String?)> options;
   final ValueChanged<T> onChanged;
+
+  /// Options shown but not offered yet: greyed out, they cannot be picked.
+  final Set<T> disabled;
 
   @override
   Widget build(BuildContext context) {
@@ -468,38 +477,42 @@ class ChoiceCards<T> extends StatelessWidget {
         for (final (key, label, body) in options)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.s2),
-            child: Semantics(
-              selected: key == value,
-              button: true,
-              child: Material(
-                color: key == value ? c.goldSoft : c.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Radii.md),
-                  side: BorderSide(color: key == value ? c.gold : c.line, width: key == value ? 2 : 1),
-                ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(Radii.md),
-                  onTap: () => onChanged(key),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s3),
-                    child: Row(
-                      children: [
-                        Icon(
-                          key == value ? Icons.radio_button_checked : Icons.radio_button_off,
-                          size: 20,
-                          color: key == value ? c.ink : c.ink3,
-                        ),
-                        const SizedBox(width: Space.s3),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(label, style: t.titleSmall),
-                              if (body != null) Text(body, style: t.bodySmall),
-                            ],
+            child: Opacity(
+              opacity: disabled.contains(key) ? 0.55 : 1,
+              child: Semantics(
+                selected: key == value,
+                enabled: !disabled.contains(key),
+                button: true,
+                child: Material(
+                  color: key == value ? c.goldSoft : c.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Radii.md),
+                    side: BorderSide(color: key == value ? c.gold : c.line, width: key == value ? 2 : 1),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Radii.md),
+                    onTap: disabled.contains(key) ? null : () => onChanged(key),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s3),
+                      child: Row(
+                        children: [
+                          Icon(
+                            key == value ? Icons.radio_button_checked : Icons.radio_button_off,
+                            size: 20,
+                            color: key == value ? c.ink : c.ink3,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: Space.s3),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(label, style: t.titleSmall),
+                                if (body != null) Text(body, style: t.bodySmall),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -84,7 +84,11 @@ class Draft {
       ..minKyc = r.minKycLevel
       ..approveEach = r.requiresJoinApproval
       ..minAge = '${r.membershipRequirements.minAge ?? 18}'
-      ..locale = agreement['locale'] == 'am' ? 'am' : 'en'
+      ..locale = switch (agreement['locale']) {
+        'am' => 'am',
+        'om' => 'om',
+        _ => 'en',
+      }
       ..agreement = '${agreement['text'] ?? ''}'
       ..goalName = g.goal?.name ?? ''
       ..goalAmount = g.goal == null ? '' : g.goal!.amount.amount.replaceFirst(RegExp(r'\.00$'), '')
@@ -178,7 +182,11 @@ String agreementText(Draft d) {
   final members = _whole(d.members);
   if (amount == null || members == null) return '';
   final days = _whole(d.payWithinDays) ?? 0;
-  final feeAmount = toAmount(d.lateFeeAmount);
+  final feeAmount = d.lateFee == 'FIXED' ? toAmount(d.lateFeeAmount) : null;
+  final bp = d.lateFee == 'BASIS_POINTS' ? _feeBasisPoints(d.lateFeePercent) : null;
+  // Written the way the API writes them, so an unchanged agreement is recognised there.
+  final fixed = feeAmount != null && !RegExp(r'^0+\.00$').hasMatch(feeAmount) ? _grouped(feeAmount) : null;
+  final percent = bp == null || bp == 0 ? null : (bp % 100 == 0 ? '${bp ~/ 100}' : '${bp / 100}');
   final sum = _grouped(amount);
   if (d.locale == 'am') {
     final every = switch (d.frequency) {
@@ -188,14 +196,33 @@ String agreementText(Draft d) {
       _ => 'በየወሩ',
     };
     final when = days == 0 ? 'ዙሩ በሚጀምርበት ቀን እስከ ${d.payByTime} ድረስ' : 'ዙሩ ከጀመረ በ$days ቀን ውስጥ እስከ ${d.payByTime} ድረስ';
-    final fee = d.lateFee == 'FIXED' && feeAmount != null
-        ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${_grouped(feeAmount)} ብር ያስከፍላል።'
-        : d.lateFee == 'BASIS_POINTS' && d.lateFeePercent.isNotEmpty
-        ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${d.lateFeePercent}% ያስከፍላል።'
+    final fee = fixed != null
+        ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ $fixed ብር ያስከፍላል።'
+        : percent != null
+        ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ $percent% ያስከፍላል።'
         : '';
     return 'ይህ ዕቁብ $members አባላት አሉት። እያንዳንዱ አባል $sum ብር $every ይከፍላል፤ $when። '
         'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። '
         'ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል።$fee';
+  }
+  if (d.locale == 'om') {
+    final every = switch (d.frequency) {
+      'DAILY' => 'guyyaa guyyaan',
+      'WEEKLY' => 'torbaniin',
+      'BIWEEKLY' => 'torban lamaan',
+      _ => "ji'aan",
+    };
+    final when = days == 0
+        ? "guyyaa marsaan jalqabu hanga sa'aatii ${d.payByTime}tti"
+        : "marsaan erga jalqabee guyyaa $days keessatti, hanga sa'aatii ${d.payByTime}tti";
+    final fee = fixed != null
+        ? ' Kaffaltiin yeroon hin kaffalamne qarshii $fixed dabalataan kaffalchiisa.'
+        : percent != null
+        ? ' Kaffaltiin yeroon hin kaffalamne $percent% dabalataan kaffalchiisa.'
+        : '';
+    return 'Ekubiin kun miseensota $members qaba. Miseensi tokko tokkoon qarshii $sum $every kaffala; $when. '
+        'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. '
+        'Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa.$fee';
   }
   final every = switch (d.frequency) {
     'DAILY' => 'every day',
@@ -206,10 +233,10 @@ String agreementText(Draft d) {
   final when = days == 0
       ? 'by ${d.payByTime} on the day the round starts'
       : 'by ${d.payByTime}, $days ${days == 1 ? 'day' : 'days'} after the round starts';
-  final fee = d.lateFee == 'FIXED' && feeAmount != null
-      ? ' A late payment costs ${_grouped(feeAmount)} birr more.'
-      : d.lateFee == 'BASIS_POINTS' && d.lateFeePercent.isNotEmpty
-      ? ' A late payment costs ${d.lateFeePercent}% more.'
+  final fee = fixed != null
+      ? ' A late payment costs $fixed birr more.'
+      : percent != null
+      ? ' A late payment costs $percent% more.'
       : '';
   return 'This Ekub has $members members. Each member pays $sum birr $every, $when. '
       'Each round one member receives the whole pot, in the agreed order, and every member receives it once. '
@@ -240,12 +267,65 @@ enum DraftField {
 }
 
 /// What is wrong with an answer: the field, and for ranges the highest allowed value.
-typedef DraftProblem = ({DraftField field, int? max});
+typedef DraftProblem = ({DraftField field, int? max, ScheduleIssue? issue});
+
+/// Why the deadline, extra time and hand-over day do not fit together (the API's schedule rule).
+enum ScheduleIssue { afterMidnight, payoutNextDay, payoutTooLate, graceTooLong }
+
+/// The hand-over time of the pot, in Addis Ababa (the API's PAYOUT_LOCAL_TIME), in minutes.
+const _payoutMinute = 9 * 60;
+
+/// The API's schedule rule, checked before saving: in every round the deadline comes after the
+/// round starts (midnight), the pot is handed over (09:00) after the payment is late, and no
+/// later than the next round's deadline. Same rule as the web site's `scheduleProblem`.
+({DraftField field, ScheduleIssue issue})? scheduleProblem(Draft d) {
+  final within = _whole(d.payWithinDays);
+  final grace = _whole(d.graceHours);
+  final after = _whole(d.payoutAfterDays);
+  final time = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$').firstMatch(d.payByTime);
+  if (within == null || grace == null || after == null || time == null) return null;
+  final deadline = within * 1440 + int.parse(time[1]!) * 60 + int.parse(time[2]!);
+  if (deadline <= 0) return (field: DraftField.payByTime, issue: ScheduleIssue.afterMidnight);
+  final late = deadline + grace * 60;
+  final lateDay = late ~/ 1440;
+  final payout = (lateDay + after) * 1440 + _payoutMinute;
+  final earliest = (lateDay + (lateDay * 1440 + _payoutMinute > late ? 0 : 1)) * 1440 + _payoutMinute;
+  var gap = switch (d.frequency) {
+    'DAILY' => 1,
+    'WEEKLY' => 7,
+    'BIWEEKLY' => 14,
+    _ => 28,
+  };
+  final members = _whole(d.members);
+  if (d.frequency == 'MONTHLY' &&
+      members != null &&
+      members >= 2 &&
+      RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d.startDate)) {
+    final start = DateTime.parse('${d.startDate}T00:00:00Z');
+    gap = 1 << 30;
+    for (var i = 0; i < members - 1; i++) {
+      final a = _sameDayMonthsLater(start, i);
+      final b = _sameDayMonthsLater(start, i + 1);
+      gap = gap < b.difference(a).inDays ? gap : b.difference(a).inDays;
+    }
+  }
+  final next = gap * 1440 + deadline;
+  if (earliest > next) return (field: DraftField.graceHours, issue: ScheduleIssue.graceTooLong);
+  if (payout <= late) return (field: DraftField.payoutAfterDays, issue: ScheduleIssue.payoutNextDay);
+  if (payout > next) return (field: DraftField.payoutAfterDays, issue: ScheduleIssue.payoutTooLate);
+  return null;
+}
+
+/// The same day [n] months on, or that month's last day when it is shorter (as the API counts).
+DateTime _sameDayMonthsLater(DateTime start, int n) {
+  final last = DateTime.utc(start.year, start.month + n + 1, 0).day;
+  return DateTime.utc(start.year, start.month + n, start.day < last ? start.day : last);
+}
 
 /// Problems to show beside the fields, in form order. Empty when the draft can be sent.
 List<DraftProblem> check(Draft d, {DateTime? now}) {
   final out = <DraftProblem>[];
-  void bad(DraftField f, [int? max]) => out.add((field: f, max: max));
+  void bad(DraftField f, [int? max]) => out.add((field: f, max: max, issue: null));
   bool range(String v, int lo, int hi) {
     final n = _whole(v);
     return n != null && n >= lo && n <= hi;
@@ -276,6 +356,17 @@ List<DraftProblem> check(Draft d, {DateTime? now}) {
       d.payToAccountId == null &&
       d.currentPayTo == null) {
     bad(DraftField.payTo);
+  }
+  if (!out.any(
+    (p) => const {
+      DraftField.payByTime,
+      DraftField.payWithinDays,
+      DraftField.graceHours,
+      DraftField.payoutAfterDays,
+    }.contains(p.field),
+  )) {
+    final s = scheduleProblem(d);
+    if (s != null) out.add((field: s.field, max: null, issue: s.issue));
   }
   if (!range(d.defaultAfterDays, 1, 90)) bad(DraftField.defaultAfterDays);
   if (d.lateFee == 'FIXED' && toAmount(d.lateFeeAmount) == null) bad(DraftField.lateFeeAmount);

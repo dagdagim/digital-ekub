@@ -81,14 +81,21 @@ export class MembershipsService {
 
   async confirm(principal: Principal, groupId: string, hash: string, client: ClientInfo) {
     const actor: Actor = { type: 'CUSTOMER', id: principal.userId };
-    // When the platform requires signatures, confirming happens only through signing.
-    if (await this.settings.get('agreements.signature_required')) throw new AppError('SIGNATURE_REQUIRED');
+    const signingRequired = await this.settings.get('agreements.signature_required');
     return this.prisma.inTransaction(async (tx) => {
       const { group, rules, membership } = await this.access.member(groupId, principal.userId, {
         statuses: LIVE_MEMBERSHIP,
         lock: tx,
       });
       if (!['DRAFT', 'RECRUITING', 'READY'].includes(group.status)) throw new AppError('INVALID_GROUP_STATE');
+      // When the platform requires signatures, confirming happens through signing, unless the
+      // member already signed these exact rules (they confirm again after their place moved).
+      if (signingRequired) {
+        const signed = await tx.agreementSignature.findUnique({
+          where: { membershipId_agreementHash: { membershipId: membership.id, agreementHash: hash } },
+        });
+        if (!signed) throw new AppError('SIGNATURE_REQUIRED');
+      }
       const updated = await this.engine.confirm(tx, membership, rules, hash, actor);
       await this.audit.record(tx, {
         actorType: 'CUSTOMER',

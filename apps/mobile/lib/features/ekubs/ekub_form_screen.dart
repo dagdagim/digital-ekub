@@ -113,8 +113,22 @@ class _FormState extends ConsumerState<_Form> {
   void initState() {
     super.initState();
     d.locale = d.agreement.isEmpty
-        ? (WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'am' ? 'am' : 'en')
+        ? _language(WidgetsBinding.instance.platformDispatcher.locale.languageCode)
         : d.locale;
+  }
+
+  static String _language(String code) => const {'am', 'om'}.contains(code) ? code : 'en';
+
+  bool _languageFromApp = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A new agreement starts in the language the app is set to.
+    if (!_languageFromApp && widget.group == null && d.agreement.isEmpty) {
+      d.locale = _language(Localizations.localeOf(context).languageCode);
+    }
+    _languageFromApp = true;
   }
 
   @override
@@ -134,11 +148,22 @@ class _FormState extends ConsumerState<_Form> {
     });
   }
 
+  /// The field has a schedule that can't work (and no message from the server instead).
+  bool _scheduleIssue(DraftField f) => _apiErrors[f] == null && check(d).any((p) => p.field == f && p.issue != null);
+
   String? _err(AppLocalizations l, DraftField f) {
     if (_apiErrors[f] != null) return _apiErrors[f];
-    if (!_tried) return null;
-    final p = check(d).where((p) => p.field == f).firstOrNull;
+    // A schedule that can't work shows as soon as the numbers clash; the rest after Save.
+    final p = check(d).where((p) => p.field == f && (_tried || p.issue != null)).firstOrNull;
     if (p == null) return null;
+    if (p.issue != null) {
+      return switch (p.issue!) {
+        ScheduleIssue.afterMidnight => l.errAfterMidnight,
+        ScheduleIssue.payoutNextDay => l.errPayoutNextDay,
+        ScheduleIssue.payoutTooLate => l.errPayoutTooLate,
+        ScheduleIssue.graceTooLong => l.errGraceTooLong,
+      };
+    }
     return switch (f) {
       DraftField.name => l.errName,
       DraftField.goalName => l.errGoalName,
@@ -288,6 +313,7 @@ class _FormState extends ConsumerState<_Form> {
     }) => Padding(
       padding: const EdgeInsets.only(bottom: Space.s3),
       child: TextFormField(
+        key: f == null ? null : Key('ekubForm.${f.name}'),
         initialValue: value,
         enabled: enabled,
         keyboardType: keyboard,
@@ -300,15 +326,32 @@ class _FormState extends ConsumerState<_Form> {
           helperText: hint,
           helperMaxLines: 2,
           suffixText: suffix,
-          errorText: f == null ? null : _err(l, f),
+          // A schedule message is written under the whole row (see note()); the field is marked.
+          errorText: f == null || _scheduleIssue(f) ? null : _err(l, f),
+          error: f != null && _scheduleIssue(f) ? const SizedBox.shrink() : null,
           errorMaxLines: 2,
           counterText: '',
         ),
       ),
     );
+    // The schedule message for a pair of half-width fields, across the full width.
+    Widget note(List<DraftField> fields) {
+      final f = fields.where(_scheduleIssue).firstOrNull;
+      if (f == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.s3),
+        child: Text(
+          _err(l, f)!,
+          key: const Key('ekubForm.scheduleNote'),
+          style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+        ),
+      );
+    }
+
     final rules = _rulesOpen;
     final me = ref.watch(meProvider).value;
     final companyOffered = (me?.capabilities.companyEkubs ?? false) || d.savedCollector == 'COMPANY';
+    final collectOffered = me?.capabilities.collectedEkubs ?? false;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s12),
       children: [
@@ -599,6 +642,7 @@ class _FormState extends ConsumerState<_Form> {
                     ),
                   ],
                 ),
+                note(const [DraftField.payWithinDays, DraftField.graceHours]),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -627,6 +671,7 @@ class _FormState extends ConsumerState<_Form> {
                     ),
                   ],
                 ),
+                note(const [DraftField.payoutAfterDays, DraftField.defaultAfterDays]),
                 Text(l.rulePayoutOrder, style: t.titleSmall),
                 const SizedBox(height: Space.s2),
                 ChoiceCards<String>(
@@ -715,8 +760,10 @@ class _FormState extends ConsumerState<_Form> {
                     value: d.operatingMode,
                     options: [
                       ('TRACKING', l.modeTracking, l.modeTrackingBody),
-                      ('PROVIDER_COLLECTED', l.modeCollect, l.modeCollectBody),
+                      ('PROVIDER_COLLECTED', l.modeCollect, collectOffered ? l.modeCollectBody : l.comingSoon),
                     ],
+                    // Collecting members' money is offered only once it is switched on.
+                    disabled: collectOffered ? const {} : const {'PROVIDER_COLLECTED'},
                     onChanged: (v) => _set(() => d.operatingMode = v),
                   ),
                 ],
@@ -738,6 +785,7 @@ class _FormState extends ConsumerState<_Form> {
                     style: const ButtonStyle(visualDensity: VisualDensity.compact),
                     segments: const [
                       ButtonSegment(value: 'am', label: Text('አማ')),
+                      ButtonSegment(value: 'om', label: Text('OM')),
                       ButtonSegment(value: 'en', label: Text('EN')),
                     ],
                     selected: {d.locale},

@@ -23,12 +23,26 @@ export const MIN_INK = 60;
 export function ConfirmPlace({ g, primary, label }: { g: Group; primary: boolean; label: string }) {
   const t = useT();
   const [signing, setSigning] = useState(false);
+  // Signed before and asked again: say why. The same rules → only their place moved, so a
+  // plain confirm keeps the signature; older rules → the rules changed, so they sign again.
+  const signatures = useApi('/api/v1/ekubs/{id}/signatures', { params: { id: g.id } });
+  const mine = (signatures.data ?? []).filter((s) => s.membershipId === g.myMembership?.id);
+  const signedThese = mine.some((s) => s.agreementHash === agreementHash(g));
+  const signedOlder = !signedThese && mine.length > 0;
   const confirm = useCommand('post', '/api/v1/ekubs/{id}/members/me/confirm', {
     onError: (e) => {
       if (e instanceof ApiError && e.problem.code === 'SIGNATURE_REQUIRED') setSigning(true);
     },
   });
-  if (signing) return <SignAgreement g={g} onClose={() => setSigning(false)} />;
+  if (signing)
+    return (
+      <div className="stack tight">
+        {signedOlder && (
+          <Notice tone="warn">{t('The rules changed after you signed. Read them and sign again.')}</Notice>
+        )}
+        <SignAgreement g={g} onClose={() => setSigning(false)} />
+      </div>
+    );
   if (confirm.isSuccess) {
     return (
       <Notice tone="good" role="status">
@@ -39,6 +53,16 @@ export function ConfirmPlace({ g, primary, label }: { g: Group; primary: boolean
   const err = confirm.error;
   return (
     <div className="stack tight">
+      {signedThese && (
+        <Notice tone="info">
+          {t(
+            'Your place in the payout order changed after you signed. Check it and confirm your place again. You do not need to sign again.',
+          )}
+        </Notice>
+      )}
+      {signedOlder && (
+        <Notice tone="warn">{t('The rules changed after you signed. Read them and sign again.')}</Notice>
+      )}
       <button
         type="button"
         className={`${primary ? 'primary' : ''} ${confirm.isPending ? 'busy' : ''}`}
@@ -47,9 +71,11 @@ export function ConfirmPlace({ g, primary, label }: { g: Group; primary: boolean
       >
         {label}
       </button>
-      <button type="button" className="link" onClick={() => setSigning(true)}>
-        {t('Sign the agreement instead')}
-      </button>
+      {!signedThese && (
+        <button type="button" className="link" onClick={() => setSigning(true)}>
+          {t('Sign the agreement instead')}
+        </button>
+      )}
       {err && !(err instanceof ApiError && err.problem.code === 'SIGNATURE_REQUIRED') && (
         <Notice tone="bad" role="alert">
           {errorText(err)}

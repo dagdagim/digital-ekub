@@ -163,9 +163,21 @@ export class MembershipEngine {
     return updated;
   }
 
-  /** Rules or positions changed before activation: everyone must accept again. */
-  async resetConfirmations(tx: Tx, groupId: string, reason: string, actor: Actor): Promise<number> {
-    const confirmed = await tx.membership.findMany({ where: { groupId, status: 'CONFIRMED' } });
+  /**
+   * Rules or positions changed before activation: the members concerned (everyone when
+   * `only` is left out) must accept again.
+   */
+  async resetConfirmations(
+    tx: Tx,
+    groupId: string,
+    reason: string,
+    actor: Actor,
+    only?: string[],
+  ): Promise<number> {
+    if (only && !only.length) return 0;
+    const confirmed = await tx.membership.findMany({
+      where: { groupId, status: 'CONFIRMED', ...(only ? { id: { in: only } } : {}) },
+    });
     for (const m of confirmed) {
       assertTransition(MEMBERSHIP_TRANSITIONS, m.status, 'PENDING_CONFIRMATION', 'membership');
       await tx.membership.update({

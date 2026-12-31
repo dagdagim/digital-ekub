@@ -706,11 +706,19 @@ export class GroupsService {
           );
         }
       }
+      const before = new Map(
+        (await tx.payoutPosition.findMany({ where: { groupId } })).map((p) => [p.membershipId, p.position]),
+      );
       await tx.payoutPosition.deleteMany({ where: { groupId } });
       await tx.payoutPosition.createMany({
         data: assignments.map((a) => ({ groupId, ...a, method: rules.payoutAllocationMethod })),
       });
-      await this.engine.resetConfirmations(tx, groupId, 'POSITIONS_CHANGED', actor);
+      // Only a member whose place moved must confirm again: a first order (no place before)
+      // follows the rules they signed, and an unchanged place changes nothing they agreed to.
+      const moved = assignments
+        .filter((a) => before.has(a.membershipId) && before.get(a.membershipId) !== a.position)
+        .map((a) => a.membershipId);
+      await this.engine.resetConfirmations(tx, groupId, 'POSITIONS_CHANGED', actor, moved);
       await this.engine.afterMembershipChange(tx, groupId);
       await tx.ekubGroup.update({ where: { id: groupId }, data: { version: { increment: 1 } } });
       await this.audit.record(tx, {

@@ -13478,7 +13478,8 @@
             "type": "string",
             "enum": [
               "am",
-              "en"
+              "en",
+              "om"
             ]
           },
           "text": {
@@ -14047,6 +14048,10 @@
             "type": "boolean",
             "description": "Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan."
           },
+          "collectedEkubs": {
+            "type": "boolean",
+            "description": "Ekubs where Digital Ekub collects the money (operating mode PROVIDER_COLLECTED) can be created now. While false, offer only TRACKING."
+          },
           "maxPotPerRound": {
             "type": "string",
             "nullable": true,
@@ -14060,6 +14065,7 @@
           "maxActiveGroups",
           "paidPlan",
           "companyEkubs",
+          "collectedEkubs",
           "maxPotPerRound"
         ]
       },
@@ -22671,7 +22677,7 @@
           },
           "agreement": {
             "type": "object",
-            "description": "{ locale, text, hash }"
+            "description": "{ locale, text, hash, translations }: translations is { en, am, om } when the text is the standard one written from the answers, else null"
           },
           "payTo": {
             "nullable": true,

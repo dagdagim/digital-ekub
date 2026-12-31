@@ -2164,7 +2164,8 @@
                   "type": "string",
                   "enum": [
                     "am",
-                    "en"
+                    "en",
+                    "om"
                   ]
                 },
                 "text": {

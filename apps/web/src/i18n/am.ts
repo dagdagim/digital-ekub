@@ -1489,4 +1489,40 @@ export const am: Readonly<Record<string, string>> = {
   // Rules wording
   'Counted from the day a round starts. 0 means the same day.':
     'ዙሩ ከሚጀምርበት ቀን ጀምሮ ይቆጠራል። 0 ማለት በዚያው ቀን ማለት ነው።',
+  // Agreement languages and save errors
+  'Coming soon': 'በቅርቡ ይመጣል',
+  'Write it again from my answers': 'ከመልሶቼ እንደገና ጻፈው',
+  'Pick a time after 00:00: the round starts at midnight': 'ከ00:00 በኋላ ያለ ሰዓት ይምረጡ፤ ዙሩ የሚጀምረው እኩለ ሌሊት ላይ ነው',
+  'Hand over the pot at least 1 day after. It is paid at 09:00, and on the same day that is before payments are late.':
+    'ገንዘቡን ቢያንስ ከ1 ቀን በኋላ ያስረክቡ። የሚከፈለው ከጠዋቱ 09:00 ላይ ነው፤ በዚያው ቀን ደግሞ ያ ሰዓት ክፍያዎች ከመዘግየታቸው በፊት ነው።',
+  "Too late: the next round's payment is due before then. Use fewer days.":
+    'በጣም ዘግይቷል፦ የሚቀጥለው ዙር ክፍያ ከዚያ በፊት ይደርሳል። ያነሱ ቀናት ያስገቡ።',
+  "Too long: the pot would be handed over after the next round's payment is due. Use fewer hours.":
+    'በጣም ረጅም ነው፦ ገንዘቡ የሚሰጠው የሚቀጥለው ዙር ክፍያ ከደረሰ በኋላ ይሆናል። ያነሱ ሰዓታት ያስገቡ።',
+  Amharic: 'አማርኛ',
+  'Afaan Oromo': 'አፋን ኦሮሞ',
+  'The organizer chose {language}. This is the same agreement in your language.':
+    'አደራጁ {language}ን መርጧል። ይህ በቋንቋዎ የተጻፈው ያው ስምምነት ነው።',
+  'Written by the organizer in {language}.': 'አደራጁ በ{language} የጻፈው።',
+  'The deadline, extra time and hand-over day do not fit together. Check the notes under them, or hand over the pot 1 day later.':
+    'የክፍያ ቀነ ገደቡ፣ ተጨማሪ ጊዜው እና የማስረከቢያ ቀኑ አይጣጣሙም። ከሥራቸው ያሉትን ማስታወሻዎች ይመልከቱ፣ ወይም ገንዘቡን ከ1 ቀን በኋላ ያስረክቡ።',
+  'Digital Ekub does not collect the money yet. Choose "Keeps the book".':
+    'ዲጂታል ዕቁብ ገና ገንዘብ አይሰበስብም። «መዝገቡን ይይዛል»ን ይምረጡ።',
+  'Some answers need a change. See the notes under them.': 'አንዳንድ መልሶች መቀየር አለባቸው። ከሥራቸው ያሉትን ማስታወሻዎች ይመልከቱ።',
+  'Ekubs where members pay you or each winner need a plan. Choose a plan first.':
+    'አባላት ለእርስዎ ወይም ለእያንዳንዱ አሸናፊ የሚከፍሉባቸው ዕቁቦች ዕቅድ ያስፈልጋቸዋል። መጀመሪያ ዕቅድ ይምረጡ።',
+  'Accept the organizer agreement first.': 'መጀመሪያ የአደራጅ ስምምነቱን ይቀበሉ።',
+  'The organizer agreement has changed. Read it and accept it again.': 'የአደራጅ ስምምነቱ ተቀይሯል። አንብበው እንደገና ይቀበሉ።',
+  'Your plan does not allow another Ekub. Choose a bigger plan or close one first.':
+    'ዕቅድዎ ሌላ ዕቁብ አይፈቅድም። ትልቅ ዕቅድ ይምረጡ ወይም መጀመሪያ አንዱን ይዝጉ።',
+  'Finish your ID check first.': 'መጀመሪያ የመታወቂያ ማረጋገጫዎን ይጨርሱ።',
+  'This Ekub can no longer be changed this way.': 'ይህ ዕቁብ ከዚህ በኋላ በዚህ መንገድ ሊቀየር አይችልም።',
+  'Someone changed this Ekub meanwhile. Open it again and redo your change.':
+    'በዚህ መሃል አንድ ሰው ይህን ዕቁብ ቀይሮታል። እንደገና ከፍተው ለውጥዎን ይድገሙት።',
+  // Signing again
+  'The rules changed after you signed. Read them and sign again.': 'ከፈረሙ በኋላ ደንቦቹ ተቀይረዋል። አንብበው እንደገና ይፈርሙ።',
+  'Your place in the payout order changed after you signed. Check it and confirm your place again. You do not need to sign again.':
+    'ከፈረሙ በኋላ የገንዘብ መቀበያ ተራዎ ተቀይሯል። ይመልከቱትና ቦታዎን እንደገና ያረጋግጡ። እንደገና መፈረም አያስፈልግዎትም።',
+  'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.':
+    'አባላት ከመፈረማቸው በፊት ቢወሰን ይመረጣል። ፊርማዎች ይቆያሉ፤ በኋላ ዙሩን የሚቀይሩት አባል ብቻ ቦታውን እንደገና እንዲያረጋግጥ ይጠየቃል።',
 };

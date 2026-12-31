@@ -2,6 +2,7 @@ import type { AgreementSignature } from '@prisma/client';
 import { Money } from '../../../common/money/money';
 import { PdfWriter } from '../../../common/pdf/pdf-writer';
 import { payoutPerRound, RulesSpec } from '../domain/rules';
+import { agreementTranslations } from '../domain/standard-agreement';
 
 /**
  * The signed copy of an Ekub agreement: the rules in plain words, the member's promise, their
@@ -35,6 +36,9 @@ interface Words {
   per: Record<string, string>;
   birr: (amount: string) => string;
   sections: { rules: string; organizer: string; promise: string; signature: string; check: string };
+  languages: Record<string, string>;
+  translated: (language: string) => string;
+  writtenIn: (language: string) => string;
   labels: {
     members: string;
     due: string;
@@ -98,9 +102,12 @@ const EN: Words = {
   from: (d) => `starting ${d}`,
   per: { DAILY: 'every day', WEEKLY: 'every week', BIWEEKLY: 'every two weeks', MONTHLY: 'every month' },
   birr: (a) => `${a} birr`,
+  languages: { en: 'English', am: 'Amharic', om: 'Afaan Oromo' },
+  translated: (l) => `The organiser chose ${l}. This is the same agreement in your language.`,
+  writtenIn: (l) => `Written by the organiser in ${l}.`,
   sections: {
     rules: 'The rules everyone agreed to',
-    organizer: "The organiser's own words",
+    organizer: 'What every member accepts',
     promise: 'The promise',
     signature: 'Signature',
     check: 'How to check this copy',
@@ -215,9 +222,12 @@ const AM: Words = {
   from: (d) => `ከ${d} ጀምሮ`,
   per: { DAILY: 'በየቀኑ', WEEKLY: 'በየሳምንቱ', BIWEEKLY: 'በየሁለት ሳምንቱ', MONTHLY: 'በየወሩ' },
   birr: (a) => `${a} ብር`,
+  languages: { en: 'እንግሊዝኛ', am: 'አማርኛ', om: 'አፋን ኦሮሞ' },
+  translated: (l) => `አደራጁ ${l}ን መርጧል። ይህ በቋንቋዎ የተጻፈው ያው ስምምነት ነው።`,
+  writtenIn: (l) => `አደራጁ በ${l} የጻፈው።`,
   sections: {
     rules: 'ሁሉም የተስማሙባቸው ደንቦች',
-    organizer: 'የአደራጁ የራሱ ቃል',
+    organizer: 'እያንዳንዱ አባል የሚቀበለው',
     promise: 'ቃል ኪዳን',
     signature: 'ፊርማ',
     check: 'ይህን ቅጂ እንዴት ማረጋገጥ ይቻላል',
@@ -317,9 +327,12 @@ const OM: Words = {
   from: (d) => `${d} irraa jalqabee`,
   per: { DAILY: 'guyyaa guyyaan', WEEKLY: 'torbaniin', BIWEEKLY: 'torban lamaan', MONTHLY: "ji'aan" },
   birr: (a) => `qarshii ${a}`,
+  languages: { en: 'Afaan Ingiliffaa', am: 'Afaan Amaaraa', om: 'Afaan Oromoo' },
+  translated: (l) => `Qindeessaan ${l} filate. Kun waliigaltee wahuma afaan keetiin.`,
+  writtenIn: (l) => `Qindeessaan ${l}n barreesse.`,
   sections: {
     rules: 'Seerota namni hundi irratti waliigale',
-    organizer: 'Jecha qindeessaa',
+    organizer: 'Kan miseensi hundi fudhatu',
     promise: 'Waadaa',
     signature: 'Mallattoo',
     check: 'Garagalcha kana akkamitti mirkaneessuu',
@@ -563,10 +576,16 @@ export async function agreementPdf(input: {
   pdf.section(w.sections.rules);
   for (const [label, value] of agreementTerms(spec, locale)) pdf.row(label, value);
 
-  const own = spec.agreementText?.trim();
-  if (own) {
+  // The agreement text: in the signer's language when it is the standard one written from the
+  // answers, else as the organiser wrote it, with the language it is in.
+  const translations = agreementTranslations(spec);
+  const text = (translations ? translations[locale] : spec.agreementText)?.trim();
+  if (text) {
     pdf.section(w.sections.organizer);
-    pdf.quote(own);
+    pdf.quote(text);
+    const chosen = w.languages[spec.agreementLocale] ?? spec.agreementLocale;
+    if (spec.agreementLocale !== locale)
+      pdf.paragraph(translations ? w.translated(chosen) : w.writtenIn(chosen), { size: 9, muted: true });
   }
 
   pdf.section(w.sections.promise);

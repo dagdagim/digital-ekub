@@ -44,6 +44,11 @@ String problemText(AppLocalizations l, Object error) {
     'SUBSCRIPTION_REQUIRED' => l.errorSubscriptionRequired,
     'ORGANIZER_AGREEMENT_REQUIRED' => l.errorTermsRequired,
     'ORGANIZER_AGREEMENT_OUTDATED' => l.errorTermsChanged,
+    'SCHEDULE_INVALID' => l.errorScheduleInvalid,
+    'OPERATING_MODE_NOT_AVAILABLE' => l.errorModeNotAvailable,
+    'PLAN_LIMIT_REACHED' => l.errorPlanLimit,
+    'INVALID_GROUP_STATE' => l.errorGroupState,
+    'PRECONDITION_FAILED' => l.errorChangedMeanwhile,
     _ => l.localeName == 'en' ? (p.detail ?? p.title ?? l.errorUnknown) : l.errorUnknown,
   };
 }
@@ -60,5 +65,6 @@ const mappedErrorCodes = {
   'PROVIDER_UNAVAILABLE', 'EXIT_NOT_PERMITTED_BY_POLICY', 'SERVICE_UNAVAILABLE', 'INTERNAL_ERROR',
   'VALIDATION_FAILED', 'NOT_FOUND', 'FORBIDDEN', 'REQUEST_IN_PROGRESS', 'PAYOUTS_PAUSED',
   'ATTESTATION_CLOSED', 'SUBSCRIPTION_REQUIRED', 'ORGANIZER_AGREEMENT_REQUIRED',
-  'ORGANIZER_AGREEMENT_OUTDATED',
+  'ORGANIZER_AGREEMENT_OUTDATED', 'SCHEDULE_INVALID', 'OPERATING_MODE_NOT_AVAILABLE', 'PLAN_LIMIT_REACHED',
+  'INVALID_GROUP_STATE', 'PRECONDITION_FAILED',
 };

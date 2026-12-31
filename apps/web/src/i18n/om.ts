@@ -1556,4 +1556,44 @@ export const om: Readonly<Record<string, string>> = {
   // Rules wording
   'Counted from the day a round starts. 0 means the same day.':
     "Guyyaa marsaan jalqabu irraa lakkaa'ama. 0 jechuun guyyuma sana jechuudha.",
+  // Agreement languages and save errors
+  'Coming soon': 'Dhiyootti ni dhufa',
+  'Write it again from my answers': "Deebii koo irraa irra deebi'ii barreessi",
+  'Pick a time after 00:00: the round starts at midnight':
+    "Sa'aatii 00:00 booda jiru filadhu: marsaan halkan walakkaa jalqaba",
+  'Hand over the pot at least 1 day after. It is paid at 09:00, and on the same day that is before payments are late.':
+    "Maallaqa marsaa yoo xiqqaate guyyaa 1 booda kenni. Sa'aatii 09:00tti kaffalama; guyyuma sana immoo sun kaffaltiin osoo hin tursiifamin dura.",
+  "Too late: the next round's payment is due before then. Use fewer days.":
+    "Baay'ee tursiiseera: kaffaltiin marsaa itti aanu sana dura ga'a. Guyyoota xiqqaa galchi.",
+  "Too long: the pot would be handed over after the next round's payment is due. Use fewer hours.":
+    "Baay'ee dheeraa dha: maallaqni erga kaffaltiin marsaa itti aanu ga'ee booda kennama. Sa'aatii xiqqaa galchi.",
+  Amharic: 'Afaan Amaaraa',
+  'Afaan Oromo': 'Afaan Oromoo',
+  'The organizer chose {language}. This is the same agreement in your language.':
+    'Qindeessaan {language} filate. Kun waliigaltee wahuma afaan keetiin.',
+  'Written by the organizer in {language}.': 'Qindeessaan {language}n barreesse.',
+  'The deadline, extra time and hand-over day do not fit together. Check the notes under them, or hand over the pot 1 day later.':
+    'Guyyaan dhumaa, yeroon dabalataa fi guyyaan kennaa wal hin simatan. Yaada jala isaanii jiru ilaali, ykn maallaqa guyyaa 1 booda kenni.',
+  'Digital Ekub does not collect the money yet. Choose "Keeps the book".':
+    'Digital Ekub ammaaf maallaqa hin walitti qabu. "Galmee qabata" filadhu.',
+  'Some answers need a change. See the notes under them.':
+    'Deebiiwwan tokko tokko jijjiiramuu qabu. Yaada jala isaanii jiru ilaali.',
+  'Ekubs where members pay you or each winner need a plan. Choose a plan first.':
+    "Ekubiiwwan miseensonni siif ykn mo'ataa hundaaf itti kaffalan karoora barbaadu. Dura karoora filadhu.",
+  'Accept the organizer agreement first.': 'Dura waliigaltee qindeessaa fudhadhu.',
+  'The organizer agreement has changed. Read it and accept it again.':
+    "Waliigalteen qindeessaa jijjiirameera. Dubbisii irra deebi'ii fudhadhu.",
+  'Your plan does not allow another Ekub. Choose a bigger plan or close one first.':
+    'Karoorri kee Ekub biraa hin hayyamu. Karoora guddaa filadhu ykn dura tokko cufi.',
+  'Finish your ID check first.': 'Dura mirkaneessa eenyummaa kee xumuri.',
+  'This Ekub can no longer be changed this way.': "Ekubiin kun kana booda akkasitti jijjiiramuu hin danda'u.",
+  'Someone changed this Ekub meanwhile. Open it again and redo your change.':
+    "Gidduu kanatti namni tokko Ekub kana jijjiireera. Irra deebi'ii bani jijjiirama kee irra deebi'i.",
+  // Signing again
+  'The rules changed after you signed. Read them and sign again.':
+    "Erga mallatteessitee booda seerotni jijjiiramaniiru. Dubbisii irra deebi'ii mallatteessi.",
+  'Your place in the payout order changed after you signed. Check it and confirm your place again. You do not need to sign again.':
+    "Erga mallatteessitee booda tartiibni ati maallaqa itti fudhattu jijjiirameera. Ilaaliitii bakka kee irra deebi'ii mirkaneessi. Irra deebi'ii mallatteessuun si hin barbaachisu.",
+  'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.':
+    "Osoo miseensotni hin mallatteessin dura murteessuun wayya. Mallattooleen ni turu; miseensa marsaa isaa booda jijjiirte qofatu bakka isaa irra deebi'ee akka mirkaneessu gaafatama.",
 };

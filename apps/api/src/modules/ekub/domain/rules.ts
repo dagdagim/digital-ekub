@@ -16,6 +16,7 @@ import { AppError, FieldError } from '../../../common/errors/app-error';
 import { Money } from '../../../common/money/money';
 import { canonicalJson, sha256Hex } from '../../../common/security/crypto';
 import { ADDIS_ABABA_TZ } from '../../../common/time/clock';
+import { agreementTranslations } from './standard-agreement';
 import { computeSchedule, isValidDate, maxDeadlineOffsetDays, scheduleViolation } from './schedule';
 
 export interface MembershipRequirements {
@@ -391,7 +392,14 @@ export function rulesView(spec: RulesSpec, meta: { version: number; status: stri
     membershipRequirements: spec.membershipRequirements,
     cancellationPolicy: spec.cancellationPolicy,
     exitPolicy: spec.exitPolicy,
-    agreement: { locale: spec.agreementLocale, text: spec.agreementText, hash: meta.hash },
+    agreement: {
+      locale: spec.agreementLocale,
+      text: spec.agreementText,
+      hash: meta.hash,
+      // The standard text in every language, so members read it in theirs; null when the
+      // organiser wrote their own.
+      translations: agreementTranslations(spec),
+    },
     // Always masked here: the full number is given only to members who owe a payment.
     payTo: spec.payTo
       ? {

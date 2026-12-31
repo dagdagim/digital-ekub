@@ -4346,7 +4346,7 @@ export interface components {
         };
         AgreementDto: {
             /** @enum {string} */
-            locale?: "am" | "en";
+            locale?: "am" | "en" | "om";
             text?: string;
         };
         AgreementSignatureResponse: {
@@ -4507,6 +4507,8 @@ export interface components {
             paidPlan: boolean;
             /** @description Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan. */
             companyEkubs: boolean;
+            /** @description Ekubs where Digital Ekub collects the money (operating mode PROVIDER_COLLECTED) can be created now. While false, offer only TRACKING. */
+            collectedEkubs: boolean;
             /**
              * @description Birr: the biggest pot a round (contribution × members) the plan allows for Ekubs the organizer or each winner collects. null: no limit.
              * @example 50000.00
@@ -6882,7 +6884,7 @@ export interface components {
             membershipRequirements: components["schemas"]["MembershipRequirementsDto"];
             cancellationPolicy: components["schemas"]["PolicyNotesDto"];
             exitPolicy: components["schemas"]["ExitPolicyDto"];
-            /** @description { locale, text, hash } */
+            /** @description { locale, text, hash, translations }: translations is { en, am, om } when the text is the standard one written from the answers, else null */
             agreement: Record<string, never>;
             payTo: components["schemas"]["PayToResponse"] | null;
             /** @description Company-managed Ekubs only: every charge, shown before joining */

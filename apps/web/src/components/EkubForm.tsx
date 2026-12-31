@@ -18,13 +18,14 @@ import {
   createOnlyRules,
   emptyDraft,
   outlook,
+  scheduleProblem,
   TIMING,
   toBody,
   type Draft,
   type DraftErrors,
   type Frequency,
 } from '@/lib/ekub-draft';
-import { useT } from '@/i18n/I18n';
+import { useLocale, useT } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
 
 const FREQUENCIES: Array<{ key: Frequency; label: string }> = [
@@ -54,17 +55,25 @@ export function EkubForm({
   const qc = useQueryClient();
   const t = useT();
   const me = useMe();
-  const [d, setD] = useState<Draft>(() => initial ?? emptyDraft());
+  const uiLocale = useLocale();
+  // A new agreement starts in the organizer's own language.
+  const [d, setD] = useState<Draft>(() => initial ?? emptyDraft(Date.now(), uiLocale));
   const [ownText, setOwnText] = useState(Boolean(initial));
-  const [errors, setErrors] = useState<DraftErrors>({});
+  const [shownErrors, setErrors] = useState<DraftErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const key = useRef(newIdempotencyKey());
 
-  const written = ownText || d.locale === 'am';
+  const written = ownText;
   const draft: Draft = written ? d : { ...d, agreement: agreementText(d) };
   const sum = outlook(draft);
+  // A schedule the API would refuse is shown under the answer to change as soon as it is picked.
+  const timing = scheduleProblem(draft);
+  const errors: DraftErrors =
+    timing && !shownErrors[timing.field] ? { ...shownErrors, [timing.field]: timing.message } : shownErrors;
+  // Collecting members' money is offered only once it is switched on.
+  const collectOffered = me.capabilities.collectedEkubs || initial?.operatingMode === 'PROVIDER_COLLECTED';
 
   // Who collects decides what the organizer needs: members paying them or each winner → a paid
   // plan; members paying Digital Ekub's account → the organizer agreement. Unchanged on an edit →
@@ -155,7 +164,7 @@ export function EkubForm({
         onDone(created.id);
       }
     } catch (err) {
-      setProblem(errorText(err));
+      setProblem(saveError(err, t));
       if (err instanceof ApiError) show(apiErrors(err.problem.errors ?? []));
     } finally {
       setBusy(false);
@@ -190,18 +199,19 @@ export function EkubForm({
   const pick = <K extends keyof Draft>(
     name: K,
     legend: string,
-    options: Array<{ key: Draft[K] & string; label: string; body?: string }>,
+    options: Array<{ key: Draft[K] & string; label: string; body?: string; disabled?: boolean }>,
     onPick?: (v: Draft[K]) => void,
   ) => (
     <fieldset className={`choice ${options.some((o) => o.body) ? 'tall' : ''} pick-${name}`}>
       <legend>{legend}</legend>
       <div className="choice-row">
         {options.map((o) => (
-          <label key={o.key}>
+          <label key={o.key} className={o.disabled ? 'is-off' : undefined}>
             <input
               type="radio"
               name={name}
               value={o.key}
+              disabled={o.disabled}
               checked={draft[name] === o.key}
               onChange={() => (onPick ? onPick(o.key) : set(name, o.key))}
             />
@@ -461,7 +471,8 @@ export function EkubForm({
                 {
                   key: 'PROVIDER_COLLECTED',
                   label: t('Collects the money'),
-                  body: t('Only where this service is open.'),
+                  body: collectOffered ? t('Only where this service is open.') : t('Coming soon'),
+                  disabled: !collectOffered,
                 },
               ])}
           </div>
@@ -472,6 +483,7 @@ export function EkubForm({
           {pick('locale', t('Language'), [
             { key: 'en', label: 'English' },
             { key: 'am', label: 'አማርኛ' },
+            { key: 'om', label: 'Afaan Oromoo' },
           ])}
           <Field
             id="ekub-agreement"
@@ -498,6 +510,18 @@ export function EkubForm({
               />
             )}
           </Field>
+          {ownText && agreementText(d) && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setOwnText(false);
+                set('agreement', '');
+              }}
+            >
+              {t('Write it again from my answers')}
+            </button>
+          )}
         </section>
 
         {problem && (
@@ -532,6 +556,27 @@ export function EkubForm({
       </aside>
     </div>
   );
+}
+
+/** Why saving failed, in the reader's language; the API's own words only for the unexpected. */
+const SAVE_ERRORS: Record<string, string> = {
+  SCHEDULE_INVALID: msg(
+    'The deadline, extra time and hand-over day do not fit together. Check the notes under them, or hand over the pot 1 day later.',
+  ),
+  OPERATING_MODE_NOT_AVAILABLE: msg('Digital Ekub does not collect the money yet. Choose "Keeps the book".'),
+  VALIDATION_FAILED: msg('Some answers need a change. See the notes under them.'),
+  SUBSCRIPTION_REQUIRED: msg('Ekubs where members pay you or each winner need a plan. Choose a plan first.'),
+  ORGANIZER_AGREEMENT_REQUIRED: msg('Accept the organizer agreement first.'),
+  ORGANIZER_AGREEMENT_OUTDATED: msg('The organizer agreement has changed. Read it and accept it again.'),
+  PLAN_LIMIT_REACHED: msg('Your plan does not allow another Ekub. Choose a bigger plan or close one first.'),
+  KYC_LEVEL_INSUFFICIENT: msg('Finish your ID check first.'),
+  INVALID_GROUP_STATE: msg('This Ekub can no longer be changed this way.'),
+  PRECONDITION_FAILED: msg('Someone changed this Ekub meanwhile. Open it again and redo your change.'),
+};
+
+function saveError(err: unknown, t: ReturnType<typeof useT>): string {
+  if (err instanceof ApiError && SAVE_ERRORS[err.problem.code]) return t(SAVE_ERRORS[err.problem.code]!);
+  return errorText(err);
 }
 
 function Field({

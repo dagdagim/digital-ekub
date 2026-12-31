@@ -129,7 +129,11 @@ describe('own-account Ekubs need a paid plan', () => {
     expect(own.body.code).toBe('SUBSCRIPTION_REQUIRED');
 
     const caps = await t.http.get(api('/users/me')).set(bearer(organizer.accessToken)).expect(200);
-    expect(caps.body.capabilities).toMatchObject({ paidPlan: false, companyEkubs: true });
+    expect(caps.body.capabilities).toMatchObject({
+      paidPlan: false,
+      companyEkubs: true,
+      collectedEkubs: true,
+    });
 
     await paidPlan(t, organizer.userId);
     expectStatus(await create(organizer, { contributionCollector: 'RECIPIENT_DIRECT' }), 201);

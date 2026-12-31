@@ -115,6 +115,11 @@ function OrderForm({ id }: { id: string }) {
             <div className="action-head">
               <h3>{t('Who takes the pot when')}</h3>
             </div>
+            <p className="hint">
+              {t(
+                'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.',
+              )}
+            </p>
             {members.map((m, i) => (
               <label key={m.membershipId}>
                 <Avatar name={m.displayName} />

@@ -8,8 +8,10 @@ import { SignaturesService } from '../../src/modules/ekub/application/signatures
 import { documentAad } from '../../src/modules/kyc/application/kyc.service';
 import { MemoryObjectStorage, OBJECT_STORAGE } from '../../src/modules/files/infrastructure/object-storage';
 import { realJpeg, sampleJpeg, samplePng, sha256 } from '../fixtures/files';
+import { standardAgreement } from '../../src/modules/ekub/domain/standard-agreement';
 import {
   accept,
+  addisDate,
   codeInvite,
   confirm,
   createGroup,
@@ -385,5 +387,173 @@ describe('agreement signatures', () => {
       .get(api(`/admin/groups/${g.id}/signatures`))
       .set(bearer(member.accessToken))
       .expect((r) => expect([401, 403]).toContain(r.status));
+  });
+});
+
+describe('signing and the payout order', () => {
+  /** Draw, get the SMS code, sign: the way the web site and the app do it. */
+  async function signNow(u: RegisteredUser, groupId: string, hash: string) {
+    const signatureFileId = await drawnSignature(u);
+    // Signing twice in one test: move past the 60-second wait between SMS codes.
+    await t.prisma.otpChallenge.updateMany({
+      where: { phoneE164: u.phone.e164 },
+      data: { createdAt: new Date(Date.now() - 120_000) },
+    });
+    const { challengeId, code } = await smsCode(u, groupId);
+    return t.http
+      .post(api(`/ekubs/${groupId}/members/me/sign`))
+      .set(bearer(u.accessToken))
+      .set(idem())
+      .send({ agreementHash: hash, signatureFileId, challengeId, code });
+  }
+
+  /** A 2-member daily Ekub whose organizer sets the order, both members in. */
+  async function dailyPair(method = 'ORGANIZER_MANAGED') {
+    await signingRequired(true);
+    const organizer = await verifiedUser(t);
+    const rules = {
+      contributionAmount: '10000.00',
+      frequency: 'DAILY',
+      maxMembers: 2,
+      startDate: addisDate(3),
+      deadline: { offsetDays: 0, localTime: '18:00' },
+      gracePeriodHours: 0,
+      payoutOffsetDays: 1,
+      defaultAfterDays: 2,
+      payoutAllocationMethod: method,
+    };
+    const g = await createGroup(t, organizer, { rules });
+    await submit(t, g);
+    const member = await verifiedUser(t);
+    const code = await codeInvite(t, g);
+    expect((await accept(t, member, { code }, g.hash)).status).toBe(201);
+    return { g, organizer, member };
+  }
+
+  const view = (u: RegisteredUser, id: string) => getGroup(t, u, id);
+
+  it('a refresh after signing never asks again, and the organizer moves on to Activate', async () => {
+    const { g, organizer, member } = await dailyPair();
+    // Everyone is in: nobody left to invite.
+    expect((await view(organizer, g.id)).allowedActions).not.toContain('INVITE');
+
+    expect((await signNow(member, g.id, g.hash)).status).toBe(200);
+    expect((await signNow(organizer, g.id, g.hash)).status).toBe(200);
+    for (const u of [member, organizer]) {
+      const again = await view(u, g.id); // the refresh
+      expect(again.myMembership.status).toBe('CONFIRMED');
+      expect(again.allowedActions).not.toContain('CONFIRM');
+    }
+
+    // Setting the order for the first time keeps both signatures.
+    const members = (
+      await t.http
+        .get(api(`/ekubs/${g.id}/members`))
+        .set(bearer(organizer.accessToken))
+        .expect(200)
+    ).body as Array<{ membershipId: string; role: string }>;
+    const [first, second] = [
+      members.find((m) => m.role === 'ORGANIZER')!,
+      members.find((m) => m.role !== 'ORGANIZER')!,
+    ];
+    await t.http
+      .post(api(`/ekubs/${g.id}/positions`))
+      .set(bearer(organizer.accessToken))
+      .send({
+        assignments: [
+          { membershipId: second.membershipId, position: 1 },
+          { membershipId: first.membershipId, position: 2 },
+        ],
+      })
+      .expect(200);
+    for (const u of [member, organizer]) expect((await view(u, g.id)).myMembership.status).toBe('CONFIRMED');
+    const ready = await view(organizer, g.id);
+    expect(ready.status).toBe('READY');
+    expect(ready.allowedActions).toContain('ACTIVATE');
+    expect(ready.allowedActions).not.toContain('INVITE');
+
+    // Saving the same order again changes nothing anyone agreed to.
+    await t.http
+      .post(api(`/ekubs/${g.id}/positions`))
+      .set(bearer(organizer.accessToken))
+      .send({
+        assignments: [
+          { membershipId: second.membershipId, position: 1 },
+          { membershipId: first.membershipId, position: 2 },
+        ],
+      })
+      .expect(200);
+    expect((await view(member, g.id)).myMembership.status).toBe('CONFIRMED');
+
+    // Swapping the rounds moves both: each confirms the new place, without drawing again.
+    await t.http
+      .post(api(`/ekubs/${g.id}/positions`))
+      .set(bearer(organizer.accessToken))
+      .send({
+        assignments: [
+          { membershipId: first.membershipId, position: 1 },
+          { membershipId: second.membershipId, position: 2 },
+        ],
+      })
+      .expect(200);
+    expect((await view(member, g.id)).allowedActions).toContain('CONFIRM');
+    expect((await confirm(t, member, g.id, g.hash)).status).toBe(200);
+    // Signing again (the old way back in) confirms too, instead of leaving them stuck.
+    expect((await signNow(organizer, g.id, g.hash)).status).toBe(200);
+    for (const u of [member, organizer]) expect((await view(u, g.id)).myMembership.status).toBe('CONFIRMED');
+    expect(await t.prisma.agreementSignature.count({ where: { groupId: g.id } })).toBe(2);
+
+    const activated = await t.http
+      .post(api(`/ekubs/${g.id}/activate`))
+      .set(bearer(organizer.accessToken))
+      .set(idem());
+    expect(activated.status).toBe(200);
+    expect((await view(member, g.id)).status).toBe('ACTIVE');
+  });
+
+  it('a joining-order Ekub places members as they join: no order to set, nothing to sign twice', async () => {
+    const { g, organizer, member } = await dailyPair('PREDETERMINED_ROTATION');
+    await signNow(member, g.id, g.hash).then((r) => expect(r.status).toBe(200));
+    await signNow(organizer, g.id, g.hash).then((r) => expect(r.status).toBe(200));
+    const ready = await view(organizer, g.id);
+    expect(ready.status).toBe('READY');
+    expect(ready.allowedActions).not.toContain('ASSIGN_POSITIONS');
+    expect(ready.allowedActions).toContain('ACTIVATE');
+    // Even the old "set by joining date" call keeps the signatures.
+    await t.http
+      .post(api(`/ekubs/${g.id}/positions`))
+      .set(bearer(organizer.accessToken))
+      .send({ order: 'JOIN_ORDER' })
+      .expect(200);
+    expect((await view(member, g.id)).myMembership.status).toBe('CONFIRMED');
+  });
+
+  it('confirming without signing still needs a signature of these rules', async () => {
+    const { g, member } = await dailyPair();
+    expect((await confirm(t, member, g.id, g.hash)).body.code).toBe('SIGNATURE_REQUIRED');
+  });
+
+  it('an agreement left as the form wrote it comes in every language', async () => {
+    const organizer = await verifiedUser(t);
+    const spec = {
+      maxMembers: 3,
+      contributionAmount: 100000n,
+      frequency: 'WEEKLY' as const,
+      deadlineOffsetDays: 2,
+      deadlineLocalTime: '18:00',
+      lateFeeType: 'NONE' as const,
+      lateFeeAmount: null,
+      lateFeeBasisPoints: null,
+    };
+    const g = await createGroup(t, organizer, {
+      rules: { agreement: { locale: 'om', text: standardAgreement(spec, 'om') } },
+    });
+    expect(g.body.rules.agreement).toMatchObject({
+      locale: 'om',
+      translations: { en: standardAgreement(spec, 'en'), am: standardAgreement(spec, 'am') },
+    });
+    // The organizer's own words are shown as written.
+    const own = await createGroup(t, organizer);
+    expect(own.body.rules.agreement.translations).toBeNull();
   });
 });

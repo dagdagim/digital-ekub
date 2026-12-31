@@ -34,6 +34,8 @@ export interface Capabilities {
    * account is active. They need the organizer agreement, not a plan.
    */
   companyEkubs: boolean;
+  /** Ekubs where Digital Ekub collects the money (custody) can be created now. */
+  collectedEkubs: boolean;
   /** Birr ("50000.00"): see Entitlements.maxPotPerRound; null when the plan sets none. */
   maxPotPerRound: string | null;
 }
@@ -122,6 +124,7 @@ export class EntitlementsService {
         canOrganize &&
         this.config.get('CUSTODY_ENABLED') &&
         (await this.prisma.companyAccount.count({ where: { status: 'ACTIVE' } })) > 0,
+      collectedEkubs: canOrganize && this.config.get('CUSTODY_ENABLED'),
       maxPotPerRound:
         ent.maxPotPerRound === null ? null : Money.ofSantim(ent.maxPotPerRound).toDecimalString(),
     };
