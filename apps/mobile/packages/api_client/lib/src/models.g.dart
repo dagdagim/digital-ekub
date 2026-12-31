@@ -276,6 +276,7 @@ class AgreementSignatureResponse {
     required this.provider,
     required this.documentReady,
     required this.facePhoto,
+    this.idDocumentType,
   });
 
   factory AgreementSignatureResponse.fromJson(Map<String, dynamic> json) =>
@@ -289,6 +290,7 @@ class AgreementSignatureResponse {
         provider: json['provider'] as String,
         documentReady: json['documentReady'] as bool,
         facePhoto: json['facePhoto'] as bool,
+        idDocumentType: json['idDocumentType'] == null ? null : json['idDocumentType'] as String,
       );
 
   final String id;
@@ -307,6 +309,9 @@ class AgreementSignatureResponse {
   /// The signed copy shows the signer’s verified face photo
   final bool facePhoto;
 
+  /// The approved identity document named on the signed copy (FAYDA_NATIONAL_ID, KEBELE_ID, …)
+  final String? idDocumentType;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -318,6 +323,7 @@ class AgreementSignatureResponse {
     'provider': provider,
     'documentReady': documentReady,
     'facePhoto': facePhoto,
+    'idDocumentType': ?idDocumentType,
   };
 }
 

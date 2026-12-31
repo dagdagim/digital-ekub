@@ -1339,5 +1339,7 @@
   "planStartsWhenPaid": "It starts when it is paid.",
   "uploadUnreadable": "We could not read this picture. Take a new screenshot and send that.",
   "uploadIncomplete": "The file did not arrive whole. Please try again.",
-  "uploadUnsafe": "This file looks unsafe, so it was deleted. Send a screenshot instead."
+  "uploadUnsafe": "This file looks unsafe, so it was deleted. Send a screenshot instead.",
+  "signedWithId": "ID: {id}",
+  "@signedWithId": {"placeholders": {"id": {"type": "String"}}}
 }

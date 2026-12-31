@@ -614,6 +614,7 @@ export const am: Readonly<Record<string, string>> = {
   'Sign above the line': 'ከመስመሩ በላይ ይፈርሙ',
   Clear: 'አጽዳ',
   'Signed agreements': 'የተፈረሙ ስምምነቶች',
+  'ID: {id}': 'መታወቂያ፦ {id}',
   'signed on {date}': '{date} ፈርመዋል',
   'Download the signed copy (PDF)': 'የተፈረመውን ቅጂ ያውርዱ (PDF)',
   'The signed copy is being made.': 'የተፈረመው ቅጂ እየተዘጋጀ ነው።',

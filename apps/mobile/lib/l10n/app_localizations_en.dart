@@ -3947,4 +3947,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadUnsafe => 'This file looks unsafe, so it was deleted. Send a screenshot instead.';
+
+  @override
+  String signedWithId(String id) {
+    return 'ID: $id';
+  }
 }

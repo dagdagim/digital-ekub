@@ -1216,5 +1216,6 @@
   "planStartsWhenPaid": "Yeroo kaffalamu jalqaba.",
   "uploadUnreadable": "Suuraa kana dubbisuu hin dandeenye. Suuraa iskiriinii haaraa kaasii ergi.",
   "uploadIncomplete": "Faayilli guutummaatti hin geenye. Maaloo irra deebi'ii yaali.",
-  "uploadUnsafe": "Faayilli kun balaa qabaachuu waan fakkaatuuf haqameera. Bakka isaa suuraa iskiriinii ergi."
+  "uploadUnsafe": "Faayilli kun balaa qabaachuu waan fakkaatuuf haqameera. Bakka isaa suuraa iskiriinii ergi.",
+  "signedWithId": "Eenyummaa: {id}"
 }

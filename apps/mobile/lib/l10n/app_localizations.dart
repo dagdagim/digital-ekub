@@ -7301,6 +7301,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file looks unsafe, so it was deleted. Send a screenshot instead.'**
   String get uploadUnsafe;
+
+  /// No description provided for @signedWithId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String signedWithId(String id);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

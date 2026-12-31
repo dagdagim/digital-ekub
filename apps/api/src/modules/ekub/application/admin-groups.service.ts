@@ -92,6 +92,11 @@ export class AdminGroupsService {
         payoutPositions: true,
       },
     });
+    const signatures = await this.prisma.agreementSignature.findMany({
+      where: { groupId },
+      orderBy: { signedAt: 'asc' },
+      select: { id: true, signerName: true, signedAt: true, idDocumentType: true, idNumberMasked: true },
+    });
     await this.audit.recordStandalone({
       actorType: 'STAFF',
       actorId: staffId,
@@ -133,6 +138,7 @@ export class AdminGroupsService {
         position: m.payoutPositions[0]?.position ?? null,
         joinedAt: m.createdAt,
       })),
+      signatures,
       activatedAt: group.activatedAt,
       createdAt: group.createdAt,
     };

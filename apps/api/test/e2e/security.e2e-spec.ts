@@ -180,6 +180,8 @@ const EXPECTED: Record<string, RouteSpec> = {
   'GET /rounds/:id': { access: 'authenticated' },
   'GET /admin/groups': { access: 'perm:groups:read', admin: true },
   'GET /admin/groups/:id': { access: 'perm:groups:read', admin: true },
+  'GET /admin/groups/:id/signatures': { access: 'perm:groups:read', admin: true },
+  'GET /admin/groups/:id/signatures/:signatureId/document-url': { access: 'perm:groups:read', admin: true },
   'POST /admin/groups/:id/verify': { access: 'perm:groups:verify', admin: true },
   'POST /admin/groups/:id/revoke-verification': { access: 'perm:groups:verify', admin: true },
   'POST /admin/groups/:id/suspend': { access: 'perm:groups:suspend', admin: true },

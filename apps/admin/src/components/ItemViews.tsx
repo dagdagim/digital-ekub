@@ -31,7 +31,8 @@ export function ItemViews({
   async function view(itemId: string) {
     setError(null);
     setBusy(itemId);
-    const tab = window.open('', '_blank');
+    // Some in-app browsers have no window.open; the link is shown instead.
+    const tab = typeof window.open === 'function' ? window.open('', '_blank') : null;
     try {
       const res = await call<{ url?: string }>('GET', fillPath(op.path, { ...params, [spec.param]: itemId }));
       if (!res.url) throw new Error('No link came back for this file.');

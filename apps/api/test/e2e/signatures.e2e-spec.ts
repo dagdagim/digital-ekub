@@ -2,8 +2,10 @@
  * Signing an Ekub agreement: drawn signature + SMS code → confirmed membership and a sealed PDF
  * that the signer and the organisers can download.
  */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID as randomUuid } from 'node:crypto';
+import { FieldCipher } from '../../src/common/security/field-cipher';
 import { SignaturesService } from '../../src/modules/ekub/application/signatures.service';
+import { documentAad } from '../../src/modules/kyc/application/kyc.service';
 import { MemoryObjectStorage, OBJECT_STORAGE } from '../../src/modules/files/infrastructure/object-storage';
 import { realJpeg, sampleJpeg, samplePng, sha256 } from '../fixtures/files';
 import {
@@ -18,6 +20,7 @@ import {
 } from '../helpers/ekub';
 import {
   bearer,
+  createStaff,
   createTestApp,
   otpFromSink,
   registerUser,
@@ -35,14 +38,22 @@ beforeAll(async () => {
   storage = t.app.get(OBJECT_STORAGE);
 });
 afterAll(async () => {
-  // The last test turns signing on; later suites share the database and expect the default.
-  await t.prisma.systemConfig.deleteMany({ where: { key: 'agreements.signature_required' } });
+  // Some tests turn signing on; later suites share the database and expect it off (global setup).
+  await signingRequired(false);
   await t.close();
 });
 beforeEach(async () => {
   await resetRateLimits(t);
-  await t.prisma.systemConfig.deleteMany({ where: { key: 'agreements.signature_required' } });
+  await signingRequired(false);
 });
+
+async function signingRequired(on: boolean) {
+  await t.prisma.systemConfig.upsert({
+    where: { key: 'agreements.signature_required' },
+    create: { key: 'agreements.signature_required', value: on },
+    update: { value: on },
+  });
+}
 
 const api = (p: string) => `/api/v1${p}`;
 
@@ -254,7 +265,7 @@ describe('agreement signatures', () => {
   });
 
   it('when the admin requires signatures, plain "I agree" is refused and signing still works', async () => {
-    await t.prisma.systemConfig.create({ data: { key: 'agreements.signature_required', value: true } });
+    await signingRequired(true);
     const { g, member } = await joined();
     // Joining by invite does not confirm the member: they still have to sign.
     expect((await getGroup(t, member, g.id)).myMembership.status).toBe('PENDING_CONFIRMATION');
@@ -288,5 +299,91 @@ describe('agreement signatures', () => {
       .send({ agreementHash: g.hash, signatureFileId, challengeId, code })
       .expect(200);
     expect((await getGroup(t, member, g.id)).myMembership.status).toBe('CONFIRMED');
+  });
+  it('the organizer has to sign too: plain "I agree" is refused for them when signing is required', async () => {
+    await signingRequired(true);
+    const organizer = await verifiedUser(t);
+    const g = await createGroup(t, organizer);
+    await submit(t, g);
+    const plain = await confirm(t, organizer, g.id, g.hash);
+    expect(plain.status).toBe(422);
+    expect(plain.body.code).toBe('SIGNATURE_REQUIRED');
+    const signatureFileId = await drawnSignature(organizer);
+    const { challengeId, code } = await smsCode(organizer, g.id);
+    await t.http
+      .post(api(`/ekubs/${g.id}/members/me/sign`))
+      .set(bearer(organizer.accessToken))
+      .set(idem())
+      .send({ agreementHash: g.hash, signatureFileId, challengeId, code })
+      .expect(200);
+    expect((await getGroup(t, organizer, g.id)).myMembership.status).toBe('CONFIRMED');
+  });
+
+  it('the signed copy names the approved ID with its number hidden, and staff can download it', async () => {
+    const { g, member } = await joined();
+    const idPhoto = await uploaded(member, realJpeg({ exif: 'kebele' }), 'image/jpeg', 'KYC_DOCUMENT');
+    const cipher = t.app.get(FieldCipher);
+    await t.prisma.identityVerification.create({
+      data: {
+        userId: member.userId,
+        targetLevel: 'L1_BASIC',
+        status: 'APPROVED',
+        submittedAt: new Date(),
+        decidedAt: new Date(),
+        documents: {
+          create: [
+            {
+              type: 'KEBELE_ID',
+              fileId: idPhoto,
+              documentNumberEnc: cipher.encrypt('AA 123 4567', documentAad(member.userId)),
+            },
+          ],
+        },
+      },
+    });
+
+    const signatureFileId = await drawnSignature(member);
+    const { challengeId, code } = await smsCode(member, g.id);
+    const signed = await t.http
+      .post(api(`/ekubs/${g.id}/members/me/sign`))
+      .set(bearer(member.accessToken))
+      .set(idem())
+      .send({ agreementHash: g.hash, signatureFileId, challengeId, code })
+      .expect(200);
+    expect(signed.body.idDocumentType).toBe('KEBELE_ID');
+    const row = await t.prisma.agreementSignature.findUniqueOrThrow({ where: { id: signed.body.id } });
+    // Only the last four are kept; the full number stays in the encrypted ID check.
+    expect(row).toMatchObject({ idDocumentType: 'KEBELE_ID', idNumberMasked: '•••••4567' });
+
+    // Staff who can read groups see every signed copy and can download it; the download is audited.
+    const staff = await createStaff(t, 'SUPPORT_AGENT');
+    const list = await t.http
+      .get(api(`/admin/groups/${g.id}/signatures`))
+      .set(bearer(staff.accessToken))
+      .expect(200);
+    expect(list.body).toEqual([expect.objectContaining({ id: row.id, idDocumentType: 'KEBELE_ID' })]);
+    const link = await t.http
+      .get(api(`/admin/groups/${g.id}/signatures/${row.id}/document-url`))
+      .set(bearer(staff.accessToken))
+      .expect(200);
+    expect(link.body.url).toBeTruthy();
+    // A signature from another Ekub is not found under this one.
+    await t.http
+      .get(api(`/admin/groups/${randomUuid()}/signatures/${row.id}/document-url`))
+      .set(bearer(staff.accessToken))
+      .expect(404);
+    const audit = await t.prisma.auditLog.findFirst({
+      where: {
+        actorId: staff.userId,
+        action: 'file.view_url_issued',
+        reason: `agreement_signature:${row.id}`,
+      },
+    });
+    expect(audit).not.toBeNull();
+    // Customers cannot use the staff routes.
+    await t.http
+      .get(api(`/admin/groups/${g.id}/signatures`))
+      .set(bearer(member.accessToken))
+      .expect((r) => expect([401, 403]).toContain(r.status));
   });
 });

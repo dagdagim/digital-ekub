@@ -56,6 +56,13 @@ export default async function globalSetup(): Promise<void> {
 
   const prisma = new PrismaClient({ datasourceUrl: databaseUrl });
   await seed(prisma, { production: false });
+  // Signing is required by default; most suites test the plain "I agree" path, so the shared database
+  // starts with it off. The signatures suite turns it on where it tests it.
+  await prisma.systemConfig.upsert({
+    where: { key: 'agreements.signature_required' },
+    create: { key: 'agreements.signature_required', value: false },
+    update: { value: false },
+  });
   await prisma.$disconnect();
 
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });

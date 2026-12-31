@@ -639,6 +639,7 @@ export const om: Readonly<Record<string, string>> = {
   'Sign above the line': 'Sarara irratti mallatteessi',
   Clear: 'Qulqulleessi',
   'Signed agreements': 'Waliigaltee mallatteeffaman',
+  'ID: {id}': 'Eenyummaa: {id}',
   'signed on {date}': '{date} mallatteesse',
   'Download the signed copy (PDF)': 'Gaggalcha mallatteeffame buufadhu (PDF)',
   'The signed copy is being made.': "Gaggalchi mallatteeffame qophaa'aa jira.",

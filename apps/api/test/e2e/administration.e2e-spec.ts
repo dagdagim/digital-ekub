@@ -59,7 +59,8 @@ describe('ADM users', () => {
       .set(as(support))
       .expect(200);
     expect(found.body.data).toHaveLength(1);
-    expect(found.body.data[0].phoneMasked).not.toContain(u.phone.e164.slice(-7, -4));
+    // The middle digits are hidden (checked by shape: they can repeat in the visible last four).
+    expect(found.body.data[0].phoneMasked).toBe(`${u.phone.e164.slice(0, 5)}****${u.phone.e164.slice(-4)}`);
     expect(JSON.stringify(found.body)).not.toContain(u.phone.e164);
 
     const masked = await t.http

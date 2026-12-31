@@ -1215,6 +1215,21 @@ export class AdminGroupPage {
   @ApiProperty({ type: PageInfo }) page!: PageInfo;
 }
 
+/** A signed copy of the Ekub agreement: staff download it from the Ekub's page. */
+export class AdminGroupSignature {
+  @ApiProperty() id!: string;
+  @ApiProperty() signerName!: string;
+  @ApiProperty() signedAt!: Date;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT or DRIVING_LICENSE',
+  })
+  idDocumentType!: string | null;
+  @ApiProperty({ nullable: true, type: String, description: 'All but the last four characters hidden' })
+  idNumberMasked!: string | null;
+}
+
 export class AdminGroupMember {
   @ApiProperty() membershipId!: string;
   @ApiProperty() userId!: string;
@@ -1244,6 +1259,8 @@ export class AdminGroupDetail {
   @ApiProperty() memberCount!: number;
   @ApiProperty({ type: RulesResponse }) rules!: RulesResponse;
   @ApiProperty({ type: [AdminGroupMember] }) members!: AdminGroupMember[];
+  @ApiProperty({ type: [AdminGroupSignature], description: 'Signed copies of the agreement, oldest first' })
+  signatures!: AdminGroupSignature[];
   @ApiProperty({ nullable: true, type: Date }) activatedAt!: Date | null;
   @ApiProperty() createdAt!: Date;
 }

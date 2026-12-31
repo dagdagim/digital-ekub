@@ -731,6 +731,45 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/admin/groups/{id}/signatures": {
+    "method": "GET",
+    "path": "/api/v1/admin/groups/{id}/signatures",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/groups/{id}/signatures/{signatureId}/document-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/groups/{id}/signatures/{signatureId}/document-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-groups",
+    "permissions": [
+      "groups:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id",
+      "signatureId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/admin/guarantee-fund": {
     "method": "GET",
     "path": "/api/v1/admin/guarantee-fund",

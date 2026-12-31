@@ -804,6 +804,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/groups/{id}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSignatures_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{id}/signatures/{signatureId}/document-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSignatures_documentUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/groups/{id}/suspend": {
         parameters: {
             query?: never;
@@ -4122,6 +4154,8 @@ export interface components {
             memberCount: number;
             rules: components["schemas"]["RulesResponse"];
             members: components["schemas"]["AdminGroupMember"][];
+            /** @description Signed copies of the agreement, oldest first */
+            signatures: components["schemas"]["AdminGroupSignature"][];
             /** Format: date-time */
             activatedAt: string | null;
             /** Format: date-time */
@@ -4158,6 +4192,16 @@ export interface components {
         AdminGroupPage: {
             data: components["schemas"]["AdminGroupListItem"][];
             page: components["schemas"]["PageInfo"];
+        };
+        AdminGroupSignature: {
+            id: string;
+            signerName: string;
+            /** Format: date-time */
+            signedAt: string;
+            /** @description FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT or DRIVING_LICENSE */
+            idDocumentType: string | null;
+            /** @description All but the last four characters hidden */
+            idNumberMasked: string | null;
         };
         AdminNoteDto: {
             note?: string;
@@ -4320,6 +4364,8 @@ export interface components {
             documentReady: boolean;
             /** @description The signed copy shows the signer’s verified face photo */
             facePhoto: boolean;
+            /** @description The approved identity document named on the signed copy (FAYDA_NATIONAL_ID, KEBELE_ID, …) */
+            idDocumentType: string | null;
         };
         AnnounceLiveDrawDto: {
             /**
@@ -8620,6 +8666,49 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminSignatures_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgreementSignatureResponse"][];
+                };
+            };
+        };
+    };
+    AdminSignatures_documentUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                signatureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewUrlResponse"];
+                };
             };
         };
     };

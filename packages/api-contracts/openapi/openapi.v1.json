@@ -2492,6 +2492,93 @@
         ]
       }
     },
+    "/api/v1/admin/groups/{id}/signatures": {
+      "get": {
+        "operationId": "AdminSignatures_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgreementSignatureResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:read"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{id}/signatures/{signatureId}/document-url": {
+      "get": {
+        "operationId": "AdminSignatures_documentUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signatureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewUrlResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-groups"
+        ],
+        "x-permissions": [
+          "groups:read"
+        ]
+      }
+    },
     "/api/v1/admin/groups/{id}/suspend": {
       "post": {
         "operationId": "AdminGroups_suspend",
@@ -12609,6 +12696,13 @@
               "$ref": "#/components/schemas/AdminGroupMember"
             }
           },
+          "signatures": {
+            "description": "Signed copies of the agreement, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminGroupSignature"
+            }
+          },
           "activatedAt": {
             "format": "date-time",
             "type": "string",
@@ -12634,6 +12728,7 @@
           "memberCount",
           "rules",
           "members",
+          "signatures",
           "activatedAt",
           "createdAt"
         ]
@@ -12767,6 +12862,38 @@
         "required": [
           "data",
           "page"
+        ]
+      },
+      "AdminGroupSignature": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "signerName": {
+            "type": "string"
+          },
+          "signedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "idDocumentType": {
+            "type": "string",
+            "nullable": true,
+            "description": "FAYDA_NATIONAL_ID, KEBELE_ID, PASSPORT or DRIVING_LICENSE"
+          },
+          "idNumberMasked": {
+            "type": "string",
+            "nullable": true,
+            "description": "All but the last four characters hidden"
+          }
+        },
+        "required": [
+          "id",
+          "signerName",
+          "signedAt",
+          "idDocumentType",
+          "idNumberMasked"
         ]
       },
       "AdminNoteDto": {
@@ -13394,6 +13521,11 @@
           "facePhoto": {
             "type": "boolean",
             "description": "The signed copy shows the signer’s verified face photo"
+          },
+          "idDocumentType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The approved identity document named on the signed copy (FAYDA_NATIONAL_ID, KEBELE_ID, …)"
           }
         },
         "required": [
@@ -13405,7 +13537,8 @@
           "otpVerifiedAt",
           "provider",
           "documentReady",
-          "facePhoto"
+          "facePhoto",
+          "idDocumentType"
         ]
       },
       "AnnounceLiveDrawDto": {

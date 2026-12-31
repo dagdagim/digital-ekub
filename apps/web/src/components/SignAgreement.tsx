@@ -8,6 +8,7 @@ import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { uploadFile } from '@/lib/upload';
 import { useT } from '@/i18n/I18n';
 import { downloadFrom } from '@/lib/download';
+import { DOC_LABELS } from '@/lib/kyc-check';
 
 type Group = Data<'/api/v1/ekubs/{id}'>;
 const agreementHash = (g: Group) => (g.rules.agreement as { hash?: string }).hash ?? '';
@@ -288,6 +289,8 @@ export function SignaturePad({ onChange }: { onChange: (png: Blob | null) => voi
 }
 
 /** The signed copies of the agreement: the member's own, or everyone's for the organizer. */
+const idName = (type: string | null | undefined) => (type ? DOC_LABELS[type] : undefined);
+
 export function SignedCopies({ id }: { id: string }) {
   const t = useT();
   const q = useApi('/api/v1/ekubs/{id}/signatures', { params: { id } });
@@ -313,6 +316,9 @@ export function SignedCopies({ id }: { id: string }) {
           <li key={s.id}>
             <span>
               <strong>{s.signerName}</strong> {t('signed on {date}', { date: formatDay(s.signedAt) })}
+              {idName(s.idDocumentType) && (
+                <span className="hint"> · {t('ID: {id}', { id: t(idName(s.idDocumentType) ?? '') })}</span>
+              )}
             </span>
             {s.documentReady ? (
               <button type="button" className="link" onClick={() => void open(s.id)}>

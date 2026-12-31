@@ -24,7 +24,7 @@ import {
   AdminOrganizerAgreementsController,
   OrganizerAgreementController,
 } from './api/organizer-agreement.controllers';
-import { SignaturesController } from './api/signatures.controllers';
+import { AdminSignaturesController, SignaturesController } from './api/signatures.controllers';
 import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
 import { SignaturesService } from './application/signatures.service';
 import { InternalSignatureProvider, SIGNATURE_PROVIDER } from './infrastructure/signature-provider';
@@ -116,6 +116,7 @@ export class EkubModule {
                   AdminSwapsController,
                   AdminCompanyEkubsController,
                   AdminOrganizerAgreementsController,
+                  AdminSignaturesController,
                 ]
               : []),
           ]

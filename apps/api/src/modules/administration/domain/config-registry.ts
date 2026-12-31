@@ -85,10 +85,10 @@ export const CONFIG_KEYS = {
   } satisfies ConfigKeyDef<z.infer<typeof referrals>>,
   'agreements.signature_required': {
     description:
-      'Members must sign the Ekub agreement (drawn signature confirmed by an SMS code) instead of only ticking "I agree". Turning it on is immediate; turning it off needs a second approver.',
+      'Members must sign the Ekub agreement (drawn signature confirmed by an SMS code) instead of only ticking "I agree". On by default: the signed copy is the record relied on if something goes wrong. Turning it on is immediate; turning it off needs a second approver.',
     sensitive: true,
     schema: z.boolean(),
-    defaultValue: false,
+    defaultValue: true,
     immediate: (next: boolean) => next,
   } satisfies ConfigKeyDef<boolean>,
 } as const;

@@ -14,6 +14,7 @@ import '../../shared/errors.dart';
 import '../../shared/format.dart';
 import '../../shared/upload.dart';
 import '../../shared/widgets.dart';
+import '../../shared/words.dart';
 import '../data.dart';
 
 /// Long enough to be a mark made on purpose, not a stray tap (logical pixels of ink).
@@ -316,7 +317,12 @@ class SignedCopies extends ConsumerWidget {
                 key: Key('signed.${s.id}'),
                 leading: const Icon(Icons.draw_outlined),
                 title: Text(s.signerName),
-                subtitle: Text(s.documentReady ? l.signedOn(formatDate(s.signedAt, locale)) : l.signedCopyPending),
+                subtitle: Text(
+                  [
+                    s.documentReady ? l.signedOn(formatDate(s.signedAt, locale)) : l.signedCopyPending,
+                    if (s.idDocumentType != null) l.signedWithId(docTypeName(l, s.idDocumentType!)),
+                  ].join(' · '),
+                ),
                 trailing: s.documentReady ? const Icon(Icons.download_outlined) : null,
                 onTap: s.documentReady
                     ? () async {

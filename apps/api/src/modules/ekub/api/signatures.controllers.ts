@@ -6,7 +6,7 @@ import { clientInfo } from '../../../common/http/client-info';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
 import { ChallengeResponse } from '../../auth/api/dto';
-import { Authenticated, CurrentPrincipal } from '../../auth/api/decorators';
+import { AdminApi, Authenticated, CurrentPrincipal, RequirePermission } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { ViewUrlResponse } from '../../kyc/api/dto';
 import { SignaturesService } from '../application/signatures.service';
@@ -39,6 +39,12 @@ export class AgreementSignatureResponse {
   @ApiProperty({ description: 'INTERNAL, or the e-signature provider that sealed it' }) provider!: string;
   @ApiProperty({ description: 'The signed PDF has been made' }) documentReady!: boolean;
   @ApiProperty({ description: 'The signed copy shows the signer’s verified face photo' }) facePhoto!: boolean;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'The approved identity document named on the signed copy (FAYDA_NATIONAL_ID, KEBELE_ID, …)',
+  })
+  idDocumentType!: string | null;
 }
 
 /** Sign the Ekub agreement: draw, confirm with an SMS code, get a signed PDF. */
@@ -96,5 +102,33 @@ export class SignaturesController {
     @Req() req: Request,
   ): Promise<ViewUrlResponse> {
     return this.signatures.documentUrl(p, id, signatureId, clientInfo(req));
+  }
+}
+
+/** Staff: every signed copy of an Ekub, the record relied on if something goes wrong. */
+@ApiTags('admin-groups')
+@ApiBearerAuth()
+@AdminApi()
+@Controller('admin/groups/:id/signatures')
+export class AdminSignaturesController {
+  constructor(private readonly signatures: SignaturesService) {}
+
+  @Get()
+  @RequirePermission('groups:read')
+  @ApiOkResponse({ type: [AgreementSignatureResponse] })
+  list(@Param('id', ParseUUIDPipe) id: string): Promise<AgreementSignatureResponse[]> {
+    return this.signatures.staffList(id);
+  }
+
+  @Get(':signatureId/document-url')
+  @RequirePermission('groups:read')
+  @ApiOkResponse({ type: ViewUrlResponse })
+  documentUrl(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('signatureId', ParseUUIDPipe) signatureId: string,
+    @Req() req: Request,
+  ): Promise<ViewUrlResponse> {
+    return this.signatures.staffDocumentUrl(p.userId, id, signatureId, clientInfo(req));
   }
 }

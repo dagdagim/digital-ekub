@@ -9,6 +9,7 @@ import { PdfWriter } from '../../../common/pdf/pdf-writer';
 import { PrismaService } from '../../../common/persistence/prisma.service';
 import { maskPhone } from '../../../common/phone/phone-number';
 import { hmacSha256Hex } from '../../../common/security/crypto';
+import { FieldCipher } from '../../../common/security/field-cipher';
 import { Clock } from '../../../common/time/clock';
 import { AppConfigService } from '../../../config/config.service';
 import { AuditService } from '../../audit/audit.service';
@@ -16,6 +17,7 @@ import { ChallengeIssued, OtpService } from '../../auth/application/otp.service'
 import type { Principal } from '../../auth/domain/principal';
 import { FilesService } from '../../files/application/files.service';
 import { OBJECT_STORAGE, ObjectStorage } from '../../files/infrastructure/object-storage';
+import { documentAad } from '../../kyc/application/kyc.service';
 import { rulesFromRow, RulesSpec } from '../domain/rules';
 import { LIVE_MEMBERSHIP } from '../domain/state-machines';
 import { SIGNATURE_PROVIDER, SignatureProvider } from '../infrastructure/signature-provider';
@@ -57,6 +59,7 @@ export class SignaturesService {
     private readonly outbox: OutboxService,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
     @Inject(SIGNATURE_PROVIDER) private readonly provider: SignatureProvider,
+    private readonly cipher: FieldCipher,
   ) {}
 
   /** Sends the code that confirms the signature to the member's own phone. */
@@ -119,6 +122,7 @@ export class SignaturesService {
       const profile = await tx.userProfile.findUnique({ where: { userId: principal.userId } });
       if (!profile) throw new AppError('PROFILE_INCOMPLETE', 'Add your full name first');
       const face = await verifiedFace(tx, principal.userId);
+      const id = await this.verifiedId(tx, principal.userId);
 
       await this.engine.confirm(tx, membership, rules, rules.agreementHash, actor);
       const created = await tx.agreementSignature.create({
@@ -138,6 +142,8 @@ export class SignaturesService {
           ipHash: client.ip ? hmacSha256Hex(this.config.hmacPepper, `ip:${client.ip}`) : null,
           provider: this.provider.name,
           faceFileId: face,
+          idDocumentType: id?.type ?? null,
+          idNumberMasked: id?.numberMasked ?? null,
         },
       });
       await this.audit.record(tx, {
@@ -153,6 +159,7 @@ export class SignaturesService {
           membershipId: membership.id,
           otpVerified: true,
           facePhoto: face !== null,
+          idDocument: id?.type ?? null,
         },
         ...clientAudit(client),
       });
@@ -207,6 +214,53 @@ export class SignaturesService {
       ...clientAudit(client),
     });
     return link;
+  }
+
+  /** Every signed copy of a group, for staff (the record relied on if something goes wrong). */
+  async staffList(groupId: string) {
+    const rows = await this.prisma.agreementSignature.findMany({
+      where: { groupId },
+      orderBy: { signedAt: 'asc' },
+    });
+    return rows.map(view);
+  }
+
+  /** A 60-second link to a signed copy for a staff member. Audited. */
+  async staffDocumentUrl(staffId: string, groupId: string, signatureId: string, client: ClientInfo) {
+    const signature = await this.prisma.agreementSignature.findUnique({ where: { id: signatureId } });
+    if (!signature || signature.groupId !== groupId) throw new AppError('NOT_FOUND');
+    const ready = await this.ensureDocument(signature);
+    const file = await this.prisma.fileObject.findUniqueOrThrow({ where: { id: ready.documentFileId! } });
+    const link = await this.files.downloadUrl(file, `ekub-agreement-${signature.id.slice(0, 8)}.pdf`);
+    await this.files.auditStaffDownload(staffId, file, client, `agreement_signature:${signature.id}`);
+    return link;
+  }
+
+  /**
+   * The identity document of the signer's most recent approved ID check: its type and its number
+   * with all but the last four characters hidden. Only the masked form is kept on the signature.
+   */
+  private async verifiedId(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<{ type: string; numberMasked: string | null } | null> {
+    const doc = await tx.verificationDocument.findFirst({
+      where: { type: { in: [...ID_DOCUMENTS] }, verification: { userId, status: 'APPROVED' } },
+      orderBy: { verification: { decidedAt: 'desc' } },
+      select: { type: true, documentNumberEnc: true },
+    });
+    if (!doc) return null;
+    let numberMasked: string | null = null;
+    if (doc.documentNumberEnc) {
+      try {
+        numberMasked = maskIdNumber(
+          this.cipher.decrypt(Buffer.from(doc.documentNumberEnc), documentAad(userId)),
+        );
+      } catch (err) {
+        this.logger.warn({ err }, 'ID number could not be read for the signed copy');
+      }
+    }
+    return { type: doc.type, numberMasked };
   }
 
   /** Checks a downloaded PDF against what was sealed when it was made. */
@@ -324,6 +378,23 @@ async function verifiedFace(tx: Prisma.TransactionClient, userId: string): Promi
   return selfies[0]!.fileId;
 }
 
+/** Identity documents (not selfies or proofs of address), as the ID check records them. */
+const ID_DOCUMENTS = ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'DRIVING_LICENSE'] as const;
+const ID_NAMES: Record<string, string> = {
+  FAYDA_NATIONAL_ID: 'Fayda national ID',
+  KEBELE_ID: 'Kebele ID',
+  PASSPORT: 'Passport',
+  DRIVING_LICENSE: 'Driving licence',
+};
+
+/** "ET1234567" → "•••••4567": enough to match a document in hand, not to copy it. */
+export function maskIdNumber(raw: string): string | null {
+  const clean = raw.replace(/\s+/g, '');
+  if (!clean) return null;
+  const shown = clean.length > 4 ? clean.slice(-4) : clean.slice(-1);
+  return `${'•'.repeat(Math.max(3, clean.length - shown.length))}${shown}`;
+}
+
 function sealInput(s: AgreementSignature, documentSha256: string) {
   return { signatureId: s.id, signerUserId: s.userId, documentSha256, signedAt: s.signedAt };
 }
@@ -339,6 +410,7 @@ function view(s: AgreementSignature) {
     provider: s.provider,
     documentReady: s.documentFileId !== null,
     facePhoto: s.faceFileId !== null,
+    idDocumentType: s.idDocumentType,
   };
 }
 
@@ -423,6 +495,12 @@ async function agreementPdf(input: {
       : 'No approved ID check with a face photo when this was signed.',
   });
   w.row('Signed by', s.signerName);
+  w.row(
+    'Identity document',
+    s.idDocumentType
+      ? `${ID_NAMES[s.idDocumentType] ?? s.idDocumentType}${s.idNumberMasked ? `, number ${s.idNumberMasked}` : ''}`
+      : 'No approved ID check when this was signed',
+  );
   w.row('Signed at', addis(s.signedAt));
   w.row(
     'Confirmed by SMS code',

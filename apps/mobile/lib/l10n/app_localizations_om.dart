@@ -3996,4 +3996,9 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String get uploadUnsafe =>
       'Faayilli kun balaa qabaachuu waan fakkaatuuf haqameera. Bakka isaa suuraa iskiriinii ergi.';
+
+  @override
+  String signedWithId(String id) {
+    return 'Eenyummaa: $id';
+  }
 }

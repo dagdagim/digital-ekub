@@ -2710,6 +2710,8 @@ model AgreementSignature {
   documentFileId    String?  @unique @map("document_file_id") @db.Uuid // the signed PDF
   documentSha256    String?  @map("document_sha256") @db.Char(64)
   faceFileId        String?  @map("face_file_id") @db.Uuid // verified face photo shown on the signed copy
+  idDocumentType    String?  @map("id_document_type") @db.VarChar(30) // the signer's approved ID: its type
+  idNumberMasked    String?  @map("id_number_masked") @db.VarChar(40) // and its number, all but the last 4 hidden
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   group EkubGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)

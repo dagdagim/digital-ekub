@@ -215,6 +215,13 @@ export const SECTIONS: Section[] = [
       'revoke-verification': (r) => r.status === 'PENDING_REVIEW' || r.verificationStatus === 'VERIFIED',
     },
     pageActions: [`POST ${A}/company-ekubs`],
+    // Every member signs the agreement with their verified ID; staff download the signed copies.
+    itemViews: {
+      field: 'signatures',
+      op: `GET ${A}/groups/{id}/signatures/{signatureId}/document-url`,
+      param: 'signatureId',
+      label: 'signerName',
+    },
     extraActions: [
       { op: `POST ${A}/company-ekubs/{id}/publish`, sameId: true },
       { op: `POST ${A}/company-ekubs/{id}/activate`, sameId: true },

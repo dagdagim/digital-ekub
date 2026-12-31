@@ -3866,4 +3866,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get uploadUnsafe => 'ይህ ፋይል አደገኛ ስለሚመስል ተሰርዟል። በምትኩ የስክሪን ምስል ይላኩ።';
+
+  @override
+  String signedWithId(String id) {
+    return 'መታወቂያ፦ $id';
+  }
 }
