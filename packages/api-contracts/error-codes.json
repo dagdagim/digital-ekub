@@ -503,6 +503,18 @@
     "status": 409,
     "title": "Subscription already active"
   },
+  "SUBSCRIPTION_REQUIRED": {
+    "status": 403,
+    "title": "Ekubs where members pay you or each winner need a paid subscription"
+  },
+  "ORGANIZER_AGREEMENT_REQUIRED": {
+    "status": 403,
+    "title": "Accept the organizer agreement before running an Ekub through the Digital Ekub account"
+  },
+  "ORGANIZER_AGREEMENT_OUTDATED": {
+    "status": 409,
+    "title": "The organizer agreement has changed; read it again"
+  },
   "INVOICE_NOT_PAYABLE": {
     "status": 409,
     "title": "Invoice is not payable"

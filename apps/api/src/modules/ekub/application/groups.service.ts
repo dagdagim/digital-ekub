@@ -37,6 +37,7 @@ import { LIVE_MEMBERSHIP, PRE_ACTIVATION, TERMINAL_GROUP } from '../domain/state
 import { GroupAccess, isUuid, VISIBLE_MEMBERSHIP } from './group-access';
 import { GroupViews } from './group-view';
 import { Actor, MembershipEngine } from './membership-engine';
+import { OrganizerAgreementService } from './organizer-agreement.service';
 import { PlatformFeesReader } from './platform-fees.reader';
 import { ReceivingAccounts } from './receiving-accounts';
 import { RulesPolicy } from './rules-policy';
@@ -91,7 +92,28 @@ export class GroupsService {
     private readonly clock: Clock,
     private readonly receiving: ReceivingAccounts,
     private readonly fees: PlatformFeesReader,
+    private readonly agreement: OrganizerAgreementService,
   ) {}
+
+  /**
+   * Who may run an Ekub that collects this way (docs/17 D-22, 2026-12-31): members paying the
+   * organizer or each round's winner need the organizer on a paid plan; members paying the
+   * Digital Ekub account need the organizer to have accepted the current organizer agreement,
+   * with the commission in it. Ekubs already running are left alone when a plan lapses.
+   */
+  private async assertMayCollect(
+    tx: Tx,
+    organizerId: string,
+    collector: RulesSpec['contributionCollector'],
+    tier?: string,
+  ): Promise<void> {
+    if (collector === 'COMPANY') return this.agreement.assertAccepted(tx, organizerId);
+    if (collector === 'ORGANIZER' || collector === 'RECIPIENT_DIRECT') {
+      const plan = tier ?? (await this.entitlements.of(organizerId, tx)).tier;
+      if (plan === 'FREE')
+        throw new AppError('SUBSCRIPTION_REQUIRED', undefined, { contributionCollector: collector });
+    }
+  }
 
   /**
    * A company-managed Ekub holds members' money in company accounts: that is custody, so it is
@@ -140,16 +162,16 @@ export class GroupsService {
         if (!ent.publicGroups)
           throw new AppError('PLAN_LIMIT_REACHED', 'Your plan does not include public groups');
       }
+      const spec = await this.withPlatformFees(
+        tx,
+        mergeRules(null, await this.rulesIn(tx, user.id, input.rules)),
+      );
       const active = await tx.ekubGroup.count({
         where: { organizerId: user.id, status: { in: [...COUNTED_GROUP_STATUSES] } },
       });
       if (active >= ent.maxActiveGroups) {
         throw new AppError('PLAN_LIMIT_REACHED', undefined, { maxActiveGroups: ent.maxActiveGroups });
       }
-      const spec = await this.withPlatformFees(
-        tx,
-        mergeRules(null, await this.rulesIn(tx, user.id, input.rules)),
-      );
       validateRules(
         spec,
         this.policy.context(
@@ -159,6 +181,7 @@ export class GroupsService {
           await this.receiving.companyAccountActive(tx),
         ),
       );
+      await this.assertMayCollect(tx, user.id, spec.contributionCollector, ent.tier);
 
       const group = await tx.ekubGroup.create({
         data: {
@@ -359,6 +382,9 @@ export class GroupsService {
               await this.receiving.companyAccountActive(tx),
             ),
           );
+          if (next.contributionCollector !== base.contributionCollector) {
+            await this.assertMayCollect(tx, group.organizerId, next.contributionCollector, ent.tier);
+          }
           await tx.ekubRuleVersion.update({
             where: { id: ctx.rules.id },
             data: {

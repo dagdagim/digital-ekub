@@ -3836,4 +3836,56 @@ class AppLocalizationsOm extends AppLocalizations {
   String videoStep(String n) {
     return 'Sadarkaa $n';
   }
+
+  @override
+  String get collectCompanyShort => 'Herrega Digital Ekub';
+
+  @override
+  String get collectCompanyNoPlan =>
+      'Miseensonni Digital Ekub-iif kaffalu; inni marsaa tokkoon tokkoon qarshii ni kaffala. Subscription hin barbaachisu.';
+
+  @override
+  String get needsPlanTitle => 'Kun subscription barbaada';
+
+  @override
+  String get needsPlanBody =>
+      'Yoo miseensonni kallattiin siif ykn mo\'ataa tokkoon tokkoof kaffalan, karoora kaffaltii qabu si barbaachisa.';
+
+  @override
+  String get needsPlanOrCompany => 'Ykn herrega Digital Ekub filadhu: karoorri hin barbaachisu.';
+
+  @override
+  String get seePlans => 'Karoorota ilaali';
+
+  @override
+  String get errTermsFirst => 'Dura haalawwan herrega Digital Ekub dubbisii fudhadhu.';
+
+  @override
+  String termsRate(String rate) {
+    return 'Digital Ekub qarshii marsaa tokkoon tokkoo irraa $rate ni qabata.';
+  }
+
+  @override
+  String get termsNoRate => 'Digital Ekub amma komishinii tokkollee hin fudhatu.';
+
+  @override
+  String termsAcceptedOn(String date) {
+    return 'Haalawwan kana $date fudhatteetta.';
+  }
+
+  @override
+  String get termsChanged => 'Erga ati yeroo dhumaaf fudhattee haalawwan jijjiiramaniiru. Irra deebi\'ii dubbisi.';
+
+  @override
+  String get termsAccept => 'Haalawwan kana nan fudhadha';
+
+  @override
+  String get errorSubscriptionRequired =>
+      'Miseensonni siif ykn mo\'ataa tokkoon tokkoof akka kaffalan subscription barbaachisa. Karoora filadhu, ykn miseensonni herrega Digital Ekub-tti akka kaffalan godhi.';
+
+  @override
+  String get errorTermsRequired => 'Ekub karaa herrega Digital Ekub geggeessuu dura haalawwan isaa fudhadhu.';
+
+  @override
+  String get errorTermsChanged => 'Osoo dubbisaa jirtuu haalawwan jijjiiraman. Irra deebi\'ii dubbisi.';
 }

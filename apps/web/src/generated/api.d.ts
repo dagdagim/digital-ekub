@@ -1284,6 +1284,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/organizer-agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminOrganizerAgreements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payments/{id}/resolve": {
         parameters: {
             query?: never;
@@ -3782,6 +3798,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/organizer-agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizerAgreement_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/organizer-agreement/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizerAgreement_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/payout-accounts": {
         parameters: {
             query?: never;
@@ -3983,6 +4031,15 @@ export interface components {
             /** @example K7Q2-M9XB */
             code?: string;
             agreementHash: string;
+        };
+        AcceptOrganizerAgreementDto: {
+            /** @description textHash from GET /users/me/organizer-agreement */
+            textHash: string;
+            /**
+             * @description The language the terms were read in
+             * @enum {string}
+             */
+            locale: "en" | "am" | "om";
         };
         ActivationResponse: {
             /** @enum {string} */
@@ -4396,6 +4453,10 @@ export interface components {
             canOrganize: boolean;
             canCreatePublicEkub: boolean;
             maxActiveGroups: number;
+            /** @description On a paid plan: may run Ekubs where members pay the organizer or each winner. Without one, only Ekubs paid through the Digital Ekub account (after accepting the organizer agreement). */
+            paidPlan: boolean;
+            /** @description Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan. */
+            companyEkubs: boolean;
         };
         CertificateEkub: {
             name: string;
@@ -5866,6 +5927,41 @@ export interface components {
         OpsNoteDto: {
             note?: string;
         };
+        OrganizerAgreementAccepted: {
+            /** Format: date-time */
+            acceptedAt: string;
+            textHash: string;
+        };
+        OrganizerAgreementResponse: {
+            /** @example 2026-12-31 */
+            version: string;
+            /** @description Send it back when accepting: it pins the exact terms shown */
+            textHash: string;
+            /** @description The PAYOUT_SERVICE_FEE schedule; null when none is set */
+            feeScheduleId: string | null;
+            /** @description The commission on each pot: 100 = 1% */
+            basisPoints: number;
+            /**
+             * @description A fixed part of the commission, in birr
+             * @example 10.00
+             */
+            fixedAmount: string | null;
+            text: components["schemas"]["OrganizerAgreementTexts"];
+            accepted: boolean;
+            /** Format: date-time */
+            acceptedAt: string | null;
+            /** @description They accepted earlier terms; the rate or the text has changed since */
+            changedSinceLastAcceptance: boolean;
+        };
+        OrganizerAgreementText: {
+            title: string;
+            clauses: string[];
+        };
+        OrganizerAgreementTexts: {
+            en: components["schemas"]["OrganizerAgreementText"];
+            am: components["schemas"]["OrganizerAgreementText"];
+            om: components["schemas"]["OrganizerAgreementText"];
+        };
         OrganizerReportDto: {
             /** @enum {string} */
             type: "CONTRIBUTION_STATEMENT" | "ROUND_SUMMARY" | "MEMBER_STANDING";
@@ -6875,6 +6971,22 @@ export interface components {
             stepUpExpiresAt: string | null;
             /** Format: date-time */
             sessionExpiresAt: string;
+        };
+        StaffOrganizerAgreement: {
+            id: string;
+            userId: string;
+            organizerName: string | null;
+            version: string;
+            /** @description 100 = 1% */
+            basisPoints: number;
+            feeScheduleId: string | null;
+            locale: string;
+            /** Format: date-time */
+            acceptedAt: string;
+        };
+        StaffOrganizerAgreementPage: {
+            data: components["schemas"]["StaffOrganizerAgreement"][];
+            page: components["schemas"]["PageInfo"];
         };
         StaffRoleOption: {
             key: string;
@@ -9111,6 +9223,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QueueHealth"][];
+                };
+            };
+        };
+    };
+    AdminOrganizerAgreements_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                /** @description Only this organizer */
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOrganizerAgreementPage"];
                 };
             };
         };
@@ -13293,6 +13430,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreferencesResponse"];
+                };
+            };
+        };
+    };
+    OrganizerAgreement_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizerAgreementResponse"];
+                };
+            };
+        };
+    };
+    OrganizerAgreement_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptOrganizerAgreementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizerAgreementAccepted"];
                 };
             };
         };

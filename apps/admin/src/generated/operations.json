@@ -1114,6 +1114,32 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/admin/organizer-agreements": {
+    "method": "GET",
+    "path": "/api/v1/admin/organizer-agreements",
+    "summary": null,
+    "description": null,
+    "tag": "admin-fees",
+    "permissions": [
+      "fees:manage"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "userId",
+        "required": false,
+        "description": "Only this organizer",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
   "GET /api/v1/admin/payouts": {
     "method": "GET",
     "path": "/api/v1/admin/payouts",

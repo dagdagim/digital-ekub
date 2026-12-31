@@ -1283,5 +1283,22 @@
   "videoHussV2": "Before and after Digital Ekub",
   "videoHuss": "Abebe's savings story",
   "videoStep": "Step {n}",
-  "@videoStep": {"placeholders": {"n": {"type": "String"}}}
+  "@videoStep": {"placeholders": {"n": {"type": "String"}}},
+  "collectCompanyShort": "Digital Ekub’s account",
+  "collectCompanyNoPlan": "Members pay Digital Ekub, which pays each pot. No subscription needed.",
+  "needsPlanTitle": "This needs a subscription",
+  "needsPlanBody": "When members pay you or each winner directly, you need a paid plan.",
+  "needsPlanOrCompany": "Or choose Digital Ekub’s account: no plan needed.",
+  "seePlans": "See plans",
+  "errTermsFirst": "Read and accept the terms for Digital Ekub’s account first.",
+  "termsRate": "Digital Ekub keeps {rate} of each pot.",
+  "@termsRate": {"placeholders": {"rate": {"type": "String"}}},
+  "termsNoRate": "Digital Ekub keeps no commission for now.",
+  "termsAcceptedOn": "You accepted these terms on {date}.",
+  "@termsAcceptedOn": {"placeholders": {"date": {"type": "String"}}},
+  "termsChanged": "The terms changed since you last accepted them. Read them again.",
+  "termsAccept": "I accept these terms",
+  "errorSubscriptionRequired": "Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.",
+  "errorTermsRequired": "Accept the terms for Digital Ekub’s account before running an Ekub through it.",
+  "errorTermsChanged": "The terms changed while you were reading. Read them again."
 }

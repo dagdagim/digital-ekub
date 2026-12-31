@@ -16,7 +16,13 @@ class Draft {
   String payWithinDays = timing['WEEKLY']!.payWithin;
   String graceHours = timing['WEEKLY']!.grace;
   String payoutAfterDays = timing['WEEKLY']!.payoutAfter;
+
+  /// Who members pay. The organiser or each winner: the organiser needs a paid plan. Digital Ekub's
+  /// account (`COMPANY`): no plan, but the organiser accepts the organiser agreement first.
   String collector = 'RECIPIENT_DIRECT';
+
+  /// Editing: who collects now. A change goes through the plan or agreement check again.
+  String? savedCollector;
 
   /// When the organiser collects: which of their receiving accounts members pay into.
   String? payToAccountId;
@@ -64,7 +70,11 @@ class Draft {
       ..graceHours = '${r.gracePeriodHours}'
       ..payoutAfterDays = '${r.payoutOffsetDays}'
       ..defaultAfterDays = '${r.defaultAfterDays}'
-      ..collector = r.contributionCollector == 'ORGANIZER' ? 'ORGANIZER' : 'RECIPIENT_DIRECT'
+      ..collector = switch (r.contributionCollector) {
+        'ORGANIZER' || 'COMPANY' => r.contributionCollector,
+        _ => 'RECIPIENT_DIRECT',
+      }
+      ..savedCollector = r.contributionCollector
       ..currentPayTo = r.payTo == null ? null : '${r.payTo!.accountName} · ${r.payTo!.accountMasked}'
       ..order = r.payoutAllocationMethod
       ..shortfall = r.shortfallPolicy

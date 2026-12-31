@@ -1333,6 +1333,21 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/users/me/organizer-agreement": {
+    "method": "GET",
+    "path": "/api/v1/users/me/organizer-agreement",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/users/me/payout-accounts": {
     "method": "GET",
     "path": "/api/v1/users/me/payout-accounts",
@@ -4018,6 +4033,42 @@
     "query": [],
     "paginated": false,
     "body": null
+  },
+  "POST /api/v1/users/me/organizer-agreement/accept": {
+    "method": "POST",
+    "path": "/api/v1/users/me/organizer-agreement/accept",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [],
+    "paginated": false,
+    "body": {
+      "type": "object",
+      "properties": {
+        "textHash": {
+          "type": "string",
+          "description": "textHash from GET /users/me/organizer-agreement"
+        },
+        "locale": {
+          "type": "string",
+          "enum": [
+            "en",
+            "am",
+            "om"
+          ],
+          "description": "The language the terms were read in"
+        }
+      },
+      "required": [
+        "textHash",
+        "locale"
+      ]
+    }
   },
   "POST /api/v1/users/me/payout-accounts": {
     "method": "POST",

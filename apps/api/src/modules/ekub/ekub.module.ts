@@ -20,6 +20,10 @@ import { AdminCompanyEkubsController } from './api/company-ekubs.controllers';
 import { ReferralsController } from './api/referrals.controllers';
 import { ChatController } from './api/chat.controllers';
 import { GoalsController } from './api/goals.controllers';
+import {
+  AdminOrganizerAgreementsController,
+  OrganizerAgreementController,
+} from './api/organizer-agreement.controllers';
 import { SignaturesController } from './api/signatures.controllers';
 import { AdminSwapsController, SwapsController } from './api/swaps.controllers';
 import { SignaturesService } from './application/signatures.service';
@@ -28,6 +32,7 @@ import { ActivationService } from './application/activation.service';
 import { AdminGroupsService } from './application/admin-groups.service';
 import { ChatService } from './application/chat.service';
 import { GoalsService } from './application/goals.service';
+import { OrganizerAgreementService } from './application/organizer-agreement.service';
 import { DrawService } from './application/draw.service';
 import { SwapsService } from './application/swaps.service';
 import { ApplicationsService } from './application/applications.service';
@@ -65,6 +70,7 @@ const SERVICES = [
   DrawService,
   ChatService,
   GoalsService,
+  OrganizerAgreementService,
   SwapsService,
   AdminGroupsService,
   EkubMaintenanceService,
@@ -84,6 +90,7 @@ const CUSTOMER_CONTROLLERS = [
   ReferralsController,
   ChatController,
   GoalsController,
+  OrganizerAgreementController,
 ];
 
 /** Signing needs the SMS code service, which only the API loads. */
@@ -108,6 +115,7 @@ export class EkubModule {
                   AdminRoundsController,
                   AdminSwapsController,
                   AdminCompanyEkubsController,
+                  AdminOrganizerAgreementsController,
                 ]
               : []),
           ]

@@ -145,6 +145,15 @@ export const ErrorCodes = {
   RECON_RECORD_RESOLVED: { status: 409, title: 'Reconciliation record already resolved' },
   FEE_SCHEDULE_STATE_INVALID: { status: 409, title: 'Fee schedule is not in a state that allows this' },
   SUBSCRIPTION_ALREADY_ACTIVE: { status: 409, title: 'Subscription already active' },
+  SUBSCRIPTION_REQUIRED: {
+    status: 403,
+    title: 'Ekubs where members pay you or each winner need a paid subscription',
+  },
+  ORGANIZER_AGREEMENT_REQUIRED: {
+    status: 403,
+    title: 'Accept the organizer agreement before running an Ekub through the Digital Ekub account',
+  },
+  ORGANIZER_AGREEMENT_OUTDATED: { status: 409, title: 'The organizer agreement has changed; read it again' },
   INVOICE_NOT_PAYABLE: { status: 409, title: 'Invoice is not payable' },
   // ---- Phase 5: notifications, disputes, risk, operations, administration, reports
   NOTIFICATION_PREFERENCE_LOCKED: { status: 422, title: 'This notification channel cannot be turned off' },

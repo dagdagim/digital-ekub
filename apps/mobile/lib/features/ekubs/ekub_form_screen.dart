@@ -70,6 +70,24 @@ class _FormState extends ConsumerState<_Form> {
 
   bool get _edit => widget.group != null;
 
+  /// A new Ekub, or a changed collector: the plan or agreement check applies (unchanged → nothing).
+  bool get _collectorChanged => !_edit || d.savedCollector != d.collector;
+
+  /// Members pay the organiser or each winner without a paid plan: the API would refuse it.
+  bool _needsPlan(MeResponse? me) =>
+      d.operatingMode == 'TRACKING' &&
+      d.collector != 'COMPANY' &&
+      _collectorChanged &&
+      me != null &&
+      !me.capabilities.paidPlan;
+
+  /// Digital Ekub's account chosen, and its current terms not accepted yet.
+  bool get _needsTerms =>
+      d.operatingMode == 'TRACKING' &&
+      d.collector == 'COMPANY' &&
+      _collectorChanged &&
+      ref.read(organizerAgreementProvider).value?.accepted != true;
+
   /// Rules can change until the first round; after that only the name and description.
   bool get _rulesOpen => widget.group == null || widget.group!.allowedActions.contains('EDIT_RULES');
 
@@ -144,6 +162,14 @@ class _FormState extends ConsumerState<_Form> {
       };
       if (problems.any((p) => folded.contains(p.field))) setState(() => _more = true);
       setState(() => _problem = l.errCheckFields);
+      return;
+    }
+    if (_needsPlan(ref.read(meProvider).value)) {
+      setState(() => _problem = l.needsPlanBody);
+      return;
+    }
+    if (_needsTerms) {
+      setState(() => _problem = l.errTermsFirst);
       return;
     }
     setState(() => _busy = true);
@@ -258,6 +284,8 @@ class _FormState extends ConsumerState<_Form> {
       ),
     );
     final rules = _rulesOpen;
+    final me = ref.watch(meProvider).value;
+    final companyOffered = (me?.capabilities.companyEkubs ?? false) || d.savedCollector == 'COMPANY';
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s12),
       children: [
@@ -448,9 +476,31 @@ class _FormState extends ConsumerState<_Form> {
                   options: [
                     ('RECIPIENT_DIRECT', l.collectTurn, l.collectTurnBody),
                     ('ORGANIZER', l.collectOrganizer, l.collectOrganizerBody),
+                    if (companyOffered) ('COMPANY', l.collectCompanyShort, l.collectCompanyNoPlan),
                   ],
                   onChanged: (v) => rules ? _set(() => d.collector = v) : null,
                 ),
+                if (_needsPlan(me)) ...[
+                  const SizedBox(height: Space.s1),
+                  NoticeBox(
+                    tone: NoticeTone.warn,
+                    icon: Icons.workspace_premium_outlined,
+                    title: l.needsPlanTitle,
+                    text: companyOffered ? '${l.needsPlanBody} ${l.needsPlanOrCompany}' : l.needsPlanBody,
+                  ),
+                  const SizedBox(height: Space.s2),
+                  OutlinedButton(
+                    onPressed: () async {
+                      await context.push('/subscription');
+                      ref.invalidate(meProvider);
+                    },
+                    child: Text(l.seePlans),
+                  ),
+                ],
+                if (d.collector == 'COMPANY' && _collectorChanged) ...[
+                  const SizedBox(height: Space.s1),
+                  const _OrganizerTerms(),
+                ],
                 if (d.collector == 'ORGANIZER') ...[
                   const SizedBox(height: Space.s3),
                   _PayToPicker(
@@ -832,4 +882,157 @@ class _GoalFields extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The written terms for running an Ekub through Digital Ekub's account: the commission first, on
+/// the pot's yellow, then every clause in the reader's language, then one button to accept.
+class _OrganizerTerms extends ConsumerStatefulWidget {
+  const _OrganizerTerms();
+
+  @override
+  ConsumerState<_OrganizerTerms> createState() => _OrganizerTermsState();
+}
+
+class _OrganizerTermsState extends ConsumerState<_OrganizerTerms> {
+  var _busy = false;
+  String? _problem;
+
+  Future<void> _accept(OrganizerAgreementResponse a, String locale) async {
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      await ref
+          .read(apiProvider)
+          .organizerAgreement
+          .accept(
+            body: AcceptOrganizerAgreementDto(textHash: a.textHash, locale: locale),
+          );
+    } on Object catch (e) {
+      if (mounted) setState(() => _problem = problemText(context.l10n, e));
+    } finally {
+      // Accepted, or the terms changed meanwhile: either way show what holds now.
+      ref.invalidate(organizerAgreementProvider);
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final c = context.colors;
+    final locale = switch (Localizations.localeOf(context).languageCode) {
+      'am' => 'am',
+      'om' => 'om',
+      _ => 'en',
+    };
+    return AsyncBody(
+      value: ref.watch(organizerAgreementProvider),
+      onRetry: () => ref.invalidate(organizerAgreementProvider),
+      data: (a) {
+        final text = switch (locale) {
+          'am' => a.text.am,
+          'om' => a.text.om,
+          _ => a.text.en,
+        };
+        final rate = _commission(a, l.birr);
+        const mark = '\u{E000}';
+        final sentence = rate == null ? null : l.termsRate(mark).split(mark);
+        return Container(
+          padding: const EdgeInsets.all(Space.s4),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(Radii.md),
+            border: Border.all(color: c.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (sentence == null)
+                Text(l.termsNoRate, style: t.titleMedium)
+              else
+                Text.rich(
+                  TextSpan(
+                    style: t.titleMedium,
+                    children: [
+                      TextSpan(text: sentence.first),
+                      TextSpan(
+                        text: '\u00A0$rate\u00A0',
+                        style: t.titleLarge?.copyWith(
+                          backgroundColor: c.gold,
+                          color: EkubColors.sunInk,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      TextSpan(text: sentence.skip(1).join()),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: Space.s3),
+              Text(text.title, style: t.titleSmall),
+              const SizedBox(height: Space.s2),
+              for (final (i, clause) in text.clauses.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.s2),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 22,
+                        child: Text('${i + 1}.', style: t.bodyMedium?.copyWith(color: c.ink3)),
+                      ),
+                      Expanded(
+                        child: Text(clause, style: t.bodyMedium?.copyWith(color: c.ink2)),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: Space.s1),
+              if (a.accepted)
+                Row(
+                  children: [
+                    Icon(Icons.check_circle_outline, size: 18, color: c.good),
+                    const SizedBox(width: Space.s2),
+                    Expanded(
+                      child: Text(
+                        l.termsAcceptedOn(formatDate(a.acceptedAt!, locale)),
+                        style: t.bodyMedium?.copyWith(color: c.good, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                )
+              else ...[
+                if (a.changedSinceLastAcceptance) ...[
+                  NoticeBox(text: l.termsChanged, tone: NoticeTone.warn),
+                  const SizedBox(height: Space.s2),
+                ],
+                if (_problem != null) ...[
+                  NoticeBox(text: _problem!, tone: NoticeTone.bad),
+                  const SizedBox(height: Space.s2),
+                ],
+                FilledButton(
+                  key: const Key('ekubForm.acceptTerms'),
+                  onPressed: _busy ? null : () => _accept(a, locale),
+                  child: Text(_busy ? l.saving : l.termsAccept),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// "2.5%", or "2.5% + 10 birr"; null when Digital Ekub takes nothing.
+String? _commission(OrganizerAgreementResponse a, String birr) {
+  final bps = a.basisPoints.toInt();
+  final pct = bps > 0 ? '${(bps / 100).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%' : null;
+  final fixedValue = double.tryParse(a.fixedAmount ?? '') ?? 0;
+  final fixed = fixedValue > 0 ? '${a.fixedAmount!.replaceFirst(RegExp(r'\.00$'), '')} $birr' : null;
+  if (pct != null && fixed != null) return '$pct + $fixed';
+  return pct ?? fixed;
 }

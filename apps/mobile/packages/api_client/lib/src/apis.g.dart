@@ -2322,6 +2322,51 @@ class OrganizerApi {
   }
 }
 
+/// Operations of the API's `OrganizerAgreement` controller.
+class OrganizerAgreementApi {
+  const OrganizerAgreementApi(this._dio);
+
+  final Dio _dio;
+
+  /// `POST /api/v1/users/me/organizer-agreement/accept`
+  Future<OrganizerAgreementAccepted> accept({
+    required AcceptOrganizerAgreementDto body,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/organizer-agreement/accept',
+      data: body.toJson(),
+      options: Options(
+        method: 'POST',
+        extra: const {
+          ApiExtra.operationId: 'OrganizerAgreement_accept',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return OrganizerAgreementAccepted.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/users/me/organizer-agreement`
+  Future<OrganizerAgreementResponse> current({CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/users/me/organizer-agreement',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'OrganizerAgreement_current',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return OrganizerAgreementResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
 /// Operations of the API's `Payments` controller.
 class PaymentsApi {
   const PaymentsApi(this._dio);
@@ -3476,6 +3521,7 @@ class EkubApi {
       myApplications = MyApplicationsApi(dio),
       notifications = NotificationsApi(dio),
       organizer = OrganizerApi(dio),
+      organizerAgreement = OrganizerAgreementApi(dio),
       payments = PaymentsApi(dio),
       payoutAccounts = PayoutAccountsApi(dio),
       payouts = PayoutsApi(dio),
@@ -3512,6 +3558,7 @@ class EkubApi {
   final MyApplicationsApi myApplications;
   final NotificationsApi notifications;
   final OrganizerApi organizer;
+  final OrganizerAgreementApi organizerAgreement;
   final PaymentsApi payments;
   final PayoutAccountsApi payoutAccounts;
   final PayoutsApi payouts;

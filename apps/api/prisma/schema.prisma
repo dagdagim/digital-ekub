@@ -680,9 +680,9 @@ model User {
 
   profile              UserProfile?
   credential           UserCredential?
-  roles                UserRole[]                @relation("UserRoleHolder")
-  rolesGranted         UserRole[]                @relation("UserRoleGrantor")
-  staffInvitesSent     StaffInvitation[]         @relation("StaffInviter")
+  roles                UserRole[]                     @relation("UserRoleHolder")
+  rolesGranted         UserRole[]                     @relation("UserRoleGrantor")
+  staffInvitesSent     StaffInvitation[]              @relation("StaffInviter")
   devices              Device[]
   sessions             Session[]
   otpChallenges        OtpChallenge[]
@@ -690,37 +690,38 @@ model User {
   verificationReviews  VerificationReview[]
   files                FileObject[]
   payoutAccounts       PayoutAccount[]
-  organizedGroups      EkubGroup[]               @relation("GroupOrganizer")
+  organizedGroups      EkubGroup[]                    @relation("GroupOrganizer")
   memberships          Membership[]
-  invitationsSent      Invitation[]              @relation("InvitationSender")
-  invitationsReceived  Invitation[]              @relation("InvitationInvitee")
-  applications         MembershipApplication[]   @relation("ApplicationApplicant")
-  applicationsReviewed MembershipApplication[]   @relation("ApplicationReviewer")
+  invitationsSent      Invitation[]                   @relation("InvitationSender")
+  invitationsReceived  Invitation[]                   @relation("InvitationInvitee")
+  applications         MembershipApplication[]        @relation("ApplicationApplicant")
+  applicationsReviewed MembershipApplication[]        @relation("ApplicationReviewer")
   announcements        Announcement[]
   ruleProposals        RuleChangeProposal[]
   contributionsPaid    Contribution[]
   attestations         ContributionAttestation[]
-  paymentsAsPayer      PaymentTransaction[]      @relation("PaymentPayer")
-  paymentsAsPayee      PaymentTransaction[]      @relation("PaymentPayee")
-  payoutRequests       PayoutRequest[]           @relation("PayoutRequester")
+  paymentsAsPayer      PaymentTransaction[]           @relation("PaymentPayer")
+  paymentsAsPayee      PaymentTransaction[]           @relation("PaymentPayee")
+  payoutRequests       PayoutRequest[]                @relation("PayoutRequester")
   payoutApprovals      PayoutApproval[]
   ledgerPostings       LedgerTransaction[]
   reconResolutions     ReconciliationRecord[]
   subscriptions        Subscription[]
+  organizerAgreements  OrganizerAgreementAcceptance[]
   invoices             Invoice[]
-  refundRequests       RefundRequest[]           @relation("RefundRequester")
-  refundReviews        RefundRequest[]           @relation("RefundReviewer")
+  refundRequests       RefundRequest[]                @relation("RefundRequester")
+  refundReviews        RefundRequest[]                @relation("RefundReviewer")
   notifications        Notification[]
   notificationPrefs    NotificationPreference[]
-  disputesRaised       Dispute[]                 @relation("DisputeRaiser")
-  disputesAssigned     Dispute[]                 @relation("DisputeAssignee")
-  disputesAgainst      Dispute[]                 @relation("DisputeRespondent")
+  disputesRaised       Dispute[]                      @relation("DisputeRaiser")
+  disputesAssigned     Dispute[]                      @relation("DisputeAssignee")
+  disputesAgainst      Dispute[]                      @relation("DisputeRespondent")
   reportJobs           ReportJob[]
   disputeEvidence      DisputeEvidence[]
   disputeNotes         DisputeNote[]
-  riskEvents           RiskEvent[]               @relation("RiskSubject")
-  riskReviews          RiskEvent[]               @relation("RiskReviewer")
-  approvalRequests     ApprovalRequest[]         @relation("ApprovalRequester")
+  riskEvents           RiskEvent[]                    @relation("RiskSubject")
+  riskReviews          RiskEvent[]                    @relation("RiskReviewer")
+  approvalRequests     ApprovalRequest[]              @relation("ApprovalRequester")
   approvalDecisions    ApprovalDecision[]
   feeSchedulesCreated  FeeSchedule[]
 
@@ -1938,8 +1939,9 @@ model FeeSchedule {
   createdById      String            @map("created_by_id") @db.Uuid
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  createdBy User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  records   FeeRecord[]
+  createdBy           User                           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  records             FeeRecord[]
+  organizerAgreements OrganizerAgreementAcceptance[]
 
   @@unique([code, version])
   @@map("fee_schedules")
@@ -2830,4 +2832,27 @@ model LivenessCheck {
 
   @@index([userId, createdAt])
   @@map("liveness_checks")
+}
+
+// An organizer's acceptance of the platform's terms for Ekubs run through the company account:
+// the exact clauses shown (hash), the commission rate in them and the schedule it came from. A new
+// rate or a new text version needs a new acceptance before the next such Ekub.
+model OrganizerAgreementAcceptance {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  version       String   @db.VarChar(32)
+  feeScheduleId String?  @map("fee_schedule_id") @db.Uuid // null when no commission is set
+  basisPoints   Int      @map("basis_points") // the commission accepted, 100 = 1%
+  textHash      String   @map("text_hash") @db.Char(64)
+  locale        String   @db.VarChar(8)
+  acceptedAt    DateTime @map("accepted_at") @db.Timestamptz(6)
+  userAgent     String?  @map("user_agent") @db.VarChar(300)
+  ipHash        String?  @map("ip_hash") @db.Char(64)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  feeSchedule FeeSchedule? @relation(fields: [feeScheduleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, textHash])
+  @@index([userId, acceptedAt])
+  @@map("organizer_agreement_acceptances")
 }

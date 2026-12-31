@@ -1172,5 +1172,20 @@
   "videoPromo": "ዲጂታል እቁብ ምንድን ነው?",
   "videoHussV2": "ከዲጂታል እቁብ በፊት እና በኋላ",
   "videoHuss": "የአበበ የቁጠባ ታሪክ",
-  "videoStep": "ደረጃ {n}"
+  "videoStep": "ደረጃ {n}",
+  "collectCompanyShort": "የዲጂታል እቁብ ሂሳብ",
+  "collectCompanyNoPlan": "አባላት ለዲጂታል እቁብ ይከፍላሉ፤ ዲጂታል እቁብ በየዙሩ ዕቁቡን ይከፍላል። ደንበኝነት አያስፈልግም።",
+  "needsPlanTitle": "ይህ ደንበኝነት (subscription) ይፈልጋል",
+  "needsPlanBody": "አባላት በቀጥታ ለእርስዎ ወይም ለደረሰው አባል ሲከፍሉ የሚከፈልበት እቅድ ያስፈልግዎታል።",
+  "needsPlanOrCompany": "ወይም የዲጂታል እቁብ ሂሳብን ይምረጡ፤ እቅድ አያስፈልግም።",
+  "seePlans": "እቅዶቹን ይዩ",
+  "errTermsFirst": "መጀመሪያ የዲጂታል እቁብ ሂሳብ ውሎችን አንብበው ይቀበሉ።",
+  "termsRate": "ዲጂታል እቁብ ከእያንዳንዱ ዙር ዕቁብ {rate} ይይዛል።",
+  "termsNoRate": "ዲጂታል እቁብ ለአሁኑ ምንም ኮሚሽን አይወስድም።",
+  "termsAcceptedOn": "እነዚህን ውሎች በ{date} ተቀብለዋል።",
+  "termsChanged": "ውሎቹን ካለፈው ጊዜ ከተቀበሉ በኋላ ተቀይረዋል። እንደገና ያንብቧቸው።",
+  "termsAccept": "ውሎቹን እቀበላለሁ",
+  "errorSubscriptionRequired": "አባላት ለእርስዎ ወይም ለደረሰው አባል እንዲከፍሉ ደንበኝነት ያስፈልጋል። እቅድ ይምረጡ፣ ወይም አባላት ለዲጂታል እቁብ ሂሳብ እንዲከፍሉ ያድርጉ።",
+  "errorTermsRequired": "በዲጂታል እቁብ ሂሳብ ዕቁብ ከማስኬድዎ በፊት ውሎቹን ይቀበሉ።",
+  "errorTermsChanged": "እያነበቡ ሳሉ ውሎቹ ተቀይረዋል። እንደገና ያንብቧቸው።"
 }

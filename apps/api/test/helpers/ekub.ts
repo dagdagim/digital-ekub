@@ -100,6 +100,64 @@ export async function publicOrganizer(t: TestApp): Promise<RegisteredUser> {
   return u;
 }
 
+/**
+ * A paid plan with no limits of its own (so the FREE tier's numbers still apply): what an organizer
+ * needs for an Ekub whose members pay them or each winner. Does nothing if they already have one.
+ */
+/** Reads the organizer agreement at the current rate and accepts it, as the app does before a company Ekub. */
+export async function acceptOrganizerAgreement(t: TestApp, u: RegisteredUser): Promise<string> {
+  const current = await t.http
+    .get('/api/v1/users/me/organizer-agreement')
+    .set(bearer(u.accessToken))
+    .expect(200);
+  if (!current.body.accepted) {
+    await t.http
+      .post('/api/v1/users/me/organizer-agreement/accept')
+      .set(bearer(u.accessToken))
+      .send({ textHash: current.body.textHash, locale: 'en' })
+      .expect(200);
+  }
+  return current.body.textHash as string;
+}
+
+export async function paidPlan(t: TestApp, userId: string): Promise<void> {
+  const live = await t.prisma.subscription.findFirst({
+    where: { userId, status: { in: ['TRIALING', 'ACTIVE', 'PAST_DUE'] } },
+  });
+  if (live) return;
+  const plan = await t.prisma.subscriptionPlan.upsert({
+    where: { code_version: { code: 'TEST_BASIC', version: 1 } },
+    create: {
+      code: 'TEST_BASIC',
+      version: 1,
+      name: 'Basic (test)',
+      tier: 'PREMIUM',
+      billingInterval: 'MONTHLY',
+      price: 10_000n,
+      limits: {},
+    },
+    update: {},
+  });
+  const now = new Date();
+  await t.prisma.subscription.create({
+    data: {
+      userId,
+      planId: plan.id,
+      status: 'ACTIVE',
+      currentPeriodStart: now,
+      currentPeriodEnd: new Date(now.getTime() + 30 * 86_400_000),
+    },
+  });
+}
+
+/** Ends the plan paidPlan gave, for a test that then sets up a subscription of its own. */
+export async function dropPaidPlan(t: TestApp, userId: string): Promise<void> {
+  await t.prisma.subscription.updateMany({
+    where: { userId, plan: { code: 'TEST_BASIC' }, status: { in: ['TRIALING', 'ACTIVE', 'PAST_DUE'] } },
+    data: { status: 'CANCELLED', cancelledAt: new Date() },
+  });
+}
+
 export async function stepUp(t: TestApp, u: RegisteredUser) {
   await t.http.post('/api/v1/auth/step-up').set(bearer(u.accessToken)).send({ pin: GOOD_PIN }).expect(200);
 }
@@ -122,6 +180,9 @@ export async function createGroup(
     goal?: { name: string; amount: string };
   } = {},
 ): Promise<Group> {
+  const collector = (opts.rules?.contributionCollector as string | undefined) ?? 'RECIPIENT_DIRECT';
+  if (collector === 'ORGANIZER' || collector === 'RECIPIENT_DIRECT') await paidPlan(t, organizer.userId);
+  if (collector === 'COMPANY') await acceptOrganizerAgreement(t, organizer);
   const res = await t.http
     .post('/api/v1/ekubs')
     .set(bearer(organizer.accessToken))

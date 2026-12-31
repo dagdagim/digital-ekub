@@ -76,6 +76,11 @@ export const GUIDES: Guide[] = [
         body: 'Give it a name, choose how much each person pays, how often, and how many people join.',
       },
       {
+        target: '.pick-collector',
+        title: 'Who collects the money',
+        body: 'Members can pay you or each winner directly: that needs a subscription. Or they pay Digital Ekub’s account: then you accept its terms and commission instead.',
+      },
+      {
         target: '.outlook',
         title: 'See the result',
         body: 'The size of the pot and the last round are worked out here while you type.',

@@ -20,7 +20,11 @@ export interface Draft {
   startDate: string;
   payWithinDays: string;
   payByTime: string;
-  collector: 'RECIPIENT_DIRECT' | 'ORGANIZER';
+  /**
+   * Who members pay. The organizer or each winner: the organizer needs a paid plan. Digital Ekub's
+   * account: no plan, but the organizer accepts the organizer agreement and its commission first.
+   */
+  collector: 'RECIPIENT_DIRECT' | 'ORGANIZER' | 'COMPANY';
   /** When the organizer collects: which of their receiving accounts members pay into. */
   payToAccountId: string;
   /** Editing: the account members pay into now, in words; kept unless another is picked. */
@@ -376,7 +380,10 @@ export function fromGroup(g: GroupLike): Draft {
     startDate: r.startDate.slice(0, 10),
     payWithinDays: String(r.deadline.offsetDays ?? 0),
     payByTime: r.deadline.localTime ?? base.payByTime,
-    collector: r.contributionCollector === 'ORGANIZER' ? 'ORGANIZER' : 'RECIPIENT_DIRECT',
+    collector:
+      r.contributionCollector === 'ORGANIZER' || r.contributionCollector === 'COMPANY'
+        ? r.contributionCollector
+        : 'RECIPIENT_DIRECT',
     currentPayTo: r.payTo ? `${r.payTo.accountName} · ${r.payTo.accountMasked}` : '',
     order: r.payoutAllocationMethod as Draft['order'],
     graceHours: String(r.gracePeriodHours),

@@ -3709,4 +3709,54 @@ class AppLocalizationsAm extends AppLocalizations {
   String videoStep(String n) {
     return 'ደረጃ $n';
   }
+
+  @override
+  String get collectCompanyShort => 'የዲጂታል እቁብ ሂሳብ';
+
+  @override
+  String get collectCompanyNoPlan => 'አባላት ለዲጂታል እቁብ ይከፍላሉ፤ ዲጂታል እቁብ በየዙሩ ዕቁቡን ይከፍላል። ደንበኝነት አያስፈልግም።';
+
+  @override
+  String get needsPlanTitle => 'ይህ ደንበኝነት (subscription) ይፈልጋል';
+
+  @override
+  String get needsPlanBody => 'አባላት በቀጥታ ለእርስዎ ወይም ለደረሰው አባል ሲከፍሉ የሚከፈልበት እቅድ ያስፈልግዎታል።';
+
+  @override
+  String get needsPlanOrCompany => 'ወይም የዲጂታል እቁብ ሂሳብን ይምረጡ፤ እቅድ አያስፈልግም።';
+
+  @override
+  String get seePlans => 'እቅዶቹን ይዩ';
+
+  @override
+  String get errTermsFirst => 'መጀመሪያ የዲጂታል እቁብ ሂሳብ ውሎችን አንብበው ይቀበሉ።';
+
+  @override
+  String termsRate(String rate) {
+    return 'ዲጂታል እቁብ ከእያንዳንዱ ዙር ዕቁብ $rate ይይዛል።';
+  }
+
+  @override
+  String get termsNoRate => 'ዲጂታል እቁብ ለአሁኑ ምንም ኮሚሽን አይወስድም።';
+
+  @override
+  String termsAcceptedOn(String date) {
+    return 'እነዚህን ውሎች በ$date ተቀብለዋል።';
+  }
+
+  @override
+  String get termsChanged => 'ውሎቹን ካለፈው ጊዜ ከተቀበሉ በኋላ ተቀይረዋል። እንደገና ያንብቧቸው።';
+
+  @override
+  String get termsAccept => 'ውሎቹን እቀበላለሁ';
+
+  @override
+  String get errorSubscriptionRequired =>
+      'አባላት ለእርስዎ ወይም ለደረሰው አባል እንዲከፍሉ ደንበኝነት ያስፈልጋል። እቅድ ይምረጡ፣ ወይም አባላት ለዲጂታል እቁብ ሂሳብ እንዲከፍሉ ያድርጉ።';
+
+  @override
+  String get errorTermsRequired => 'በዲጂታል እቁብ ሂሳብ ዕቁብ ከማስኬድዎ በፊት ውሎቹን ይቀበሉ።';
+
+  @override
+  String get errorTermsChanged => 'እያነበቡ ሳሉ ውሎቹ ተቀይረዋል። እንደገና ያንብቧቸው።';
 }

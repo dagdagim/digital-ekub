@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ApiError, call, newIdempotencyKey } from '@digital-ekub/web-kit/client';
 import { Money, Notice } from '@/components/ui';
+import { OrganizerTerms, useOrganizerAgreement } from '@/components/OrganizerTerms';
+import { useMe } from '@/components/Providers';
 import { formatDay } from '@/components/ekub';
 import { RoundTrack } from '@/components/track';
 import { errorText, useApi } from '@/lib/api';
@@ -50,6 +52,7 @@ export function EkubForm({
 }) {
   const qc = useQueryClient();
   const t = useT();
+  const me = useMe();
   const [d, setD] = useState<Draft>(() => initial ?? emptyDraft());
   const [ownText, setOwnText] = useState(Boolean(initial));
   const [errors, setErrors] = useState<DraftErrors>({});
@@ -61,6 +64,18 @@ export function EkubForm({
   const written = ownText || d.locale === 'am';
   const draft: Draft = written ? d : { ...d, agreement: agreementText(d) };
   const sum = outlook(draft);
+
+  // Who collects decides what the organizer needs: members paying them or each winner → a paid
+  // plan; members paying Digital Ekub's account → the organizer agreement. Unchanged on an edit →
+  // nothing new to ask.
+  const tracking = draft.operatingMode === 'TRACKING';
+  const collectorChanged = !initial || initial.collector !== draft.collector;
+  const companyOffered = me.capabilities.companyEkubs || initial?.collector === 'COMPANY';
+  const needsPlan =
+    tracking && draft.collector !== 'COMPANY' && collectorChanged && !me.capabilities.paidPlan;
+  const terms = useOrganizerAgreement(tracking && draft.collector === 'COMPANY' && collectorChanged);
+  const needsTerms =
+    tracking && draft.collector === 'COMPANY' && collectorChanged && terms.data?.accepted !== true;
 
   const set = <K extends keyof Draft>(name: K, value: Draft[K]) => {
     setD((s) => ({ ...s, [name]: value }));
@@ -96,6 +111,17 @@ export function EkubForm({
     setProblem(null);
     const errs = check(draft);
     if (Object.keys(errs).length > 0) return show(errs);
+    if (needsPlan || needsTerms) {
+      setProblem(
+        needsPlan
+          ? t(
+              'Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.',
+            )
+          : t('Read and accept the terms for Digital Ekub’s account first.'),
+      );
+      form.current?.querySelector('.collect-needs')?.scrollIntoView({ block: 'center' });
+      return;
+    }
     setBusy(true);
     try {
       const { visibility, operatingMode, rules, ...about } = toBody(draft);
@@ -153,7 +179,7 @@ export function EkubForm({
     options: Array<{ key: Draft[K] & string; label: string; body?: string }>,
     onPick?: (v: Draft[K]) => void,
   ) => (
-    <fieldset className={`choice ${options.some((o) => o.body) ? 'tall' : ''}`}>
+    <fieldset className={`choice ${options.some((o) => o.body) ? 'tall' : ''} pick-${name}`}>
       <legend>{legend}</legend>
       <div className="choice-row">
         {options.map((o) => (
@@ -270,7 +296,36 @@ export function EkubForm({
                 label: t('The organizer'),
                 body: t('You collect, then hand over the pot.'),
               },
+              ...(companyOffered
+                ? [
+                    {
+                      key: 'COMPANY' as const,
+                      label: t('Digital Ekub’s account'),
+                      body: t('Members pay Digital Ekub, which pays each pot. No subscription needed.'),
+                    },
+                  ]
+                : []),
             ])}
+          {needsPlan && (
+            <div className="collect-needs">
+              <Notice tone="warn" title={t('This needs a subscription')}>
+                {t('When members pay you or each winner directly, you need a paid plan.')}{' '}
+                {companyOffered && t('Or choose Digital Ekub’s account: no plan needed.')}{' '}
+                <a href="/subscription">{t('See plans')}</a>
+              </Notice>
+            </div>
+          )}
+          {tracking && draft.collector === 'COMPANY' && collectorChanged && (
+            <div className="collect-needs">
+              {terms.data ? (
+                <OrganizerTerms agreement={terms.data} />
+              ) : terms.error ? (
+                <Notice tone="bad">{errorText(terms.error)}</Notice>
+              ) : (
+                <p className="hint">{t('Loading the terms…')}</p>
+              )}
+            </div>
+          )}
           {draft.operatingMode === 'TRACKING' && draft.collector === 'ORGANIZER' && (
             <PayTo
               current={draft.currentPayTo}

@@ -10,6 +10,7 @@ import {
   codeInvite,
   confirm,
   createGroup,
+  dropPaidPlan,
   expectStatus,
   idem,
   publicOrganizer,
@@ -117,6 +118,7 @@ describe('invite sharing and referral rewards', () => {
       },
       update: {},
     });
+    await dropPaidPlan(t, org.userId);
     const subscriptions = t.app.get(SubscriptionsService);
     const first = await t.prisma.$transaction((tx) => subscriptions.openInvoice(tx, org.userId, plan));
     expect(first.invoice.subtotal).toBe(25_000n);

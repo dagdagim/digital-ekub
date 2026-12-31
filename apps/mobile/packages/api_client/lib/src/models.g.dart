@@ -25,6 +25,27 @@ class AcceptInvitationDto {
 }
 
 @immutable
+class AcceptOrganizerAgreementDto {
+  const AcceptOrganizerAgreementDto({required this.textHash, required this.locale});
+
+  factory AcceptOrganizerAgreementDto.fromJson(Map<String, dynamic> json) =>
+      AcceptOrganizerAgreementDto(
+        textHash: json['textHash'] as String,
+        locale: json['locale'] as String,
+      );
+
+  /// textHash from GET /users/me/organizer-agreement
+  final String textHash;
+
+  /// The language the terms were read in
+  /// One of: en, am, om.
+  final String locale;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'textHash': textHash, 'locale': locale};
+}
+
+@immutable
 class ActivationResponse {
   const ActivationResponse({
     required this.access,
@@ -608,23 +629,35 @@ class CapabilitiesResponse {
     required this.canOrganize,
     required this.canCreatePublicEkub,
     required this.maxActiveGroups,
+    required this.paidPlan,
+    required this.companyEkubs,
   });
 
   factory CapabilitiesResponse.fromJson(Map<String, dynamic> json) => CapabilitiesResponse(
     canOrganize: json['canOrganize'] as bool,
     canCreatePublicEkub: json['canCreatePublicEkub'] as bool,
     maxActiveGroups: json['maxActiveGroups'] as num,
+    paidPlan: json['paidPlan'] as bool,
+    companyEkubs: json['companyEkubs'] as bool,
   );
 
   final bool canOrganize;
   final bool canCreatePublicEkub;
   final num maxActiveGroups;
 
+  /// On a paid plan: may run Ekubs where members pay the organizer or each winner. Without one, only Ekubs paid through the Digital Ekub account (after accepting the organizer agreement).
+  final bool paidPlan;
+
+  /// Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.
+  final bool companyEkubs;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'canOrganize': canOrganize,
     'canCreatePublicEkub': canCreatePublicEkub,
     'maxActiveGroups': maxActiveGroups,
+    'paidPlan': paidPlan,
+    'companyEkubs': companyEkubs,
   };
 }
 
@@ -4163,6 +4196,123 @@ class OpenDisputeDto {
     'payoutId': ?payoutId,
     'evidenceFileIds': ?evidenceFileIds?.map((e) => e).toList(),
   };
+}
+
+@immutable
+class OrganizerAgreementAccepted {
+  const OrganizerAgreementAccepted({required this.acceptedAt, required this.textHash});
+
+  factory OrganizerAgreementAccepted.fromJson(Map<String, dynamic> json) =>
+      OrganizerAgreementAccepted(
+        acceptedAt: DateTime.parse(json['acceptedAt'] as String),
+        textHash: json['textHash'] as String,
+      );
+
+  final DateTime acceptedAt;
+  final String textHash;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'acceptedAt': acceptedAt.toUtc().toIso8601String(),
+    'textHash': textHash,
+  };
+}
+
+@immutable
+class OrganizerAgreementResponse {
+  const OrganizerAgreementResponse({
+    required this.version,
+    required this.textHash,
+    this.feeScheduleId,
+    required this.basisPoints,
+    this.fixedAmount,
+    required this.text,
+    required this.accepted,
+    this.acceptedAt,
+    required this.changedSinceLastAcceptance,
+  });
+
+  factory OrganizerAgreementResponse.fromJson(Map<String, dynamic> json) =>
+      OrganizerAgreementResponse(
+        version: json['version'] as String,
+        textHash: json['textHash'] as String,
+        feeScheduleId: json['feeScheduleId'] == null ? null : json['feeScheduleId'] as String,
+        basisPoints: json['basisPoints'] as num,
+        fixedAmount: json['fixedAmount'] == null ? null : json['fixedAmount'] as String,
+        text: OrganizerAgreementTexts.fromJson(asJsonMap(json['text'])),
+        accepted: json['accepted'] as bool,
+        acceptedAt: json['acceptedAt'] == null
+            ? null
+            : DateTime.parse(json['acceptedAt'] as String),
+        changedSinceLastAcceptance: json['changedSinceLastAcceptance'] as bool,
+      );
+
+  final String version;
+
+  /// Send it back when accepting: it pins the exact terms shown
+  final String textHash;
+
+  /// The PAYOUT_SERVICE_FEE schedule; null when none is set
+  final String? feeScheduleId;
+
+  /// The commission on each pot: 100 = 1%
+  final num basisPoints;
+
+  /// A fixed part of the commission, in birr
+  final String? fixedAmount;
+  final OrganizerAgreementTexts text;
+  final bool accepted;
+  final DateTime? acceptedAt;
+
+  /// They accepted earlier terms; the rate or the text has changed since
+  final bool changedSinceLastAcceptance;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'version': version,
+    'textHash': textHash,
+    'feeScheduleId': ?feeScheduleId,
+    'basisPoints': basisPoints,
+    'fixedAmount': ?fixedAmount,
+    'text': text.toJson(),
+    'accepted': accepted,
+    'acceptedAt': ?acceptedAt?.toUtc().toIso8601String(),
+    'changedSinceLastAcceptance': changedSinceLastAcceptance,
+  };
+}
+
+@immutable
+class OrganizerAgreementText {
+  const OrganizerAgreementText({required this.title, required this.clauses});
+
+  factory OrganizerAgreementText.fromJson(Map<String, dynamic> json) => OrganizerAgreementText(
+    title: json['title'] as String,
+    clauses: (json['clauses'] as List).map((e) => e as String).toList(),
+  );
+
+  final String title;
+  final List<String> clauses;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'title': title, 'clauses': clauses.map((e) => e).toList()};
+}
+
+@immutable
+class OrganizerAgreementTexts {
+  const OrganizerAgreementTexts({required this.en, required this.am, required this.om});
+
+  factory OrganizerAgreementTexts.fromJson(Map<String, dynamic> json) => OrganizerAgreementTexts(
+    en: OrganizerAgreementText.fromJson(asJsonMap(json['en'])),
+    am: OrganizerAgreementText.fromJson(asJsonMap(json['am'])),
+    om: OrganizerAgreementText.fromJson(asJsonMap(json['om'])),
+  );
+
+  final OrganizerAgreementText en;
+  final OrganizerAgreementText am;
+  final OrganizerAgreementText om;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'en': en.toJson(), 'am': am.toJson(), 'om': om.toJson()};
 }
 
 @immutable

@@ -3790,4 +3790,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String videoStep(String n) {
     return 'Step $n';
   }
+
+  @override
+  String get collectCompanyShort => 'Digital Ekub’s account';
+
+  @override
+  String get collectCompanyNoPlan => 'Members pay Digital Ekub, which pays each pot. No subscription needed.';
+
+  @override
+  String get needsPlanTitle => 'This needs a subscription';
+
+  @override
+  String get needsPlanBody => 'When members pay you or each winner directly, you need a paid plan.';
+
+  @override
+  String get needsPlanOrCompany => 'Or choose Digital Ekub’s account: no plan needed.';
+
+  @override
+  String get seePlans => 'See plans';
+
+  @override
+  String get errTermsFirst => 'Read and accept the terms for Digital Ekub’s account first.';
+
+  @override
+  String termsRate(String rate) {
+    return 'Digital Ekub keeps $rate of each pot.';
+  }
+
+  @override
+  String get termsNoRate => 'Digital Ekub keeps no commission for now.';
+
+  @override
+  String termsAcceptedOn(String date) {
+    return 'You accepted these terms on $date.';
+  }
+
+  @override
+  String get termsChanged => 'The terms changed since you last accepted them. Read them again.';
+
+  @override
+  String get termsAccept => 'I accept these terms';
+
+  @override
+  String get errorSubscriptionRequired =>
+      'Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.';
+
+  @override
+  String get errorTermsRequired => 'Accept the terms for Digital Ekub’s account before running an Ekub through it.';
+
+  @override
+  String get errorTermsChanged => 'The terms changed while you were reading. Read them again.';
 }

@@ -11,6 +11,7 @@ import 'package:digital_ekub/app/router.dart';
 import 'package:digital_ekub/app/session.dart';
 import 'package:digital_ekub/core/storage/secret_store.dart';
 import 'package:digital_ekub/features/discover/discover_screen.dart';
+import 'package:digital_ekub/features/ekubs/ekub_form_screen.dart';
 import 'package:digital_ekub/features/ekubs/ekubs_screen.dart';
 import 'package:digital_ekub/features/home/home_screen.dart';
 import 'package:digital_ekub/features/inbox/inbox_screen.dart';
@@ -153,10 +154,56 @@ const _me = {
   'preferredLocale': 'en',
   'profile': {'givenName': 'Hana', 'fatherName': 'Tesfaye', 'address': <String, Object?>{}},
   'roles': ['CUSTOMER'],
-  'capabilities': {'canOrganize': false, 'canCreatePublicEkub': false, 'maxActiveGroups': 3},
+  'capabilities': {
+    'canOrganize': false,
+    'canCreatePublicEkub': false,
+    'maxActiveGroups': 3,
+    'paidPlan': false,
+    'companyEkubs': true,
+  },
   'trust': {'score': 92, 'level': 'GOOD', 'onTime': 23, 'late': 1, 'missed': 0, 'trustedPayer': true},
   'createdAt': '2026-01-10T08:00:00Z',
   'etag': 'W/"1"',
+};
+
+/// The organizer agreement as the API writes it (organizer-agreement.ts), at a 2.5% commission.
+const _terms = <String, Object?>{
+  'version': '2026-12-31',
+  'textHash': '9f2c6d0b3a1e4f5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c',
+  'feeScheduleId': '0194f0a0-0000-7000-8000-000000000001',
+  'basisPoints': 250,
+  'fixedAmount': null,
+  'accepted': false,
+  'acceptedAt': null,
+  'changedSinceLastAcceptance': false,
+  'text': {
+    'en': {
+      'title': 'Terms for running an Ekub through the Digital Ekub account',
+      'clauses': [
+        "Members pay into Digital Ekub's account, and Digital Ekub pays each round's pot to the member whose turn it is.",
+        "For this, Digital Ekub keeps 2.5% of each round's pot. The member whose turn it is receives the rest.",
+        "The rate is written into an Ekub's rules when you create it, so members see it before they join, and a later change never applies to an Ekub that has already started.",
+        'You run your Ekub honestly: you invite members, explain the rules and follow up late payments in the app. You never ask members to pay you outside the app.',
+        "Digital Ekub may suspend an Ekub, or your right to organise, if the rules are broken or members' money is at risk.",
+        'Ekubs run this way need no subscription.',
+      ],
+    },
+    'am': {
+      'title': 'ዕቁብን በዲጂታል እቁብ ሂሳብ በኩል ለማስኬድ የሚያስፈልጉ ውሎች',
+      'clauses': [
+        'አባላት ወደ ዲጂታል እቁብ ሂሳብ ይከፍላሉ፤ ዲጂታል እቁብም በየዙሩ ዕቁቡን ተራው ለደረሰው አባል ይከፍላል።',
+        'ለዚህ አገልግሎት ዲጂታል እቁብ ከእያንዳንዱ ዙር ዕቁብ 2.5% ይይዛል፤ ቀሪውን ተራው የደረሰው አባል ይቀበላል።',
+        'መጠኑ ዕቁቡን ሲከፍቱ በደንቦቹ ውስጥ ይጻፋል፤ አባላት ከመቀላቀላቸው በፊት ያዩታል፣ በኋላ የሚደረግ ለውጥም በተጀመረ ዕቁብ ላይ አይተገበርም።',
+        'ዕቁብዎን በታማኝነት ያስኬዳሉ፦ አባላትን ይጋብዛሉ፣ ደንቦቹን ያስረዳሉ፣ የዘገዩ ክፍያዎችንም በመተግበሪያው ይከታተላሉ። አባላት ከመተግበሪያው ውጭ ለእርስዎ እንዲከፍሉ ፈጽሞ አይጠይቁም።',
+        'ደንቦቹ ከተጣሱ ወይም የአባላት ገንዘብ አደጋ ላይ ከወደቀ ዲጂታል እቁብ ዕቁቡን ወይም የማደራጀት መብትዎን ሊያግድ ይችላል።',
+        'በዚህ መንገድ ለሚካሄድ ዕቁብ ደንበኝነት (subscription) አያስፈልግም።',
+      ],
+    },
+    'om': {
+      'title': 'Haalawwan Ekub karaa herrega Digital Ekub geggeessuuf',
+      'clauses': ['…', '…', '…', '…', '…', '…'],
+    },
+  },
 };
 
 Map<String, Object?> _note(String id, String title, String body, String? readAt) => {
@@ -213,6 +260,8 @@ FakeApi _api() => FakeApi()
     }),
   )
   ..on('GET /api/v1/users/me/applications', (_) => Reply(200, page([])))
+  ..on('GET /api/v1/users/me/organizer-agreement', (_) => const Reply(200, _terms))
+  ..on('GET /api/v1/users/me/payout-accounts', (_) => const Reply(200, <Object?>[]))
   ..on('GET /api/v1/applications', (_) => Reply(200, page([])));
 
 Widget _phone(Widget body, {int? tab, Brightness brightness = Brightness.light}) => ProviderScope(
@@ -365,6 +414,23 @@ void main() {
     await tester.pumpWidget(_phone(const ProfileScreen(), tab: 3));
     await _shoot(tester, '08-profile');
   });
+
+  for (final locale in ['en', 'am']) {
+    testWidgets('new Ekub through Digital Ekub: the terms, $locale', skip: !_run, (tester) async {
+      phone(tester);
+      await tester.pumpWidget(_screen(const EkubFormScreen(), locale: locale));
+      await tester.pumpAndSettle();
+      final company = find.text(locale == 'am' ? 'የዲጂታል እቁብ ሂሳብ' : 'Digital Ekub’s account');
+      await tester.ensureVisible(company);
+      await tester.pumpAndSettle();
+      await tester.tap(company);
+      await tester.pumpAndSettle();
+      // The terms card from its commission line down to the accept button.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+      await tester.pumpAndSettle();
+      await _shoot(tester, '09-organizer-terms-$locale');
+    });
+  }
 
   testWidgets('my Ekubs', skip: !_run, (tester) async {
     phone(tester);

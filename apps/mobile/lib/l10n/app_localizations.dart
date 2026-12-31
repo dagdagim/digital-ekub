@@ -7037,6 +7037,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {n}'**
   String videoStep(String n);
+
+  /// No description provided for @collectCompanyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub’s account'**
+  String get collectCompanyShort;
+
+  /// No description provided for @collectCompanyNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay Digital Ekub, which pays each pot. No subscription needed.'**
+  String get collectCompanyNoPlan;
+
+  /// No description provided for @needsPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a subscription'**
+  String get needsPlanTitle;
+
+  /// No description provided for @needsPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When members pay you or each winner directly, you need a paid plan.'**
+  String get needsPlanBody;
+
+  /// No description provided for @needsPlanOrCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Or choose Digital Ekub’s account: no plan needed.'**
+  String get needsPlanOrCompany;
+
+  /// No description provided for @seePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get seePlans;
+
+  /// No description provided for @errTermsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and accept the terms for Digital Ekub’s account first.'**
+  String get errTermsFirst;
+
+  /// No description provided for @termsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub keeps {rate} of each pot.'**
+  String termsRate(String rate);
+
+  /// No description provided for @termsNoRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub keeps no commission for now.'**
+  String get termsNoRate;
+
+  /// No description provided for @termsAcceptedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You accepted these terms on {date}.'**
+  String termsAcceptedOn(String date);
+
+  /// No description provided for @termsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The terms changed since you last accepted them. Read them again.'**
+  String get termsChanged;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept these terms'**
+  String get termsAccept;
+
+  /// No description provided for @errorSubscriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.'**
+  String get errorSubscriptionRequired;
+
+  /// No description provided for @errorTermsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the terms for Digital Ekub’s account before running an Ekub through it.'**
+  String get errorTermsRequired;
+
+  /// No description provided for @errorTermsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The terms changed while you were reading. Read them again.'**
+  String get errorTermsChanged;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

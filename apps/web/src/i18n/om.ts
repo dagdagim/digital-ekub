@@ -1424,4 +1424,28 @@ export const om: Readonly<Record<string, string>> = {
   'Go on to the next step, or pick any other video.':
     'Gara tarkaanfii itti aanutti darbaa, ykn viidiyoo biraa filadhaa.',
   'Step {n}': 'Sadarkaa {n}',
+  // Who collects: a plan, or the organizer agreement (2026-12-31)
+  'Digital Ekub’s account': 'Herrega Digital Ekub',
+  'Members pay Digital Ekub, which pays each pot. No subscription needed.':
+    'Miseensonni Digital Ekub-iif kaffalu; inni marsaa tokkoon tokkoon qarshii ni kaffala. Subscription hin barbaachisu.',
+  'This needs a subscription': 'Kun subscription barbaada',
+  'When members pay you or each winner directly, you need a paid plan.':
+    "Yoo miseensonni kallattiin siif ykn mo'ataa tokkoon tokkoof kaffalan, karoora kaffaltii qabu si barbaachisa.",
+  'Or choose Digital Ekub’s account: no plan needed.':
+    'Ykn herrega Digital Ekub filadhu: karoorri hin barbaachisu.',
+  'See plans': 'Karoorota ilaali',
+  'Loading the terms…': "Haalawwan fe'amaa jiru…",
+  'Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.':
+    "Miseensonni siif ykn mo'ataa tokkoon tokkoof akka kaffalan subscription barbaachisa. Karoora filadhu, ykn miseensonni herrega Digital Ekub-tti akka kaffalan godhi.",
+  'Read and accept the terms for Digital Ekub’s account first.':
+    'Dura haalawwan herrega Digital Ekub dubbisii fudhadhu.',
+  'Digital Ekub keeps {rate} of each pot.':
+    'Digital Ekub qarshii marsaa tokkoon tokkoo irraa {rate} ni qabata.',
+  'Digital Ekub keeps no commission for now.': 'Digital Ekub amma komishinii tokkollee hin fudhatu.',
+  'You accepted these terms on {date}.': 'Haalawwan kana {date} fudhatteetta.',
+  'The terms changed since you last accepted them. Read them again.':
+    "Erga ati yeroo dhumaaf fudhattee haalawwan jijjiiramaniiru. Irra deebi'ii dubbisi.",
+  'I accept these terms': 'Haalawwan kana nan fudhadha',
+  'Members can pay you or each winner directly: that needs a subscription. Or they pay Digital Ekub’s account: then you accept its terms and commission instead.':
+    "Miseensonni kallattiin siif ykn mo'ataa tokkoon tokkoof kaffaluu danda'u: kun subscription barbaada. Ykn herrega Digital Ekub-tti kaffalu: yeroo sana qooda isaa haalawwan fi komishinii isaa fudhatta.",
 };

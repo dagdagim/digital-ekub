@@ -117,6 +117,16 @@ export class CapabilitiesResponse {
   @ApiProperty() canOrganize!: boolean;
   @ApiProperty() canCreatePublicEkub!: boolean;
   @ApiProperty() maxActiveGroups!: number;
+  @ApiProperty({
+    description:
+      'On a paid plan: may run Ekubs where members pay the organizer or each winner. Without one, only Ekubs paid through the Digital Ekub account (after accepting the organizer agreement).',
+  })
+  paidPlan!: boolean;
+  @ApiProperty({
+    description:
+      'Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.',
+  })
+  companyEkubs!: boolean;
 }
 
 /** How reliably someone pays (common/domain/trust.ts). */

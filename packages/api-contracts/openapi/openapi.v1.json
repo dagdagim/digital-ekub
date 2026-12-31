@@ -3835,6 +3835,65 @@
         ]
       }
     },
+    "/api/v1/admin/organizer-agreements": {
+      "get": {
+        "operationId": "AdminOrganizerAgreements_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Only this organizer",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOrganizerAgreementPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-fees"
+        ],
+        "x-permissions": [
+          "fees:manage"
+        ]
+      }
+    },
     "/api/v1/admin/payments/{id}/resolve": {
       "post": {
         "operationId": "AdminFinanceActions_resolvePayment",
@@ -11583,6 +11642,68 @@
         ]
       }
     },
+    "/api/v1/users/me/organizer-agreement": {
+      "get": {
+        "operationId": "OrganizerAgreement_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizerAgreementResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/users/me/organizer-agreement/accept": {
+      "post": {
+        "operationId": "OrganizerAgreement_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptOrganizerAgreementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizerAgreementAccepted"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
     "/api/v1/users/me/payout-accounts": {
       "get": {
         "operationId": "PayoutAccounts_list",
@@ -12123,6 +12244,28 @@
         },
         "required": [
           "agreementHash"
+        ]
+      },
+      "AcceptOrganizerAgreementDto": {
+        "type": "object",
+        "properties": {
+          "textHash": {
+            "type": "string",
+            "description": "textHash from GET /users/me/organizer-agreement"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "am",
+              "om"
+            ],
+            "description": "The language the terms were read in"
+          }
+        },
+        "required": [
+          "textHash",
+          "locale"
         ]
       },
       "ActivationResponse": {
@@ -13733,12 +13876,22 @@
           },
           "maxActiveGroups": {
             "type": "number"
+          },
+          "paidPlan": {
+            "type": "boolean",
+            "description": "On a paid plan: may run Ekubs where members pay the organizer or each winner. Without one, only Ekubs paid through the Digital Ekub account (after accepting the organizer agreement)."
+          },
+          "companyEkubs": {
+            "type": "boolean",
+            "description": "Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan."
           }
         },
         "required": [
           "canOrganize",
           "canCreatePublicEkub",
-          "maxActiveGroups"
+          "maxActiveGroups",
+          "paidPlan",
+          "companyEkubs"
         ]
       },
       "CertificateEkub": {
@@ -19172,6 +19325,113 @@
           }
         }
       },
+      "OrganizerAgreementAccepted": {
+        "type": "object",
+        "properties": {
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "textHash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "acceptedAt",
+          "textHash"
+        ]
+      },
+      "OrganizerAgreementResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "textHash": {
+            "type": "string",
+            "description": "Send it back when accepting: it pins the exact terms shown"
+          },
+          "feeScheduleId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The PAYOUT_SERVICE_FEE schedule; null when none is set"
+          },
+          "basisPoints": {
+            "type": "number",
+            "description": "The commission on each pot: 100 = 1%"
+          },
+          "fixedAmount": {
+            "type": "string",
+            "nullable": true,
+            "description": "A fixed part of the commission, in birr",
+            "example": "10.00"
+          },
+          "text": {
+            "$ref": "#/components/schemas/OrganizerAgreementTexts"
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "changedSinceLastAcceptance": {
+            "type": "boolean",
+            "description": "They accepted earlier terms; the rate or the text has changed since"
+          }
+        },
+        "required": [
+          "version",
+          "textHash",
+          "feeScheduleId",
+          "basisPoints",
+          "fixedAmount",
+          "text",
+          "accepted",
+          "acceptedAt",
+          "changedSinceLastAcceptance"
+        ]
+      },
+      "OrganizerAgreementText": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "clauses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "clauses"
+        ]
+      },
+      "OrganizerAgreementTexts": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "$ref": "#/components/schemas/OrganizerAgreementText"
+          },
+          "am": {
+            "$ref": "#/components/schemas/OrganizerAgreementText"
+          },
+          "om": {
+            "$ref": "#/components/schemas/OrganizerAgreementText"
+          }
+        },
+        "required": [
+          "en",
+          "am",
+          "om"
+        ]
+      },
       "OrganizerReportDto": {
         "type": "object",
         "properties": {
@@ -22852,6 +23112,67 @@
           "permissions",
           "stepUpExpiresAt",
           "sessionExpiresAt"
+        ]
+      },
+      "StaffOrganizerAgreement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "organizerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "basisPoints": {
+            "type": "number",
+            "description": "100 = 1%"
+          },
+          "feeScheduleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "locale": {
+            "type": "string"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "organizerName",
+          "version",
+          "basisPoints",
+          "feeScheduleId",
+          "locale",
+          "acceptedAt"
+        ]
+      },
+      "StaffOrganizerAgreementPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffOrganizerAgreement"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
         ]
       },
       "StaffRoleOption": {

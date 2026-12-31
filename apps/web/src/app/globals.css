@@ -800,6 +800,60 @@ button.menu-out:hover:not(:disabled) {
   font-weight: 400;
   line-height: 1.4;
 }
+/* What the organizer needs for the chosen collector: a plan, or these terms. */
+.collect-needs {
+  margin: calc(-1 * var(--s-2)) 0 var(--s-5);
+}
+.org-terms {
+  padding: var(--s-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.org-terms-rate {
+  margin: 0 0 var(--s-4);
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+/* The commission comes out of the pot, so it sits on the pot's yellow. */
+.org-terms-rate strong {
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: var(--sun);
+  color: #16181d;
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.org-terms h3 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.org-terms ol {
+  max-width: 68ch;
+  margin: 0 0 var(--s-4);
+  padding-left: 1.4em;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.org-terms li + li {
+  margin-top: var(--s-2);
+}
+.org-terms li::marker {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.org-terms .notice {
+  margin-bottom: var(--s-3);
+}
+.org-terms-done {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
 .choice.tall input:checked + span {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);

@@ -1172,5 +1172,20 @@
   "videoPromo": "Digital Ekub maali?",
   "videoHussV2": "Digital Ekub dura fi booda",
   "videoHuss": "Seenaa qusannaa Abebe",
-  "videoStep": "Sadarkaa {n}"
+  "videoStep": "Sadarkaa {n}",
+  "collectCompanyShort": "Herrega Digital Ekub",
+  "collectCompanyNoPlan": "Miseensonni Digital Ekub-iif kaffalu; inni marsaa tokkoon tokkoon qarshii ni kaffala. Subscription hin barbaachisu.",
+  "needsPlanTitle": "Kun subscription barbaada",
+  "needsPlanBody": "Yoo miseensonni kallattiin siif ykn mo'ataa tokkoon tokkoof kaffalan, karoora kaffaltii qabu si barbaachisa.",
+  "needsPlanOrCompany": "Ykn herrega Digital Ekub filadhu: karoorri hin barbaachisu.",
+  "seePlans": "Karoorota ilaali",
+  "errTermsFirst": "Dura haalawwan herrega Digital Ekub dubbisii fudhadhu.",
+  "termsRate": "Digital Ekub qarshii marsaa tokkoon tokkoo irraa {rate} ni qabata.",
+  "termsNoRate": "Digital Ekub amma komishinii tokkollee hin fudhatu.",
+  "termsAcceptedOn": "Haalawwan kana {date} fudhatteetta.",
+  "termsChanged": "Erga ati yeroo dhumaaf fudhattee haalawwan jijjiiramaniiru. Irra deebi'ii dubbisi.",
+  "termsAccept": "Haalawwan kana nan fudhadha",
+  "errorSubscriptionRequired": "Miseensonni siif ykn mo'ataa tokkoon tokkoof akka kaffalan subscription barbaachisa. Karoora filadhu, ykn miseensonni herrega Digital Ekub-tti akka kaffalan godhi.",
+  "errorTermsRequired": "Ekub karaa herrega Digital Ekub geggeessuu dura haalawwan isaa fudhadhu.",
+  "errorTermsChanged": "Osoo dubbisaa jirtuu haalawwan jijjiiraman. Irra deebi'ii dubbisi."
 }

@@ -1367,4 +1367,25 @@ export const am: Readonly<Record<string, string>> = {
   'The other videos': 'ሌሎቹ ቪዲዮዎች',
   'Go on to the next step, or pick any other video.': 'ወደሚቀጥለው ደረጃ ይቀጥሉ፣ ወይም ሌላ ቪዲዮ ይምረጡ።',
   'Step {n}': 'ደረጃ {n}',
+  // Who collects: a plan, or the organizer agreement (2026-12-31)
+  'Digital Ekub’s account': 'የዲጂታል እቁብ ሂሳብ',
+  'Members pay Digital Ekub, which pays each pot. No subscription needed.':
+    'አባላት ለዲጂታል እቁብ ይከፍላሉ፤ ዲጂታል እቁብ በየዙሩ ዕቁቡን ይከፍላል። ደንበኝነት አያስፈልግም።',
+  'This needs a subscription': 'ይህ ደንበኝነት (subscription) ይፈልጋል',
+  'When members pay you or each winner directly, you need a paid plan.':
+    'አባላት በቀጥታ ለእርስዎ ወይም ለደረሰው አባል ሲከፍሉ የሚከፈልበት እቅድ ያስፈልግዎታል።',
+  'Or choose Digital Ekub’s account: no plan needed.': 'ወይም የዲጂታል እቁብ ሂሳብን ይምረጡ፤ እቅድ አያስፈልግም።',
+  'See plans': 'እቅዶቹን ይዩ',
+  'Loading the terms…': 'ውሎቹ በመጫን ላይ…',
+  'Members paying you or each winner needs a subscription. Choose a plan, or let members pay Digital Ekub’s account.':
+    'አባላት ለእርስዎ ወይም ለደረሰው አባል እንዲከፍሉ ደንበኝነት ያስፈልጋል። እቅድ ይምረጡ፣ ወይም አባላት ለዲጂታል እቁብ ሂሳብ እንዲከፍሉ ያድርጉ።',
+  'Read and accept the terms for Digital Ekub’s account first.': 'መጀመሪያ የዲጂታል እቁብ ሂሳብ ውሎችን አንብበው ይቀበሉ።',
+  'Digital Ekub keeps {rate} of each pot.': 'ዲጂታል እቁብ ከእያንዳንዱ ዙር ዕቁብ {rate} ይይዛል።',
+  'Digital Ekub keeps no commission for now.': 'ዲጂታል እቁብ ለአሁኑ ምንም ኮሚሽን አይወስድም።',
+  'You accepted these terms on {date}.': 'እነዚህን ውሎች በ{date} ተቀብለዋል።',
+  'The terms changed since you last accepted them. Read them again.':
+    'ውሎቹን ካለፈው ጊዜ ከተቀበሉ በኋላ ተቀይረዋል። እንደገና ያንብቧቸው።',
+  'I accept these terms': 'ውሎቹን እቀበላለሁ',
+  'Members can pay you or each winner directly: that needs a subscription. Or they pay Digital Ekub’s account: then you accept its terms and commission instead.':
+    'አባላት በቀጥታ ለእርስዎ ወይም ለደረሰው አባል መክፈል ይችላሉ፤ ይህ ደንበኝነት ይፈልጋል። ወይም ለዲጂታል እቁብ ሂሳብ ይከፍላሉ፤ ያኔ በምትኩ ውሎቹንና ኮሚሽኑን ይቀበላሉ።',
 };

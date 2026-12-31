@@ -20,6 +20,13 @@ export interface Capabilities {
   canOrganize: boolean;
   canCreatePublicEkub: boolean;
   maxActiveGroups: number;
+  /** Needed for Ekubs whose members pay the organizer or each winner (groups.service). */
+  paidPlan: boolean;
+  /**
+   * Ekubs paid through the Digital Ekub account can be created: custody is switched on and a company
+   * account is active. They need the organizer agreement, not a plan.
+   */
+  companyEkubs: boolean;
 }
 
 /** Group statuses that count against the organizer's active-group limit. */
@@ -92,6 +99,11 @@ export class EntitlementsService {
         kycAtLeast(user.kycLevel, 'L2_VERIFIED') &&
         ent.publicGroups,
       maxActiveGroups: ent.maxActiveGroups,
+      paidPlan: ent.tier !== 'FREE',
+      companyEkubs:
+        canOrganize &&
+        this.config.get('CUSTODY_ENABLED') &&
+        (await this.prisma.companyAccount.count({ where: { status: 'ACTIVE' } })) > 0,
     };
   }
 }

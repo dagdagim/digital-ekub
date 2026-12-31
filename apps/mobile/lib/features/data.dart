@@ -13,6 +13,12 @@ int _page(Ref ref, int normal) => LiteLimits.page(ref.watch(liteModeProvider), n
 
 final meProvider = FutureProvider.autoDispose<MeResponse>((ref) => sessionApi(ref).users.me());
 
+/// The terms an organiser accepts before running an Ekub through Digital Ekub's account, with the
+/// commission staff set. Read again whenever they change.
+final organizerAgreementProvider = FutureProvider.autoDispose<OrganizerAgreementResponse>(
+  (ref) => sessionApi(ref).organizerAgreement.current(),
+);
+
 /// Contributions with a status: `DUE`, `OVERDUE`, … across all Ekubs.
 final contributionsByStatusProvider = FutureProvider.autoDispose.family<ObligationPage, String?>(
   (ref, status) => sessionApi(ref).contributions.list(status: status, limit: _page(ref, 50)),

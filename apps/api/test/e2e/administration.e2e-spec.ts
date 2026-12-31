@@ -5,7 +5,7 @@
  */
 import { OBJECT_STORAGE, ObjectStorage } from '../../src/modules/files/infrastructure/object-storage';
 import { SystemFlags } from '../../src/modules/ledger/application/system-flags';
-import { expectStatus, idem } from '../helpers/ekub';
+import { dropPaidPlan, expectStatus, idem } from '../helpers/ekub';
 import { activeGroup, api } from '../helpers/finance';
 import {
   bearer,
@@ -377,6 +377,7 @@ describe('ORG organizer dashboard and reports', () => {
       },
       update: {},
     });
+    await dropPaidPlan(t, g.organizer.userId);
     const now = new Date();
     await t.prisma.subscription.create({
       data: {

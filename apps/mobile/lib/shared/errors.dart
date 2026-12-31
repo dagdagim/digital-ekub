@@ -41,6 +41,9 @@ String problemText(AppLocalizations l, Object error) {
     'REQUEST_IN_PROGRESS' => l.errorInProgress,
     'PAYOUTS_PAUSED' => l.errorPayoutsPaused,
     'ATTESTATION_CLOSED' => l.errorAttestationClosed,
+    'SUBSCRIPTION_REQUIRED' => l.errorSubscriptionRequired,
+    'ORGANIZER_AGREEMENT_REQUIRED' => l.errorTermsRequired,
+    'ORGANIZER_AGREEMENT_OUTDATED' => l.errorTermsChanged,
     _ => l.localeName == 'en' ? (p.detail ?? p.title ?? l.errorUnknown) : l.errorUnknown,
   };
 }
@@ -56,5 +59,6 @@ const mappedErrorCodes = {
   'OBLIGATION_ALREADY_SETTLED', 'PAYMENT_ALREADY_IN_PROGRESS', 'SETTLEMENT_ALREADY_PENDING',
   'PROVIDER_UNAVAILABLE', 'EXIT_NOT_PERMITTED_BY_POLICY', 'SERVICE_UNAVAILABLE', 'INTERNAL_ERROR',
   'VALIDATION_FAILED', 'NOT_FOUND', 'FORBIDDEN', 'REQUEST_IN_PROGRESS', 'PAYOUTS_PAUSED',
-  'ATTESTATION_CLOSED',
+  'ATTESTATION_CLOSED', 'SUBSCRIPTION_REQUIRED', 'ORGANIZER_AGREEMENT_REQUIRED',
+  'ORGANIZER_AGREEMENT_OUTDATED',
 };

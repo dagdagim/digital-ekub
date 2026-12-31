@@ -688,12 +688,31 @@ export const SECTIONS: Section[] = [
     icon: 'coins',
     group: 'Bookkeeping',
     kind: 'list',
-    description: 'What we charge. A new fee starts only after a second person approves it.',
+    description:
+      'What we charge. A new fee starts only after a second person approves it. The payout service fee is the commission organizers agree to for Ekubs run through Digital Ekub’s account.',
     read: `GET ${A}/fee-schedules`,
     columns: ['code', 'version', 'kind', 'effectiveFrom', 'createdAt', 'status'],
     labels: { code: 'Fee', kind: 'Charged on', effectiveFrom: 'Starts' },
     pageActions: [`POST ${A}/fee-schedules`],
     rowActions: [`POST ${A}/fee-schedules/{id}/submit`],
+  },
+  {
+    key: 'organizer-agreements',
+    title: 'Organizer agreements',
+    icon: 'file',
+    group: 'Bookkeeping',
+    kind: 'list',
+    description:
+      'Organizers who accepted the terms for running an Ekub through Digital Ekub’s account, and the commission they agreed to. The commission is the payout service fee under Fees: when a new one starts, organizers accept again before their next Ekub.',
+    read: `GET ${A}/organizer-agreements`,
+    columns: ['organizerName', 'basisPoints', 'locale', 'version', 'acceptedAt'],
+    labels: {
+      organizerName: 'Organizer',
+      basisPoints: 'Commission (1% = 100)',
+      locale: 'Read in',
+      version: 'Terms of',
+      acceptedAt: 'Accepted',
+    },
   },
   {
     key: 'plans',
