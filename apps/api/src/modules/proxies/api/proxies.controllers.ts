@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import type { Request } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
@@ -39,9 +39,10 @@ export class RevokeProxyByStaffDto {
 }
 
 export class StaffProxyQuery {
-  @ApiProperty()
+  @ApiPropertyOptional({ format: 'uuid', description: 'Member or helper. Empty: the newest 50.' })
+  @IsOptional()
   @IsUUID()
-  userId!: string;
+  userId?: string;
 }
 
 export class ProxyPerson {

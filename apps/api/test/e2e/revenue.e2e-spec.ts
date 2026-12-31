@@ -316,6 +316,20 @@ describe('company-managed Ekub revenue', () => {
       .get(api('/admin/earnings?period=day&from=2026-01-01&to=2026-01-02'))
       .set(bearer(approver.accessToken));
     expect(approverView.status).toBe(200); // finance approvers may read earnings
+
+    // The staff pages open with nothing chosen: the last 30 days by day, and the money held.
+    const opened = await t.http.get(api('/admin/earnings')).set(bearer(operator.accessToken)).expect(200);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
+    expect(opened.body).toMatchObject({ period: 'day', to: today });
+    expect((Date.parse(opened.body.to) - Date.parse(opened.body.from)) / 86_400_000).toBe(29);
+    expect(Number(opened.body.bySource.SERVICE_FEES.amount)).toBeGreaterThanOrEqual(60);
+    const byMonth = await t.http
+      .get(api('/admin/earnings?period=month'))
+      .set(bearer(operator.accessToken))
+      .expect(200);
+    expect(byMonth.body.period).toBe('month');
+    const tb = await t.http.get(api('/admin/ledger/trial-balance')).set(bearer(operator.accessToken)).expect(200);
+    expect(tb.body).toMatchObject({ book: 'CUSTODY', balanced: true });
   });
 
   it('a second admin can refuse a large payout; the round can then be prepared again', async () => {

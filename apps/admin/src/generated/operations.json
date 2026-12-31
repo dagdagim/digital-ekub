@@ -571,8 +571,8 @@
     "query": [
       {
         "name": "period",
-        "required": true,
-        "description": null,
+        "required": false,
+        "description": "Empty: by day.",
         "schema": {
           "type": "string",
           "enum": [
@@ -584,16 +584,16 @@
       },
       {
         "name": "from",
-        "required": true,
-        "description": null,
+        "required": false,
+        "description": "First day. Empty: 30 days by day, 12 weeks by week, a year by month.",
         "schema": {
           "type": "string"
         }
       },
       {
         "name": "to",
-        "required": true,
-        "description": null,
+        "required": false,
+        "description": "Last day. Empty: today.",
         "schema": {
           "type": "string"
         }
@@ -897,8 +897,8 @@
     "query": [
       {
         "name": "book",
-        "required": true,
-        "description": null,
+        "required": false,
+        "description": "Empty: CUSTODY, the money held.",
         "schema": {
           "type": "string",
           "enum": [
@@ -1227,9 +1227,10 @@
     "query": [
       {
         "name": "userId",
-        "required": true,
-        "description": null,
+        "required": false,
+        "description": "Member or helper. Empty: the newest 50.",
         "schema": {
+          "format": "uuid",
           "type": "string"
         }
       }
@@ -3432,11 +3433,13 @@
       "type": "object",
       "properties": {
         "code": {
-          "type": "string"
+          "type": "string",
+          "description": "A short name in CAPITAL letters, digits or _ (2 to 50), like BASIC. The same code again makes a new version."
         },
         "name": {
           "type": "string",
-          "maxLength": 100
+          "maxLength": 100,
+          "description": "The name organizers see, like Basic."
         },
         "tier": {
           "type": "string",
@@ -3445,7 +3448,8 @@
             "PREMIUM",
             "PROFESSIONAL",
             "ENTERPRISE"
-          ]
+          ],
+          "description": "PREMIUM or higher for a paid plan. FREE does not count as a subscription."
         },
         "billingInterval": {
           "type": "string",
@@ -3456,10 +3460,38 @@
           ]
         },
         "price": {
-          "type": "string"
+          "type": "string",
+          "description": "Price in birr for each period, like 299 or 299.50."
         },
         "limits": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "maxActiveGroups": {
+              "type": "number",
+              "description": "Ekubs an organizer can run at the same time. Example: 5. Empty: the free plan’s number."
+            },
+            "maxMembersPerGroup": {
+              "type": "number",
+              "description": "Members one Ekub can have. Example: 50 (at most 500). Empty: the free plan’s number."
+            },
+            "publicGroups": {
+              "type": "boolean",
+              "description": "Organizers on this plan can list public Ekubs in Discover."
+            },
+            "reports": {
+              "type": "array",
+              "description": "Reports organizers can download: CONTRIBUTION_STATEMENT, ROUND_SUMMARY, MEMBER_STANDING. One per line.",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CONTRIBUTION_STATEMENT",
+                  "ROUND_SUMMARY",
+                  "MEMBER_STANDING"
+                ]
+              }
+            }
+          },
+          "description": "What the plan allows. Leave a box empty to use the free plan’s number."
         }
       },
       "required": [

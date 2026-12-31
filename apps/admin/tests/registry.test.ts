@@ -28,6 +28,14 @@ describe('operation registry', () => {
     }
   });
 
+  it('opens every page with nothing filled in', () => {
+    // A page loads before staff choose anything, so its read may not need a value they have not given.
+    const missing = SECTIONS.filter((s) => s.read)
+      .map((s) => ({ page: s.key, needs: operation(s.read!).query.filter((q) => q.required).map((q) => q.name) }))
+      .filter((p) => p.needs.length > 0);
+    expect(missing).toEqual([]);
+  });
+
   it('resolves request schemas without $ref', () => {
     expect(JSON.stringify(OPERATIONS)).not.toContain('$ref');
   });

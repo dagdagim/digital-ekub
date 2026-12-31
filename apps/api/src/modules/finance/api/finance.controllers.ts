@@ -45,6 +45,8 @@ import { clientInfo } from '../../../common/http/client-info';
 import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
 import { RateLimit } from '../../../common/rate-limit/rate-limit';
+import { say } from '../../../common/validation/validation.pipe';
+import { ORGANIZER_REPORTS } from '../../administration/application/reports.service';
 import { AdminApi, CurrentPrincipal, RequirePermission, RequireStepUp } from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { MoneyResponse } from '../../ekub/api/dto';
@@ -58,6 +60,8 @@ import { SubscriptionsService } from '../application/subscriptions.service';
 const as = <T>(p: Promise<unknown>): Promise<T> => p as Promise<T>;
 const MONEY = /^\d{1,13}\.\d{2}$/;
 const CODE = /^[A-Z0-9_]{2,50}$/;
+/** Birr as people type it: 299, 299.5 or 299.50. */
+const BIRR = /^\d{1,13}(\.\d{1,2})?$/;
 const ACCOUNT = /^(CUSTODY|TRACKING):[A-Z_]+:[A-Z_]+(:[A-Za-z0-9_-]{1,64})?$/;
 
 const APPROVAL_TYPES = [
@@ -241,19 +245,85 @@ export class SubmitFeeScheduleDto {
   @ApiProperty({ minLength: 5, maxLength: 1000 }) @IsString() @MinLength(5) @MaxLength(1000) reason!: string;
 }
 
+/** What a plan allows. Each box left empty uses the free plan's number. */
+export class PlanLimitsDto {
+  @ApiPropertyOptional({
+    type: Number,
+    description: 'Ekubs an organizer can run at the same time. Example: 5. Empty: the free plan’s number.',
+    example: 5,
+  })
+  @IsOptional()
+  @IsInt(say('Active Ekubs: a whole number, like 5'))
+  @Min(1, say('Active Ekubs: at least 1'))
+  @Max(1000, say('Active Ekubs: at most 1000'))
+  maxActiveGroups?: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+    description: 'Members one Ekub can have. Example: 50 (at most 500). Empty: the free plan’s number.',
+    example: 50,
+  })
+  @IsOptional()
+  @IsInt(say('Members per Ekub: a whole number, like 50'))
+  @Min(2, say('Members per Ekub: at least 2'))
+  @Max(500, say('Members per Ekub: at most 500'))
+  maxMembersPerGroup?: number;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Organizers on this plan can list public Ekubs in Discover.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  publicGroups?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    enum: ORGANIZER_REPORTS,
+    description:
+      'Reports organizers can download: CONTRIBUTION_STATEMENT, ROUND_SUMMARY, MEMBER_STANDING. One per line.',
+  })
+  @IsOptional()
+  @IsIn(ORGANIZER_REPORTS, {
+    each: true,
+    ...say('Reports: CONTRIBUTION_STATEMENT, ROUND_SUMMARY or MEMBER_STANDING'),
+  })
+  reports?: string[];
+}
+
 export class CreatePlanDto {
-  @ApiProperty({ example: 'PREMIUM' }) @Matches(CODE) code!: string;
-  @ApiProperty({ maxLength: 100 }) @IsString() @MinLength(2) @MaxLength(100) name!: string;
-  @ApiProperty({ enum: ['FREE', 'PREMIUM', 'PROFESSIONAL', 'ENTERPRISE'] })
+  @ApiProperty({
+    example: 'BASIC',
+    description:
+      'A short name in CAPITAL letters, digits or _ (2 to 50), like BASIC. The same code again makes a new version.',
+  })
+  @Matches(CODE, say('Code: CAPITAL letters, digits or _ only, like BASIC'))
+  code!: string;
+  @ApiProperty({ maxLength: 100, example: 'Basic', description: 'The name organizers see, like Basic.' })
+  @IsString()
+  @MinLength(2, say('Name: at least 2 letters'))
+  @MaxLength(100)
+  name!: string;
+  @ApiProperty({
+    enum: ['FREE', 'PREMIUM', 'PROFESSIONAL', 'ENTERPRISE'],
+    description: 'PREMIUM or higher for a paid plan. FREE does not count as a subscription.',
+  })
   @IsIn(['FREE', 'PREMIUM', 'PROFESSIONAL', 'ENTERPRISE'])
   tier!: PlanTier;
   @ApiProperty({ enum: ['MONTHLY', 'QUARTERLY', 'YEARLY'] })
   @IsIn(['MONTHLY', 'QUARTERLY', 'YEARLY'])
   billingInterval!: BillingInterval;
-  @ApiProperty({ example: '299.00' }) @Matches(MONEY) price!: string;
-  @ApiProperty({ type: Object, example: { maxActiveGroups: 5, maxMembersPerGroup: 50, publicGroups: true } })
-  @IsObject()
-  limits!: Record<string, unknown>;
+  @ApiProperty({ example: '299', description: 'Price in birr for each period, like 299 or 299.50.' })
+  @Matches(BIRR, say('Price: birr, like 299 or 299.50'))
+  price!: string;
+  @ApiProperty({
+    type: PlanLimitsDto,
+    description: 'What the plan allows. Leave a box empty to use the free plan’s number.',
+  })
+  @IsObject(say('Limits are missing'))
+  @ValidateNested()
+  @Type(() => PlanLimitsDto)
+  limits!: PlanLimitsDto;
 }
 
 export class SubscribeDto {

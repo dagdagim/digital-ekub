@@ -135,6 +135,9 @@ describe('proxy members', () => {
       .set(bearer(support.accessToken))
       .expect(200);
     expect(staffView.body.map((r: { id: string }) => r.id)).toContain(asked.body.id);
+    // The Helpers page opens with no one named: the newest first.
+    const newest = await t.http.get(api('/admin/proxies')).set(bearer(support.accessToken)).expect(200);
+    expect(newest.body.map((r: { id: string }) => r.id)).toContain(asked.body.id);
     const mine = await t.http.get(api('/proxies')).set(bearer(member.accessToken)).expect(200);
     expect(mine.body.helpedBy.map((r: { id: string }) => r.id)).toEqual([asked.body.id]);
     await t.http

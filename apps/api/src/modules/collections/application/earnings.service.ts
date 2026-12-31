@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error';
 import { Money } from '../../../common/money/money';
 import { PrismaService } from '../../../common/persistence/prisma.service';
+import { ADDIS_ABABA_TZ, Clock } from '../../../common/time/clock';
 import { PlatformAccount } from '../../ledger/domain/accounts';
 
 export type EarningsPeriod = 'day' | 'week' | 'month';
@@ -17,6 +18,10 @@ export const EARNING_SOURCES = {
 export type EarningSource = (typeof EARNING_SOURCES)[keyof typeof EARNING_SOURCES];
 
 const MAX_BUCKETS = { day: 366, week: 260, month: 120 };
+/** Days shown when no first day is given: a month by day, a quarter by week, a year by month. */
+const DEFAULT_DAYS = { day: 30, week: 84, month: 365 };
+
+const addisDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: ADDIS_ABABA_TZ }).format(d);
 
 /**
  * Platform earnings by day, week or month and by source, straight from the ledger: credits to the
@@ -25,9 +30,21 @@ const MAX_BUCKETS = { day: 366, week: 260, month: 120 };
  */
 @Injectable()
 export class EarningsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+  ) {}
 
-  async report(q: { period: EarningsPeriod; from: string; to: string }) {
+  /** Every part is optional, so the page opens on the last 30 days, by day. */
+  async report(query: { period?: EarningsPeriod; from?: string; to?: string }) {
+    const period = query.period ?? 'day';
+    const to = query.to ?? addisDate(this.clock.now());
+    const from =
+      query.from ?? addisDate(new Date(Date.parse(`${to}T12:00:00Z`) - (DEFAULT_DAYS[period] - 1) * 86_400_000));
+    return this.between({ period, from, to });
+  }
+
+  private async between(q: { period: EarningsPeriod; from: string; to: string }) {
     const from = new Date(`${q.from}T00:00:00Z`);
     const to = new Date(`${q.to}T00:00:00Z`);
     if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to < from) {

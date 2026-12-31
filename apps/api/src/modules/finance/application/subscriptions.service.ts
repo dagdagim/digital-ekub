@@ -266,11 +266,17 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       tier: PlanTier;
       billingInterval: BillingInterval;
       price: string;
-      limits: Record<string, unknown>;
+      limits: object;
     },
     client: ClientInfo,
   ) {
-    const price = Money.parse(input.price, 'ETB', 'price');
+    // Typed as birr: 299 and 299.5 are 299.00 and 299.50.
+    const [whole, cents = ''] = input.price.trim().split('.');
+    const price = Money.parse(`${whole}.${cents.padEnd(2, '0')}`, 'ETB', 'price');
+    // Only the limits that were filled in; the rest fall back to the free plan's numbers.
+    const limits = Object.fromEntries(
+      Object.entries({ ...input.limits }).filter(([, v]) => v !== undefined && v !== null),
+    );
     const plan = await this.prisma.inTransaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`plan:${input.code}`}))`;
       const last = await tx.subscriptionPlan.findFirst({
@@ -289,7 +295,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
           tier: input.tier,
           billingInterval: input.billingInterval,
           price: price.santim,
-          limits: input.limits as Prisma.InputJsonValue,
+          limits: limits as Prisma.InputJsonValue,
         },
       });
       await this.audit.record(tx, {

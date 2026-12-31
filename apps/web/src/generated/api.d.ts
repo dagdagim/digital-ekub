@@ -4808,23 +4808,30 @@ export interface components {
             declaration?: components["schemas"]["DeclarationDto"];
         };
         CreatePlanDto: {
-            /** @example PREMIUM */
+            /**
+             * @description A short name in CAPITAL letters, digits or _ (2 to 50), like BASIC. The same code again makes a new version.
+             * @example BASIC
+             */
             code: string;
+            /**
+             * @description The name organizers see, like Basic.
+             * @example Basic
+             */
             name: string;
-            /** @enum {string} */
+            /**
+             * @description PREMIUM or higher for a paid plan. FREE does not count as a subscription.
+             * @enum {string}
+             */
             tier: "FREE" | "PREMIUM" | "PROFESSIONAL" | "ENTERPRISE";
             /** @enum {string} */
             billingInterval: "MONTHLY" | "QUARTERLY" | "YEARLY";
-            /** @example 299.00 */
-            price: string;
             /**
-             * @example {
-             *       "maxActiveGroups": 5,
-             *       "maxMembersPerGroup": 50,
-             *       "publicGroups": true
-             *     }
+             * @description Price in birr for each period, like 299 or 299.50.
+             * @example 299
              */
-            limits: Record<string, never>;
+            price: string;
+            /** @description What the plan allows. Leave a box empty to use the free plan’s number. */
+            limits: components["schemas"]["PlanLimitsDto"];
         };
         CreateRefundDto: {
             /** Format: uuid */
@@ -6194,6 +6201,22 @@ export interface components {
         PinResetStartDto: {
             /** @example 0911234567 */
             phone: string;
+        };
+        PlanLimitsDto: {
+            /**
+             * @description Ekubs an organizer can run at the same time. Example: 5. Empty: the free plan’s number.
+             * @example 5
+             */
+            maxActiveGroups?: number;
+            /**
+             * @description Members one Ekub can have. Example: 50 (at most 500). Empty: the free plan’s number.
+             * @example 50
+             */
+            maxMembersPerGroup?: number;
+            /** @description Organizers on this plan can list public Ekubs in Discover. */
+            publicGroups?: boolean;
+            /** @description Reports organizers can download: CONTRIBUTION_STATEMENT, ROUND_SUMMARY, MEMBER_STANDING. One per line. */
+            reports?: ("CONTRIBUTION_STATEMENT" | "ROUND_SUMMARY" | "MEMBER_STANDING")[];
         };
         PlanResponse: {
             id: string;
@@ -8368,10 +8391,13 @@ export interface operations {
     };
     AdminCompanyPayouts_report: {
         parameters: {
-            query: {
-                period: "day" | "week" | "month";
-                from: string;
-                to: string;
+            query?: {
+                /** @description Empty: by day. */
+                period?: "day" | "week" | "month";
+                /** @description First day. Empty: 30 days by day, 12 weeks by week, a year by month. */
+                from?: string;
+                /** @description Last day. Empty: today. */
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -8912,8 +8938,9 @@ export interface operations {
     };
     AdminLedger_trialBalance: {
         parameters: {
-            query: {
-                book: "CUSTODY" | "TRACKING";
+            query?: {
+                /** @description Empty: CUSTODY, the money held. */
+                book?: "CUSTODY" | "TRACKING";
             };
             header?: never;
             path?: never;
@@ -9446,8 +9473,9 @@ export interface operations {
     };
     AdminProxies_list: {
         parameters: {
-            query: {
-                userId: string;
+            query?: {
+                /** @description Member or helper. Empty: the newest 50. */
+                userId?: string;
             };
             header?: never;
             path?: never;

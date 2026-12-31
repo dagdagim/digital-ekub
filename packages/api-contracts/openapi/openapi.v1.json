@@ -2073,8 +2073,9 @@
         "parameters": [
           {
             "name": "period",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Empty: by day.",
             "schema": {
               "type": "string",
               "enum": [
@@ -2086,8 +2087,9 @@
           },
           {
             "name": "from",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "First day. Empty: 30 days by day, 12 weeks by week, a year by month.",
             "schema": {
               "example": "2026-12-01",
               "type": "string"
@@ -2095,8 +2097,9 @@
           },
           {
             "name": "to",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Last day. Empty: today.",
             "schema": {
               "example": "2026-12-31",
               "type": "string"
@@ -3162,8 +3165,9 @@
         "parameters": [
           {
             "name": "book",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Empty: CUSTODY, the money held.",
             "schema": {
               "type": "string",
               "enum": [
@@ -4286,9 +4290,11 @@
         "parameters": [
           {
             "name": "userId",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Member or helper. Empty: the newest 50.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -15152,11 +15158,14 @@
         "properties": {
           "code": {
             "type": "string",
-            "example": "PREMIUM"
+            "example": "BASIC",
+            "description": "A short name in CAPITAL letters, digits or _ (2 to 50), like BASIC. The same code again makes a new version."
           },
           "name": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "example": "Basic",
+            "description": "The name organizers see, like Basic."
           },
           "tier": {
             "type": "string",
@@ -15165,7 +15174,8 @@
               "PREMIUM",
               "PROFESSIONAL",
               "ENTERPRISE"
-            ]
+            ],
+            "description": "PREMIUM or higher for a paid plan. FREE does not count as a subscription."
           },
           "billingInterval": {
             "type": "string",
@@ -15177,15 +15187,16 @@
           },
           "price": {
             "type": "string",
-            "example": "299.00"
+            "example": "299",
+            "description": "Price in birr for each period, like 299 or 299.50."
           },
           "limits": {
-            "type": "object",
-            "example": {
-              "maxActiveGroups": 5,
-              "maxMembersPerGroup": 50,
-              "publicGroups": true
-            }
+            "description": "What the plan allows. Leave a box empty to use the free plan’s number.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanLimitsDto"
+              }
+            ]
           }
         },
         "required": [
@@ -20301,6 +20312,37 @@
         "required": [
           "phone"
         ]
+      },
+      "PlanLimitsDto": {
+        "type": "object",
+        "properties": {
+          "maxActiveGroups": {
+            "type": "number",
+            "description": "Ekubs an organizer can run at the same time. Example: 5. Empty: the free plan’s number.",
+            "example": 5
+          },
+          "maxMembersPerGroup": {
+            "type": "number",
+            "description": "Members one Ekub can have. Example: 50 (at most 500). Empty: the free plan’s number.",
+            "example": 50
+          },
+          "publicGroups": {
+            "type": "boolean",
+            "description": "Organizers on this plan can list public Ekubs in Discover."
+          },
+          "reports": {
+            "type": "array",
+            "description": "Reports organizers can download: CONTRIBUTION_STATEMENT, ROUND_SUMMARY, MEMBER_STANDING. One per line.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CONTRIBUTION_STATEMENT",
+                "ROUND_SUMMARY",
+                "MEMBER_STANDING"
+              ]
+            }
+          }
+        }
       },
       "PlanResponse": {
         "type": "object",

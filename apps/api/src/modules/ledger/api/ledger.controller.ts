@@ -24,9 +24,10 @@ export class LedgerAccountsQuery extends PageQuery {
 }
 
 export class TrialBalanceQuery {
-  @ApiProperty({ enum: ['CUSTODY', 'TRACKING'] })
+  @ApiPropertyOptional({ enum: ['CUSTODY', 'TRACKING'], description: 'Empty: CUSTODY, the money held.' })
+  @IsOptional()
   @IsIn(['CUSTODY', 'TRACKING'])
-  book!: 'CUSTODY' | 'TRACKING';
+  book?: 'CUSTODY' | 'TRACKING';
 }
 
 export class LedgerAccountResponse {
@@ -150,7 +151,7 @@ export class AdminLedgerController {
   @RequirePermission('ledger:read')
   @ApiOkResponse({ type: TrialBalanceResponse })
   async trialBalance(@Query() q: TrialBalanceQuery): Promise<TrialBalanceResponse> {
-    const tb = await this.ledger.trialBalance(q.book);
+    const tb = await this.ledger.trialBalance(q.book ?? 'CUSTODY');
     return {
       book: tb.book,
       totalDebits: tb.totalDebits.toJSON(),

@@ -201,9 +201,10 @@ export class ProxiesService {
     return this.end(rel, { type: 'CUSTOMER', id: principal.userId }, client);
   }
 
-  async staffList(userId: string) {
+  /** One person's helpers and the people they help; with no one named, the newest. */
+  async staffList(userId?: string) {
     const rows = await this.prisma.proxyRelationship.findMany({
-      where: { OR: [{ proxyUserId: userId }, { memberUserId: userId }] },
+      where: userId ? { OR: [{ proxyUserId: userId }, { memberUserId: userId }] } : {},
       orderBy: { createdAt: 'desc' },
       take: 50,
     });

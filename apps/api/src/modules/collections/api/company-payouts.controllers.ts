@@ -49,10 +49,21 @@ export class CancelPayoutDto {
 }
 
 export class EarningsQuery {
-  @ApiProperty({ enum: ['day', 'week', 'month'] }) @IsIn(['day', 'week', 'month']) period!:
-    'day' | 'week' | 'month';
-  @ApiProperty({ example: '2026-12-01' }) @Matches(DATE) from!: string;
-  @ApiProperty({ example: '2026-12-31' }) @Matches(DATE) to!: string;
+  @ApiPropertyOptional({ enum: ['day', 'week', 'month'], description: 'Empty: by day.' })
+  @IsOptional()
+  @IsIn(['day', 'week', 'month'])
+  period?: 'day' | 'week' | 'month';
+  @ApiPropertyOptional({
+    example: '2026-12-01',
+    description: 'First day. Empty: 30 days by day, 12 weeks by week, a year by month.',
+  })
+  @IsOptional()
+  @Matches(DATE)
+  from?: string;
+  @ApiPropertyOptional({ example: '2026-12-31', description: 'Last day. Empty: today.' })
+  @IsOptional()
+  @Matches(DATE)
+  to?: string;
 }
 
 export class PayoutBreakdownResponse {

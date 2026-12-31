@@ -633,3 +633,61 @@ describe('Subscriptions and invoices', () => {
     expectStatus(await subscribe(u.accessToken, (await plan('299.00')).id), 202);
   });
 });
+
+describe('Plans as staff type them', () => {
+  it('takes whole birr and simple limits, and says plainly what is wrong', async () => {
+    const code = `BASIC_${Date.now()}`;
+    const created = expectStatus(
+      await t.http
+        .post(api('/admin/plans'))
+        .set(as(operator))
+        .send({
+          code,
+          name: 'Basic',
+          tier: 'PREMIUM',
+          billingInterval: 'MONTHLY',
+          price: '150',
+          limits: { maxActiveGroups: 3 },
+        }),
+      201,
+    );
+    const row = await t.prisma.subscriptionPlan.findUniqueOrThrow({ where: { id: created.body.id } });
+    expect(row.price).toBe(15_000n);
+    expect(row.limits).toEqual({ maxActiveGroups: 3 });
+
+    const half = expectStatus(
+      await t.http
+        .post(api('/admin/plans'))
+        .set(as(operator))
+        .send({
+          code,
+          name: 'Basic',
+          tier: 'PREMIUM',
+          billingInterval: 'MONTHLY',
+          price: '149.5',
+          limits: {},
+        }),
+      201,
+    );
+    expect((await t.prisma.subscriptionPlan.findUniqueOrThrow({ where: { id: half.body.id } })).price).toBe(
+      14_950n,
+    );
+
+    const bad = await t.http
+      .post(api('/admin/plans'))
+      .set(as(operator))
+      .send({
+        code: 'basic plan',
+        name: 'Basic',
+        tier: 'PREMIUM',
+        billingInterval: 'MONTHLY',
+        price: '150 birr',
+        limits: { maxMembersPerGroup: 1000 },
+      });
+    expect(bad.status).toBe(400);
+    const messages = JSON.stringify(bad.body.errors);
+    expect(messages).toContain('like BASIC');
+    expect(messages).toContain('like 299 or 299.50');
+    expect(messages).toContain('at most 500');
+  });
+});
