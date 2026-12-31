@@ -3926,4 +3926,63 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get planLater => 'Yeroo karoorri kee xumuramu gara karoora kanaatti ce\'uu dandeessa.';
+
+  @override
+  String planCommissionYours(String rate) {
+    return 'Iqqubota herrega Digital Ekub-tiin kaffalaman: qarshii marsaa hunda irratti komishinii $rate.';
+  }
+
+  @override
+  String planCommission(String rate) {
+    return 'Iqqubota herrega Digital Ekub-tiin kaffalaman irratti komishinii $rate';
+  }
+
+  @override
+  String planWaitingChecking(String plan) {
+    return 'Ergaa kee mirkaneessaa jirra. $plan yeroo mirkanaa\'u jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa\'ama.';
+  }
+
+  @override
+  String planWaitingPay(String plan) {
+    return '$plan yeroo kaffalamu jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa\'ama.';
+  }
+
+  @override
+  String get planTagWaiting => 'Kaffaltii eegaa jira';
+
+  @override
+  String get planTagNext => 'Sadarkaa itti aanu';
+
+  @override
+  String get planRowGroups => 'Iqqubota yeroo tokkotti';
+
+  @override
+  String get planRowMembers => 'Miseensota tokkoon tokkoo keessatti';
+
+  @override
+  String get planRowPot => 'Qarshii marsaa tokkoo isa guddaa';
+
+  @override
+  String get planRowCommission => 'Komishinii, Iqqubota Digital Ekub-tiin kaffalaman';
+
+  @override
+  String get planRowPublic => 'Iqqubota ummataa fuula \'Barbaadi\' irratti';
+
+  @override
+  String get planRowReports => 'Gabaasawwan';
+
+  @override
+  String get planNoLimit => 'Daangaa hin qabu';
+
+  @override
+  String get yes => 'Eeyyee';
+
+  @override
+  String get no => 'Lakki';
+
+  @override
+  String get payFromWhich => 'Lakkoofsa kamirraa';
+
+  @override
+  String get payAnotherNumber => 'Lakkoofsa biraa';
 }

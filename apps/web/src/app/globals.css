@@ -1894,19 +1894,127 @@ details.all-rules[open] summary {
   font-size: 1.25rem;
   font-weight: 700;
 }
-.plans .plan {
+/* Plan cards: the price leads, then what the plan gives, one row each in the same order on every
+   card so plans compare across. Your plan wears the pot's yellow; the next step up is outlined. */
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
   margin: 0;
 }
-/* What a plan allows: one line each, quiet, so the price leads. */
-.plan-limits {
-  margin: var(--s-2) 0 var(--s-4);
-  padding: 0;
-  list-style: none;
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.plan-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.plan-tag {
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+.plan-price > span:last-child {
   color: var(--ink-3);
+}
+.plan-gets {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.plan-gets > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.plan-gets dt {
+  color: var(--ink-2);
   font-size: 0.9375rem;
 }
-.plan-limits li + li {
-  margin-top: var(--s-1);
+.plan-gets dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+/* The biggest pot a round, against the largest plan's: the one thing that grows most. */
+.pot-scale {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+}
+.pot-scale > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--sun);
+}
+.plan-actions {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: auto;
+}
+.plan-actions .hint {
+  margin: 0;
+}
+.plan-card.is-current {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: #16181d;
+  --ink: #16181d;
+  --ink-2: rgb(22 24 29 / 0.84);
+  --ink-3: rgb(22 24 29 / 0.74);
+  --line: rgb(22 24 29 / 0.18);
+  --sunken: rgb(22 24 29 / 0.12);
+}
+.plan-card.is-current .plan-tag {
+  background: #16181d;
+  color: var(--sun);
+}
+.plan-card.is-current .pot-scale > span {
+  background: #16181d;
+}
+.plan-card.is-next {
+  border: 2px solid var(--ink);
+}
+.plan-card.is-next .plan-tag {
+  background: var(--ink);
+  color: var(--surface);
+}
+.wallet-pay .choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice label > span.wallet-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.wallet-option .provider-logo {
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
 dl.fields.plain dt,
 dl.fields.plain dd {

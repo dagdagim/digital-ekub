@@ -17,7 +17,7 @@ export const PROVIDERS = [
   ['BANK:DASHEN', 'Dashen Bank'],
   ['BANK:HIBRET', 'Hibret Bank'],
 ] as const;
-const WALLETS = PROVIDERS.slice(0, 3);
+export const WALLETS = PROVIDERS.slice(0, 3);
 
 const providerNames = new Map<string, string>(PROVIDERS);
 export const providerName = (code: string) => providerNames.get(code) ?? code.replace(/^BANK:/, '');

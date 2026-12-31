@@ -170,7 +170,9 @@ export interface QueueState extends Queue {
 /** Every queue this person may work on. The home page and the menu share the same requests. */
 export function useQueues(): QueueState[] {
   const { permissions } = useMe();
-  const mine = QUEUES.filter((q) => allowed(operation(q.op), permissions));
+  const mine = QUEUES.filter(
+    (q) => allowed(operation(q.op), permissions) && (!q.needs || permissions.has(q.needs)),
+  );
   const results = useQueries({
     queries: mine.map((q) => ({
       queryKey: ['queue', q.op, q.query],

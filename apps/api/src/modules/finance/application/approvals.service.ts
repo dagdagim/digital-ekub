@@ -13,6 +13,7 @@ import { decodeCursor, toPage } from '../../../common/http/pagination';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { addHours, Clock } from '../../../common/time/clock';
 import { PermissionService } from '../../access-control/application/permission.service';
+import { ROLES } from '../../access-control/domain/catalog';
 import { AuditService } from '../../audit/audit.service';
 import type { Principal } from '../../auth/domain/principal';
 
@@ -37,6 +38,28 @@ export interface ApprovalHandler {
 }
 
 const DEFAULT_TTL_HOURS = 72;
+
+/** Which part of the list: what waits on me, or what I asked for. Default: both. */
+export type ApprovalScope = 'TO_DECIDE' | 'ASKED_BY_ME';
+
+/** The staff roles that may decide a type, by name: "Finance approver or Super administrator". */
+export function whoDecides(type: ApprovalRequestType): string {
+  const names = ROLES.filter(
+    (r) =>
+      r.appliesTo === 'STAFF' &&
+      r.permissions.includes('approvals:decide') &&
+      (r.permissions as readonly string[]).includes(TYPE_PERMISSION[type]),
+  ).map((r) => r.name);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : (names[0] ?? 'Nobody');
+}
+
+/** The types this person may decide: approvals:decide plus the type's own permission. */
+function decidable(granted: ReadonlySet<string>): ApprovalRequestType[] {
+  if (!granted.has('approvals:decide')) return [];
+  return (Object.keys(TYPE_PERMISSION) as ApprovalRequestType[]).filter((t) =>
+    granted.has(TYPE_PERMISSION[t]),
+  );
+}
 
 /** Canonical JSON (sorted keys) so the payload hash does not depend on key order. */
 export function canonicalJson(value: unknown): string {
@@ -99,18 +122,30 @@ export class ApprovalsService {
     });
   }
 
-  async list(q: {
-    status?: ApprovalRequestStatus;
-    type?: ApprovalRequestType;
-    limit: number;
-    cursor?: string;
-  }) {
+  /**
+   * Second approvals one staff member sees: those they may decide and those they asked for.
+   * Staff who read the audit log see every request, with who may decide it.
+   */
+  async list(
+    viewer: Principal,
+    q: {
+      status?: ApprovalRequestStatus;
+      type?: ApprovalRequestType;
+      scope?: ApprovalScope;
+      limit: number;
+      cursor?: string;
+    },
+  ) {
+    const granted = await this.permissions.permissionsOf(viewer.userId);
     const cursor = decodeCursor(q.cursor);
     const rows = await this.prisma.approvalRequest.findMany({
       where: {
-        ...(q.status ? { status: q.status } : {}),
-        ...(q.type ? { type: q.type } : {}),
-        ...(cursor ? { id: { lt: cursor.id } } : {}),
+        AND: [
+          this.visibleTo(viewer.userId, granted, q.scope),
+          ...(q.status ? [{ status: q.status }] : []),
+          ...(q.type ? [{ type: q.type }] : []),
+          ...(cursor ? [{ id: { lt: cursor.id } }] : []),
+        ],
       },
       include: { decisions: { orderBy: { createdAt: 'asc' } } },
       orderBy: { id: 'desc' },
@@ -119,15 +154,36 @@ export class ApprovalsService {
     return toPage(
       rows,
       q.limit,
-      (r) => this.view(r),
+      (r) => this.view(r, viewer.userId, granted),
       (r) => ({ id: r.id }),
     );
   }
 
-  async get(id: string) {
-    const row = await this.prisma.approvalRequest.findUnique({ where: { id }, include: { decisions: true } });
+  async get(id: string, viewer: Principal) {
+    const granted = await this.permissions.permissionsOf(viewer.userId);
+    const row = await this.prisma.approvalRequest.findFirst({
+      where: { AND: [{ id }, this.visibleTo(viewer.userId, granted)] },
+      include: { decisions: { orderBy: { createdAt: 'asc' } } },
+    });
     if (!row) throw new AppError('NOT_FOUND');
-    return this.view(row);
+    return this.view(row, viewer.userId, granted);
+  }
+
+  private visibleTo(
+    userId: string,
+    granted: ReadonlySet<string>,
+    scope?: ApprovalScope,
+  ): Prisma.ApprovalRequestWhereInput {
+    const mine: Prisma.ApprovalRequestWhereInput = { requestedById: userId };
+    if (scope === 'ASKED_BY_ME') return mine;
+    const toDecide: Prisma.ApprovalRequestWhereInput = {
+      type: { in: decidable(granted) },
+      requestedById: { not: userId },
+      decisions: { none: { approverId: userId } },
+    };
+    if (scope === 'TO_DECIDE') return toDecide;
+    if (granted.has('audit:read')) return {};
+    return { OR: [mine, { type: { in: decidable(granted) } }] };
   }
 
   async decide(
@@ -209,7 +265,7 @@ export class ApprovalsService {
         ...clientAudit(client),
       });
     });
-    return this.get(id);
+    return this.get(id, staff);
   }
 
   /** Lapsed requests expire; their handlers' rejection hooks undo any "pending" marks. */
@@ -230,7 +286,11 @@ export class ApprovalsService {
     return stale.length;
   }
 
-  view(r: ApprovalRequest & { decisions: ApprovalDecision[] }) {
+  view(
+    r: ApprovalRequest & { decisions: ApprovalDecision[] },
+    viewerId: string,
+    granted: ReadonlySet<string>,
+  ) {
     return {
       id: r.id,
       type: r.type,
@@ -250,6 +310,12 @@ export class ApprovalsService {
         note: d.note,
         createdAt: d.createdAt,
       })),
+      whoDecides: whoDecides(r.type),
+      youCanDecide:
+        r.status === 'PENDING' &&
+        r.requestedById !== viewerId &&
+        decidable(granted).includes(r.type) &&
+        !r.decisions.some((d) => d.approverId === viewerId),
     };
   }
 }

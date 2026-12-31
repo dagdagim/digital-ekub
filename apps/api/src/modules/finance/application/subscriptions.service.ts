@@ -31,6 +31,9 @@ import { ACTIVE_PAYMENT } from '../../payments/domain/payment-state';
 import type { NextAction } from '../../payments/infrastructure/providers/provider.port';
 import { ProviderRegistry } from '../../payments/infrastructure/providers/provider.registry';
 import { EntitlementsService } from '../../users/application/entitlements.service';
+import { PayoutAccountsService } from '../../users/application/payout-accounts.service';
+import { rateLabel } from '../../../common/domain/platform-fees';
+import { toRate } from '../../ekub/application/platform-fees.reader';
 import { MONTHS, minBig, perYear, unusedValue } from './plan-upgrade';
 
 const LIVE = ['TRIALING', 'ACTIVE', 'PAST_DUE'] as const;
@@ -59,6 +62,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     private readonly outbox: OutboxService,
     private readonly audit: AuditService,
     private readonly referrals: ReferralsService,
+    private readonly payoutAccounts: PayoutAccountsService,
   ) {}
 
   onModuleInit(): void {
@@ -72,7 +76,8 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
       where: { isActive: true },
       orderBy: [{ price: 'asc' }, { code: 'asc' }],
     });
-    return rows.map((p) => this.planView(p));
+    const rates = await this.commissions(rows.map((p) => p.code));
+    return rows.map((p) => ({ ...this.planView(p), companyCommission: rates(p.code) }));
   }
 
   async me(userId: string) {
@@ -89,7 +94,9 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
         orderBy: { createdAt: 'desc' },
       }));
     const ent = await this.entitlements.of(userId);
+    const live = sub && (LIVE as readonly string[]).includes(sub.status) ? sub.plan.code : null;
     return {
+      companyCommission: (await this.commissions(live ? [live] : []))(live),
       subscription: sub ? this.subscriptionView(sub) : null,
       entitlements: {
         ...ent,
@@ -100,11 +107,31 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
 
   async subscribe(
     principal: Principal,
-    input: { planId: string; providerCode: string; payerAccount?: string; returnUrl?: string },
+    input: {
+      planId: string;
+      providerCode: string;
+      payerAccount?: string;
+      payoutAccountId?: string;
+      returnUrl?: string;
+    },
     idempotencyKey: string,
     client: ClientInfo,
   ) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: principal.userId } });
+    let payer = input.payerAccount;
+    if (input.payoutAccountId) {
+      const saved = await this.payoutAccounts.ownNumber(user.id, input.payoutAccountId);
+      if (saved.providerCode !== input.providerCode) {
+        throw new AppError('VALIDATION_FAILED', 'The saved account is with another wallet', {}, [
+          {
+            field: 'payoutAccountId',
+            code: 'PROVIDER_MISMATCH',
+            message: 'Saved account: it is with another wallet',
+          },
+        ]);
+      }
+      payer = saved.number;
+    }
     const plan = await this.prisma.subscriptionPlan.findUnique({ where: { id: input.planId } });
     if (!plan || !plan.isActive) throw new AppError('NOT_FOUND');
     if (plan.price <= 0n) throw new AppError('VALIDATION_FAILED', 'The free tier needs no subscription');
@@ -138,7 +165,7 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
     });
 
     const res = await this.payments.initiateCollection(prepared.paymentId, {
-      payerMsisdn: input.payerAccount,
+      payerMsisdn: payer,
       returnUrl: input.returnUrl,
       description: `Ekub ${plan.name} subscription`.slice(0, 100),
     });
@@ -590,6 +617,31 @@ export class SubscriptionsService implements PaymentOutcomeHandler, OnModuleInit
   }
 
   // ---------------------------------------------------------------- internals
+
+  /**
+   * The commission on Ekubs paid through the Digital Ekub account, by plan code: the plan's own
+   * active rate, else the general one (no plan code). Same rule as PlatformFeesReader.current.
+   */
+  private async commissions(codes: string[]) {
+    const now = this.clock.now();
+    const rows = await this.prisma.feeSchedule.findMany({
+      where: {
+        kind: 'PAYOUT_SERVICE_FEE',
+        status: 'ACTIVE',
+        effectiveFrom: { lte: now },
+        AND: [
+          { OR: [{ effectiveTo: null }, { effectiveTo: { gt: now } }] },
+          { OR: [{ planCode: null }, ...(codes.length ? [{ planCode: { in: codes } }] : [])] },
+        ],
+      },
+      orderBy: [{ effectiveFrom: 'desc' }, { version: 'desc' }],
+    });
+    const first = (plan: string | null) => rows.find((r) => r.planCode === plan) ?? null;
+    return (plan: string | null) => {
+      const row = (plan ? first(plan) : null) ?? first(null);
+      return row ? { label: rateLabel(toRate(row))!, basisPoints: row.basisPoints } : null;
+    };
+  }
 
   /** Live plans other than this one and the one it replaces: any means the money cannot apply. */
   private otherLive(tx: Tx, sub: Subscription): Promise<number> {

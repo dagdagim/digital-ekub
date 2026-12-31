@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { ethiopianMsisdn, MSISDN } from '../../../common/validation/msisdn';
 import {
   ApiAcceptedResponse,
   ApiBearerAuth,
@@ -8,7 +9,7 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -51,7 +52,7 @@ import { AdminApi, CurrentPrincipal, RequirePermission, RequireStepUp } from '..
 import type { Principal } from '../../auth/domain/principal';
 import { MoneyResponse } from '../../ekub/api/dto';
 import { AdjustmentsService } from '../application/adjustments.service';
-import { ApprovalsService } from '../application/approvals.service';
+import { ApprovalsService, type ApprovalScope } from '../application/approvals.service';
 import { FeeSchedulesService } from '../application/fee-schedules.service';
 import { ReconciliationService } from '../application/reconciliation.service';
 import { RefundsService } from '../application/refunds.service';
@@ -107,6 +108,13 @@ export class ApprovalsQuery extends PageQuery {
   @IsOptional()
   @IsIn(APPROVAL_TYPES)
   type?: ApprovalRequestType;
+  @ApiPropertyOptional({
+    enum: ['TO_DECIDE', 'ASKED_BY_ME'],
+    description: 'Only what waits on me to decide, or only what I asked for. Empty: both.',
+  })
+  @IsOptional()
+  @IsIn(['TO_DECIDE', 'ASKED_BY_ME'])
+  scope?: ApprovalScope;
 }
 
 export class DecideDto {
@@ -229,6 +237,15 @@ export class CreateFeeScheduleDto {
   @ApiProperty({ enum: ['PAYER', 'RECIPIENT', 'PLATFORM'] })
   @IsIn(['PAYER', 'RECIPIENT', 'PLATFORM'])
   bearer!: FeeBearer;
+  @ApiPropertyOptional({
+    example: 'BASIC',
+    description:
+      'Commission (PAYOUT_SERVICE_FEE) only: the code of the plan this rate is for, like BASIC. Give bigger plans a lower rate. ' +
+      'Empty: the general rate, for organizers without a plan or whose plan has no rate of its own; set it highest.',
+  })
+  @IsOptional()
+  @Matches(CODE, say('Plan: the plan’s code in CAPITAL letters, like BASIC'))
+  planCode?: string;
   @ApiProperty({ type: DisclosureDto })
   @ValidateNested()
   @Type(() => DisclosureDto)
@@ -342,8 +359,16 @@ export class SubscribeDto {
   @ApiProperty({ example: 'SANDBOX' }) @Matches(CODE) providerCode!: string;
   @ApiPropertyOptional({ example: '+251911234567' })
   @IsOptional()
-  @Matches(/^\+2519\d{8}$|^\+2517\d{8}$/)
+  @Transform(({ value }) => ethiopianMsisdn(value))
+  @Matches(MSISDN, say('Wallet number: the phone number of the wallet, like 0911 234 567'))
   payerAccount?: string;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Pay from one of my saved accounts instead of typing a number',
+  })
+  @IsOptional()
+  @IsUUID()
+  payoutAccountId?: string;
   @ApiPropertyOptional()
   @IsOptional()
   @IsUrl({ protocols: ['https'], require_protocol: true })
@@ -378,6 +403,8 @@ export class ApprovalResponse {
   @ApiProperty({ nullable: true, type: Date }) executedAt!: Date | null;
   @ApiProperty() createdAt!: Date;
   @ApiProperty({ type: [ApprovalDecisionResponse] }) decisions!: ApprovalDecisionResponse[];
+  @ApiProperty({ description: 'The staff roles that may decide it, by name' }) whoDecides!: string;
+  @ApiProperty({ description: 'Waiting, and the person asking may decide it now' }) youCanDecide!: boolean;
 }
 
 export class ApprovalPage {
@@ -474,6 +501,12 @@ export class FeeScheduleResponse {
   @ApiProperty({ nullable: true, type: MoneyResponse }) minAmount!: MoneyResponse | null;
   @ApiProperty({ nullable: true, type: MoneyResponse }) maxAmount!: MoneyResponse | null;
   @ApiProperty() bearer!: string;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'Plan this commission is for; null: the general rate',
+  })
+  planCode!: string | null;
   @ApiProperty({ enum: ['DRAFT', 'PENDING_APPROVAL', 'ACTIVE', 'RETIRED'] }) status!: string;
   @ApiProperty({ nullable: true, type: String }) legalApprovalRef!: string | null;
   @ApiProperty({ type: Object }) disclosureText!: unknown;
@@ -494,6 +527,11 @@ export class FeeScheduleSubmitted {
   @ApiProperty() approvalId!: string;
 }
 
+export class CommissionResponse {
+  @ApiProperty({ example: '3%' }) label!: string;
+  @ApiProperty({ nullable: true, type: Number, example: 300 }) basisPoints!: number | null;
+}
+
 export class PlanResponse {
   @ApiProperty() id!: string;
   @ApiProperty() code!: string;
@@ -504,6 +542,13 @@ export class PlanResponse {
   @ApiProperty({ type: MoneyResponse }) price!: MoneyResponse;
   @ApiProperty({ type: Object }) limits!: unknown;
   @ApiProperty() isActive!: boolean;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: CommissionResponse,
+    description:
+      'In the plans list: the commission on Ekubs paid through the Digital Ekub account for organizers on this plan (its own rate, or the general one); null: none set',
+  })
+  companyCommission?: CommissionResponse | null;
 }
 
 export class SubscriptionResponse {
@@ -544,6 +589,13 @@ export class EntitlementsResponse {
 export class MySubscriptionResponse {
   @ApiProperty({ nullable: true, type: SubscriptionResponse }) subscription!: SubscriptionResponse | null;
   @ApiProperty({ type: EntitlementsResponse }) entitlements!: EntitlementsResponse;
+  @ApiProperty({
+    nullable: true,
+    type: CommissionResponse,
+    description:
+      'The commission this organizer pays now on Ekubs paid through the Digital Ekub account; null: none set',
+  })
+  companyCommission!: CommissionResponse | null;
 }
 
 export class InvoiceResponse {
@@ -584,18 +636,30 @@ export class SubscriptionStartedResponse {
 export class AdminApprovalsController {
   constructor(private readonly approvals: ApprovalsService) {}
 
+  /** Every staff member: what waits on them, and what they asked for. */
   @Get()
-  @RequirePermission('approvals:decide')
+  @RequirePermission('approvals:read')
   @ApiOkResponse({ type: ApprovalPage })
-  list(@Query() q: ApprovalsQuery): Promise<ApprovalPage> {
-    return as(this.approvals.list({ status: q.status, type: q.type, limit: pageLimit(q), cursor: q.cursor }));
+  list(@CurrentPrincipal() staff: Principal, @Query() q: ApprovalsQuery): Promise<ApprovalPage> {
+    return as(
+      this.approvals.list(staff, {
+        status: q.status,
+        type: q.type,
+        scope: q.scope,
+        limit: pageLimit(q),
+        cursor: q.cursor,
+      }),
+    );
   }
 
   @Get(':id')
-  @RequirePermission('approvals:decide')
+  @RequirePermission('approvals:read')
   @ApiOkResponse({ type: ApprovalResponse })
-  get(@Param('id', ParseUUIDPipe) id: string): Promise<ApprovalResponse> {
-    return as(this.approvals.get(id));
+  get(
+    @CurrentPrincipal() staff: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApprovalResponse> {
+    return as(this.approvals.get(id, staff));
   }
 
   /** Approver ≠ requester; the type's own permission is required too; execution is in the same transaction. */

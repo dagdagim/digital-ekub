@@ -972,8 +972,6 @@ export const am: Readonly<Record<string, string>> = {
   Plans: 'እቅዶች',
   'No other plans right now': 'አሁን ሌላ እቅድ የለም',
   'You keep the plan above.': 'ከላይ ያለውን እቅድ ይቀጥላሉ።',
-  '{n} Ekubs': '{n} ዕቁቦች',
-  '{n} members in each': 'በእያንዳንዱ {n} አባላት',
   'Choose {name}': '{name}ን ይምረጡ',
   Invoices: 'ደረሰኞች',
   'Being checked': 'እየተረጋገጠ ነው',
@@ -1398,8 +1396,28 @@ export const am: Readonly<Record<string, string>> = {
     'የእያንዳንዱ ዙር ዕቁብ እቅድዎ ከሚፈቅደው በላይ ነው። መጠኑን ወይም አባላቱን ይቀንሱ፣ ወይም ትልቅ እቅድ ይምረጡ።',
   'Each round’s pot can be up to {pot} when members pay you or each winner.':
     'አባላት ለእርስዎ ወይም ለደረሰው አባል ሲከፍሉ የእያንዳንዱ ዙር ዕቁብ እስከ {pot} ሊሆን ይችላል።',
-  'Pot up to {pot} a round': 'በዙር እስከ {pot} ዕቁብ',
   'The unused days of your plan come off the price.': 'ያልተጠቀሙባቸው የእቅድዎ ቀናት ከዋጋው ይቀነሳሉ።',
   'Upgrade to {name}': 'ወደ {name} ያሳድጉ',
   'You can move to this plan when yours ends.': 'የአሁኑ እቅድዎ ሲያበቃ ወደዚህ እቅድ መቀየር ይችላሉ።',
+  'Ekubs paid through Digital Ekub’s account: {rate} commission on each pot.':
+    'በዲጂታል እቁብ ሂሳብ የሚከፈሉ ዕቁቦች፦ በእያንዳንዱ ዕቁብ {rate} ኮሚሽን።',
+  'We are checking your transfer. {plan} starts when it is confirmed, and its time counts from that day.':
+    'ዝውውርዎን እያረጋገጥን ነው። {plan} ሲረጋገጥ ይጀምራል፤ ጊዜውም ከዚያ ቀን ጀምሮ ይቆጠራል።',
+  '{plan} starts when it is paid, and its time counts from that day.':
+    '{plan} ሲከፈል ይጀምራል፤ ጊዜውም ከዚያ ቀን ጀምሮ ይቆጠራል።',
+  'Waiting for payment': 'ክፍያ በመጠበቅ ላይ',
+  'Next step up': 'ቀጣዩ ደረጃ',
+  'Ekubs at a time': 'በአንድ ጊዜ ዕቁቦች',
+  'Members in each': 'በእያንዳንዱ አባላት',
+  'Biggest pot a round': 'በዙር ትልቁ ዕቁብ',
+  'No limit': 'ገደብ የለውም',
+  'Commission, Ekubs paid through Digital Ekub': 'ኮሚሽን፣ በዲጂታል እቁብ የሚከፈሉ ዕቁቦች',
+  'Public Ekubs on Discover': 'በ"ያግኙ" ገጽ ላይ ሕዝባዊ ዕቁቦች',
+  Yes: 'አዎ',
+  No: 'የለም',
+  'From which number': 'ከየትኛው ቁጥር',
+  'Another number': 'ሌላ ቁጥር',
+  'Type the wallet’s phone number': 'የዋሌቱን ስልክ ቁጥር ይጻፉ',
+  'Pay {amount} with {wallet}': '{amount} በ{wallet} ይክፈሉ',
+  '{n} Ekubs': '{n} ዕቁቦች',
 };

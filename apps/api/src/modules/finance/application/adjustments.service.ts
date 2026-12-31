@@ -93,7 +93,7 @@ export class AdjustmentsService implements OnModuleInit {
       });
       return approval.id;
     });
-    return this.approvals.get(id);
+    return this.approvals.get(id, staff);
   }
 
   async requestInTx(

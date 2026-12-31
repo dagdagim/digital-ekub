@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { AppError } from '../../../common/errors/app-error';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -229,6 +230,10 @@ export class ManualPaymentsController {
     @Body() dto: SubscribeByTransferDto,
     @Req() req: Request,
   ): Promise<SubscriptionByTransfer> {
+    // No invoice before there is an account to send the money to: it would only wait, unpaid.
+    if (!(await this.receiving.companyAccountActive())) {
+      throw new AppError('OPERATING_MODE_NOT_AVAILABLE', 'Digital Ekub has no receiving account yet');
+    }
     const started = await this.subscriptions.startByTransfer(p, dto.planId, clientInfo(req));
     const payTo = await this.receiving.forCollector('COMPANY', null);
     return { ...started, payTo } as unknown as SubscriptionByTransfer;

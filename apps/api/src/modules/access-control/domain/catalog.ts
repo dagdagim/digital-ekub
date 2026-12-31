@@ -107,6 +107,10 @@ export const PERMISSIONS = [
     requiresDualControl: true,
   },
   {
+    key: 'approvals:read',
+    description: 'See second approvals: the ones you may decide and the ones you asked for',
+  },
+  {
     key: 'approvals:decide',
     description: 'Decide generic approval requests (plus the permission for the request type)',
     requiresStepUp: true,
@@ -157,6 +161,7 @@ export const ROLES: RoleDef[] = [
     name: 'Customer support agent',
     appliesTo: 'STAFF',
     permissions: [
+      'approvals:read',
       'users:read',
       'users:suspend',
       'groups:read',
@@ -174,6 +179,7 @@ export const ROLES: RoleDef[] = [
     name: 'Compliance officer',
     appliesTo: 'STAFF',
     permissions: [
+      'approvals:read',
       'users:read',
       'users:read_pii',
       'users:suspend',
@@ -204,6 +210,7 @@ export const ROLES: RoleDef[] = [
     name: 'Finance operator',
     appliesTo: 'STAFF',
     permissions: [
+      'approvals:read',
       'users:read',
       'groups:read',
       'groups:suspend',
@@ -238,6 +245,7 @@ export const ROLES: RoleDef[] = [
     name: 'Finance approver',
     appliesTo: 'STAFF',
     permissions: [
+      'approvals:read',
       'users:read',
       'groups:read',
       'transactions:read',
@@ -261,6 +269,7 @@ export const ROLES: RoleDef[] = [
     name: 'Auditor (read-only)',
     appliesTo: 'STAFF',
     permissions: [
+      'approvals:read',
       'users:read',
       'groups:read',
       'transactions:read',
@@ -280,6 +289,7 @@ export const ROLES: RoleDef[] = [
     name: 'Super administrator',
     appliesTo: 'STAFF',
     permissions: [
+      'approvals:read',
       'users:read',
       'users:read_pii',
       'users:suspend',

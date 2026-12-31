@@ -3797,4 +3797,63 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get planLater => 'የአሁኑ እቅድዎ ሲያበቃ ወደዚህ እቅድ መቀየር ይችላሉ።';
+
+  @override
+  String planCommissionYours(String rate) {
+    return 'በዲጂታል እቁብ ሂሳብ የሚከፈሉ ዕቁቦች፦ በእያንዳንዱ ዕቁብ $rate ኮሚሽን።';
+  }
+
+  @override
+  String planCommission(String rate) {
+    return 'በዲጂታል እቁብ ሂሳብ በሚከፈሉ ዕቁቦች ላይ $rate ኮሚሽን';
+  }
+
+  @override
+  String planWaitingChecking(String plan) {
+    return 'ዝውውርዎን እያረጋገጥን ነው። $plan ሲረጋገጥ ይጀምራል፤ ጊዜውም ከዚያ ቀን ጀምሮ ይቆጠራል።';
+  }
+
+  @override
+  String planWaitingPay(String plan) {
+    return '$plan ሲከፈል ይጀምራል፤ ጊዜውም ከዚያ ቀን ጀምሮ ይቆጠራል።';
+  }
+
+  @override
+  String get planTagWaiting => 'ክፍያ በመጠበቅ ላይ';
+
+  @override
+  String get planTagNext => 'ቀጣዩ ደረጃ';
+
+  @override
+  String get planRowGroups => 'በአንድ ጊዜ ዕቁቦች';
+
+  @override
+  String get planRowMembers => 'በእያንዳንዱ አባላት';
+
+  @override
+  String get planRowPot => 'በዙር ትልቁ ዕቁብ';
+
+  @override
+  String get planRowCommission => 'ኮሚሽን፣ በዲጂታል እቁብ የሚከፈሉ ዕቁቦች';
+
+  @override
+  String get planRowPublic => 'በ\"ያግኙ\" ገጽ ላይ ሕዝባዊ ዕቁቦች';
+
+  @override
+  String get planRowReports => 'ሪፖርቶች';
+
+  @override
+  String get planNoLimit => 'ገደብ የለውም';
+
+  @override
+  String get yes => 'አዎ';
+
+  @override
+  String get no => 'የለም';
+
+  @override
+  String get payFromWhich => 'ከየትኛው ቁጥር';
+
+  @override
+  String get payAnotherNumber => 'ሌላ ቁጥር';
 }

@@ -5,6 +5,7 @@
  *   agreement naming the commission (the PAYOUT_SERVICE_FEE schedule staff set), and accepts again
  *   whenever that rate changes.
  */
+import { randomUUID } from 'node:crypto';
 import {
   acceptOrganizerAgreement,
   createGroup,
@@ -67,17 +68,18 @@ async function activeCompanyAccount() {
 }
 
 /** Staff set the commission: a PAYOUT_SERVICE_FEE schedule, live after a second approver. */
-async function commission(basisPoints: number) {
+async function commission(basisPoints: number, planCode?: string) {
   const draft = expectStatus(
     await t.http
       .post(api('/admin/fee-schedules'))
       .set(as(admin))
       .send({
-        code: `PAYOUT_SERVICE_FEE_${Date.now()}`,
+        code: `PAYOUT_SERVICE_FEE_${planCode ?? 'ALL'}_${Date.now()}`,
         kind: 'PAYOUT_SERVICE_FEE',
         calculation: 'BASIS_POINTS',
         basisPoints,
         bearer: 'RECIPIENT',
+        ...(planCode && { planCode }),
         disclosureText: { en: 'Service fee on each payout', am: 'Service fee on each payout' },
         effectiveFrom: new Date(Date.now() - 60_000).toISOString(),
       }),
@@ -254,5 +256,110 @@ describe('changing who collects on a draft goes through the same checks', () => 
       .send({ rules: { contributionCollector: 'RECIPIENT_DIRECT' } });
     expect(toWinner.status).toBe(403);
     expect(toWinner.body.code).toBe('SUBSCRIPTION_REQUIRED');
+  });
+});
+
+describe('the commission goes down as the plan goes up', () => {
+  const newPlan = (code: string, price: bigint) =>
+    t.prisma.subscriptionPlan.create({
+      data: { code, version: 1, name: code, tier: 'PREMIUM', billingInterval: 'MONTHLY', price, limits: {} },
+    });
+  /** This organizer on that plan, paid and running (any earlier plan ended). */
+  async function onPlan(u: RegisteredUser, planId: string) {
+    const now = new Date();
+    await t.prisma.subscription.updateMany({
+      where: { userId: u.userId, status: { in: ['TRIALING', 'ACTIVE', 'PAST_DUE'] } },
+      data: { status: 'CANCELLED', cancelledAt: now },
+    });
+    await t.prisma.subscription.create({
+      data: {
+        userId: u.userId,
+        planId,
+        status: 'ACTIVE',
+        currentPeriodStart: now,
+        currentPeriodEnd: new Date(now.getTime() + 30 * 86_400_000),
+      },
+    });
+  }
+
+  it('each plan pays its own rate; without a plan, or a plan without a rate, the general one', async () => {
+    const tag = randomUUID().slice(0, 6).toUpperCase();
+    const basic = `BASIC_${tag}`;
+    const ultra = `ULTRA_${tag}`;
+    const plain = `PLAIN_${tag}`;
+    const organizer = await verifiedUser(t);
+    // The plans exist before staff set their rates.
+    const basicPlan = await newPlan(basic, 15_000n);
+    const ultraPlan = await newPlan(ultra, 90_000n);
+    await onPlan(organizer, basicPlan.id);
+    await commission(500); // general: no plan, the highest
+    await commission(300, basic);
+    await commission(100, ultra);
+
+    // Basic: 3% in the agreement and in the Ekub's rules.
+    expect((await agreement(organizer)).body).toMatchObject({ basisPoints: 300, accepted: false });
+    await acceptOrganizerAgreement(t, organizer);
+    const g = expectStatus(await create(organizer, { contributionCollector: 'COMPANY' }), 201);
+    expect(g.body.rules.platformFees.payoutServiceFee).toMatchObject({ label: '3%' });
+    const mine = expectStatus(
+      await t.http.get(api('/subscriptions/me')).set(bearer(organizer.accessToken)),
+      200,
+    );
+    expect(mine.body.companyCommission).toEqual({ label: '3%', basisPoints: 300 });
+
+    // The plans list shows each plan's rate; a plan without one shows the general rate.
+    await newPlan(plain, 20_000n);
+    const plans = expectStatus(
+      await t.http.get(api('/subscription-plans')).set(bearer(organizer.accessToken)),
+      200,
+    );
+    const rateOf = (code: string) =>
+      plans.body.find((p: { code: string }) => p.code === code)?.companyCommission;
+    expect(rateOf(basic)).toEqual({ label: '3%', basisPoints: 300 });
+    expect(rateOf(ultra)).toEqual({ label: '1%', basisPoints: 100 });
+    expect(rateOf(plain)).toEqual({ label: '5%', basisPoints: 500 });
+
+    // Upgraded to Ultra: the lower rate, to accept again before the next Ekub.
+    await onPlan(organizer, ultraPlan.id);
+    expect((await agreement(organizer)).body).toMatchObject({
+      basisPoints: 100,
+      accepted: false,
+      changedSinceLastAcceptance: true,
+    });
+    await acceptOrganizerAgreement(t, organizer);
+    const cheaper = expectStatus(await create(organizer, { contributionCollector: 'COMPANY' }), 201);
+    expect(cheaper.body.rules.platformFees.payoutServiceFee).toMatchObject({ label: '1%' });
+    // The first Ekub keeps the 3% its members agreed to.
+    const first = await t.http
+      .get(api(`/ekubs/${g.body.id}`))
+      .set(bearer(organizer.accessToken))
+      .expect(200);
+    expect(first.body.rules.platformFees.payoutServiceFee).toMatchObject({ label: '3%' });
+
+    // Without a plan: the general rate.
+    const free = await verifiedUser(t);
+    expect((await agreement(free)).body).toMatchObject({ basisPoints: 500 });
+  });
+
+  it('a plan rate is only for the commission, and only for a plan that exists', async () => {
+    const draft = (body: Record<string, unknown>) =>
+      t.http
+        .post(api('/admin/fee-schedules'))
+        .set(as(admin))
+        .send({
+          code: `FEE_${Date.now()}`,
+          calculation: 'BASIS_POINTS',
+          basisPoints: 100,
+          bearer: 'RECIPIENT',
+          disclosureText: { en: 'Fee', am: 'Fee' },
+          effectiveFrom: new Date().toISOString(),
+          ...body,
+        });
+    const wrongKind = await draft({ kind: 'LATE_FEE_SHARE', planCode: 'BASIC' });
+    expect(wrongKind.status).toBe(400);
+    expect(JSON.stringify(wrongKind.body.errors)).toContain('only the commission');
+    const unknown = await draft({ kind: 'PAYOUT_SERVICE_FEE', planCode: 'NO_SUCH_PLAN' });
+    expect(unknown.status).toBe(400);
+    expect(JSON.stringify(unknown.body.errors)).toContain('no plan with the code NO_SUCH_PLAN');
   });
 });

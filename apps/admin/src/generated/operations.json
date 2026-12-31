@@ -6,7 +6,7 @@
     "description": null,
     "tag": "admin-approvals",
     "permissions": [
-      "approvals:decide"
+      "approvals:read"
     ],
     "stepUp": false,
     "idempotent": false,
@@ -48,6 +48,18 @@
             "GUARANTEE_COVER"
           ]
         }
+      },
+      {
+        "name": "scope",
+        "required": false,
+        "description": "Only what waits on me to decide, or only what I asked for. Empty: both.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "TO_DECIDE",
+            "ASKED_BY_ME"
+          ]
+        }
       }
     ],
     "paginated": true,
@@ -60,7 +72,7 @@
     "description": null,
     "tag": "admin-approvals",
     "permissions": [
-      "approvals:decide"
+      "approvals:read"
     ],
     "stepUp": false,
     "idempotent": false,
@@ -2648,6 +2660,10 @@
             "RECIPIENT",
             "PLATFORM"
           ]
+        },
+        "planCode": {
+          "type": "string",
+          "description": "Commission (PAYOUT_SERVICE_FEE) only: the code of the plan this rate is for, like BASIC. Give bigger plans a lower rate. Empty: the general rate, for organizers without a plan or whose plan has no rate of its own; set it highest."
         },
         "disclosureText": {
           "type": "object",

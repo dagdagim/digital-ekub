@@ -1931,6 +1931,8 @@ model FeeSchedule {
   minAmount        BigInt?           @map("min_amount")
   maxAmount        BigInt?           @map("max_amount")
   bearer           FeeBearer
+  /// The plan (its code) this rate is for; null: organizers without a plan, or without a rate of their plan's own.
+  planCode         String?           @map("plan_code") @db.VarChar(64)
   status           FeeScheduleStatus @default(DRAFT)
   legalApprovalRef String?           @map("legal_approval_ref") @db.VarChar(200) // required before ACTIVE (DB CHECK)
   disclosureText   Json              @map("disclosure_text") // { am: "...", en: "..." } shown before any charge
@@ -1944,6 +1946,7 @@ model FeeSchedule {
   organizerAgreements OrganizerAgreementAcceptance[]
 
   @@unique([code, version])
+  @@index([kind, planCode, status])
   @@map("fee_schedules")
 }
 
@@ -2259,6 +2262,15 @@ model AuditLog {
   @@index([action, occurredAt])
   @@index([occurredAt], type: Brin, map: "ix_audit_occurred_brin") // created in the constraints migration
   @@map("audit_logs")
+}
+
+/// The newest audit hash. Every audit write updates this one row, so a transaction that started
+/// before another write committed cannot chain onto an old row: the database refuses it instead.
+model AuditChainHead {
+  id   Int    @id @default(1) @db.SmallInt
+  hash String @db.Char(64)
+
+  @@map("audit_chain_head")
 }
 
 model RiskEvent {

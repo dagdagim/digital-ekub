@@ -3878,4 +3878,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLater => 'You can move to this plan when yours ends.';
+
+  @override
+  String planCommissionYours(String rate) {
+    return 'Ekubs paid through Digital Ekub’s account: $rate commission on each pot.';
+  }
+
+  @override
+  String planCommission(String rate) {
+    return '$rate commission on Ekubs paid through Digital Ekub’s account';
+  }
+
+  @override
+  String planWaitingChecking(String plan) {
+    return 'We are checking your transfer. $plan starts when it is confirmed, and its time counts from that day.';
+  }
+
+  @override
+  String planWaitingPay(String plan) {
+    return '$plan starts when it is paid, and its time counts from that day.';
+  }
+
+  @override
+  String get planTagWaiting => 'Waiting for payment';
+
+  @override
+  String get planTagNext => 'Next step up';
+
+  @override
+  String get planRowGroups => 'Ekubs at a time';
+
+  @override
+  String get planRowMembers => 'Members in each';
+
+  @override
+  String get planRowPot => 'Biggest pot a round';
+
+  @override
+  String get planRowCommission => 'Commission, Ekubs paid through Digital Ekub';
+
+  @override
+  String get planRowPublic => 'Public Ekubs on Discover';
+
+  @override
+  String get planRowReports => 'Reports';
+
+  @override
+  String get planNoLimit => 'No limit';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get payFromWhich => 'From which number';
+
+  @override
+  String get payAnotherNumber => 'Another number';
 }

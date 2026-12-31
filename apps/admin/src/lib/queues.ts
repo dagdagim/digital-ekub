@@ -18,6 +18,8 @@ export interface Queue {
   urgent?: boolean;
   /** The time since which the first one waits. */
   sinceField?: string;
+  /** A permission needed besides reading the list: only people who can act on it count it. */
+  needs?: string;
 }
 
 export const QUEUES: Queue[] = [
@@ -191,7 +193,8 @@ export const QUEUES: Queue[] = [
   {
     section: 'approvals',
     op: `GET ${A}/approval-requests`,
-    query: { status: 'PENDING' },
+    query: { status: 'PENDING', scope: 'TO_DECIDE' },
+    needs: 'approvals:decide',
     icon: 'checkCircle',
     one: 'change to decide',
     many: 'changes to decide',

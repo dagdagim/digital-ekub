@@ -320,6 +320,50 @@ describe('Ledger adjustments and generic approvals', () => {
     });
     expect(audit).toBe(1);
   });
+
+  it('every staff member sees second approvals: what they may decide and what they asked for', async () => {
+    const support = await createStaff(t, 'SUPPORT_AGENT');
+    const admin = await createStaff(t, 'SUPER_ADMIN');
+    const asked = expectStatus(
+      await adjust(operator, {
+        book: 'CUSTODY',
+        description: 'Float for provider fees',
+        reason: 'Who sees what',
+        lines: lines(),
+      }),
+      201,
+    );
+    const id = asked.body.id as string;
+    const listed = async (s: StaffUser, query: Record<string, string> = {}) => {
+      const res = expectStatus(
+        await t.http.get(api('/admin/approval-requests')).query({ limit: 100, ...query }).set(as(s)),
+        200,
+      );
+      return (res.body.data as { id: string; youCanDecide: boolean; whoDecides: string }[]).find((r) => r.id === id);
+    };
+
+    // The person who asked follows it, and sees who it waits on; they cannot decide it.
+    const own = await listed(operator, { scope: 'ASKED_BY_ME' });
+    expect(own).toMatchObject({ youCanDecide: false, whoDecides: 'Finance approver' });
+    expect(await listed(operator, { scope: 'TO_DECIDE' })).toBeUndefined();
+
+    // The approver has it waiting, until they decide it.
+    expect((await listed(approver, { scope: 'TO_DECIDE', status: 'PENDING' }))?.youCanDecide).toBe(true);
+    const one = expectStatus(await t.http.get(api(`/admin/approval-requests/${id}`)).set(as(approver)), 200);
+    expect(one.body.youCanDecide).toBe(true);
+
+    // Staff who read the audit log see it, without a decision to make.
+    expect((await listed(admin))?.youCanDecide).toBe(false);
+    expect(await listed(admin, { scope: 'TO_DECIDE' })).toBeUndefined();
+
+    // Support neither decides it nor asked for it: not theirs to see.
+    expect(await listed(support)).toBeUndefined();
+    expect((await t.http.get(api(`/admin/approval-requests/${id}`)).set(as(support))).status).toBe(404);
+
+    expectStatus(await decide(approver, id), 200);
+    expect(await listed(approver, { scope: 'TO_DECIDE' })).toBeUndefined();
+    expect((await listed(operator, { scope: 'ASKED_BY_ME' }))?.youCanDecide).toBe(false);
+  });
 });
 
 // ====================================================================== payment resolution

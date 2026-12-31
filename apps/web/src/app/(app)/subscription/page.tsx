@@ -3,10 +3,13 @@
 import { useState } from 'react';
 import { PaymentResult } from '@/components/results';
 import { MyTransfers, PayByTransfer } from '@/components/PayByTransfer';
+import { ProviderLogo } from '@/components/ProviderLogo';
 import { Action, Async, Card, Money, Notice, PageHead, StatusBadge } from '@/components/ui';
 import { formatDay, formatDue } from '@/components/ekub';
 import { formatMoney, humanizeCode } from '@digital-ekub/web-kit/format';
-import { errorText, useApi, useCommand } from '@/lib/api';
+import { errorText, useApi, useCommand, type Data } from '@/lib/api';
+import { providerName, WALLETS } from '@/lib/form-copy';
+import { ApiError } from '@digital-ekub/web-kit/client';
 import { useT } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
 
@@ -33,11 +36,14 @@ export default function Subscription() {
   const checking = new Set(
     (transfers.data?.data ?? []).filter((x) => x.status === 'PENDING').map((x) => x.targetId),
   );
+  /** A transfer for this subscription's open invoice is being checked. */
+  const waitingTransfer = (subscriptionId: string) =>
+    (invoices.data ?? []).some((i) => i.subscriptionId === subscriptionId && checking.has(i.id));
   return (
     <div className="narrow-page">
       <PageHead title={t('Subscription')} />
       <Async q={mine} lines={4}>
-        {({ subscription: s, entitlements: e }) => (
+        {({ subscription: s, entitlements: e, companyCommission: rate }) => (
           <section className="panel plan" aria-labelledby="plan-title">
             <h2 id="plan-title">{s?.plan.name ?? t('{tier} plan', { tier: humanizeCode(e.tier) })}</h2>
             <p>
@@ -53,7 +59,28 @@ export default function Subscription() {
                 })}
               </p>
             )}
-            {s && (
+            {rate && (
+              <p>
+                {t('Ekubs paid through Digital Ekub’s account: {rate} commission on each pot.', {
+                  rate: rate.label,
+                })}
+              </p>
+            )}
+            {s && s.status === 'PENDING' && (
+              <Notice tone="warn" role="status">
+                {waitingTransfer(s.id)
+                  ? t(
+                      'We are checking your transfer. {plan} starts when it is confirmed, and its time counts from that day.',
+                      {
+                        plan: s.plan.name,
+                      },
+                    )
+                  : t('{plan} starts when it is paid, and its time counts from that day.', {
+                      plan: s.plan.name,
+                    })}
+              </Notice>
+            )}
+            {s && s.status !== 'PENDING' && (
               <>
                 <p className="muted">
                   <StatusBadge value={s.status} />{' '}
@@ -79,63 +106,27 @@ export default function Subscription() {
           body: t('You keep the plan above.'),
         }}
       >
-        {(rows) => (
-          <div className="plans">
-            {rows.map((p) => {
-              const limits = (p.limits ?? {}) as {
-                maxActiveGroups?: number;
-                maxMembersPerGroup?: number;
-                maxPotPerRound?: string;
-              };
-              const sub = mine.data?.subscription;
-              const live = sub && LIVE.includes(sub.status) ? sub : null;
-              const current = sub?.plan.id === p.id;
-              const bigger = !live || perYear(p) > perYear(live.plan);
-              return (
-                <section key={p.id} className="panel plan" aria-label={p.name}>
-                  <h3>{p.name}</h3>
-                  <p>
-                    <Money value={p.price} size="lg" /> {t(EVERY[p.billingInterval] ?? '')}
-                  </p>
-                  <ul className="plan-limits">
-                    {limits.maxActiveGroups && <li>{t('{n} Ekubs', { n: limits.maxActiveGroups })}</li>}
-                    {limits.maxMembersPerGroup && (
-                      <li>{t('{n} members in each', { n: limits.maxMembersPerGroup })}</li>
-                    )}
-                    {limits.maxPotPerRound && (
-                      <li>{t('Pot up to {pot} a round', { pot: birr(limits.maxPotPerRound) })}</li>
-                    )}
-                  </ul>
-                  {current ? (
-                    <p>
-                      <span className="badge gold">{t('Your plan')}</span>
-                    </p>
-                  ) : bigger ? (
-                    <>
-                      {live && (
-                        <p className="hint">{t('The unused days of your plan come off the price.')}</p>
-                      )}
-                      <Action
-                        opKey="POST /api/v1/subscriptions"
-                        label={
-                          live
-                            ? t('Upgrade to {name}', { name: p.name })
-                            : t('Choose {name}', { name: p.name })
-                        }
-                        given={{ planId: p.id }}
-                        doneText={t('Payment started.')}
-                        renderResult={(r) => <PaymentResult result={r} />}
-                      />
-                      <ByTransfer planId={p.id} />
-                    </>
-                  ) : (
-                    <p className="hint">{t('You can move to this plan when yours ends.')}</p>
-                  )}
-                </section>
-              );
-            })}
-          </div>
-        )}
+        {(rows) => {
+          const sub = mine.data?.subscription ?? null;
+          const live = sub && LIVE.includes(sub.status) ? sub : null;
+          const sorted = [...rows].sort((a, b) => perYear(a) - perYear(b));
+          const next = live ? sorted.find((p) => perYear(p) > perYear(live.plan)) : undefined;
+          const biggestPot = Math.max(0, ...sorted.map((p) => Number(limitsOf(p).maxPotPerRound ?? 0)));
+          return (
+            <div className="plans">
+              {sorted.map((p) => (
+                <PlanCard
+                  key={p.id}
+                  plan={p}
+                  sub={sub}
+                  live={live}
+                  isNext={next?.id === p.id}
+                  biggestPot={biggestPot}
+                />
+              ))}
+            </div>
+          );
+        }}
       </Async>
       {(invoices.data?.length ?? 0) > 0 && (
         <Card title={t('Invoices')}>
@@ -169,6 +160,271 @@ export default function Subscription() {
   );
 }
 
+type Plan = Data<'/api/v1/subscription-plans'>[number];
+type Sub = NonNullable<Data<'/api/v1/subscriptions/me'>['subscription']>;
+type Limits = {
+  maxActiveGroups?: number;
+  maxMembersPerGroup?: number;
+  maxPotPerRound?: string;
+  publicGroups?: boolean;
+  reports?: boolean;
+};
+const limitsOf = (p: Plan) => (p.limits ?? {}) as Limits;
+
+/**
+ * One plan: the price, then what it gives, one line each, in the same order on every card so plans
+ * compare across. The biggest pot a round has a bar, measured against the largest plan's.
+ */
+function PlanCard({
+  plan: p,
+  sub,
+  live,
+  isNext,
+  biggestPot,
+}: {
+  plan: Plan;
+  sub: Sub | null;
+  live: Sub | null;
+  isNext: boolean;
+  biggestPot: number;
+}) {
+  const t = useT();
+  const limits = limitsOf(p);
+  const current = sub?.plan.id === p.id;
+  const waiting = current && sub?.status === 'PENDING';
+  const bigger = !live || perYear(p) > perYear(live.plan);
+  const pot = limits.maxPotPerRound ? Number(limits.maxPotPerRound) : null;
+  const tag = waiting
+    ? t('Waiting for payment')
+    : current
+      ? t('Your plan')
+      : isNext
+        ? t('Next step up')
+        : null;
+  return (
+    <section
+      className={`panel plan-card${current ? ' is-current' : ''}${isNext ? ' is-next' : ''}`}
+      aria-label={p.name}
+    >
+      <header className="plan-head">
+        <h3>{p.name}</h3>
+        {tag && <span className="plan-tag">{tag}</span>}
+      </header>
+      <p className="plan-price">
+        <Money value={p.price} size="lg" /> <span>{t(EVERY[p.billingInterval] ?? '')}</span>
+      </p>
+      <dl className="plan-gets">
+        {limits.maxActiveGroups !== undefined && (
+          <div>
+            <dt>{t('Ekubs at a time')}</dt>
+            <dd className="num">{limits.maxActiveGroups}</dd>
+          </div>
+        )}
+        {limits.maxMembersPerGroup !== undefined && (
+          <div>
+            <dt>{t('Members in each')}</dt>
+            <dd className="num">{limits.maxMembersPerGroup}</dd>
+          </div>
+        )}
+        <div className="plan-pot">
+          <dt>{t('Biggest pot a round')}</dt>
+          <dd className="num">{pot === null ? t('No limit') : birr(limits.maxPotPerRound!)}</dd>
+          <span className="pot-scale" aria-hidden="true">
+            <span
+              style={{
+                width: `${pot === null || biggestPot === 0 ? 100 : Math.max(6, (pot / biggestPot) * 100)}%`,
+              }}
+            />
+          </span>
+        </div>
+        {p.companyCommission && (
+          <div>
+            <dt>{t('Commission, Ekubs paid through Digital Ekub')}</dt>
+            <dd className="num">{p.companyCommission.label}</dd>
+          </div>
+        )}
+        {limits.publicGroups !== undefined && (
+          <div>
+            <dt>{t('Public Ekubs on Discover')}</dt>
+            <dd>{limits.publicGroups ? t('Yes') : t('No')}</dd>
+          </div>
+        )}
+        {limits.reports !== undefined && (
+          <div>
+            <dt>{t('Reports')}</dt>
+            <dd>{limits.reports ? t('Yes') : t('No')}</dd>
+          </div>
+        )}
+      </dl>
+      {current ? null : bigger ? (
+        <div className="plan-actions">
+          {live && <p className="hint">{t('The unused days of your plan come off the price.')}</p>}
+          <PayWithWallet
+            planId={p.id}
+            price={p.price}
+            label={live ? t('Upgrade to {name}', { name: p.name }) : t('Choose {name}', { name: p.name })}
+          />
+          <ByTransfer planId={p.id} />
+        </div>
+      ) : (
+        <p className="hint">{t('You can move to this plan when yours ends.')}</p>
+      )}
+    </section>
+  );
+}
+
+/** Pay for a plan from a wallet: one of the saved numbers, or another one typed in. */
+function PayWithWallet({
+  planId,
+  price,
+  label,
+}: {
+  planId: string;
+  price: { amount: string; currency: string };
+  label: string;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [provider, setProvider] = useState<string>('TELEBIRR');
+  const [from, setFrom] = useState<string | null>(null);
+  const [number, setNumber] = useState('');
+  const accounts = useApi('/api/v1/users/me/payout-accounts', {}, { enabled: open });
+  const pay = useCommand('post', '/api/v1/subscriptions', {
+    invalidates: ['/api/v1/subscriptions/me', '/api/v1/invoices'],
+  });
+  const saved = (accounts.data ?? []).filter((a) => a.providerCode === provider);
+  const chosen =
+    from !== null && (from === 'other' || saved.some((a) => a.id === from))
+      ? from
+      : (saved[0]?.id ?? 'other');
+  const typed = number.replace(/\D/g, '').length >= 9;
+
+  if (pay.data) {
+    return (
+      <div className="stack">
+        <Notice tone="good" role="status">
+          {t('Payment started.')}
+        </Notice>
+        <PaymentResult result={pay.data} />
+      </div>
+    );
+  }
+  if (!open) {
+    return (
+      <button type="button" className="primary" onClick={() => setOpen(true)}>
+        {label}
+      </button>
+    );
+  }
+  return (
+    <form
+      className="stack wallet-pay"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (chosen === 'other' && !typed) return;
+        pay.mutate({
+          body: {
+            planId,
+            providerCode: provider,
+            ...(chosen === 'other' ? { payerAccount: number.trim() } : { payoutAccountId: chosen }),
+          },
+        });
+      }}
+    >
+      <fieldset className="choice">
+        <legend>{t('Pay with')}</legend>
+        <div className="choice-row">
+          {WALLETS.map(([code, name]) => (
+            <label key={code}>
+              <input
+                type="radio"
+                name={`wallet-${planId}`}
+                value={code}
+                checked={provider === code}
+                onChange={() => {
+                  setProvider(code);
+                  setFrom(null);
+                }}
+              />
+              <span className="wallet-option">
+                <ProviderLogo code={code} />
+                {name}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="choice tall">
+        <legend>{t('From which number')}</legend>
+        <div className="choice-row">
+          {saved.map((a) => (
+            <label key={a.id}>
+              <input
+                type="radio"
+                name={`from-${planId}`}
+                value={a.id}
+                checked={chosen === a.id}
+                onChange={() => setFrom(a.id)}
+              />
+              <span>
+                <strong className="num">{a.accountIdentifierMasked}</strong>
+                <small>{a.accountHolderName}</small>
+              </span>
+            </label>
+          ))}
+          <label>
+            <input
+              type="radio"
+              name={`from-${planId}`}
+              value="other"
+              checked={chosen === 'other'}
+              onChange={() => setFrom('other')}
+            />
+            <span>
+              <strong>{t('Another number')}</strong>
+              <small>{t('Type the wallet’s phone number')}</small>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      {chosen === 'other' && (
+        <div className="field">
+          <label htmlFor={`payer-${planId}`}>{t('Phone number of the wallet')}</label>
+          <input
+            id={`payer-${planId}`}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="0911 234 567"
+            value={number}
+            onChange={(e) => setNumber(e.target.value)}
+            required
+          />
+        </div>
+      )}
+      {pay.error && (
+        <Notice tone="bad" role="alert">
+          {errorText(pay.error)}
+        </Notice>
+      )}
+      <div className="form-actions">
+        <button
+          type="submit"
+          className={`primary ${pay.isPending ? 'busy' : ''}`}
+          disabled={pay.isPending || (chosen === 'other' && !typed)}
+        >
+          {t('Pay {amount} with {wallet}', { amount: formatMoney(price), wallet: providerName(provider) })}
+        </button>
+        <button type="button" className="ghost" onClick={() => setOpen(false)}>
+          {t('Cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+const notOpen = (e: unknown) => e instanceof ApiError && e.problem.code === 'OPERATING_MODE_NOT_AVAILABLE';
+
 /** A plan paid by bank or wallet transfer: the invoice, where to send it, then "I sent it". */
 function ByTransfer({ planId }: { planId: string }) {
   const t = useT();
@@ -196,8 +452,10 @@ function ByTransfer({ planId }: { planId: string }) {
         {t('Pay by bank transfer instead')}
       </button>
       {start.error && (
-        <Notice tone="bad" role="alert">
-          {errorText(start.error)}
+        <Notice tone={notOpen(start.error) ? 'warn' : 'bad'} role="alert">
+          {notOpen(start.error)
+            ? t('Paying by transfer is not open yet. Try again later.')
+            : errorText(start.error)}
         </Notice>
       )}
     </>

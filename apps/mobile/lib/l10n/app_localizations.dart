@@ -7187,6 +7187,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can move to this plan when yours ends.'**
   String get planLater;
+
+  /// No description provided for @planCommissionYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Ekubs paid through Digital Ekub’s account: {rate} commission on each pot.'**
+  String planCommissionYours(String rate);
+
+  /// No description provided for @planCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} commission on Ekubs paid through Digital Ekub’s account'**
+  String planCommission(String rate);
+
+  /// No description provided for @planWaitingChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your transfer. {plan} starts when it is confirmed, and its time counts from that day.'**
+  String planWaitingChecking(String plan);
+
+  /// No description provided for @planWaitingPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} starts when it is paid, and its time counts from that day.'**
+  String planWaitingPay(String plan);
+
+  /// No description provided for @planTagWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get planTagWaiting;
+
+  /// No description provided for @planTagNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step up'**
+  String get planTagNext;
+
+  /// No description provided for @planRowGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Ekubs at a time'**
+  String get planRowGroups;
+
+  /// No description provided for @planRowMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members in each'**
+  String get planRowMembers;
+
+  /// No description provided for @planRowPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest pot a round'**
+  String get planRowPot;
+
+  /// No description provided for @planRowCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission, Ekubs paid through Digital Ekub'**
+  String get planRowCommission;
+
+  /// No description provided for @planRowPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Ekubs on Discover'**
+  String get planRowPublic;
+
+  /// No description provided for @planRowReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get planRowReports;
+
+  /// No description provided for @planNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get planNoLimit;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @payFromWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'From which number'**
+  String get payFromWhich;
+
+  /// No description provided for @payAnotherNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Another number'**
+  String get payAnotherNumber;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

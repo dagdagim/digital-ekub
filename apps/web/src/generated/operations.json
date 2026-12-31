@@ -3872,6 +3872,11 @@
         "payerAccount": {
           "type": "string"
         },
+        "payoutAccountId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Pay from one of my saved accounts instead of typing a number"
+        },
         "returnUrl": {
           "type": "string"
         }

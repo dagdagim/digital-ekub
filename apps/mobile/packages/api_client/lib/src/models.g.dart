@@ -1045,6 +1045,22 @@ class ChatReadResponse {
 }
 
 @immutable
+class CommissionResponse {
+  const CommissionResponse({required this.label, this.basisPoints});
+
+  factory CommissionResponse.fromJson(Map<String, dynamic> json) => CommissionResponse(
+    label: json['label'] as String,
+    basisPoints: json['basisPoints'] == null ? null : json['basisPoints'] as num,
+  );
+
+  final String label;
+  final num? basisPoints;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'label': label, 'basisPoints': ?basisPoints};
+}
+
+@immutable
 class CompanyAccountsToPay {
   const CompanyAccountsToPay({required this.data});
 
@@ -3914,22 +3930,33 @@ class MyProxiesResponse {
 
 @immutable
 class MySubscriptionResponse {
-  const MySubscriptionResponse({this.subscription, required this.entitlements});
+  const MySubscriptionResponse({
+    this.subscription,
+    required this.entitlements,
+    this.companyCommission,
+  });
 
   factory MySubscriptionResponse.fromJson(Map<String, dynamic> json) => MySubscriptionResponse(
     subscription: json['subscription'] == null
         ? null
         : SubscriptionResponse.fromJson(asJsonMap(json['subscription'])),
     entitlements: EntitlementsResponse.fromJson(asJsonMap(json['entitlements'])),
+    companyCommission: json['companyCommission'] == null
+        ? null
+        : CommissionResponse.fromJson(asJsonMap(json['companyCommission'])),
   );
 
   final SubscriptionResponse? subscription;
   final EntitlementsResponse entitlements;
 
+  /// The commission this organizer pays now on Ekubs paid through the Digital Ekub account; null: none set
+  final CommissionResponse? companyCommission;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'subscription': ?subscription?.toJson(),
     'entitlements': entitlements.toJson(),
+    'companyCommission': ?companyCommission?.toJson(),
   };
 }
 
@@ -5054,6 +5081,7 @@ class PlanResponse {
     required this.price,
     required this.limits,
     required this.isActive,
+    this.companyCommission,
   });
 
   factory PlanResponse.fromJson(Map<String, dynamic> json) => PlanResponse(
@@ -5066,6 +5094,9 @@ class PlanResponse {
     price: MoneyResponse.fromJson(asJsonMap(json['price'])),
     limits: json['limits'] as Object,
     isActive: json['isActive'] as bool,
+    companyCommission: json['companyCommission'] == null
+        ? null
+        : CommissionResponse.fromJson(asJsonMap(json['companyCommission'])),
   );
 
   final String id;
@@ -5082,6 +5113,9 @@ class PlanResponse {
   final Object limits;
   final bool isActive;
 
+  /// In the plans list: the commission on Ekubs paid through the Digital Ekub account for organizers on this plan (its own rate, or the general one); null: none set
+  final CommissionResponse? companyCommission;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -5093,6 +5127,7 @@ class PlanResponse {
     'price': price.toJson(),
     'limits': limits,
     'isActive': isActive,
+    'companyCommission': ?companyCommission?.toJson(),
   };
 }
 
@@ -6859,6 +6894,7 @@ class SubscribeDto {
     required this.planId,
     required this.providerCode,
     this.payerAccount,
+    this.payoutAccountId,
     this.returnUrl,
   });
 
@@ -6866,6 +6902,7 @@ class SubscribeDto {
     planId: json['planId'] as String,
     providerCode: json['providerCode'] as String,
     payerAccount: json['payerAccount'] == null ? null : json['payerAccount'] as String,
+    payoutAccountId: json['payoutAccountId'] == null ? null : json['payoutAccountId'] as String,
     returnUrl: json['returnUrl'] == null ? null : json['returnUrl'] as String,
   );
 
@@ -6873,6 +6910,10 @@ class SubscribeDto {
   final String planId;
   final String providerCode;
   final String? payerAccount;
+
+  /// Pay from one of my saved accounts instead of typing a number
+  /// Format: uuid.
+  final String? payoutAccountId;
   final String? returnUrl;
 
   /// JSON for a request body. Absent (null) optional fields are left out.
@@ -6880,6 +6921,7 @@ class SubscribeDto {
     'planId': planId,
     'providerCode': providerCode,
     'payerAccount': ?payerAccount,
+    'payoutAccountId': ?payoutAccountId,
     'returnUrl': ?returnUrl,
   };
 }

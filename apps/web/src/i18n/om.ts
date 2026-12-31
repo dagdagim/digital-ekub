@@ -1010,8 +1010,6 @@ export const om: Readonly<Record<string, string>> = {
   Plans: 'Karoorota',
   'No other plans right now': 'Amma karoorri biraa hin jiru',
   'You keep the plan above.': 'Karoora olii sana itti fufta.',
-  '{n} Ekubs': 'Iqqubota {n}',
-  '{n} members in each': 'tokkoon tokkoon keessatti miseensota {n}',
   'Choose {name}': '{name} filadhu',
   Invoices: 'Nagaheewwan kaffaltii',
   'Being checked': "Mirkanaa'aa jira",
@@ -1458,10 +1456,30 @@ export const om: Readonly<Record<string, string>> = {
     "Qarshiin marsaa tokkoo hanga karoorri kee hayyamu caala. Hanga qarshii ykn miseensota hir'isi, ykn karoora guddaa filadhu.",
   'Each round’s pot can be up to {pot} when members pay you or each winner.':
     "Yeroo miseensonni siif ykn mo'ataa tokkoon tokkoof kaffalan, qarshiin marsaa tokkoo hanga {pot} ta'uu danda'a.",
-  'Pot up to {pot} a round': 'Marsaa tokkotti hanga {pot}',
   'The unused days of your plan come off the price.':
     "Guyyoonni karoora keetii hin fayyadamne gatii irraa hir'atu.",
   'Upgrade to {name}': 'Gara {name}-tti ol guddisi',
   'You can move to this plan when yours ends.':
     "Yeroo karoorri kee xumuramu gara karoora kanaatti ce'uu dandeessa.",
+  'Ekubs paid through Digital Ekub’s account: {rate} commission on each pot.':
+    'Iqqubota herrega Digital Ekub-tiin kaffalaman: qarshii marsaa hunda irratti komishinii {rate}.',
+  'We are checking your transfer. {plan} starts when it is confirmed, and its time counts from that day.':
+    "Ergaa kee mirkaneessaa jirra. {plan} yeroo mirkanaa'u jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa'ama.",
+  '{plan} starts when it is paid, and its time counts from that day.':
+    "{plan} yeroo kaffalamu jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa'ama.",
+  'Waiting for payment': 'Kaffaltii eegaa jira',
+  'Next step up': 'Sadarkaa itti aanu',
+  'Ekubs at a time': 'Iqqubota yeroo tokkotti',
+  'Members in each': 'Miseensota tokkoon tokkoo keessatti',
+  'Biggest pot a round': 'Qarshii marsaa tokkoo isa guddaa',
+  'No limit': 'Daangaa hin qabu',
+  'Commission, Ekubs paid through Digital Ekub': 'Komishinii, Iqqubota Digital Ekub-tiin kaffalaman',
+  'Public Ekubs on Discover': "Iqqubota ummataa fuula 'Barbaadi' irratti",
+  Yes: 'Eeyyee',
+  No: 'Lakki',
+  'From which number': 'Lakkoofsa kamirraa',
+  'Another number': 'Lakkoofsa biraa',
+  'Type the wallet’s phone number': 'Lakkoofsa bilbila waaleetichaa barreessi',
+  'Pay {amount} with {wallet}': '{amount} {wallet}-n kaffali',
+  '{n} Ekubs': 'Iqqubota {n}',
 };

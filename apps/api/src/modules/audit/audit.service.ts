@@ -26,7 +26,8 @@ const AUDIT_CHAIN_LOCK = 7_428_001;
 
 /**
  * Append-only, hash-chained audit log: hash = SHA-256(prevHash || canonical(record)).
- * Writes are serialised by a transaction-scoped advisory lock so the chain is linear.
+ * Writes are serialised by a transaction-scoped advisory lock and the one-row chain head, so the
+ * chain stays linear.
  * Throughput limit is acceptable at launch; batch sealing is the planned scale path.
  */
 @Injectable()
@@ -36,8 +37,11 @@ export class AuditService {
   /** Records inside the caller's transaction (commits/rolls back with the change). */
   async record(tx: Tx, entry: AuditEntry): Promise<void> {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${AUDIT_CHAIN_LOCK})`;
-    const last = await tx.auditLog.findFirst({ orderBy: { id: 'desc' }, select: { hash: true } });
-    const prevHash = last?.hash ?? GENESIS;
+    // After the lock a READ COMMITTED transaction reads the newest head. A SERIALIZABLE one (Ekub
+    // activation) reads its snapshot, which can be older; the head update below then fails with a
+    // serialization error and the caller retries, instead of the chain forking.
+    const head = await tx.auditChainHead.findUnique({ where: { id: 1 } });
+    const prevHash = head?.hash ?? GENESIS;
     const occurredAt = new Date();
     const record = {
       occurredAt: occurredAt.toISOString(),
@@ -65,6 +69,8 @@ export class AuditService {
         hash,
       },
     });
+    if (head) await tx.auditChainHead.update({ where: { id: 1 }, data: { hash } });
+    else await tx.auditChainHead.create({ data: { id: 1, hash } });
   }
 
   /** Records in its own transaction (e.g. denied attempts where nothing else is written). */

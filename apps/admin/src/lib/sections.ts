@@ -514,14 +514,21 @@ export const SECTIONS: Section[] = [
     icon: 'checkCircle',
     group: 'Main',
     kind: 'list',
-    description: 'Important changes a colleague asked for. They happen only when a second person agrees.',
+    description:
+      'Important changes a colleague asked for. They happen only when a second person agrees. You see the ones you may decide and the ones you asked for.',
     read: `GET ${A}/approval-requests`,
     detail: `GET ${A}/approval-requests/{id}`,
     heading: (r) => words(r.type) || null,
-    columns: ['type', 'reason', 'requestedById', 'expiresAt', 'status'],
-    labels: { type: 'Change', reason: 'Why', expiresAt: 'Decide before' },
-    quick: [status('To decide', 'PENDING'), status('Done', 'EXECUTED'), status('Rejected', 'REJECTED')],
-    when: { decide: is('PENDING') },
+    columns: ['type', 'reason', 'whoDecides', 'expiresAt', 'status'],
+    labels: { type: 'Change', reason: 'Why', whoDecides: 'Who decides', expiresAt: 'Decide before' },
+    quick: [
+      { label: 'Waiting on me', query: { status: 'PENDING', scope: 'TO_DECIDE' } },
+      { label: 'Asked by me', query: { scope: 'ASKED_BY_ME' } },
+      status('Waiting', 'PENDING'),
+      status('Done', 'EXECUTED'),
+      status('Rejected', 'REJECTED'),
+    ],
+    when: { decide: (r) => r.youCanDecide === true },
   },
   // ---------------------------------------------------------------- safety
   {

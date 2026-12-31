@@ -33,7 +33,7 @@ export class OrganizerAgreementService {
 
   /** The terms as they stand now, in every app language, and whether this organizer accepted them. */
   async current(userId: string) {
-    const rate = await this.fees.current('PAYOUT_SERVICE_FEE');
+    const rate = await this.fees.commissionFor(userId);
     const hash = organizerAgreementHash(rate);
     const accepted = await this.prisma.organizerAgreementAcceptance.findUnique({
       where: { userId_textHash: { userId, textHash: hash } },
@@ -71,7 +71,7 @@ export class OrganizerAgreementService {
     client: ClientInfo,
   ) {
     return this.prisma.inTransaction(async (tx) => {
-      const rate = await this.fees.current('PAYOUT_SERVICE_FEE', tx);
+      const rate = await this.fees.commissionFor(principal.userId, tx);
       const hash = organizerAgreementHash(rate);
       if (input.textHash !== hash) {
         throw new AppError('ORGANIZER_AGREEMENT_OUTDATED', undefined, { textHash: hash });
@@ -115,7 +115,7 @@ export class OrganizerAgreementService {
 
   /** Throws unless the organizer accepted the terms in force now (same rate, same text). */
   async assertAccepted(tx: Tx, userId: string): Promise<void> {
-    const rate = await this.fees.current('PAYOUT_SERVICE_FEE', tx);
+    const rate = await this.fees.commissionFor(userId, tx);
     const hash = organizerAgreementHash(rate);
     const ok = await tx.organizerAgreementAcceptance.findUnique({
       where: { userId_textHash: { userId, textHash: hash } },

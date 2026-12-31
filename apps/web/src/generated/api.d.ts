@@ -4407,6 +4407,10 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             decisions: components["schemas"]["ApprovalDecisionResponse"][];
+            /** @description The staff roles that may decide it, by name */
+            whoDecides: string;
+            /** @description Waiting, and the person asking may decide it now */
+            youCanDecide: boolean;
         };
         ApproveDto: {
             note?: string;
@@ -4569,6 +4573,12 @@ export interface components {
         ChatReadResponse: {
             lastReadId: string;
             unread: number;
+        };
+        CommissionResponse: {
+            /** @example 3% */
+            label: string;
+            /** @example 300 */
+            basisPoints: number | null;
         };
         CompanyAccountResponse: {
             id: string;
@@ -4779,6 +4789,11 @@ export interface components {
             maxAmount?: string;
             /** @enum {string} */
             bearer: "PAYER" | "RECIPIENT" | "PLATFORM";
+            /**
+             * @description Commission (PAYOUT_SERVICE_FEE) only: the code of the plan this rate is for, like BASIC. Give bigger plans a lower rate. Empty: the general rate, for organizers without a plan or whose plan has no rate of its own; set it highest.
+             * @example BASIC
+             */
+            planCode?: string;
             disclosureText: components["schemas"]["DisclosureDto"];
             /** Format: date-time */
             effectiveFrom: string;
@@ -5167,6 +5182,8 @@ export interface components {
             minAmount: components["schemas"]["MoneyResponse"] | null;
             maxAmount: components["schemas"]["MoneyResponse"] | null;
             bearer: string;
+            /** @description Plan this commission is for; null: the general rate */
+            planCode: string | null;
             /** @enum {string} */
             status: "DRAFT" | "PENDING_APPROVAL" | "ACTIVE" | "RETIRED";
             legalApprovalRef: string | null;
@@ -5848,6 +5865,8 @@ export interface components {
         MySubscriptionResponse: {
             subscription: components["schemas"]["SubscriptionResponse"] | null;
             entitlements: components["schemas"]["EntitlementsResponse"];
+            /** @description The commission this organizer pays now on Ekubs paid through the Digital Ekub account; null: none set */
+            companyCommission: components["schemas"]["CommissionResponse"] | null;
         };
         NextActionResponse: {
             /** @enum {string} */
@@ -6242,6 +6261,8 @@ export interface components {
             price: components["schemas"]["MoneyResponse"];
             limits: Record<string, never>;
             isActive: boolean;
+            /** @description In the plans list: the commission on Ekubs paid through the Digital Ekub account for organizers on this plan (its own rate, or the general one); null: none set */
+            companyCommission?: components["schemas"]["CommissionResponse"] | null;
         };
         PlatformFeeItem: {
             /** @example 2% (min 10.00 ETB) */
@@ -7109,6 +7130,11 @@ export interface components {
             providerCode: string;
             /** @example +251911234567 */
             payerAccount?: string;
+            /**
+             * Format: uuid
+             * @description Pay from one of my saved accounts instead of typing a number
+             */
+            payoutAccountId?: string;
             returnUrl?: string;
         };
         SubscriptionByTransfer: {
@@ -7377,6 +7403,8 @@ export interface operations {
                 cursor?: string;
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED" | "CANCELLED" | "EXECUTED";
                 type?: "FEE_SCHEDULE_ACTIVATION" | "ROLE_GRANT" | "LEDGER_ADJUSTMENT" | "OBLIGATION_WAIVER" | "REFUND" | "SYSTEM_CONFIG_CHANGE" | "GROUP_TERMINATION" | "COMPANY_ACCOUNT_ACTIVATION" | "COMPANY_PAYOUT" | "GUARANTEE_COVER";
+                /** @description Only what waits on me to decide, or only what I asked for. Empty: both. */
+                scope?: "TO_DECIDE" | "ASKED_BY_ME";
             };
             header?: never;
             path?: never;

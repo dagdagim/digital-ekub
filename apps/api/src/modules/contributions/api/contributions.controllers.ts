@@ -1,4 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { ethiopianMsisdn, MSISDN } from '../../../common/validation/msisdn';
+import { say } from '../../../common/validation/validation.pipe';
 import {
   ApiAcceptedResponse,
   ApiBearerAuth,
@@ -8,7 +10,7 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsDate,
   IsIn,
@@ -90,7 +92,8 @@ export class PayContributionDto {
 
   @ApiPropertyOptional({ description: 'Wallet MSISDN for a push prompt', example: '+251911234567' })
   @IsOptional()
-  @Matches(/^\+2519\d{8}$|^\+2517\d{8}$/)
+  @Transform(({ value }) => ethiopianMsisdn(value))
+  @Matches(MSISDN, say('Wallet number: the phone number of the wallet, like 0911 234 567'))
   payerAccount?: string;
 
   @ApiPropertyOptional({ description: 'Web return URL (https)' })

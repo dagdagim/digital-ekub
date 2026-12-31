@@ -1197,5 +1197,22 @@
   "planPot": "Marsaa tokkotti hanga {pot}",
   "planUpgrade": "Gara {name}-tti ol guddisi",
   "planUpgradeCredit": "Guyyoonni karoora keetii hin fayyadamne gatii irraa hir'atu.",
-  "planLater": "Yeroo karoorri kee xumuramu gara karoora kanaatti ce'uu dandeessa."
+  "planLater": "Yeroo karoorri kee xumuramu gara karoora kanaatti ce'uu dandeessa.",
+  "planCommissionYours": "Iqqubota herrega Digital Ekub-tiin kaffalaman: qarshii marsaa hunda irratti komishinii {rate}.",
+  "planCommission": "Iqqubota herrega Digital Ekub-tiin kaffalaman irratti komishinii {rate}",
+  "planWaitingChecking": "Ergaa kee mirkaneessaa jirra. {plan} yeroo mirkanaa'u jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa'ama.",
+  "planWaitingPay": "{plan} yeroo kaffalamu jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa'ama.",
+  "planTagWaiting": "Kaffaltii eegaa jira",
+  "planTagNext": "Sadarkaa itti aanu",
+  "planRowGroups": "Iqqubota yeroo tokkotti",
+  "planRowMembers": "Miseensota tokkoon tokkoo keessatti",
+  "planRowPot": "Qarshii marsaa tokkoo isa guddaa",
+  "planRowCommission": "Komishinii, Iqqubota Digital Ekub-tiin kaffalaman",
+  "planRowPublic": "Iqqubota ummataa fuula 'Barbaadi' irratti",
+  "planRowReports": "Gabaasawwan",
+  "planNoLimit": "Daangaa hin qabu",
+  "yes": "Eeyyee",
+  "no": "Lakki",
+  "payFromWhich": "Lakkoofsa kamirraa",
+  "payAnotherNumber": "Lakkoofsa biraa"
 }

@@ -199,6 +199,15 @@ describe('Telegram bot', () => {
     const g = await activeGroup(t);
     const name = (await t.prisma.ekubGroup.findUniqueOrThrow({ where: { id: g.id } })).name;
     const [, linked, other] = g.members;
+    // The start sends "round 1 opened" from the outbox a moment later; let it go out before the
+    // link, so only the reminder below can reach Telegram.
+    await waitFor(async () =>
+      (await t.prisma.notification.count({
+        where: { userId: linked!.userId, templateKey: 'ROUND_OPENED' },
+      })) > 0
+        ? true
+        : null,
+    );
     await text(7001, `/start ${await linkCode(linked!)}`).expect(200);
     const notify = (userId: string) =>
       t.app.get(NotificationsService).notify({

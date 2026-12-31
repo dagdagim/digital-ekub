@@ -60,6 +60,19 @@
                 "GUARANTEE_COVER"
               ]
             }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "Only what waits on me to decide, or only what I asked for. Empty: both.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TO_DECIDE",
+                "ASKED_BY_ME"
+              ]
+            }
           }
         ],
         "responses": {
@@ -83,7 +96,7 @@
           "admin-approvals"
         ],
         "x-permissions": [
-          "approvals:decide"
+          "approvals:read"
         ]
       }
     },
@@ -121,7 +134,7 @@
           "admin-approvals"
         ],
         "x-permissions": [
-          "approvals:decide"
+          "approvals:read"
         ]
       }
     },
@@ -13713,6 +13726,14 @@
             "items": {
               "$ref": "#/components/schemas/ApprovalDecisionResponse"
             }
+          },
+          "whoDecides": {
+            "type": "string",
+            "description": "The staff roles that may decide it, by name"
+          },
+          "youCanDecide": {
+            "type": "boolean",
+            "description": "Waiting, and the person asking may decide it now"
           }
         },
         "required": [
@@ -13728,7 +13749,9 @@
           "expiresAt",
           "executedAt",
           "createdAt",
-          "decisions"
+          "decisions",
+          "whoDecides",
+          "youCanDecide"
         ]
       },
       "ApproveDto": {
@@ -14268,6 +14291,24 @@
         "required": [
           "lastReadId",
           "unread"
+        ]
+      },
+      "CommissionResponse": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "3%"
+          },
+          "basisPoints": {
+            "type": "number",
+            "nullable": true,
+            "example": 300
+          }
+        },
+        "required": [
+          "label",
+          "basisPoints"
         ]
       },
       "CompanyAccountResponse": {
@@ -15044,6 +15085,11 @@
               "RECIPIENT",
               "PLATFORM"
             ]
+          },
+          "planCode": {
+            "type": "string",
+            "example": "BASIC",
+            "description": "Commission (PAYOUT_SERVICE_FEE) only: the code of the plan this rate is for, like BASIC. Give bigger plans a lower rate. Empty: the general rate, for organizers without a plan or whose plan has no rate of its own; set it highest."
           },
           "disclosureText": {
             "$ref": "#/components/schemas/DisclosureDto"
@@ -16449,6 +16495,11 @@
           "bearer": {
             "type": "string"
           },
+          "planCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "Plan this commission is for; null: the general rate"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -16493,6 +16544,7 @@
           "minAmount",
           "maxAmount",
           "bearer",
+          "planCode",
           "status",
           "legalApprovalRef",
           "disclosureText",
@@ -19008,11 +19060,22 @@
           },
           "entitlements": {
             "$ref": "#/components/schemas/EntitlementsResponse"
+          },
+          "companyCommission": {
+            "nullable": true,
+            "description": "The commission this organizer pays now on Ekubs paid through the Digital Ekub account; null: none set",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommissionResponse"
+              }
+            ]
           }
         },
         "required": [
           "subscription",
-          "entitlements"
+          "entitlements",
+          "companyCommission"
         ]
       },
       "NextActionResponse": {
@@ -20407,6 +20470,16 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "companyCommission": {
+            "nullable": true,
+            "description": "In the plans list: the commission on Ekubs paid through the Digital Ekub account for organizers on this plan (its own rate, or the general one); null: none set",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommissionResponse"
+              }
+            ]
           }
         },
         "required": [
@@ -23529,6 +23602,11 @@
           "payerAccount": {
             "type": "string",
             "example": "+251911234567"
+          },
+          "payoutAccountId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Pay from one of my saved accounts instead of typing a number"
           },
           "returnUrl": {
             "type": "string"

@@ -118,7 +118,9 @@ random; buckets block public access; SSE with KMS keys.
 * Sentry with `beforeSend` scrubbing, request bodies disabled for auth/payment routes.
 * `audit_logs`: who/what/when/where/outcome for security-relevant and financial actions, including
   denied attempts and PII reads; hash-chained (`hash = SHA-256(prevHash || canonical(record))`);
-  daily anchor hash exported to WORM storage so tampering is detectable.
+  daily anchor hash exported to WORM storage so tampering is detectable. Writes take an advisory
+  lock and update the one-row `audit_chain_head`, so a SERIALIZABLE transaction whose snapshot
+  predates another audit write fails and retries instead of chaining onto an old row.
 * Security alerts: spikes in OTP failures, refresh-token reuse, webhook signature failures, admin
   logins from new IPs, ledger drift, payout pauses.
 

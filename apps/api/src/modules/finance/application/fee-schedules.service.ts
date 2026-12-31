@@ -25,6 +25,8 @@ export interface NewFeeSchedule {
   minAmount?: string;
   maxAmount?: string;
   bearer: FeeBearer;
+  /** Commission only: the plan this rate is for (empty: the general rate). */
+  planCode?: string;
   disclosureText: { am: string; en: string };
   effectiveFrom: Date;
 }
@@ -84,6 +86,25 @@ export class FeeSchedulesService implements OnModuleInit {
         [{ field: 'calculation', code: 'ISIN', message: 'Use FIXED' }],
       );
     }
+    const planCode = input.planCode?.trim() || null;
+    if (planCode) {
+      if (input.kind !== 'PAYOUT_SERVICE_FEE') {
+        throw new AppError('VALIDATION_FAILED', undefined, undefined, [
+          {
+            field: 'planCode',
+            code: 'NOT_ALLOWED',
+            message: 'Plan: only the commission (PAYOUT_SERVICE_FEE) can differ by plan. Leave it empty.',
+          },
+        ]);
+      }
+      if (
+        !(await this.prisma.subscriptionPlan.findFirst({ where: { code: planCode }, select: { id: true } }))
+      ) {
+        throw new AppError('VALIDATION_FAILED', undefined, undefined, [
+          { field: 'planCode', code: 'UNKNOWN', message: `Plan: there is no plan with the code ${planCode}` },
+        ]);
+      }
+    }
     const min = input.minAmount ? Money.parse(input.minAmount, 'ETB', 'minAmount') : null;
     const max = input.maxAmount ? Money.parse(input.maxAmount, 'ETB', 'maxAmount') : null;
     if (min && max && min.santim > max.santim)
@@ -105,6 +126,7 @@ export class FeeSchedulesService implements OnModuleInit {
           minAmount: min?.santim ?? null,
           maxAmount: max?.santim ?? null,
           bearer: input.bearer,
+          planCode,
           disclosureText: input.disclosureText as Prisma.InputJsonValue,
           effectiveFrom: input.effectiveFrom,
           createdById: staff.userId,
@@ -117,7 +139,7 @@ export class FeeSchedulesService implements OnModuleInit {
         resourceType: 'fee_schedule',
         resourceId: created.id,
         outcome: 'SUCCESS',
-        changes: { code: created.code, version: created.version },
+        changes: { code: created.code, version: created.version, planCode: created.planCode },
         ...clientAudit(client),
       });
       return created;
@@ -176,8 +198,13 @@ export class FeeSchedulesService implements OnModuleInit {
     if (fs.status !== 'PENDING_APPROVAL' || !fs.legalApprovalRef)
       throw new AppError('FEE_SCHEDULE_STATE_INVALID');
     const now = this.clock.now();
+    // A new version retires the old; a plan's commission also retires that plan's earlier one.
     await tx.feeSchedule.updateMany({
-      where: { code: fs.code, status: 'ACTIVE', id: { not: fs.id } },
+      where: {
+        status: 'ACTIVE',
+        id: { not: fs.id },
+        OR: [{ code: fs.code }, ...(fs.planCode ? [{ kind: fs.kind, planCode: fs.planCode }] : [])],
+      },
       data: { status: 'RETIRED', effectiveTo: now },
     });
     await tx.feeSchedule.update({ where: { id: fs.id }, data: { status: 'ACTIVE' } });
@@ -212,6 +239,7 @@ export class FeeSchedulesService implements OnModuleInit {
       minAmount: money(r.minAmount),
       maxAmount: money(r.maxAmount),
       bearer: r.bearer,
+      planCode: r.planCode,
       status: r.status,
       legalApprovalRef: r.legalApprovalRef,
       disclosureText: r.disclosureText,

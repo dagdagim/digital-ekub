@@ -470,7 +470,8 @@ sensitive actions 🔒 require TOTP step-up. Lists are cursor-paginated with fil
 | `GET /admin/risk-events` · `PATCH /admin/risk-events/:id` | `risk:read` / `risk:action` | |
 | `GET /admin/audit-logs` | `audit:read` | Filter actor/resource/action/time; export audited |
 | `GET /admin/config` · `PUT /admin/config/:key` 🔒 | `config:read` / `config:request_change` | Sensitive keys → approval request |
-| `GET /admin/approval-requests` · `POST /admin/approval-requests/:id/decide` 🔒 | `approvals:decide` + permission for the type | Approver ≠ requester |
+| `GET /admin/approval-requests` (`?scope=TO_DECIDE\|ASKED_BY_ME`) | `approvals:read` (every staff role) | Shows what the caller may decide and what they asked for (all of it with `audit:read`), each with `whoDecides` and `youCanDecide` |
+| `POST /admin/approval-requests/:id/decide` 🔒 | `approvals:decide` + permission for the type | Approver ≠ requester |
 | `POST /admin/reports` · `GET /admin/reports/:id` | `reports:generate` | Async, read replica |
 
 ## 16. Health and operations (no `/api/v1` prefix)

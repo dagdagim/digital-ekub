@@ -120,12 +120,12 @@ export class GroupsService {
    * offered only where custody is licensed and switched on. Its members agree to the platform's
    * current rates, copied into the rules.
    */
-  private async withPlatformFees(tx: Tx, spec: RulesSpec): Promise<RulesSpec> {
+  private async withPlatformFees(tx: Tx, spec: RulesSpec, organizerId: string): Promise<RulesSpec> {
     if (spec.contributionCollector !== 'COMPANY') return spec;
     if (!this.config.get('CUSTODY_ENABLED')) {
       throw new AppError('OPERATING_MODE_NOT_AVAILABLE', 'Company-managed Ekubs are not available yet');
     }
-    return { ...spec, platformFees: await this.fees.forCompanyEkub(tx) };
+    return { ...spec, platformFees: await this.fees.forCompanyEkub(organizerId, tx) };
   }
 
   /** API rules with the receiving account resolved against the organizer's payout accounts. */
@@ -165,6 +165,7 @@ export class GroupsService {
       const spec = await this.withPlatformFees(
         tx,
         mergeRules(null, await this.rulesIn(tx, user.id, input.rules)),
+        user.id,
       );
       const active = await tx.ekubGroup.count({
         where: { organizerId: user.id, status: { in: [...COUNTED_GROUP_STATUSES] } },
@@ -364,6 +365,7 @@ export class GroupsService {
         const next = await this.withPlatformFees(
           tx,
           mergeRules(base, await this.rulesIn(tx, group.organizerId, input.rules)),
+          group.organizerId,
         );
         const fields = changedRuleFields(base, next);
         if (fields.length) {
@@ -460,6 +462,8 @@ export class GroupsService {
             payTo: undefined,
           }),
         ),
+        // Run by staff, who have no plan: the general commission.
+        staff.userId,
       );
       validateRules(
         spec,

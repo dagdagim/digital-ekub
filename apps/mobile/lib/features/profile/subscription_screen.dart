@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/net/problem.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
@@ -72,7 +73,22 @@ class SubscriptionScreen extends ConsumerWidget {
                                 l.planPotYours(formatMoney(e.maxPotPerRound!, locale)),
                                 style: t.bodyMedium?.copyWith(color: EkubColors.sunInk),
                               ),
-                            if (s != null) ...[
+                            if (m.companyCommission != null)
+                              Text(
+                                l.planCommissionYours(m.companyCommission!.label),
+                                style: t.bodyMedium?.copyWith(color: EkubColors.sunInk),
+                              ),
+                            if (s != null && s.status == 'PENDING') ...[
+                              const SizedBox(height: Space.s3),
+                              Text(
+                                invoices.any((i) => i.subscriptionId == s.id && checking.contains(i.id))
+                                    ? l.planWaitingChecking(s.plan.name)
+                                    : l.planWaitingPay(s.plan.name),
+                                key: const Key('plan.waiting'),
+                                style: t.bodyMedium?.copyWith(color: EkubColors.sunInk, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                            if (s != null && s.status != 'PENDING') ...[
                               const SizedBox(height: Space.s2),
                               Text(
                                 s.cancelAtPeriodEnd
@@ -113,19 +129,34 @@ class SubscriptionScreen extends ConsumerWidget {
                     empty: Panel(
                       children: [EmptyState(icon: Icons.workspace_premium_outlined, text: l.plansNone)],
                     ),
-                    data: (plans) => Column(
-                      children: [
-                        for (final p in plans)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: Space.s3),
-                            child: _PlanCard(
-                              p,
-                              current: mine.value?.subscription?.plan.id == p.id,
-                              live: _live(mine.value?.subscription),
+                    data: (plans) {
+                      final sub = mine.value?.subscription;
+                      final live = _live(sub);
+                      final sorted = [...plans]..sort((a, b) => _perYear(a).compareTo(_perYear(b)));
+                      final next = live == null
+                          ? null
+                          : sorted.where((p) => _perYear(p) > _perYear(live.plan)).firstOrNull;
+                      final biggest = sorted.fold<double>(0, (m, p) {
+                        final v = double.tryParse('${_limits(p)['maxPotPerRound'] ?? ''}') ?? 0;
+                        return v > m ? v : m;
+                      });
+                      return Column(
+                        children: [
+                          for (final p in sorted)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Space.s3),
+                              child: _PlanCard(
+                                p,
+                                current: sub?.plan.id == p.id,
+                                waiting: sub?.plan.id == p.id && sub?.status == 'PENDING',
+                                next: next?.id == p.id,
+                                biggestPot: biggest,
+                                live: live,
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -203,11 +234,30 @@ BigInt _perYear(PlanResponse p) {
   return santim * BigInt.from(12 ~/ (_months[p.billingInterval] ?? 1));
 }
 
+Map<dynamic, dynamic> _limits(PlanResponse p) => p.limits is Map ? p.limits as Map : const {};
+
+/// One plan: the price, then what it gives, one row each in the same order on every card so plans
+/// compare across. The biggest pot a round has a bar, against the largest plan's. Your plan wears
+/// the pot's yellow; the next step up is outlined.
 class _PlanCard extends ConsumerWidget {
-  const _PlanCard(this.p, {required this.current, this.live});
+  const _PlanCard(
+    this.p, {
+    required this.current,
+    this.waiting = false,
+    this.next = false,
+    this.biggestPot = 0,
+    this.live,
+  });
 
   final PlanResponse p;
   final bool current;
+
+  /// The organiser chose this plan and it waits for the payment.
+  final bool waiting;
+
+  /// The first plan bigger than the running one.
+  final bool next;
+  final double biggestPot;
 
   /// The organiser's running plan: a bigger one is an upgrade, a smaller one waits until it ends.
   final SubscriptionResponse? live;
@@ -217,24 +267,79 @@ class _PlanCard extends ConsumerWidget {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
     final c = context.colors;
-    final limits = p.limits is Map ? p.limits as Map : const {};
+    final limits = _limits(p);
     final locale = Localizations.localeOf(context).languageCode;
     final bigger = live == null || _perYear(p) > _perYear(live!.plan);
     final pot = limits['maxPotPerRound'];
+    final potValue = pot is String ? double.tryParse(pot) : null;
+    final ink = current ? EkubColors.sunInk : c.ink;
+    final soft = current ? EkubColors.sunInk.withValues(alpha: 0.74) : c.ink2;
+    final rule = current ? EkubColors.sunInk.withValues(alpha: 0.18) : c.line;
     final every = switch (p.billingInterval) {
       'MONTHLY' => l.perMonth,
       'QUARTERLY' => l.perQuarter,
       'YEARLY' => l.perYear,
       _ => '',
     };
-    return Panel(
-      padding: const EdgeInsets.all(Space.s4),
-      divided: false,
+    final tag = waiting
+        ? l.planTagWaiting
+        : current
+        ? l.planYours
+        : next
+        ? l.planTagNext
+        : null;
+
+    Widget row(String label, String value, {Key? key, Widget? below}) => Container(
+      key: key,
+      padding: const EdgeInsets.symmetric(vertical: Space.s2),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: rule)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(label, style: t.bodyMedium?.copyWith(color: soft)),
+              ),
+              const SizedBox(width: Space.s3),
+              Text(
+                value,
+                style: t.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          ?below,
+        ],
+      ),
+    );
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Expanded(child: Text(p.name, style: t.titleMedium)),
-            if (current) Pill(l.planCurrent, icon: Icons.star_rounded, tone: (c.goldText, c.goldSoft)),
+            Expanded(
+              child: Text(
+                p.name,
+                style: t.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (tag != null)
+              Container(
+                key: Key('plan.tag.${p.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: 3),
+                decoration: BoxDecoration(
+                  color: current ? EkubColors.sunInk : c.ink,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  tag,
+                  style: t.labelMedium?.copyWith(color: current ? c.gold : c.surface, fontWeight: FontWeight.w600),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: Space.s1),
@@ -242,34 +347,49 @@ class _PlanCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            MoneyText(p.price, size: MoneySize.lg),
+            DefaultTextStyle.merge(
+              style: TextStyle(color: ink),
+              child: MoneyText(p.price, size: MoneySize.lg),
+            ),
             const SizedBox(width: Space.s2),
-            Text(every, style: t.bodySmall),
+            Text(every, style: t.bodySmall?.copyWith(color: soft)),
           ],
         ),
-        if (limits['maxActiveGroups'] != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.s1),
-            child: Text(
-              l.planAllows('${limits['maxActiveGroups']}', '${limits['maxMembersPerGroup'] ?? '–'}'),
-              style: t.bodySmall,
+        const SizedBox(height: Space.s3),
+        Container(height: 1, color: rule),
+        if (limits['maxActiveGroups'] != null) row(l.planRowGroups, '${limits['maxActiveGroups']}'),
+        if (limits['maxMembersPerGroup'] != null) row(l.planRowMembers, '${limits['maxMembersPerGroup']}'),
+        row(
+          l.planRowPot,
+          potValue == null ? l.planNoLimit : formatMoney(MoneyResponse(amount: pot as String, currency: 'ETB'), locale),
+          key: Key('plan.pot.${p.id}'),
+          below: Padding(
+            padding: const EdgeInsets.only(top: Space.s2),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Stack(
+                children: [
+                  Container(height: 6, color: current ? EkubColors.sunInk.withValues(alpha: 0.12) : c.sunken),
+                  FractionallySizedBox(
+                    widthFactor: potValue == null || biggestPot <= 0 ? 1 : (potValue / biggestPot).clamp(0.06, 1.0),
+                    child: Container(height: 6, color: current ? EkubColors.sunInk : c.gold),
+                  ),
+                ],
+              ),
             ),
           ),
-        if (pot is String)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.s1),
-            child: Text(
-              l.planPot(formatMoney(MoneyResponse(amount: pot, currency: 'ETB'), locale)),
-              style: t.bodySmall,
-            ),
-          ),
+        ),
+        if (p.companyCommission != null)
+          row(l.planRowCommission, p.companyCommission!.label, key: Key('plan.commission.${p.id}')),
+        if (limits['publicGroups'] is bool) row(l.planRowPublic, limits['publicGroups'] == true ? l.yes : l.no),
+        if (limits['reports'] is bool) row(l.planRowReports, limits['reports'] == true ? l.yes : l.no),
         if (!current && !bigger) ...[
           const SizedBox(height: Space.s3),
           Text(l.planLater, style: t.bodySmall?.copyWith(color: c.ink3)),
         ],
         if (!current && bigger) ...[
           if (live != null) ...[const SizedBox(height: Space.s3), Text(l.planUpgradeCredit, style: t.bodySmall)],
-          const SizedBox(height: Space.s3),
+          const SizedBox(height: Space.s4),
           FilledButton(
             onPressed: () => showModalBottomSheet<void>(
               context: context,
@@ -287,17 +407,37 @@ class _PlanCard extends ConsumerWidget {
         ],
       ],
     );
+
+    final radius = BorderRadius.circular(Radii.lg);
+    return Container(
+      key: Key('plan.card.${p.id}'),
+      padding: const EdgeInsets.all(Space.s4),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        color: current ? c.gold : c.surface,
+        border: Border.all(color: current ? c.gold : (next ? c.ink : c.line), width: next ? 2 : 1),
+        boxShadow: Depth.rest(context),
+      ),
+      child: body,
+    );
   }
 
   /// Starts the plan to be paid by transfer: the API makes the invoice and says where to send it.
   Future<void> _byTransfer(BuildContext context, WidgetRef ref) async {
     final body = SubscribeByTransferDto(planId: p.id);
     SubscriptionByTransfer? started;
-    final ok = await runCommand(context, () async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    var ok = true;
+    try {
       started = await ref.read(commandsProvider).run('ManualPayments_subscribeByTransfer', {
         'body': body.toJson(),
       }, (key) => ref.read(apiProvider).manualPayments.subscribeByTransfer(body: body, idempotencyKey: key));
-    });
+    } on Object catch (e) {
+      ok = false;
+      final closed = ApiProblem.from(e).code == 'OPERATING_MODE_NOT_AVAILABLE';
+      messenger.showSnackBar(SnackBar(content: Text(closed ? l.transferNotOpen : problemText(l, e))));
+    }
     ref
       ..invalidate(invoicesProvider)
       ..invalidate(mySubscriptionProvider);
@@ -305,9 +445,9 @@ class _PlanCard extends ConsumerWidget {
     final sent = await payByTransfer(
       context,
       purpose: 'SUBSCRIPTION_INVOICE',
-      targetId: started!.invoice.id,
-      amount: started!.invoice.total,
-      accounts: started!.payTo,
+      targetId: started.invoice.id,
+      amount: started.invoice.total,
+      accounts: started.payTo,
     );
     if (sent) ref.invalidate(myTransfersProvider);
   }
@@ -325,6 +465,9 @@ class _Subscribe extends ConsumerStatefulWidget {
 
 class _SubscribeState extends ConsumerState<_Subscribe> {
   var _provider = 'TELEBIRR';
+
+  /// A saved account's id, 'other' for a typed number, or null for the first saved one.
+  String? _from;
   final _payer = TextEditingController();
   var _busy = false;
   String? _error;
@@ -336,16 +479,27 @@ class _SubscribeState extends ConsumerState<_Subscribe> {
     super.dispose();
   }
 
+  List<PayoutAccountResponse> get _saved => (ref.read(payoutAccountsProvider).value ?? const <PayoutAccountResponse>[])
+      .where((a) => a.providerCode == _provider)
+      .toList();
+
+  String _chosen(List<PayoutAccountResponse> saved) =>
+      _from != null && (_from == 'other' || saved.any((a) => a.id == _from))
+      ? _from!
+      : (saved.isNotEmpty ? saved.first.id : 'other');
+
   Future<void> _pay() async {
     final l = context.l10n;
-    if (!isEthiopianMobile(_payer.text)) {
+    final chosen = _chosen(_saved);
+    if (chosen == 'other' && !isEthiopianMobile(_payer.text)) {
       setState(() => _error = l.invalidPhone);
       return;
     }
     final body = SubscribeDto(
       planId: widget.plan.id,
       providerCode: _provider,
-      payerAccount: cleanAccountNumber(_payer.text),
+      payerAccount: chosen == 'other' ? cleanAccountNumber(_payer.text) : null,
+      payoutAccountId: chosen == 'other' ? null : chosen,
     );
     setState(() {
       _busy = true;
@@ -370,6 +524,9 @@ class _SubscribeState extends ConsumerState<_Subscribe> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
+    ref.watch(payoutAccountsProvider);
+    final saved = _saved;
+    final chosen = _chosen(saved);
     final next = _started?.payment.nextAction;
     final instructions = next is Map ? next['instructions'] as String? : null;
     final url = next is Map ? next['url'] as String? : null;
@@ -407,16 +564,48 @@ class _SubscribeState extends ConsumerState<_Subscribe> {
                     avatar: ProviderLogo(p.code, size: 22),
                     label: Text(p.name),
                     selected: _provider == p.code,
-                    onSelected: (_) => setState(() => _provider = p.code),
+                    onSelected: (_) => setState(() {
+                      _provider = p.code;
+                      _from = null;
+                    }),
                   ),
               ],
             ),
-            const SizedBox(height: Space.s3),
-            TextField(
-              controller: _payer,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: l.payerAccount, hintText: l.phoneHint, errorText: _error),
+            const SizedBox(height: Space.s4),
+            Text(l.payFromWhich, style: t.titleSmall),
+            const SizedBox(height: Space.s2),
+            RadioGroup<String>(
+              groupValue: chosen,
+              onChanged: (v) => setState(() => _from = v),
+              child: Column(
+                children: [
+                  for (final a in saved)
+                    RadioListTile<String>(
+                      key: Key('pay.from.${a.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      value: a.id,
+                      title: Text(a.accountIdentifierMasked),
+                      subtitle: Text(a.accountHolderName),
+                    ),
+                  RadioListTile<String>(
+                    key: const Key('pay.from.other'),
+                    contentPadding: EdgeInsets.zero,
+                    value: 'other',
+                    title: Text(l.payAnotherNumber),
+                  ),
+                ],
+              ),
             ),
+            if (chosen == 'other')
+              TextField(
+                controller: _payer,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(labelText: l.payerAccount, hintText: l.phoneHint),
+              ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.s2),
+              Text(_error!, style: t.bodySmall?.copyWith(color: context.colors.bad)),
+            ],
             const SizedBox(height: Space.s4),
             FilledButton(
               onPressed: _busy ? null : _pay,

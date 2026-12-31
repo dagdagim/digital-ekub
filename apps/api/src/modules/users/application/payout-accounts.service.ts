@@ -49,6 +49,22 @@ export class PayoutAccountsService {
     private readonly outbox: OutboxService,
   ) {}
 
+  /** The full number of one of the person's own saved accounts, to ask that wallet for a payment. */
+  async ownNumber(userId: string, accountId: string): Promise<{ providerCode: string; number: string }> {
+    const acc = await this.prisma.payoutAccount.findFirst({
+      where: { id: accountId, userId, disabledAt: null },
+    });
+    if (!acc) {
+      throw new AppError('VALIDATION_FAILED', 'Choose one of your own saved accounts', {}, [
+        { field: 'payoutAccountId', code: 'NOT_FOUND', message: 'Saved account: choose one of your own' },
+      ]);
+    }
+    return {
+      providerCode: acc.providerCode,
+      number: this.cipher.decrypt(acc.accountIdentifierEnc, payoutAad(userId)),
+    };
+  }
+
   async list(userId: string): Promise<PayoutAccountView[]> {
     const rows = await this.prisma.payoutAccount.findMany({
       where: { userId, disabledAt: null },
