@@ -1,11 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AgreementSignature, Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
-import { Money } from '../../../common/money/money';
 import { AppError } from '../../../common/errors/app-error';
 import { ClientInfo, clientAudit } from '../../../common/http/client-info';
 import { OutboxService } from '../../../common/outbox/outbox.service';
-import { PdfWriter } from '../../../common/pdf/pdf-writer';
 import { PrismaService } from '../../../common/persistence/prisma.service';
 import { maskPhone } from '../../../common/phone/phone-number';
 import { hmacSha256Hex } from '../../../common/security/crypto';
@@ -18,9 +16,10 @@ import type { Principal } from '../../auth/domain/principal';
 import { FilesService } from '../../files/application/files.service';
 import { OBJECT_STORAGE, ObjectStorage } from '../../files/infrastructure/object-storage';
 import { documentAad } from '../../kyc/application/kyc.service';
-import { rulesFromRow, RulesSpec } from '../domain/rules';
+import { rulesFromRow } from '../domain/rules';
 import { LIVE_MEMBERSHIP } from '../domain/state-machines';
 import { SIGNATURE_PROVIDER, SignatureProvider } from '../infrastructure/signature-provider';
+import { agreementPdf, docLocale, FaceOnDocument } from './agreement-document';
 import { GroupAccess } from './group-access';
 import { Actor, MembershipEngine } from './membership-engine';
 
@@ -289,6 +288,7 @@ export class SignaturesService {
       phoneMasked: user.phoneE164 ? maskPhone(user.phoneE164) : null,
       signaturePng: png,
       face,
+      locale: docLocale(user.preferredLocale),
     });
     const sha256 = createHash('sha256').update(pdf).digest('hex');
     const seal = await this.provider.seal(sealInput(signature, sha256));
@@ -341,13 +341,6 @@ export class SignaturesService {
   }
 }
 
-interface FaceOnDocument {
-  bytes: Buffer;
-  /** Taken in the live face check. */
-  live: boolean;
-  approvedAt: Date | null;
-}
-
 /**
  * The signer's verified face: the selfie of their most recently approved ID check, preferring
  * one that came with the live face check. Null when no approved check has a face photo.
@@ -380,12 +373,6 @@ async function verifiedFace(tx: Prisma.TransactionClient, userId: string): Promi
 
 /** Identity documents (not selfies or proofs of address), as the ID check records them. */
 const ID_DOCUMENTS = ['FAYDA_NATIONAL_ID', 'KEBELE_ID', 'PASSPORT', 'DRIVING_LICENSE'] as const;
-const ID_NAMES: Record<string, string> = {
-  FAYDA_NATIONAL_ID: 'Fayda national ID',
-  KEBELE_ID: 'Kebele ID',
-  PASSPORT: 'Passport',
-  DRIVING_LICENSE: 'Driving licence',
-};
 
 /** "ET1234567" → "•••••4567": enough to match a document in hand, not to copy it. */
 export function maskIdNumber(raw: string): string | null {
@@ -412,110 +399,4 @@ function view(s: AgreementSignature) {
     facePhoto: s.faceFileId !== null,
     idDocumentType: s.idDocumentType,
   };
-}
-
-const FREQUENCY: Record<string, string> = {
-  DAILY: 'Every day',
-  WEEKLY: 'Every week',
-  MONTHLY: 'Every month',
-};
-const ALLOCATION: Record<string, string> = {
-  PREDETERMINED_ROTATION: 'A fixed order agreed before the start',
-  RANDOM_DRAW: 'A recorded draw each round',
-};
-
-/** Addis Ababa time, which is what members read on their phones. */
-function addis(d: Date): string {
-  const local = new Date(d.getTime() + 3 * 3600_000);
-  return `${local.toISOString().slice(0, 16).replace('T', ' ')} (Addis Ababa, UTC+3)`;
-}
-
-/** "24 December 2026, 14:05 (Addis Ababa)", or only the day. */
-function longDate(d: Date, withTime = true): string {
-  const local = new Date(d.getTime() + 3 * 3600_000);
-  const day = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(local);
-  return withTime ? `${day}, ${local.toISOString().slice(11, 16)} (Addis Ababa)` : day;
-}
-
-async function agreementPdf(input: {
-  signature: AgreementSignature;
-  groupName: string;
-  version: number;
-  spec: RulesSpec;
-  phoneMasked: string | null;
-  signaturePng: Buffer;
-  face: FaceOnDocument | null;
-}): Promise<Buffer> {
-  const { signature: s, spec } = input;
-  const w = await PdfWriter.create({
-    title: `Ekub agreement: ${input.groupName}`,
-    subject: `Signed by ${s.signerName}`,
-  });
-  w.heading('Ekub agreement, signed copy');
-  w.paragraph(input.groupName, { size: 13, bold: true, gap: 2 });
-  w.paragraph(`Rules version ${input.version}`, { muted: true });
-  w.rule();
-
-  w.paragraph('What the member agreed to', { bold: true, size: 11.5 });
-  w.row('Contribution', `${Money.ofSantim(spec.contributionAmount).toDecimalString()} ETB`);
-  w.row('How often', FREQUENCY[spec.frequency] ?? spec.frequency);
-  w.row('Members', String(spec.maxMembers));
-  w.row('Rounds', String(spec.numberOfRounds));
-  w.row('First round', spec.startDate);
-  w.row(
-    'Payment due',
-    `${spec.deadlineOffsetDays} day(s) after the round opens, by ${spec.deadlineLocalTime}`,
-  );
-  w.row('Grace period', `${spec.gracePeriodHours} hour(s)`);
-  w.row('Missed payment', `Counted as missed after ${spec.defaultAfterDays} day(s)`);
-  w.row('Who receives each round', ALLOCATION[spec.payoutAllocationMethod] ?? spec.payoutAllocationMethod);
-  w.row('Who collects payments', spec.contributionCollector === 'COMPANY' ? 'Digital Ekub' : 'The organiser');
-  w.paragraph(
-    'The member agrees to pay every contribution on time for the whole Ekub, including after their own payout, and accepts the order of payouts set by these rules.',
-    { muted: true, size: 9.5 },
-  );
-  w.rule();
-
-  w.paragraph('Signature', { bold: true, size: 11.5 });
-  const face = input.face;
-  await w.signatureCard({
-    photo: face?.bytes ?? null,
-    signaturePng: input.signaturePng,
-    name: s.signerName,
-    date: `Signed ${longDate(s.signedAt)}`,
-    caption: face
-      ? `Face photo from ${face.live ? 'the live face check of ' : ''}the ID check${
-          face.approvedAt ? ` approved on ${longDate(face.approvedAt, false)}` : ''
-        }.`
-      : 'No approved ID check with a face photo when this was signed.',
-  });
-  w.row('Signed by', s.signerName);
-  w.row(
-    'Identity document',
-    s.idDocumentType
-      ? `${ID_NAMES[s.idDocumentType] ?? s.idDocumentType}${s.idNumberMasked ? `, number ${s.idNumberMasked}` : ''}`
-      : 'No approved ID check when this was signed',
-  );
-  w.row('Signed at', addis(s.signedAt));
-  w.row(
-    'Confirmed by SMS code',
-    `${addis(s.otpVerifiedAt)}${input.phoneMasked ? ` to ${input.phoneMasked}` : ''}`,
-  );
-  if (s.userAgent) w.row('Device', s.userAgent);
-  w.rule();
-
-  w.paragraph('Record', { bold: true, size: 11.5 });
-  w.row('Signature id', s.id);
-  w.row('Agreement fingerprint (SHA-256)', s.agreementHash);
-  if (s.ipHash) w.row('Network (keyed hash)', s.ipHash.slice(0, 16));
-  w.paragraph(
-    'The fingerprint identifies the exact rules the member agreed to. Digital Ekub keeps a sealed record of this document; ask support to check a copy against it.',
-    { muted: true, size: 9 },
-  );
-  return w.save();
 }
