@@ -1069,7 +1069,6 @@ export const om: Readonly<Record<string, string>> = {
     "Deebiin kun iqqubota baay'eef ni mijata. Jijjiiruuf bani.",
   // Pages (d)
   'Days to pay': 'Guyyoota kaffaltii',
-  'Counted from the day a round starts.': "Guyyaa marsaan jalqabu irraa lakkaa'ama.",
   days: 'guyyoota',
   'Extra time before it is late': 'Yeroo dabalataa osoo hin turin',
   'After the deadline.': 'Guyyaa dhumaa booda.',
@@ -1506,4 +1505,55 @@ export const om: Readonly<Record<string, string>> = {
   'My payments': 'Kaffaltiiwwan koo',
   'Only the organizer and helpers see everyone’s payments.':
     'Kaffaltii hundaa kan argan qindeessaa fi gargaartota qofa.',
+  // Round payment
+  Late: 'Turtee',
+  Paying: 'Kaffalamaa jira',
+  'The member who receives this round': 'Miseensa marsaa kana fudhatu',
+  'Digital Ekub staff': 'Hojjettoota Digital Ekub',
+  'the member who receives this round': 'miseensa marsaa kana fudhatuuf',
+  'the organizer': 'qindeessaaf',
+  'Paid on': 'Guyyaa kaffalame',
+  'You can pay from': 'Irraa kaffaluu dandeessa',
+  'Was due': 'Guyyaan kaffaltii ture',
+  'Pay by': 'Hanga kanaatti kaffali',
+  'Late after': 'Kana booda turtii',
+  'Late fee, included': 'Adabbii turtii (dabalameera)',
+  'Paying opens when round {n} starts. We remind you before it is due.':
+    "Marsaan {n} yeroo jalqabu kaffaltiin ni banama. Guyyaan kaffaltii osoo hin ga'in si yaadachiifna.",
+  'You said you sent it on {date}. {who} checks it, usually within a day, and we send you a message.':
+    "{date} akka ergite himteetta. {who} ni mirkaneessa, yeroo baay'ee guyyaa tokko keessatti, ergaas siif ergina.",
+  'Why it was not accepted:': 'Sababa hin fudhatamneef:',
+  'Pay from your mobile wallet. It is confirmed at once: no receipt or screenshot needed.':
+    "Waalleetii moobaayilaa keetiin kaffali. Battalumatti mirkanaa'a: nagaheen yookaan suuraan hin barbaachisu.",
+  'Send the money': 'Maallaqa ergi',
+  'Tell us you sent it': 'Akka ergite nutti himi',
+  '{who} checks it': '{who} ni mirkaneessa',
+  'How paying works': 'Kaffaltiin akkamitti akka hojjetu',
+  'Cash, by hand': 'Maallaqa callaa, harkaan',
+  'Thank you. {who} checks it and confirms. We send you a message when it is done.':
+    'Galatoomi. {who} mirkaneessee ni raggaasisa. Yeroo xumurame ergaa siif ergina.',
+  'Send it to': 'Asitti ergi',
+  'to one of these accounts. Copy the number into your bank or wallet app.':
+    'herrega kana keessaa tokkotti ergi. Lakkoofsa garagalchii appii baankii yookaan waalleetii keetti maxxansi.',
+  'Give or send the money to {who}, as your Ekub agreed. Then tell us here.':
+    'Akka Ekubiin keessan waliigaletti maallaqa {who} kenni yookaan ergi. Achii asitti nutti himi.',
+  'Copy {number}': '{number} garagalchi',
+  'Where did you send it?': 'Eessatti ergite?',
+  'When you gave it': 'Yeroo kennite',
+  'Send for checking': 'Mirkaneeffamuuf ergi',
+  '{who} checks it and confirms. Until then it shows as being checked.':
+    '{who} mirkaneessee ni raggaasisa. Hanga sanatti "mirkanaa\'aa jira" jedha.',
+  // Rules wording
+  'The day each round opens, by {time}': 'Guyyaa marsaan banamu, hanga {time}tti',
+  'The day after each round opens, by {time}': 'Guyyaa marsaan banamee booda jiru, hanga {time}tti',
+  '{days} days after each round opens, by {time}':
+    'Marsaan erga banamee guyyaa {days} booda, hanga {time}tti',
+  'As soon as the deadline passes': 'Akkuma guyyaan dhumaa darbeen',
+  '1 hour after the deadline': "Guyyaa dhumaa booda sa'aatii 1",
+  '{hours} hours after the deadline': "Guyyaa dhumaa booda sa'aatii {hours}",
+  'for each late payment': 'kaffaltii tursiifame tokkoon tokkoon',
+  '{percent}% of the late payment': 'Kaffaltii tursiifame irraa {percent}%',
+  // Rules wording
+  'Counted from the day a round starts. 0 means the same day.':
+    "Guyyaa marsaan jalqabu irraa lakkaa'ama. 0 jechuun guyyuma sana jechuudha.",
 };

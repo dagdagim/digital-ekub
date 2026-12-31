@@ -19357,6 +19357,11 @@
           "totalDue": {
             "$ref": "#/components/schemas/MoneyResponse"
           },
+          "opensAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the round starts and this can be paid"
+          },
           "dueAt": {
             "format": "date-time",
             "type": "string"
@@ -19441,6 +19446,7 @@
           "amountDue",
           "lateFeeDue",
           "totalDue",
+          "opensAt",
           "dueAt",
           "graceEndsAt",
           "isLate",

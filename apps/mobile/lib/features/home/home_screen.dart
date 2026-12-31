@@ -9,6 +9,7 @@ import '../../app/providers.dart';
 import '../../shared/format.dart';
 import '../../shared/theme/theme.dart' show wideFont;
 import '../../shared/widgets.dart';
+import '../contributions/contribution_screen.dart' show RoundState, RoundTag, roundState;
 import '../data.dart';
 import '../ekubs/ekub_pass.dart';
 
@@ -549,18 +550,50 @@ class ObligationTile extends StatelessWidget {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final c = context.colors;
-    final overdue = o.status == 'OVERDUE';
+    final t = Theme.of(context).textTheme;
+    final state = roundState(o);
+    final day = (state == RoundState.paid ? o.settledAt : null) ?? o.dueAt;
+    final local = day.toLocal();
+    final (leafFg, leafBg) = switch (state) {
+      RoundState.due => (EkubColors.sunInk, c.gold),
+      RoundState.late || RoundState.refused => (c.bad, c.badSoft),
+      _ => (c.ink, c.sunken),
+    };
+    final when = state == RoundState.paid
+        ? formatDate(day, locale)
+        : '${state == RoundState.late ? l.roundWasDue : l.roundPayBy} ${formatDate(o.dueAt, locale)}';
     return ListRow(
-      leading: LeadIcon(
-        overdue ? Icons.error_outline : Icons.event_outlined,
-        tone: overdue ? (c.bad, c.badSoft) : (c.warn, c.warnSoft),
+      leading: Container(
+        width: 44,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: leafBg, borderRadius: BorderRadius.circular(Radii.md)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${local.day}',
+              style: t.titleMedium?.copyWith(color: leafFg, fontWeight: FontWeight.w800, height: 1),
+            ),
+            Text(
+              locale == 'om'
+                  ? formatDate(local, 'om').split(' ')[1].substring(0, 3)
+                  : DateFormat.MMM(locale).format(local),
+              style: t.labelSmall?.copyWith(color: leafFg.withValues(alpha: 0.75), height: 1.2),
+            ),
+          ],
+        ),
       ),
-      title: Text('${o.group.name} · ${l.roundNumber('${o.roundNumber}')}'),
+      title: Text(o.group.name),
       subtitle: Text(
-        // "Due: 21 Dec" already says a contribution is due; other states are named.
-        ['${l.dueAt}: ${formatDate(o.dueAt, locale)}', if (o.status != 'DUE') humanize(o.status)].join(' · '),
+        '${l.roundNumber('${o.roundNumber}')} · $when',
+        style: state == RoundState.late ? TextStyle(color: c.bad) : null,
       ),
-      trailing: MoneyText(o.totalDue, color: overdue ? c.bad : null),
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [MoneyText(o.totalDue), const SizedBox(height: 4), RoundTag(state, small: true)],
+      ),
       onTap: () => context.push('/contributions/${o.id}'),
     );
   }

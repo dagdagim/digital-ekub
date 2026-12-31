@@ -10,6 +10,7 @@ import '../../shared/errors.dart';
 import '../../shared/format.dart';
 import '../../shared/share.dart';
 import '../../shared/widgets.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/words.dart';
 import '../data.dart';
 import '../ekubs/turns.dart' show TrustChip;
@@ -396,7 +397,10 @@ class RulesPanel extends StatelessWidget {
           (l.ruleMaxMembers, '${r.maxMembers}'),
           (l.rounds, '${r.numberOfRounds}'),
           (l.ruleStart, formatDate(DateTime.parse(r.startDate), locale)),
-          (l.ruleGrace, l.ruleGraceHours('${r.gracePeriodHours}')),
+          if (r.deadline.localTime case final time?)
+            (l.ruleDeadline, deadlineText(l, r.deadline.offsetDays ?? 0, time)),
+          (l.roundLateAfter, graceText(l, r.gracePeriodHours)),
+          (l.lateFee, lateFeeText(l, r.lateFee, locale)),
           (
             l.rulePayoutOrder,
             switch (r.payoutAllocationMethod) {
@@ -507,4 +511,33 @@ class PlatformFeesView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// When each round's payment is due, counted from the day the round opens.
+String deadlineText(AppLocalizations l, num days, String time) => switch (days) {
+  <= 0 => l.ruleDeadlineSameDay(time),
+  1 => l.ruleDeadlineNextDay(time),
+  _ => l.ruleDeadlineDays('$days', time),
+};
+
+/// How long after the deadline a payment still counts as on time.
+String graceText(AppLocalizations l, num hours) => switch (hours) {
+  <= 0 => l.ruleGraceNone,
+  1 => l.ruleGraceOne,
+  _ => l.ruleGraceAfter('$hours'),
+};
+
+/// The late fee in plain words: an amount, a share of the payment, or none.
+String lateFeeText(AppLocalizations l, Object fee, String locale) {
+  if (fee is! Map) return l.ruleLateFeeNone;
+  final amount = fee['amount'];
+  final points = fee['basisPoints'];
+  if (fee['type'] == 'FIXED' && amount is Map) {
+    return l.ruleLateFeeFixed(formatMoney(MoneyResponse.fromJson(asJsonMap(amount)), locale));
+  }
+  if (fee['type'] == 'BASIS_POINTS' && points is num && points > 0) {
+    final percent = points / 100;
+    return l.ruleLateFeePercent(percent == percent.roundToDouble() ? '${percent.toInt()}' : '$percent');
+  }
+  return l.ruleLateFeeNone;
 }

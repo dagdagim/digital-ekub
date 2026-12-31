@@ -4065,6 +4065,7 @@ class ObligationResponse {
     required this.amountDue,
     required this.lateFeeDue,
     required this.totalDue,
+    required this.opensAt,
     required this.dueAt,
     required this.graceEndsAt,
     required this.isLate,
@@ -4086,6 +4087,7 @@ class ObligationResponse {
     amountDue: MoneyResponse.fromJson(asJsonMap(json['amountDue'])),
     lateFeeDue: MoneyResponse.fromJson(asJsonMap(json['lateFeeDue'])),
     totalDue: MoneyResponse.fromJson(asJsonMap(json['totalDue'])),
+    opensAt: DateTime.parse(json['opensAt'] as String),
     dueAt: DateTime.parse(json['dueAt'] as String),
     graceEndsAt: DateTime.parse(json['graceEndsAt'] as String),
     isLate: json['isLate'] as bool,
@@ -4114,6 +4116,9 @@ class ObligationResponse {
   final MoneyResponse amountDue;
   final MoneyResponse lateFeeDue;
   final MoneyResponse totalDue;
+
+  /// When the round starts and this can be paid
+  final DateTime opensAt;
   final DateTime dueAt;
   final DateTime graceEndsAt;
   final bool isLate;
@@ -4141,6 +4146,7 @@ class ObligationResponse {
     'amountDue': amountDue.toJson(),
     'lateFeeDue': lateFeeDue.toJson(),
     'totalDue': totalDue.toJson(),
+    'opensAt': opensAt.toUtc().toIso8601String(),
     'dueAt': dueAt.toUtc().toIso8601String(),
     'graceEndsAt': graceEndsAt.toUtc().toIso8601String(),
     'isLate': isLate,

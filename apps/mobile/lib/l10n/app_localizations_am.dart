@@ -3871,4 +3871,177 @@ class AppLocalizationsAm extends AppLocalizations {
   String signedWithId(String id) {
     return 'መታወቂያ፦ $id';
   }
+
+  @override
+  String get roundStateSoon => 'የሚመጣ';
+
+  @override
+  String get roundStateDue => 'የሚከፈል';
+
+  @override
+  String get roundStateLate => 'ዘግይቷል';
+
+  @override
+  String get roundStatePaying => 'እየተከፈለ ነው';
+
+  @override
+  String get roundStateChecking => 'እየተረጋገጠ ነው';
+
+  @override
+  String get roundStateRefused => 'አልተቀበለም';
+
+  @override
+  String get roundStatePaid => 'ተከፍሏል';
+
+  @override
+  String get roundPayFrom => 'መክፈል የሚችሉት ከ';
+
+  @override
+  String get roundPayBy => 'እስከ ይክፈሉ';
+
+  @override
+  String get roundWasDue => 'የመክፈያው ቀን ነበር';
+
+  @override
+  String get roundLateAfter => 'ከዚህ በኋላ ዘግይቷል';
+
+  @override
+  String get roundLateFeeIncluded => 'የዘገየ ክፍያ (ተካቷል)';
+
+  @override
+  String get roundPaidOn => 'የተከፈለበት ቀን';
+
+  @override
+  String roundOpensNote(String number) {
+    return 'ዙር $number ሲጀምር መክፈል ይከፈታል። የመክፈያው ቀን ከመድረሱ በፊት እናስታውስዎታለን።';
+  }
+
+  @override
+  String roundWaitingNote(String date, String who) {
+    return 'በ$date እንደላኩት ገልጸዋል። $who ያረጋግጣል፤ ብዙውን ጊዜ በአንድ ቀን ውስጥ። ከዚያ መልእክት እንልክልዎታለን።';
+  }
+
+  @override
+  String get roundPayingNote => 'ክፍያዎ በመንገድ ላይ ነው። ይህ ገጽ በራሱ ይታደሳል።';
+
+  @override
+  String get roundRefusedWhy => 'ያልተቀበለበት ምክንያት፦';
+
+  @override
+  String get roundStepSend => 'ገንዘቡን ይላኩ';
+
+  @override
+  String get roundStepTell => 'እንደላኩ ይንገሩን';
+
+  @override
+  String roundStepCheck(String who) {
+    return '$who ያረጋግጣል';
+  }
+
+  @override
+  String get checkerRecipient => 'የዚህን ዙር ዕጣ የሚቀበለው አባል';
+
+  @override
+  String get checkerOrganizer => 'አዘጋጁ';
+
+  @override
+  String get checkerCompany => 'የዲጂታል እቁብ ሠራተኞች';
+
+  @override
+  String get checkerPlatform => 'ዲጂታል እቁብ';
+
+  @override
+  String get payToRecipient => 'የዚህን ዙር ዕጣ ለሚቀበለው አባል';
+
+  @override
+  String get payToOrganizer => 'ለአዘጋጁ';
+
+  @override
+  String get roundSendTo => 'ወደዚህ ይላኩ';
+
+  @override
+  String get roundHowToPay => 'እንዴት እንደሚከፍሉ';
+
+  @override
+  String roundSendExactly(String amount) {
+    return 'በትክክል $amount ከእነዚህ ሂሳቦች ወደ አንዱ ይላኩ። ቁጥሩን ገልብጠው በባንክ ወይም በዋሌት መተግበሪያዎ ይለጥፉ።';
+  }
+
+  @override
+  String roundGiveTo(String who) {
+    return 'እቁብዎ በተስማማው መሠረት ገንዘቡን $who ይስጡ ወይም ይላኩ። ከዚያ እዚህ ይንገሩን።';
+  }
+
+  @override
+  String get roundWhereSent => 'የት ላኩት?';
+
+  @override
+  String get roundCash => 'በእጅ፣ በጥሬ ገንዘብ';
+
+  @override
+  String get roundWhenGave => 'የሰጡበት ጊዜ';
+
+  @override
+  String get roundSendForCheck => 'ለማረጋገጫ ይላኩ';
+
+  @override
+  String roundSentThanks(String who) {
+    return 'እናመሰግናለን። $who አረጋግጦ ያጸድቃል። ሲጠናቀቅ መልእክት እንልክልዎታለን።';
+  }
+
+  @override
+  String get roundWalletHint => 'ከሞባይል ዋሌትዎ ይክፈሉ። ወዲያውኑ ይረጋገጣል፤ ደረሰኝ ወይም ስክሪንሾት አያስፈልግም።';
+
+  @override
+  String get roundShowReceipt => 'ደረሰኙን አሳይ';
+
+  @override
+  String get roundHideReceipt => 'ደረሰኙን ደብቅ';
+
+  @override
+  String roundCheckedBy(String who) {
+    return '$who አረጋግጦ ያጸድቃል። እስከዚያው «እየተረጋገጠ ነው» ይላል።';
+  }
+
+  @override
+  String get ruleDeadline => 'የክፍያ ቀነ ገደብ';
+
+  @override
+  String ruleDeadlineSameDay(String time) {
+    return 'ዙሩ በሚከፈትበት ቀን፣ እስከ $time';
+  }
+
+  @override
+  String ruleDeadlineNextDay(String time) {
+    return 'ዙሩ ከተከፈተ በማግስቱ፣ እስከ $time';
+  }
+
+  @override
+  String ruleDeadlineDays(String days, String time) {
+    return 'ዙሩ ከተከፈተ ከ$days ቀን በኋላ፣ እስከ $time';
+  }
+
+  @override
+  String get ruleGraceNone => 'ቀነ ገደቡ እንዳለፈ ወዲያውኑ';
+
+  @override
+  String get ruleGraceOne => 'ከቀነ ገደቡ 1 ሰዓት በኋላ';
+
+  @override
+  String ruleGraceAfter(String hours) {
+    return 'ከቀነ ገደቡ $hours ሰዓት በኋላ';
+  }
+
+  @override
+  String get ruleLateFeeNone => 'የለም';
+
+  @override
+  String ruleLateFeeFixed(String amount) {
+    return 'ለእያንዳንዱ የዘገየ ክፍያ $amount';
+  }
+
+  @override
+  String ruleLateFeePercent(String percent) {
+    return 'ከዘገየው ክፍያ $percent%';
+  }
 }

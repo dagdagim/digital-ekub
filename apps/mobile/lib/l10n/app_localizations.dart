@@ -7307,6 +7307,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ID: {id}'**
   String signedWithId(String id);
+
+  /// No description provided for @roundStateSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get roundStateSoon;
+
+  /// No description provided for @roundStateDue.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get roundStateDue;
+
+  /// No description provided for @roundStateLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get roundStateLate;
+
+  /// No description provided for @roundStatePaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying'**
+  String get roundStatePaying;
+
+  /// No description provided for @roundStateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get roundStateChecking;
+
+  /// No description provided for @roundStateRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get roundStateRefused;
+
+  /// No description provided for @roundStatePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get roundStatePaid;
+
+  /// No description provided for @roundPayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pay from'**
+  String get roundPayFrom;
+
+  /// No description provided for @roundPayBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by'**
+  String get roundPayBy;
+
+  /// No description provided for @roundWasDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due'**
+  String get roundWasDue;
+
+  /// No description provided for @roundLateAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Late after'**
+  String get roundLateAfter;
+
+  /// No description provided for @roundLateFeeIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Late fee, included'**
+  String get roundLateFeeIncluded;
+
+  /// No description provided for @roundPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get roundPaidOn;
+
+  /// No description provided for @roundOpensNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying opens when round {number} starts. We remind you before it is due.'**
+  String roundOpensNote(String number);
+
+  /// No description provided for @roundWaitingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You said you sent it on {date}. {who} checks it, usually within a day, and we send you a message.'**
+  String roundWaitingNote(String date, String who);
+
+  /// No description provided for @roundPayingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is on its way. This screen updates by itself.'**
+  String get roundPayingNote;
+
+  /// No description provided for @roundRefusedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it was not accepted:'**
+  String get roundRefusedWhy;
+
+  /// No description provided for @roundStepSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the money'**
+  String get roundStepSend;
+
+  /// No description provided for @roundStepTell.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us you sent it'**
+  String get roundStepTell;
+
+  /// No description provided for @roundStepCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} checks it'**
+  String roundStepCheck(String who);
+
+  /// No description provided for @checkerRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'The member who receives this round'**
+  String get checkerRecipient;
+
+  /// No description provided for @checkerOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'The organizer'**
+  String get checkerOrganizer;
+
+  /// No description provided for @checkerCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub staff'**
+  String get checkerCompany;
+
+  /// No description provided for @checkerPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub'**
+  String get checkerPlatform;
+
+  /// No description provided for @payToRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'the member who receives this round'**
+  String get payToRecipient;
+
+  /// No description provided for @payToOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'the organizer'**
+  String get payToOrganizer;
+
+  /// No description provided for @roundSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it to'**
+  String get roundSendTo;
+
+  /// No description provided for @roundHowToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay'**
+  String get roundHowToPay;
+
+  /// No description provided for @roundSendExactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Send exactly {amount} to one of these accounts. Copy the number into your bank or wallet app.'**
+  String roundSendExactly(String amount);
+
+  /// No description provided for @roundGiveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Give or send the money to {who}, as your Ekub agreed. Then tell us here.'**
+  String roundGiveTo(String who);
+
+  /// No description provided for @roundWhereSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did you send it?'**
+  String get roundWhereSent;
+
+  /// No description provided for @roundCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash, by hand'**
+  String get roundCash;
+
+  /// No description provided for @roundWhenGave.
+  ///
+  /// In en, this message translates to:
+  /// **'When you gave it'**
+  String get roundWhenGave;
+
+  /// No description provided for @roundSendForCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for checking'**
+  String get roundSendForCheck;
+
+  /// No description provided for @roundSentThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. {who} checks it and confirms. We send you a message when it is done.'**
+  String roundSentThanks(String who);
+
+  /// No description provided for @roundWalletHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from your mobile wallet. It is confirmed at once: no receipt or screenshot needed.'**
+  String get roundWalletHint;
+
+  /// No description provided for @roundShowReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Show receipt'**
+  String get roundShowReceipt;
+
+  /// No description provided for @roundHideReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide receipt'**
+  String get roundHideReceipt;
+
+  /// No description provided for @roundCheckedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} checks it and confirms. Until then it shows as being checked.'**
+  String roundCheckedBy(String who);
+
+  /// No description provided for @ruleDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment deadline'**
+  String get ruleDeadline;
+
+  /// No description provided for @ruleDeadlineSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The day each round opens, by {time}'**
+  String ruleDeadlineSameDay(String time);
+
+  /// No description provided for @ruleDeadlineNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The day after each round opens, by {time}'**
+  String ruleDeadlineNextDay(String time);
+
+  /// No description provided for @ruleDeadlineDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days after each round opens, by {time}'**
+  String ruleDeadlineDays(String days, String time);
+
+  /// No description provided for @ruleGraceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'As soon as the deadline passes'**
+  String get ruleGraceNone;
+
+  /// No description provided for @ruleGraceOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour after the deadline'**
+  String get ruleGraceOne;
+
+  /// No description provided for @ruleGraceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours after the deadline'**
+  String ruleGraceAfter(String hours);
+
+  /// No description provided for @ruleLateFeeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get ruleLateFeeNone;
+
+  /// No description provided for @ruleLateFeeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for each late payment'**
+  String ruleLateFeeFixed(String amount);
+
+  /// No description provided for @ruleLateFeePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the late payment'**
+  String ruleLateFeePercent(String percent);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

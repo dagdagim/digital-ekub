@@ -54,6 +54,7 @@ type ObligationRow = ContributionObligation & {
   group: Pick<EkubGroup, 'id' | 'name' | 'operatingMode' | 'status' | 'organizerId'>;
   round: {
     roundNumber: number;
+    startsAt: Date;
     ruleVersion: { contributionCollector: ContributionCollector; payTo: unknown };
   };
   membership: { userId: string; user: { profile: Parameters<typeof displayNameOf>[0] } };
@@ -66,7 +67,11 @@ type ObligationRow = ContributionObligation & {
 const OBLIGATION_INCLUDE = {
   group: { select: { id: true, name: true, operatingMode: true, status: true, organizerId: true } },
   round: {
-    select: { roundNumber: true, ruleVersion: { select: { contributionCollector: true, payTo: true } } },
+    select: {
+      roundNumber: true,
+      startsAt: true,
+      ruleVersion: { select: { contributionCollector: true, payTo: true } },
+    },
   },
   membership: { select: { userId: true, user: { select: { profile: true } } } },
   contributions: { orderBy: { createdAt: 'desc' }, take: 1, include: { attestations: true } },
@@ -978,6 +983,7 @@ export class ContributionsService {
       amountDue: Money.ofSantim(r.amountDue).toJSON(),
       lateFeeDue: Money.ofSantim(r.lateFeeDue).toJSON(),
       totalDue: Money.ofSantim(r.amountDue + r.lateFeeDue).toJSON(),
+      opensAt: r.round.startsAt,
       dueAt: r.dueAt,
       graceEndsAt: r.graceEndsAt,
       isLate: r.isLate,

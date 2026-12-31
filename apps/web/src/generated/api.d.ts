@@ -5953,6 +5953,11 @@ export interface components {
             amountDue: components["schemas"]["MoneyResponse"];
             lateFeeDue: components["schemas"]["MoneyResponse"];
             totalDue: components["schemas"]["MoneyResponse"];
+            /**
+             * Format: date-time
+             * @description When the round starts and this can be paid
+             */
+            opensAt: string;
             /** Format: date-time */
             dueAt: string;
             /** Format: date-time */

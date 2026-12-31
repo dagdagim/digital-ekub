@@ -207,6 +207,7 @@ export class ObligationResponse {
   @ApiProperty({ type: MoneyResponse }) amountDue!: MoneyResponse;
   @ApiProperty({ type: MoneyResponse }) lateFeeDue!: MoneyResponse;
   @ApiProperty({ type: MoneyResponse }) totalDue!: MoneyResponse;
+  @ApiProperty({ description: 'When the round starts and this can be paid' }) opensAt!: Date;
   @ApiProperty() dueAt!: Date;
   @ApiProperty() graceEndsAt!: Date;
   @ApiProperty() isLate!: boolean;

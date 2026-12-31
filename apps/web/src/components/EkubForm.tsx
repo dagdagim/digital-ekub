@@ -370,7 +370,7 @@ export function EkubForm({
             <div className="pair">
               {text('payWithinDays', t('Days to pay'), {
                 inputMode: 'numeric',
-                hint: t('Counted from the day a round starts.'),
+                hint: t('Counted from the day a round starts. 0 means the same day.'),
                 after: t('days'),
               })}
               {text('graceHours', t('Extra time before it is late'), {

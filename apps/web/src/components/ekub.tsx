@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { humanizeCode, timesMoney } from '@digital-ekub/web-kit/format';
-import { Icon, Money, Value } from '@digital-ekub/web-kit/ui';
+import { Money, Value } from '@digital-ekub/web-kit/ui';
 import { useApi, type Data } from '@/lib/api';
 import { useLocale, useT, type T } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
+import { roundState, STATE_LABEL } from '@/lib/round-state';
 import { RoundTrack } from './track';
 
 type Ekub = Data<'/api/v1/ekubs'>['data'][number];
@@ -121,30 +122,35 @@ export function EkubCard({ g }: { g: Ekub }) {
 /** One payment owed: which Ekub and round, when, how much. */
 export function ObligationRow({ o }: { o: Obligation }) {
   const t = useT();
-  const late = o.status === 'OVERDUE' || (o.isLate && !o.settledAt);
+  const state = roundState(o);
+  const day = new Date(state === 'paid' && o.settledAt ? o.settledAt : o.dueAt);
   return (
-    <Link href={`/contributions/${o.id}`} className="list-row">
-      <span className={`lead-icon ${late ? 'bad' : o.status === 'SETTLED' ? 'good' : ''}`}>
-        <Icon name={late ? 'alert' : o.status === 'SETTLED' ? 'check' : 'calendar'} />
+    <Link href={`/contributions/${o.id}`} className={`list-row round-row is-${state}`}>
+      <span className="due-leaf" aria-hidden="true">
+        <b>{LEAF_DAY.format(day)}</b>
+        <small>{LEAF_MONTH.format(day)}</small>
       </span>
       <span className="list-main">
         <span className="list-title">{o.group.name}</span>
         <span className="list-meta">
           <span>{t('Round {n}', { n: o.roundNumber })}</span>
-          <span className={late ? 'late' : undefined}>
-            {o.settledAt
-              ? t('Paid {date}', { date: formatDue(o.settledAt) })
-              : t(late ? 'Was due {date}' : 'Due {date}', { date: formatDue(o.dueAt) })}
+          <span className={state === 'late' ? 'late' : undefined}>
+            {state === 'paid'
+              ? t('Paid {date}', { date: formatDue(o.settledAt ?? o.dueAt) })
+              : t(state === 'late' ? 'Was due {date}' : 'Due {date}', { date: formatDue(o.dueAt) })}
           </span>
         </span>
       </span>
-      <span className="list-end">
+      <span className="row-end">
         <Money value={o.totalDue} />
-        <Icon name="chevronRight" className="chev" />
+        <span className="bill-tag">{t(STATE_LABEL[state])}</span>
       </span>
     </Link>
   );
 }
+
+const LEAF_DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'Africa/Addis_Ababa' });
+const LEAF_MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'Africa/Addis_Ababa' });
 
 /** How a payment was proved. */
 export const EVIDENCE: Record<string, string> = {
@@ -185,6 +191,20 @@ export function Agreement({ rules }: { rules: Rules }) {
   );
 }
 
+/** When each round's payment is due, counted from the day the round opens. */
+export function deadlineText(days: number, time: string, t: T): string {
+  if (days <= 0) return t('The day each round opens, by {time}', { time });
+  if (days === 1) return t('The day after each round opens, by {time}', { time });
+  return t('{days} days after each round opens, by {time}', { days, time });
+}
+
+/** How long after the deadline a payment still counts as on time. */
+export function graceText(hours: number, t: T): string {
+  if (hours <= 0) return t('As soon as the deadline passes');
+  if (hours === 1) return t('1 hour after the deadline');
+  return t('{hours} hours after the deadline', { hours });
+}
+
 /** The rules that matter to a member, in plain words; everything else behind "All rules". */
 export function RulesSummary({
   rules,
@@ -194,7 +214,9 @@ export function RulesSummary({
   payoutPerRound?: Data<'/api/v1/ekubs/{id}'>['payoutPerRound'];
 }) {
   const deadline = rules.deadline as { offsetDays?: number; localTime?: string } | undefined;
-  const lateFee = rules.lateFee as { type?: string } | undefined;
+  const lateFee = rules.lateFee as
+    | { type?: string; amount?: { amount: string; currency: string } | null; basisPoints?: number | null }
+    | undefined;
   const t = useT();
   const code = (map: Record<string, string>, c: string) => t(map[c] ?? humanizeCode(c));
   return (
@@ -231,16 +253,13 @@ export function RulesSummary({
         {deadline?.localTime && (
           <div className="field">
             <dt>{t('Payment deadline')}</dt>
-            <dd>
-              {t(
-                deadline.offsetDays === 1
-                  ? '1 day into each round, by {time} · late after {hours} more hours'
-                  : '{days} days into each round, by {time} · late after {hours} more hours',
-                { days: deadline.offsetDays ?? 0, time: deadline.localTime, hours: rules.gracePeriodHours },
-              )}
-            </dd>
+            <dd>{deadlineText(deadline.offsetDays ?? 0, deadline.localTime, t)}</dd>
           </div>
         )}
+        <div className="field">
+          <dt>{t('Late after')}</dt>
+          <dd>{graceText(rules.gracePeriodHours, t)}</dd>
+        </div>
         <div className="field">
           <dt>{t('Payout order')}</dt>
           <dd>{code(PAYOUT_ORDER, rules.payoutAllocationMethod)}</dd>
@@ -251,7 +270,17 @@ export function RulesSummary({
         </div>
         <div className="field">
           <dt>{t('Late fee')}</dt>
-          <dd>{lateFee?.type === 'NONE' || !lateFee?.type ? t('None') : humanizeCode(lateFee.type)}</dd>
+          <dd>
+            {lateFee?.type === 'FIXED' && lateFee.amount ? (
+              <>
+                <Money value={lateFee.amount} /> {t('for each late payment')}
+              </>
+            ) : lateFee?.type === 'BASIS_POINTS' && lateFee.basisPoints ? (
+              t('{percent}% of the late payment', { percent: lateFee.basisPoints / 100 })
+            ) : (
+              t('None')
+            )}
+          </dd>
         </div>
         <div className="field">
           <dt>{t('Members need')}</dt>

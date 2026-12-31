@@ -159,6 +159,9 @@ describe('organizer-managed Ekub (members transfer to the organizer)', () => {
       .set(bearer(g.members[1]!.accessToken))
       .expect(200);
     expect(mine.body.collector).toBe('ORGANIZER');
+    // When paying opened: the round's start, so a "coming up" payment can say from when.
+    const round = await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } });
+    expect(new Date(mine.body.opensAt).toISOString()).toBe(round.startsAt.toISOString());
     expect(mine.body.receivingAccounts).toEqual([
       expect.objectContaining({
         owner: 'ORGANIZER',

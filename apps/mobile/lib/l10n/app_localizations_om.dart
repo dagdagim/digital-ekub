@@ -4001,4 +4001,178 @@ class AppLocalizationsOm extends AppLocalizations {
   String signedWithId(String id) {
     return 'Eenyummaa: $id';
   }
+
+  @override
+  String get roundStateSoon => 'Kan dhufu';
+
+  @override
+  String get roundStateDue => 'Kan kaffalamu';
+
+  @override
+  String get roundStateLate => 'Turtee';
+
+  @override
+  String get roundStatePaying => 'Kaffalamaa jira';
+
+  @override
+  String get roundStateChecking => 'Mirkanaa\'aa jira';
+
+  @override
+  String get roundStateRefused => 'Hin fudhatamne';
+
+  @override
+  String get roundStatePaid => 'Kaffalameera';
+
+  @override
+  String get roundPayFrom => 'Irraa kaffaluu dandeessa';
+
+  @override
+  String get roundPayBy => 'Hanga kanaatti kaffali';
+
+  @override
+  String get roundWasDue => 'Guyyaan kaffaltii ture';
+
+  @override
+  String get roundLateAfter => 'Kana booda turtii';
+
+  @override
+  String get roundLateFeeIncluded => 'Adabbii turtii (dabalameera)';
+
+  @override
+  String get roundPaidOn => 'Guyyaa kaffalame';
+
+  @override
+  String roundOpensNote(String number) {
+    return 'Marsaan $number yeroo jalqabu kaffaltiin ni banama. Guyyaan kaffaltii osoo hin ga\'in si yaadachiifna.';
+  }
+
+  @override
+  String roundWaitingNote(String date, String who) {
+    return '$date akka ergite himteetta. $who ni mirkaneessa, yeroo baay\'ee guyyaa tokko keessatti, ergaas siif ergina.';
+  }
+
+  @override
+  String get roundPayingNote => 'Kaffaltiin kee karaa irra jira. Fuulli kun ofumaan haaromfama.';
+
+  @override
+  String get roundRefusedWhy => 'Sababa hin fudhatamneef:';
+
+  @override
+  String get roundStepSend => 'Maallaqa ergi';
+
+  @override
+  String get roundStepTell => 'Akka ergite nutti himi';
+
+  @override
+  String roundStepCheck(String who) {
+    return '$who ni mirkaneessa';
+  }
+
+  @override
+  String get checkerRecipient => 'Miseensa marsaa kana fudhatu';
+
+  @override
+  String get checkerOrganizer => 'Qindeessaan';
+
+  @override
+  String get checkerCompany => 'Hojjettoota Digital Ekub';
+
+  @override
+  String get checkerPlatform => 'Digital Ekub';
+
+  @override
+  String get payToRecipient => 'miseensa marsaa kana fudhatuuf';
+
+  @override
+  String get payToOrganizer => 'qindeessaaf';
+
+  @override
+  String get roundSendTo => 'Asitti ergi';
+
+  @override
+  String get roundHowToPay => 'Akkamitti akka kaffaltu';
+
+  @override
+  String roundSendExactly(String amount) {
+    return 'Sirriitti $amount herrega kana keessaa tokkotti ergi. Lakkoofsa garagalchii appii baankii yookaan waalleetii keetti maxxansi.';
+  }
+
+  @override
+  String roundGiveTo(String who) {
+    return 'Akka Ekubiin keessan waliigaletti maallaqa $who kenni yookaan ergi. Achii asitti nutti himi.';
+  }
+
+  @override
+  String get roundWhereSent => 'Eessatti ergite?';
+
+  @override
+  String get roundCash => 'Maallaqa callaa, harkaan';
+
+  @override
+  String get roundWhenGave => 'Yeroo kennite';
+
+  @override
+  String get roundSendForCheck => 'Mirkaneeffamuuf ergi';
+
+  @override
+  String roundSentThanks(String who) {
+    return 'Galatoomi. $who mirkaneessee ni raggaasisa. Yeroo xumurame ergaa siif ergina.';
+  }
+
+  @override
+  String get roundWalletHint =>
+      'Waalleetii moobaayilaa keetiin kaffali. Battalumatti mirkanaa\'a: nagaheen yookaan suuraan hin barbaachisu.';
+
+  @override
+  String get roundShowReceipt => 'Nagahee agarsiisi';
+
+  @override
+  String get roundHideReceipt => 'Nagahee dhoksi';
+
+  @override
+  String roundCheckedBy(String who) {
+    return '$who mirkaneessee ni raggaasisa. Hanga sanatti \"mirkanaa\'aa jira\" jedha.';
+  }
+
+  @override
+  String get ruleDeadline => 'Guyyaa dhumaa kaffaltii';
+
+  @override
+  String ruleDeadlineSameDay(String time) {
+    return 'Guyyaa marsaan banamu, hanga ${time}tti';
+  }
+
+  @override
+  String ruleDeadlineNextDay(String time) {
+    return 'Guyyaa marsaan banamee booda jiru, hanga ${time}tti';
+  }
+
+  @override
+  String ruleDeadlineDays(String days, String time) {
+    return 'Marsaan erga banamee guyyaa $days booda, hanga ${time}tti';
+  }
+
+  @override
+  String get ruleGraceNone => 'Akkuma guyyaan dhumaa darbeen';
+
+  @override
+  String get ruleGraceOne => 'Guyyaa dhumaa booda sa\'aatii 1';
+
+  @override
+  String ruleGraceAfter(String hours) {
+    return 'Guyyaa dhumaa booda sa\'aatii $hours';
+  }
+
+  @override
+  String get ruleLateFeeNone => 'Hin jiru';
+
+  @override
+  String ruleLateFeeFixed(String amount) {
+    return 'Kaffaltii tursiifame tokkoon tokkoon $amount';
+  }
+
+  @override
+  String ruleLateFeePercent(String percent) {
+    return 'Kaffaltii tursiifame irraa $percent%';
+  }
 }

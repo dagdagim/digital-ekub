@@ -1029,7 +1029,6 @@ export const am: Readonly<Record<string, string>> = {
   'These answers suit most Ekubs. Open to change them.': 'እነዚህ መልሶች ለአብዛኞቹ ዕቁቦች ይስማማሉ። ለመቀየር ይክፈቱ።',
   // Pages (d)
   'Days to pay': 'ለመክፈል ያሉ ቀናት',
-  'Counted from the day a round starts.': 'ዙሩ ከሚጀምርበት ቀን ጀምሮ ይቆጠራል።',
   days: 'ቀናት',
   'Extra time before it is late': 'ከመዘግየቱ በፊት ተጨማሪ ጊዜ',
   'After the deadline.': 'ከቀነ ገደቡ በኋላ።',
@@ -1440,4 +1439,54 @@ export const am: Readonly<Record<string, string>> = {
   'Send a JPG, PNG or PDF file. A screenshot works best.': 'JPG፣ PNG ወይም PDF ፋይል ይላኩ። የስክሪን ምስል ይበልጥ ይሰራል።',
   'My payments': 'ክፍያዎቼ',
   'Only the organizer and helpers see everyone’s payments.': 'የሁሉንም ክፍያዎች የሚያዩት አደራጁና ረዳቶቹ ብቻ ናቸው።',
+  // Round payment
+  Late: 'ዘግይቷል',
+  Paying: 'እየተከፈለ ነው',
+  'The member who receives this round': 'የዚህን ዙር ዕጣ የሚቀበለው አባል',
+  'Digital Ekub staff': 'የዲጂታል እቁብ ሠራተኞች',
+  'the member who receives this round': 'የዚህን ዙር ዕጣ ለሚቀበለው አባል',
+  'the organizer': 'ለአዘጋጁ',
+  'Paid on': 'የተከፈለበት ቀን',
+  'You can pay from': 'መክፈል የሚችሉት ከ',
+  'Was due': 'የመክፈያው ቀን ነበር',
+  'Pay by': 'እስከ ይክፈሉ',
+  'Late after': 'ከዚህ በኋላ ዘግይቷል',
+  'Late fee, included': 'የዘገየ ክፍያ (ተካቷል)',
+  'Paying opens when round {n} starts. We remind you before it is due.':
+    'ዙር {n} ሲጀምር መክፈል ይከፈታል። የመክፈያው ቀን ከመድረሱ በፊት እናስታውስዎታለን።',
+  'You said you sent it on {date}. {who} checks it, usually within a day, and we send you a message.':
+    'በ{date} እንደላኩት ገልጸዋል። {who} ያረጋግጣል፤ ብዙውን ጊዜ በአንድ ቀን ውስጥ። ከዚያ መልእክት እንልክልዎታለን።',
+  'Why it was not accepted:': 'ያልተቀበለበት ምክንያት፦',
+  'Pay from your mobile wallet. It is confirmed at once: no receipt or screenshot needed.':
+    'ከሞባይል ዋሌትዎ ይክፈሉ። ወዲያውኑ ይረጋገጣል፤ ደረሰኝ ወይም ስክሪንሾት አያስፈልግም።',
+  'Send the money': 'ገንዘቡን ይላኩ',
+  'Tell us you sent it': 'እንደላኩ ይንገሩን',
+  '{who} checks it': '{who} ያረጋግጣል',
+  'How paying works': 'ክፍያ እንዴት እንደሚሠራ',
+  'Cash, by hand': 'በእጅ፣ በጥሬ ገንዘብ',
+  'Thank you. {who} checks it and confirms. We send you a message when it is done.':
+    'እናመሰግናለን። {who} አረጋግጦ ያጸድቃል። ሲጠናቀቅ መልእክት እንልክልዎታለን።',
+  'Send it to': 'ወደዚህ ይላኩ',
+  'to one of these accounts. Copy the number into your bank or wallet app.':
+    'ከእነዚህ ሂሳቦች ወደ አንዱ ይላኩ። ቁጥሩን ገልብጠው በባንክ ወይም በዋሌት መተግበሪያዎ ይለጥፉ።',
+  'Give or send the money to {who}, as your Ekub agreed. Then tell us here.':
+    'እቁብዎ በተስማማው መሠረት ገንዘቡን {who} ይስጡ ወይም ይላኩ። ከዚያ እዚህ ይንገሩን።',
+  'Copy {number}': '{number} ቅዳ',
+  'Where did you send it?': 'የት ላኩት?',
+  'When you gave it': 'የሰጡበት ጊዜ',
+  'Send for checking': 'ለማረጋገጫ ይላኩ',
+  '{who} checks it and confirms. Until then it shows as being checked.':
+    '{who} አረጋግጦ ያጸድቃል። እስከዚያው «እየተረጋገጠ ነው» ይላል።',
+  // Rules wording
+  'The day each round opens, by {time}': 'ዙሩ በሚከፈትበት ቀን፣ እስከ {time}',
+  'The day after each round opens, by {time}': 'ዙሩ ከተከፈተ በማግስቱ፣ እስከ {time}',
+  '{days} days after each round opens, by {time}': 'ዙሩ ከተከፈተ ከ{days} ቀን በኋላ፣ እስከ {time}',
+  'As soon as the deadline passes': 'ቀነ ገደቡ እንዳለፈ ወዲያውኑ',
+  '1 hour after the deadline': 'ከቀነ ገደቡ 1 ሰዓት በኋላ',
+  '{hours} hours after the deadline': 'ከቀነ ገደቡ {hours} ሰዓት በኋላ',
+  'for each late payment': 'ለእያንዳንዱ የዘገየ ክፍያ',
+  '{percent}% of the late payment': 'ከዘገየው ክፍያ {percent}%',
+  // Rules wording
+  'Counted from the day a round starts. 0 means the same day.':
+    'ዙሩ ከሚጀምርበት ቀን ጀምሮ ይቆጠራል። 0 ማለት በዚያው ቀን ማለት ነው።',
 };

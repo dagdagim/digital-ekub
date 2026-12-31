@@ -3952,4 +3952,178 @@ class AppLocalizationsEn extends AppLocalizations {
   String signedWithId(String id) {
     return 'ID: $id';
   }
+
+  @override
+  String get roundStateSoon => 'Coming up';
+
+  @override
+  String get roundStateDue => 'To pay';
+
+  @override
+  String get roundStateLate => 'Late';
+
+  @override
+  String get roundStatePaying => 'Paying';
+
+  @override
+  String get roundStateChecking => 'Being checked';
+
+  @override
+  String get roundStateRefused => 'Not accepted';
+
+  @override
+  String get roundStatePaid => 'Paid';
+
+  @override
+  String get roundPayFrom => 'You can pay from';
+
+  @override
+  String get roundPayBy => 'Pay by';
+
+  @override
+  String get roundWasDue => 'Was due';
+
+  @override
+  String get roundLateAfter => 'Late after';
+
+  @override
+  String get roundLateFeeIncluded => 'Late fee, included';
+
+  @override
+  String get roundPaidOn => 'Paid on';
+
+  @override
+  String roundOpensNote(String number) {
+    return 'Paying opens when round $number starts. We remind you before it is due.';
+  }
+
+  @override
+  String roundWaitingNote(String date, String who) {
+    return 'You said you sent it on $date. $who checks it, usually within a day, and we send you a message.';
+  }
+
+  @override
+  String get roundPayingNote => 'Your payment is on its way. This screen updates by itself.';
+
+  @override
+  String get roundRefusedWhy => 'Why it was not accepted:';
+
+  @override
+  String get roundStepSend => 'Send the money';
+
+  @override
+  String get roundStepTell => 'Tell us you sent it';
+
+  @override
+  String roundStepCheck(String who) {
+    return '$who checks it';
+  }
+
+  @override
+  String get checkerRecipient => 'The member who receives this round';
+
+  @override
+  String get checkerOrganizer => 'The organizer';
+
+  @override
+  String get checkerCompany => 'Digital Ekub staff';
+
+  @override
+  String get checkerPlatform => 'Digital Ekub';
+
+  @override
+  String get payToRecipient => 'the member who receives this round';
+
+  @override
+  String get payToOrganizer => 'the organizer';
+
+  @override
+  String get roundSendTo => 'Send it to';
+
+  @override
+  String get roundHowToPay => 'How to pay';
+
+  @override
+  String roundSendExactly(String amount) {
+    return 'Send exactly $amount to one of these accounts. Copy the number into your bank or wallet app.';
+  }
+
+  @override
+  String roundGiveTo(String who) {
+    return 'Give or send the money to $who, as your Ekub agreed. Then tell us here.';
+  }
+
+  @override
+  String get roundWhereSent => 'Where did you send it?';
+
+  @override
+  String get roundCash => 'Cash, by hand';
+
+  @override
+  String get roundWhenGave => 'When you gave it';
+
+  @override
+  String get roundSendForCheck => 'Send for checking';
+
+  @override
+  String roundSentThanks(String who) {
+    return 'Thank you. $who checks it and confirms. We send you a message when it is done.';
+  }
+
+  @override
+  String get roundWalletHint =>
+      'Pay from your mobile wallet. It is confirmed at once: no receipt or screenshot needed.';
+
+  @override
+  String get roundShowReceipt => 'Show receipt';
+
+  @override
+  String get roundHideReceipt => 'Hide receipt';
+
+  @override
+  String roundCheckedBy(String who) {
+    return '$who checks it and confirms. Until then it shows as being checked.';
+  }
+
+  @override
+  String get ruleDeadline => 'Payment deadline';
+
+  @override
+  String ruleDeadlineSameDay(String time) {
+    return 'The day each round opens, by $time';
+  }
+
+  @override
+  String ruleDeadlineNextDay(String time) {
+    return 'The day after each round opens, by $time';
+  }
+
+  @override
+  String ruleDeadlineDays(String days, String time) {
+    return '$days days after each round opens, by $time';
+  }
+
+  @override
+  String get ruleGraceNone => 'As soon as the deadline passes';
+
+  @override
+  String get ruleGraceOne => '1 hour after the deadline';
+
+  @override
+  String ruleGraceAfter(String hours) {
+    return '$hours hours after the deadline';
+  }
+
+  @override
+  String get ruleLateFeeNone => 'None';
+
+  @override
+  String ruleLateFeeFixed(String amount) {
+    return '$amount for each late payment';
+  }
+
+  @override
+  String ruleLateFeePercent(String percent) {
+    return '$percent% of the late payment';
+  }
 }

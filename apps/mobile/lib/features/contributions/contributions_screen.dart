@@ -45,6 +45,7 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
                       for (final (s, label) in [
                         ('DUE', l.dueNow),
                         ('OVERDUE', l.overdue),
+                        ('SCHEDULED', l.roundStateSoon),
                         ('PROCESSING', l.processing),
                         ('SETTLED', l.paidWord),
                         (null, l.all),
