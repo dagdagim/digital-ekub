@@ -88,7 +88,13 @@ payments, payouts, ledger and the admin portal. OWASP Mobile ASVS (MASVS) L2 for
 
 Pre-signed PUT to a quarantine bucket → `finalize` → worker: verify size and SHA-256, sniff magic
 bytes (JPEG/PNG/PDF only), strip EXIF / re-encode images, scan with ClamAV, then move to the private
-bucket and mark `CLEAN`; otherwise `REJECTED`. Downloads: pre-signed GET (60 s), separate
+bucket and mark `CLEAN`; otherwise `REJECTED`, with the reason kept on the file so the customer is
+told what to send instead. Images are rebuilt from their own segments only: what a phone appends after
+the picture (Samsung's trailer, a second HDR or depth image) is left behind, and a JPEG saved as .png
+(or the reverse) is stored as what it is; a PDF never passes as an image. Without ClamAV
+(`MALWARE_SCANNER=strict`, serverless), customers send PDFs only as payment receipts or dispute
+evidence, and the inspection refuses any with scripts, actions, attached files or hidden archives.
+Downloads: pre-signed GET (60 s), separate
 content domain, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`. Object keys are
 random; buckets block public access; SSE with KMS keys.
 

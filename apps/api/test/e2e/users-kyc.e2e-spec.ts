@@ -84,24 +84,44 @@ describe('SEC-04 file uploads', () => {
     expect(proofStored.subarray(0, 2).equals(Buffer.from([0xff, 0xd8]))).toBe(true);
   });
 
+  it('a phone picture is kept: extra data after it is left behind, a JPEG named .png is a JPEG', async () => {
+    const u = await registerUser(t);
+    const samsung = Buffer.concat([sampleJpeg(), Buffer.from('Image_UTC_Data1798718850000SEFT', 'latin1')]);
+    const kept = await upload(u, samsung, 'image/jpeg', { purpose: 'ATTESTATION_EVIDENCE' });
+    expect(kept.file).toMatchObject({ scanStatus: 'CLEAN', contentType: 'image/jpeg', rejectReason: null });
+    const row = await t.prisma.fileObject.findUniqueOrThrow({ where: { id: kept.id } });
+    expect((await storage.read('private', row.objectKey, 1 << 20)).toString('latin1')).not.toContain('SEFT');
+    const renamed = await upload(u, sampleJpeg(), 'image/png', { purpose: 'ATTESTATION_EVIDENCE' });
+    expect(renamed.file).toMatchObject({ scanStatus: 'CLEAN', contentType: 'image/jpeg' });
+  });
+
   it.each([
-    ['wrong magic bytes', () => Buffer.from('MZ\x90\x00 this is an executable', 'latin1'), 'image/png'],
-    ['PNG declared as JPEG', () => samplePng(), 'image/jpeg'],
+    [
+      'wrong magic bytes',
+      () => Buffer.from('MZ\x90\x00 this is an executable', 'latin1'),
+      'image/png',
+      'TYPE_MISMATCH',
+    ],
+    ['PDF declared as a picture', () => samplePdf(), 'image/png', 'TYPE_MISMATCH'],
     [
       'polyglot PDF (ZIP after %%EOF)',
       () => samplePdf({ trailer: 'PK\x03\x04hidden.html' }),
       'application/pdf',
+      'TRAILING_DATA',
     ],
     [
       'PDF with JavaScript',
       () => samplePdf({ catalogExtra: '/OpenAction << /S /JavaScript /JS (x) >>' }),
       'application/pdf',
+      'ACTIVE_CONTENT',
     ],
-    ['EICAR inside a PDF stream', () => samplePdf({ stream: eicar() }), 'application/pdf'],
-  ])('%s is REJECTED, purged and never downloadable', async (_name, make, contentType) => {
+    ['EICAR inside a PDF stream', () => samplePdf({ stream: eicar() }), 'application/pdf', 'MALWARE'],
+  ])('%s is REJECTED, purged and never downloadable', async (_name, make, contentType, reason) => {
     const u = await registerUser(t);
     const r = await upload(u, make(), contentType);
     expect(r.file?.scanStatus).toBe('REJECTED');
+    // The customer is told why, so the screen can say what to send instead.
+    expect(r.file?.rejectReason).toBe(reason);
     const row = await t.prisma.fileObject.findUniqueOrThrow({ where: { id: r.id } });
     expect(row.purgedAt).not.toBeNull();
     expect(storage.has('quarantine', row.objectKey)).toBe(false);

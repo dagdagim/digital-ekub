@@ -3,10 +3,13 @@ import { crc32, inflateSync } from 'node:zlib';
 /**
  * Structural inspection and sanitisation of customer uploads (docs/10 §5, threat T9).
  *
- * Only JPEG, PNG and PDF are accepted. The declared type must match the magic bytes, the
- * container must parse completely with nothing appended, metadata that leaks location or
- * hides payloads is removed (images are rebuilt from their required segments), and PDFs with
- * active content or polyglot markers are rejected. Malware scanning runs separately.
+ * Only JPEG, PNG and PDF are accepted. The declared type must match the magic bytes (a photo
+ * saved as .png that is really a JPEG, or the other way round, is read as what it is), the
+ * container must parse completely, metadata that leaks location or hides payloads is removed
+ * (images are rebuilt from their required segments, so whatever a phone appends after the
+ * picture — Samsung's trailer, a second HDR or depth image — is left behind, never stored), and
+ * PDFs with active content or polyglot markers are rejected. Malware scanning runs separately,
+ * over the file as it arrived.
  */
 export const ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'application/pdf'] as const;
 export type AllowedContentType = (typeof ALLOWED_CONTENT_TYPES)[number];
@@ -39,11 +42,15 @@ export function sniffContentType(buf: Buffer): AllowedContentType | null {
   return null;
 }
 
+const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png'];
+
 export function inspectAndSanitize(buf: Buffer, declared: AllowedContentType): InspectionResult {
   const sniffed = sniffContentType(buf);
-  if (sniffed !== declared) return { ok: false, reason: 'TYPE_MISMATCH' };
+  // A picture is read as the picture it is; a PDF never passes as an image or the reverse.
+  const sameKind = sniffed !== null && IMAGE_TYPES.includes(sniffed) && IMAGE_TYPES.includes(declared);
+  if (sniffed === null || (sniffed !== declared && !sameKind)) return { ok: false, reason: 'TYPE_MISMATCH' };
   let result: InspectionResult;
-  switch (declared) {
+  switch (sniffed) {
     case 'image/jpeg':
       result = sanitizeJpeg(buf);
       break;
@@ -54,14 +61,15 @@ export function inspectAndSanitize(buf: Buffer, declared: AllowedContentType): I
       result = inspectPdf(buf);
       break;
   }
-  if (result.ok && declared !== 'application/pdf' && containsScriptMarkers(result.sanitized)) {
+  if (result.ok && sniffed !== 'application/pdf' && containsScriptMarkers(result.sanitized)) {
     return { ok: false, reason: 'ACTIVE_CONTENT' };
   }
   return result;
 }
 
 // ---------------------------------------------------------------------------
-// JPEG: rebuild from required segments; drop EXIF/XMP (APP1), IPTC (APP13), comments.
+// JPEG: rebuild from required segments; drop EXIF/XMP (APP1), IPTC (APP13), comments, and
+// anything after the end-of-image marker.
 // ---------------------------------------------------------------------------
 const JPEG_KEEP_APP = new Set([0xe0 /* JFIF */, 0xe2 /* ICC */, 0xee /* Adobe */]);
 
@@ -77,9 +85,9 @@ function sanitizeJpeg(buf: Buffer): InspectionResult {
     const marker = buf[i]!;
     i++;
     if (marker === 0xd9) {
-      // EOI: only zero padding may follow.
+      // EOI. Phones append data after it (Samsung's trailer, a second image for HDR or depth):
+      // the picture ends here, and the rebuilt file ends with it.
       out.push(Buffer.from([0xff, 0xd9]));
-      for (let j = i; j < buf.length; j++) if (buf[j] !== 0x00) return { ok: false, reason: 'TRAILING_DATA' };
       if (!sawFrame || !sawScan) return { ok: false, reason: 'MALFORMED' };
       return { ok: true, contentType: 'image/jpeg', sanitized: Buffer.concat(out) };
     }
@@ -120,7 +128,8 @@ function isSof(marker: number): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// PNG: verify every chunk CRC, keep rendering chunks only, IEND must be last.
+// PNG: verify every chunk CRC, keep rendering chunks only, end at IEND (whatever follows it is
+// left behind).
 // ---------------------------------------------------------------------------
 const PNG_KEEP = new Set([
   'IHDR',
@@ -156,7 +165,6 @@ function sanitizePng(buf: Buffer): InspectionResult {
     if (PNG_KEEP.has(type)) out.push(chunk);
     else if (type[0] === type[0]!.toUpperCase()) return { ok: false, reason: 'MALFORMED' }; // unknown critical chunk
     if (type === 'IEND') {
-      if (i !== buf.length) return { ok: false, reason: 'TRAILING_DATA' };
       if (!sawData) return { ok: false, reason: 'MALFORMED' };
       return { ok: true, contentType: 'image/png', sanitized: Buffer.concat(out) };
     }

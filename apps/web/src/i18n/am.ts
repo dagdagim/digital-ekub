@@ -1271,7 +1271,6 @@ export const am: Readonly<Record<string, string>> = {
   'We are already checking a transfer for this. Wait for our answer.':
     'ለዚህ አስቀድመን ዝውውር እያረጋገጥን ነው። መልሳችንን ይጠብቁ።',
   'This can no longer be paid. Refresh the page.': 'ይህ ከአሁን በኋላ ሊከፈል አይችልም። ገጹን ያድሱ።',
-  'Use a JPEG, PNG or PDF file.': 'JPEG፣ PNG ወይም PDF ፋይል ይጠቀሙ።',
   'The file must be smaller than 10 MB.': 'ፋይሉ ከ10 ሜባ ያነሰ መሆን አለበት።',
   'The upload did not complete. Please try again.': 'መጫኑ አልተጠናቀቀም። እባክዎ እንደገና ይሞክሩ።',
   'The file check is taking long. Please try again later.':
@@ -1407,17 +1406,37 @@ export const am: Readonly<Record<string, string>> = {
     '{plan} ሲከፈል ይጀምራል፤ ጊዜውም ከዚያ ቀን ጀምሮ ይቆጠራል።',
   'Waiting for payment': 'ክፍያ በመጠበቅ ላይ',
   'Next step up': 'ቀጣዩ ደረጃ',
-  'Ekubs at a time': 'በአንድ ጊዜ ዕቁቦች',
-  'Members in each': 'በእያንዳንዱ አባላት',
-  'Biggest pot a round': 'በዙር ትልቁ ዕቁብ',
-  'No limit': 'ገደብ የለውም',
-  'Commission, Ekubs paid through Digital Ekub': 'ኮሚሽን፣ በዲጂታል እቁብ የሚከፈሉ ዕቁቦች',
   'Public Ekubs on Discover': 'በ"ያግኙ" ገጽ ላይ ሕዝባዊ ዕቁቦች',
-  Yes: 'አዎ',
-  No: 'የለም',
   'From which number': 'ከየትኛው ቁጥር',
   'Another number': 'ሌላ ቁጥር',
   'Type the wallet’s phone number': 'የዋሌቱን ስልክ ቁጥር ይጻፉ',
   'Pay {amount} with {wallet}': '{amount} በ{wallet} ይክፈሉ',
   '{n} Ekubs': '{n} ዕቁቦች',
+  '{n} Ekubs at a time': 'በአንድ ጊዜ {n} ዕቁቦች',
+  'Up to {n} members each': 'በእያንዳንዱ እስከ {n} አባላት',
+  '{rate} commission on Ekubs paid through Digital Ekub': 'በዲጂታል እቁብ በሚከፈሉ ዕቁቦች ላይ {rate} ኮሚሽን',
+  'Reports on your Ekubs': 'ስለ ዕቁቦችዎ ሪፖርቶች',
+  'Up to {pot} birr': 'እስከ {pot} ብር',
+  'Any size': 'ገደብ የለውም',
+  'pot each round': 'የእያንዳንዱ ዙር ዕቁብ',
+  'This is the plan you have now.': 'አሁን ያለዎት እቅድ ይህ ነው።',
+  'It starts when it is paid.': 'ሲከፈል ይጀምራል።',
+  'We could not open this file. Send a screenshot (JPG or PNG) or the PDF receipt.':
+    'ይህን ፋይል መክፈት አልቻልንም። የስክሪን ምስል (JPG ወይም PNG) ወይም የደረሰኙን PDF ይላኩ።',
+  'We could not read this picture. Take a new screenshot and send that.':
+    'ይህን ምስል ማንበብ አልቻልንም። አዲስ የስክሪን ምስል አንስተው ይላኩ።',
+  'We could not read this file. Save the receipt again, or send a screenshot of it.':
+    'ይህን ፋይል ማንበብ አልቻልንም። ደረሰኙን እንደገና ያስቀምጡ፣ ወይም የስክሪን ምስሉን ይላኩ።',
+  'This file has scripts or forms inside it. Send a screenshot of the receipt, or save it again as a plain PDF.':
+    'ይህ ፋይል በውስጡ ስክሪፕት ወይም ፎርም አለው። የደረሰኙን የስክሪን ምስል ይላኩ፣ ወይም እንደ ቀላል PDF እንደገና ያስቀምጡት።',
+  'This file has other files hidden inside it. Send a screenshot of the receipt, or save it again as a plain PDF.':
+    'ይህ ፋይል በውስጡ የተደበቁ ሌሎች ፋይሎች አሉት። የደረሰኙን የስክሪን ምስል ይላኩ፣ ወይም እንደ ቀላል PDF እንደገና ያስቀምጡት።',
+  'The file did not arrive whole. Please try again.': 'ፋይሉ ሙሉ በሙሉ አልደረሰም። እባክዎ እንደገና ይሞክሩ።',
+  'This file looks unsafe, so it was deleted. Send a screenshot of the receipt instead.':
+    'ይህ ፋይል አደገኛ ስለሚመስል ተሰርዟል። በምትኩ የደረሰኙን የስክሪን ምስል ይላኩ።',
+  'iPhone photos (HEIC) cannot be read here. Take a screenshot of it and send that.':
+    'የiPhone ፎቶዎች (HEIC) እዚህ ሊነበቡ አይችሉም። የስክሪን ምስሉን አንስተው ይላኩ።',
+  'Send a JPG, PNG or PDF file. A screenshot works best.': 'JPG፣ PNG ወይም PDF ፋይል ይላኩ። የስክሪን ምስል ይበልጥ ይሰራል።',
+  'My payments': 'ክፍያዎቼ',
+  'Only the organizer and helpers see everyone’s payments.': 'የሁሉንም ክፍያዎች የሚያዩት አደራጁና ረዳቶቹ ብቻ ናቸው።',
 };

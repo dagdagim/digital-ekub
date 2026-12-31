@@ -67,15 +67,21 @@ void main() {
 
     expect(find.text('Each round’s pot can be up to 2,000 birr when members pay you or each winner.'), findsOneWidget);
     expect(find.text('Renews Feb 5, 2027'), findsOneWidget);
-    // Cheapest first; what each gives, row by row.
+    // Cheapest first; the pot on each, then what else it gives.
     double top(String id) => tester.getTopLeft(find.byKey(Key('plan.card.$id'))).dy;
     expect(top('p-mini') < top('p-basic') && top('p-basic') < top('p-plus'), isTrue);
-    expect(_in('plan.pot.p-plus', '50,000 birr'), findsOneWidget);
-    expect(_in('plan.pot.p-mini', 'No limit'), findsOneWidget);
-    expect(_in('plan.commission.p-plus', '2%'), findsOneWidget);
+    expect(_in('plan.pot.p-plus', 'Up to 50,000 birr'), findsOneWidget);
+    expect(_in('plan.pot.p-mini', 'Any size'), findsOneWidget);
+    expect(_in('plan.commission.p-plus', '2% commission on Ekubs paid through Digital Ekub'), findsOneWidget);
     expect(_in('plan.tag.p-basic', 'Your plan'), findsOneWidget);
     expect(_in('plan.tag.p-plus', 'Next step up'), findsOneWidget);
     expect(find.text('Upgrade to Plus'), findsOneWidget);
+    expect(find.text('This is the plan you have now.'), findsOneWidget);
+    expect(find.text('3 Ekubs at a time'), findsOneWidget);
+    expect(find.text('Up to 50 members each'), findsOneWidget);
+    // A plan without an extra leaves it out instead of saying No.
+    expect(find.text('No'), findsNothing);
+    expect(find.text('Public Ekubs on Discover'), findsNothing);
     expect(find.text('The unused days of your plan come off the price.'), findsOneWidget);
     expect(find.text('You can move to this plan when yours ends.'), findsOneWidget);
     expect(find.text('Choose Mini'), findsNothing);
@@ -134,6 +140,7 @@ void main() {
     );
     expect(find.textContaining('Renews'), findsNothing);
     expect(_in('plan.tag.p-plus', 'Waiting for payment'), findsOneWidget);
+    expect(find.text('It starts when it is paid.'), findsOneWidget);
   });
 
   testWidgets('pays from a saved wallet number without typing it', (tester) async {

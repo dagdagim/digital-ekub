@@ -7,6 +7,7 @@ import { Card, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { uploadFile } from '@/lib/upload';
 import { useT } from '@/i18n/I18n';
+import { downloadFrom } from '@/lib/download';
 
 type Group = Data<'/api/v1/ekubs/{id}'>;
 const agreementHash = (g: Group) => (g.rules.agreement as { hash?: string }).hash ?? '';
@@ -300,7 +301,7 @@ export function SignedCopies({ id }: { id: string }) {
         'GET',
         `/api/v1/ekubs/${encodeURIComponent(id)}/signatures/${encodeURIComponent(signatureId)}/document-url`,
       );
-      window.open(url, '_blank', 'noopener');
+      downloadFrom(url, 'signed-agreement.pdf');
     } catch (e) {
       setError(errorText(e));
     }

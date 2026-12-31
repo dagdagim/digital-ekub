@@ -7164,12 +7164,6 @@ abstract class AppLocalizations {
   /// **'Each round’s pot can be up to {pot} when members pay you or each winner.'**
   String planPotYours(String pot);
 
-  /// No description provided for @planPot.
-  ///
-  /// In en, this message translates to:
-  /// **'Pot up to {pot} a round'**
-  String planPot(String pot);
-
   /// No description provided for @planUpgrade.
   ///
   /// In en, this message translates to:
@@ -7193,12 +7187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ekubs paid through Digital Ekub’s account: {rate} commission on each pot.'**
   String planCommissionYours(String rate);
-
-  /// No description provided for @planCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'{rate} commission on Ekubs paid through Digital Ekub’s account'**
-  String planCommission(String rate);
 
   /// No description provided for @planWaitingChecking.
   ///
@@ -7224,59 +7212,11 @@ abstract class AppLocalizations {
   /// **'Next step up'**
   String get planTagNext;
 
-  /// No description provided for @planRowGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'Ekubs at a time'**
-  String get planRowGroups;
-
-  /// No description provided for @planRowMembers.
-  ///
-  /// In en, this message translates to:
-  /// **'Members in each'**
-  String get planRowMembers;
-
-  /// No description provided for @planRowPot.
-  ///
-  /// In en, this message translates to:
-  /// **'Biggest pot a round'**
-  String get planRowPot;
-
-  /// No description provided for @planRowCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission, Ekubs paid through Digital Ekub'**
-  String get planRowCommission;
-
   /// No description provided for @planRowPublic.
   ///
   /// In en, this message translates to:
   /// **'Public Ekubs on Discover'**
   String get planRowPublic;
-
-  /// No description provided for @planRowReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Reports'**
-  String get planRowReports;
-
-  /// No description provided for @planNoLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'No limit'**
-  String get planNoLimit;
-
-  /// No description provided for @yes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get yes;
-
-  /// No description provided for @no.
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get no;
 
   /// No description provided for @payFromWhich.
   ///
@@ -7289,6 +7229,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another number'**
   String get payAnotherNumber;
+
+  /// No description provided for @planGivesGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Ekubs at a time'**
+  String planGivesGroups(String n);
+
+  /// No description provided for @planGivesMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n} members each'**
+  String planGivesMembers(String n);
+
+  /// No description provided for @planGivesCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} commission on Ekubs paid through Digital Ekub'**
+  String planGivesCommission(String rate);
+
+  /// No description provided for @planGivesReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports on your Ekubs'**
+  String get planGivesReports;
+
+  /// No description provided for @planPotUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {pot}'**
+  String planPotUpTo(String pot);
+
+  /// No description provided for @planPotAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any size'**
+  String get planPotAny;
+
+  /// No description provided for @planPotEachRound.
+  ///
+  /// In en, this message translates to:
+  /// **'pot each round'**
+  String get planPotEachRound;
+
+  /// No description provided for @planNow.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the plan you have now.'**
+  String get planNow;
+
+  /// No description provided for @planStartsWhenPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'It starts when it is paid.'**
+  String get planStartsWhenPaid;
+
+  /// No description provided for @uploadUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not read this picture. Take a new screenshot and send that.'**
+  String get uploadUnreadable;
+
+  /// No description provided for @uploadIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The file did not arrive whole. Please try again.'**
+  String get uploadIncomplete;
+
+  /// No description provided for @uploadUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'This file looks unsafe, so it was deleted. Send a screenshot instead.'**
+  String get uploadUnsafe;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

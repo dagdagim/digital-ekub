@@ -3912,11 +3912,6 @@ class AppLocalizationsOm extends AppLocalizations {
   }
 
   @override
-  String planPot(String pot) {
-    return 'Marsaa tokkotti hanga $pot';
-  }
-
-  @override
   String planUpgrade(String name) {
     return 'Gara $name-tti ol guddisi';
   }
@@ -3930,11 +3925,6 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String planCommissionYours(String rate) {
     return 'Iqqubota herrega Digital Ekub-tiin kaffalaman: qarshii marsaa hunda irratti komishinii $rate.';
-  }
-
-  @override
-  String planCommission(String rate) {
-    return 'Iqqubota herrega Digital Ekub-tiin kaffalaman irratti komishinii $rate';
   }
 
   @override
@@ -3954,35 +3944,56 @@ class AppLocalizationsOm extends AppLocalizations {
   String get planTagNext => 'Sadarkaa itti aanu';
 
   @override
-  String get planRowGroups => 'Iqqubota yeroo tokkotti';
-
-  @override
-  String get planRowMembers => 'Miseensota tokkoon tokkoo keessatti';
-
-  @override
-  String get planRowPot => 'Qarshii marsaa tokkoo isa guddaa';
-
-  @override
-  String get planRowCommission => 'Komishinii, Iqqubota Digital Ekub-tiin kaffalaman';
-
-  @override
   String get planRowPublic => 'Iqqubota ummataa fuula \'Barbaadi\' irratti';
-
-  @override
-  String get planRowReports => 'Gabaasawwan';
-
-  @override
-  String get planNoLimit => 'Daangaa hin qabu';
-
-  @override
-  String get yes => 'Eeyyee';
-
-  @override
-  String get no => 'Lakki';
 
   @override
   String get payFromWhich => 'Lakkoofsa kamirraa';
 
   @override
   String get payAnotherNumber => 'Lakkoofsa biraa';
+
+  @override
+  String planGivesGroups(String n) {
+    return 'Iqqubota $n yeroo tokkotti';
+  }
+
+  @override
+  String planGivesMembers(String n) {
+    return 'Tokkoon tokkoo keessatti hanga miseensota $n';
+  }
+
+  @override
+  String planGivesCommission(String rate) {
+    return 'Iqqubota Digital Ekub-tiin kaffalaman irratti komishinii $rate';
+  }
+
+  @override
+  String get planGivesReports => 'Gabaasa Iqqubota keetii';
+
+  @override
+  String planPotUpTo(String pot) {
+    return 'Hanga $pot';
+  }
+
+  @override
+  String get planPotAny => 'Daangaa hin qabu';
+
+  @override
+  String get planPotEachRound => 'qarshii marsaa tokkoo';
+
+  @override
+  String get planNow => 'Karoorri ati amma qabdu kana.';
+
+  @override
+  String get planStartsWhenPaid => 'Yeroo kaffalamu jalqaba.';
+
+  @override
+  String get uploadUnreadable => 'Suuraa kana dubbisuu hin dandeenye. Suuraa iskiriinii haaraa kaasii ergi.';
+
+  @override
+  String get uploadIncomplete => 'Faayilli guutummaatti hin geenye. Maaloo irra deebi\'ii yaali.';
+
+  @override
+  String get uploadUnsafe =>
+      'Faayilli kun balaa qabaachuu waan fakkaatuuf haqameera. Bakka isaa suuraa iskiriinii ergi.';
 }

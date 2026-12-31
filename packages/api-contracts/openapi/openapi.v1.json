@@ -16593,6 +16593,22 @@
               "FAILED"
             ]
           },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "TYPE_MISMATCH",
+              "MALFORMED",
+              "TRAILING_DATA",
+              "ACTIVE_CONTENT",
+              "EMBEDDED_CONTENT",
+              "SIZE_MISMATCH",
+              "HASH_MISMATCH",
+              "TOO_LARGE",
+              "MALWARE"
+            ],
+            "description": "Why a REJECTED file was refused; null otherwise"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -16604,6 +16620,7 @@
           "contentType",
           "sizeBytes",
           "scanStatus",
+          "rejectReason",
           "createdAt"
         ]
       },

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { EVIDENCE, formatDue, formatDay, perText, RulesSummary } from '@/components/ekub';
+import { EVIDENCE, formatDue, formatDay, ObligationRow, perText, RulesSummary } from '@/components/ekub';
 import {
   Action,
   Async,
@@ -126,7 +126,12 @@ export default function EkubPage() {
                       />
                     </div>
                   )}
-                  {active === 'Payments' && <Payments id={id} />}
+                  {active === 'Payments' &&
+                    (g.myMembership?.role === 'ORGANIZER' || g.myMembership?.role === 'GROUP_ADMIN' ? (
+                      <Payments id={id} />
+                    ) : (
+                      <MyPayments id={id} />
+                    ))}
                   {active === 'Payouts' && <Payouts id={id} />}
                   {active === 'Announcements' && <Announcements id={id} />}
                   {active === 'Rules' && (
@@ -424,6 +429,39 @@ function Payments({ id }: { id: string }) {
         });
       }}
     </Async>
+  );
+}
+
+/**
+ * A member's own payments in this Ekub. Everyone's payments, round by round, are the organizer's
+ * and helpers' view (the API keeps them to those roles).
+ */
+function MyPayments({ id }: { id: string }) {
+  const q = useApi('/api/v1/contributions', { query: { groupId: id, limit: 100 } });
+  const t = useT();
+  return (
+    <Card title={t('My payments')}>
+      <Async
+        q={q}
+        empty={(d) => d.data.length === 0}
+        emptyState={{
+          icon: 'coins',
+          title: t('No payments yet'),
+          body: t('They start with the first round.'),
+        }}
+      >
+        {(d) => (
+          <ul className="list">
+            {d.data.map((o) => (
+              <li key={o.id}>
+                <ObligationRow o={o} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Async>
+      <p className="hint">{t('Only the organizer and helpers see everyone’s payments.')}</p>
+    </Card>
   );
 }
 

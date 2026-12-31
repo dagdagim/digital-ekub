@@ -3783,11 +3783,6 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String planPot(String pot) {
-    return 'በዙር እስከ $pot ዕቁብ';
-  }
-
-  @override
   String planUpgrade(String name) {
     return 'ወደ $name ያሳድጉ';
   }
@@ -3801,11 +3796,6 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String planCommissionYours(String rate) {
     return 'በዲጂታል እቁብ ሂሳብ የሚከፈሉ ዕቁቦች፦ በእያንዳንዱ ዕቁብ $rate ኮሚሽን።';
-  }
-
-  @override
-  String planCommission(String rate) {
-    return 'በዲጂታል እቁብ ሂሳብ በሚከፈሉ ዕቁቦች ላይ $rate ኮሚሽን';
   }
 
   @override
@@ -3825,35 +3815,55 @@ class AppLocalizationsAm extends AppLocalizations {
   String get planTagNext => 'ቀጣዩ ደረጃ';
 
   @override
-  String get planRowGroups => 'በአንድ ጊዜ ዕቁቦች';
-
-  @override
-  String get planRowMembers => 'በእያንዳንዱ አባላት';
-
-  @override
-  String get planRowPot => 'በዙር ትልቁ ዕቁብ';
-
-  @override
-  String get planRowCommission => 'ኮሚሽን፣ በዲጂታል እቁብ የሚከፈሉ ዕቁቦች';
-
-  @override
   String get planRowPublic => 'በ\"ያግኙ\" ገጽ ላይ ሕዝባዊ ዕቁቦች';
-
-  @override
-  String get planRowReports => 'ሪፖርቶች';
-
-  @override
-  String get planNoLimit => 'ገደብ የለውም';
-
-  @override
-  String get yes => 'አዎ';
-
-  @override
-  String get no => 'የለም';
 
   @override
   String get payFromWhich => 'ከየትኛው ቁጥር';
 
   @override
   String get payAnotherNumber => 'ሌላ ቁጥር';
+
+  @override
+  String planGivesGroups(String n) {
+    return 'በአንድ ጊዜ $n ዕቁቦች';
+  }
+
+  @override
+  String planGivesMembers(String n) {
+    return 'በእያንዳንዱ እስከ $n አባላት';
+  }
+
+  @override
+  String planGivesCommission(String rate) {
+    return 'በዲጂታል እቁብ በሚከፈሉ ዕቁቦች ላይ $rate ኮሚሽን';
+  }
+
+  @override
+  String get planGivesReports => 'ስለ ዕቁቦችዎ ሪፖርቶች';
+
+  @override
+  String planPotUpTo(String pot) {
+    return 'እስከ $pot';
+  }
+
+  @override
+  String get planPotAny => 'ገደብ የለውም';
+
+  @override
+  String get planPotEachRound => 'የእያንዳንዱ ዙር ዕቁብ';
+
+  @override
+  String get planNow => 'አሁን ያለዎት እቅድ ይህ ነው።';
+
+  @override
+  String get planStartsWhenPaid => 'ሲከፈል ይጀምራል።';
+
+  @override
+  String get uploadUnreadable => 'ይህን ምስል ማንበብ አልቻልንም። አዲስ የስክሪን ምስል አንስተው ይላኩ።';
+
+  @override
+  String get uploadIncomplete => 'ፋይሉ ሙሉ በሙሉ አልደረሰም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get uploadUnsafe => 'ይህ ፋይል አደገኛ ስለሚመስል ተሰርዟል። በምትኩ የስክሪን ምስል ይላኩ።';
 }

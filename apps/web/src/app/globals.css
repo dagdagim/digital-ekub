@@ -1881,7 +1881,7 @@ details.all-rules[open] summary {
 }
 .plans {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
   gap: var(--s-4);
   margin-bottom: var(--s-8);
 }
@@ -1894,32 +1894,52 @@ details.all-rules[open] summary {
   font-size: 1.25rem;
   font-weight: 700;
 }
-/* Plan cards: the price leads, then what the plan gives, one row each in the same order on every
-   card so plans compare across. Your plan wears the pot's yellow; the next step up is outlined. */
+/* Plan cards. Four across on a wide screen, two on a tablet, one on a phone. Each: name, price,
+   the pot it allows in the pot's yellow, then what it gives, one line each with an icon. The next
+   step up carries the only solid button; your plan has a yellow band and a check. */
 .plan-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
   margin: 0;
+  padding: var(--s-6) var(--s-5) var(--s-5);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+.plan-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
 }
 .plan-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
+  min-height: 28px;
 }
 .plan-head h3 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 .plan-tag {
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
   border-radius: var(--r-pill);
   background: var(--sunken);
   color: var(--ink);
-  font-size: var(--text-sm);
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1929,76 +1949,128 @@ details.all-rules[open] summary {
   align-items: baseline;
   gap: 6px;
   margin: 0;
+  line-height: 1;
 }
-.plan-price > span:last-child {
+.plan-amount {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.plan-unit {
   color: var(--ink-3);
-}
-.plan-gets {
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-.plan-gets > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-3);
-  padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--line);
-}
-.plan-gets dt {
-  color: var(--ink-2);
   font-size: 0.9375rem;
 }
-.plan-gets dd {
+/* The pot this plan allows: the thing that grows most from plan to plan. */
+.plan-pot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+.plan-pot .icon {
+  flex: none;
+  color: var(--gold-text);
+}
+.plan-pot span {
+  display: grid;
+  gap: 2px;
+}
+.plan-pot strong {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.plan-pot small {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+.plans-note {
+  margin: calc(-1 * var(--s-2)) 0 var(--s-4);
+}
+.plan-gives {
+  display: grid;
+  gap: 10px;
   margin: 0;
-  font-weight: 600;
-  text-align: right;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
 }
-/* The biggest pot a round, against the largest plan's: the one thing that grows most. */
-.pot-scale {
-  grid-column: 1 / -1;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--r-pill);
-  background: var(--sunken);
+.plan-gives li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
-.pot-scale > span {
-  display: block;
-  height: 100%;
-  border-radius: var(--r-pill);
-  background: var(--sun);
+.plan-gives .icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ink-3);
 }
 .plan-actions {
   display: grid;
   gap: var(--s-2);
   margin-top: auto;
+  padding-top: var(--s-2);
 }
-.plan-actions .hint {
+.plan-cta {
+  width: 100%;
+  min-height: 44px;
+  transition: transform 120ms ease;
+}
+.plan-cta:active {
+  transform: scale(0.98);
+}
+.plan-actions .link {
+  justify-self: center;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  text-decoration-color: var(--line-strong);
+}
+.plan-actions .link:hover {
+  color: var(--ink);
+}
+.plan-note {
   margin: 0;
-}
-.plan-card.is-current {
-  border-color: var(--sun);
-  background: var(--sun);
-  color: #16181d;
-  --ink: #16181d;
-  --ink-2: rgb(22 24 29 / 0.84);
-  --ink-3: rgb(22 24 29 / 0.74);
-  --line: rgb(22 24 29 / 0.18);
-  --sunken: rgb(22 24 29 / 0.12);
-}
-.plan-card.is-current .plan-tag {
-  background: #16181d;
-  color: var(--sun);
-}
-.plan-card.is-current .pot-scale > span {
-  background: #16181d;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  text-align: center;
 }
 .plan-card.is-next {
   border: 2px solid var(--ink);
+  box-shadow: var(--shadow-2);
 }
 .plan-card.is-next .plan-tag {
+  background: var(--sun);
+  color: var(--sun-ink);
+}
+.plan-card.is-current::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--sun);
+}
+.plan-card.is-current .plan-tag {
   background: var(--ink);
   color: var(--surface);
+}
+.plan-card.is-waiting .plan-tag {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-card,
+  .plan-cta {
+    transition: none;
+  }
+  .plan-card:hover,
+  .plan-cta:active {
+    transform: none;
+  }
 }
 .wallet-pay .choice {
   margin: 0;

@@ -3864,11 +3864,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planPot(String pot) {
-    return 'Pot up to $pot a round';
-  }
-
-  @override
   String planUpgrade(String name) {
     return 'Upgrade to $name';
   }
@@ -3882,11 +3877,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planCommissionYours(String rate) {
     return 'Ekubs paid through Digital Ekub’s account: $rate commission on each pot.';
-  }
-
-  @override
-  String planCommission(String rate) {
-    return '$rate commission on Ekubs paid through Digital Ekub’s account';
   }
 
   @override
@@ -3906,35 +3896,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planTagNext => 'Next step up';
 
   @override
-  String get planRowGroups => 'Ekubs at a time';
-
-  @override
-  String get planRowMembers => 'Members in each';
-
-  @override
-  String get planRowPot => 'Biggest pot a round';
-
-  @override
-  String get planRowCommission => 'Commission, Ekubs paid through Digital Ekub';
-
-  @override
   String get planRowPublic => 'Public Ekubs on Discover';
-
-  @override
-  String get planRowReports => 'Reports';
-
-  @override
-  String get planNoLimit => 'No limit';
-
-  @override
-  String get yes => 'Yes';
-
-  @override
-  String get no => 'No';
 
   @override
   String get payFromWhich => 'From which number';
 
   @override
   String get payAnotherNumber => 'Another number';
+
+  @override
+  String planGivesGroups(String n) {
+    return '$n Ekubs at a time';
+  }
+
+  @override
+  String planGivesMembers(String n) {
+    return 'Up to $n members each';
+  }
+
+  @override
+  String planGivesCommission(String rate) {
+    return '$rate commission on Ekubs paid through Digital Ekub';
+  }
+
+  @override
+  String get planGivesReports => 'Reports on your Ekubs';
+
+  @override
+  String planPotUpTo(String pot) {
+    return 'Up to $pot';
+  }
+
+  @override
+  String get planPotAny => 'Any size';
+
+  @override
+  String get planPotEachRound => 'pot each round';
+
+  @override
+  String get planNow => 'This is the plan you have now.';
+
+  @override
+  String get planStartsWhenPaid => 'It starts when it is paid.';
+
+  @override
+  String get uploadUnreadable => 'We could not read this picture. Take a new screenshot and send that.';
+
+  @override
+  String get uploadIncomplete => 'The file did not arrive whole. Please try again.';
+
+  @override
+  String get uploadUnsafe => 'This file looks unsafe, so it was deleted. Send a screenshot instead.';
 }

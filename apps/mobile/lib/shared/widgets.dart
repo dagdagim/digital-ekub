@@ -400,7 +400,13 @@ String uploadProblemText(AppLocalizations l, Object e) => e is UploadException
         UploadFailure.size => l.uploadSize,
         UploadFailure.transfer => l.uploadTransfer,
         UploadFailure.slow => l.uploadSlow,
-        UploadFailure.rejected => l.uploadRejected,
+        UploadFailure.rejected => switch (e.reason) {
+          'TYPE_MISMATCH' || 'MALFORMED' || 'TRAILING_DATA' => l.uploadUnreadable,
+          'SIZE_MISMATCH' || 'HASH_MISMATCH' => l.uploadIncomplete,
+          'TOO_LARGE' => l.uploadSize,
+          'MALWARE' || 'ACTIVE_CONTENT' || 'EMBEDDED_CONTENT' => l.uploadUnsafe,
+          _ => l.uploadRejected,
+        },
       }
     : problemText(l, e);
 

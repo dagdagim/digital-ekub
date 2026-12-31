@@ -130,17 +130,19 @@ describe('Serverless job mode (Vercel)', () => {
     expect(Object.keys(counts).sort()).toEqual(['active', 'delayed', 'failed', 'waiting']);
   });
 
-  it('without an antivirus engine, customers upload photos rather than PDFs', async () => {
+  it('without an antivirus engine, an ID is a photo; a payment receipt may be a PDF', async () => {
     const u = await registerUser(t);
-    const intent = (contentType: string) =>
+    const intent = (contentType: string, purpose = 'KYC_DOCUMENT') =>
       t.http
         .post('/api/v1/files/upload-intents')
         .set(bearer(u.accessToken))
-        .send({ purpose: 'KYC_DOCUMENT', contentType, sizeBytes: 2048, sha256: 'a'.repeat(64) });
+        .send({ purpose, contentType, sizeBytes: 2048, sha256: 'a'.repeat(64) });
     const pdf = await intent('application/pdf').expect(400);
     expect(pdf.body.errors).toEqual([
       expect.objectContaining({ field: 'contentType', code: 'PDF_NOT_ACCEPTED' }),
     ]);
     await intent('image/jpeg').expect(201);
+    await intent('application/pdf', 'ATTESTATION_EVIDENCE').expect(201);
+    await intent('application/pdf', 'DISPUTE_EVIDENCE').expect(201);
   });
 });

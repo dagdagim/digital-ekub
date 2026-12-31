@@ -19,12 +19,15 @@ enum UploadStep { preparing, uploading, checking, ready }
 enum UploadFailure { type, size, transfer, slow, rejected }
 
 class UploadException implements Exception {
-  const UploadException(this.failure);
+  const UploadException(this.failure, {this.reason});
 
   final UploadFailure failure;
 
+  /// Why the API refused the file (FileResponse.rejectReason), when it did.
+  final String? reason;
+
   @override
-  String toString() => 'UploadException($failure)';
+  String toString() => 'UploadException($failure${reason == null ? '' : ', $reason'})';
 }
 
 /// A photo or file picked on the phone.
@@ -113,7 +116,7 @@ Future<String> uploadFile(
     await Future<void>.delayed(poll);
     current = await api.files.get(id: intent.fileId);
   }
-  if (current.scanStatus != 'CLEAN') throw const UploadException(UploadFailure.rejected);
+  if (current.scanStatus != 'CLEAN') throw UploadException(UploadFailure.rejected, reason: current.rejectReason);
   onStep?.call(UploadStep.ready);
   return current.id;
 }

@@ -7,6 +7,7 @@ import { Card, Notice } from '@/components/ui';
 import { errorText, useApi, useCommand, type Data } from '@/lib/api';
 import { birr } from '@/lib/certificate';
 import { useT } from '@/i18n/I18n';
+import { downloadFrom } from '@/lib/download';
 
 type Certificate = Data<'/api/v1/users/me/savings-certificates'>[number];
 
@@ -68,7 +69,7 @@ function CertificateRow({ c }: { c: Certificate }) {
         'GET',
         `/api/v1/users/me/savings-certificates/${encodeURIComponent(c.id)}/document-url`,
       );
-      window.open(url, '_blank', 'noopener');
+      downloadFrom(url, 'savings-certificate.pdf');
     } catch (e) {
       setError(errorText(e));
     }

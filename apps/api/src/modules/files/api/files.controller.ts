@@ -53,6 +53,23 @@ export class FileResponse {
   @ApiProperty() contentType!: string;
   @ApiProperty() sizeBytes!: number;
   @ApiProperty({ enum: ['PENDING', 'CLEAN', 'REJECTED', 'FAILED'] }) scanStatus!: string;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    enum: [
+      'TYPE_MISMATCH',
+      'MALFORMED',
+      'TRAILING_DATA',
+      'ACTIVE_CONTENT',
+      'EMBEDDED_CONTENT',
+      'SIZE_MISMATCH',
+      'HASH_MISMATCH',
+      'TOO_LARGE',
+      'MALWARE',
+    ],
+    description: 'Why a REJECTED file was refused; null otherwise',
+  })
+  rejectReason!: string | null;
   @ApiProperty() createdAt!: Date;
 }
 

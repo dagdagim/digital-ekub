@@ -2330,6 +2330,7 @@ class FileResponse {
     required this.contentType,
     required this.sizeBytes,
     required this.scanStatus,
+    this.rejectReason,
     required this.createdAt,
   });
 
@@ -2339,6 +2340,7 @@ class FileResponse {
     contentType: json['contentType'] as String,
     sizeBytes: json['sizeBytes'] as num,
     scanStatus: json['scanStatus'] as String,
+    rejectReason: json['rejectReason'] == null ? null : json['rejectReason'] as String,
     createdAt: DateTime.parse(json['createdAt'] as String),
   );
 
@@ -2349,6 +2351,10 @@ class FileResponse {
 
   /// One of: PENDING, CLEAN, REJECTED, FAILED.
   final String scanStatus;
+
+  /// Why a REJECTED file was refused; null otherwise
+  /// One of: TYPE_MISMATCH, MALFORMED, TRAILING_DATA, ACTIVE_CONTENT, EMBEDDED_CONTENT, SIZE_MISMATCH, HASH_MISMATCH, TOO_LARGE, MALWARE.
+  final String? rejectReason;
   final DateTime createdAt;
 
   /// JSON for a request body. Absent (null) optional fields are left out.
@@ -2358,6 +2364,7 @@ class FileResponse {
     'contentType': contentType,
     'sizeBytes': sizeBytes,
     'scanStatus': scanStatus,
+    'rejectReason': ?rejectReason,
     'createdAt': createdAt.toUtc().toIso8601String(),
   };
 }

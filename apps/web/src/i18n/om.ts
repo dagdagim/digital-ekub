@@ -1326,7 +1326,6 @@ export const om: Readonly<Record<string, string>> = {
   'We are already checking a transfer for this. Wait for our answer.':
     'Kanaaf duraan dabarsa mirkaneessaa jirra. Deebii keenya eegi.',
   'This can no longer be paid. Refresh the page.': "Kun kana booda kaffalamuu hin danda'u. Fuula haaromsi.",
-  'Use a JPEG, PNG or PDF file.': 'Faayila JPEG, PNG ykn PDF fayyadami.',
   'The file must be smaller than 10 MB.': "Faayilli MB 10 gadi ta'uu qaba.",
   'The upload did not complete. Please try again.': "Olkaa'uun hin xumuramne. Maaloo irra deebi'ii yaali.",
   'The file check is taking long. Please try again later.':
@@ -1469,17 +1468,41 @@ export const om: Readonly<Record<string, string>> = {
     "{plan} yeroo kaffalamu jalqaba; yeroon isaas guyyaa sanaa kaasee lakkaa'ama.",
   'Waiting for payment': 'Kaffaltii eegaa jira',
   'Next step up': 'Sadarkaa itti aanu',
-  'Ekubs at a time': 'Iqqubota yeroo tokkotti',
-  'Members in each': 'Miseensota tokkoon tokkoo keessatti',
-  'Biggest pot a round': 'Qarshii marsaa tokkoo isa guddaa',
-  'No limit': 'Daangaa hin qabu',
-  'Commission, Ekubs paid through Digital Ekub': 'Komishinii, Iqqubota Digital Ekub-tiin kaffalaman',
   'Public Ekubs on Discover': "Iqqubota ummataa fuula 'Barbaadi' irratti",
-  Yes: 'Eeyyee',
-  No: 'Lakki',
   'From which number': 'Lakkoofsa kamirraa',
   'Another number': 'Lakkoofsa biraa',
   'Type the wallet’s phone number': 'Lakkoofsa bilbila waaleetichaa barreessi',
   'Pay {amount} with {wallet}': '{amount} {wallet}-n kaffali',
   '{n} Ekubs': 'Iqqubota {n}',
+  '{n} Ekubs at a time': 'Iqqubota {n} yeroo tokkotti',
+  'Up to {n} members each': 'Tokkoon tokkoo keessatti hanga miseensota {n}',
+  '{rate} commission on Ekubs paid through Digital Ekub':
+    'Iqqubota Digital Ekub-tiin kaffalaman irratti komishinii {rate}',
+  'Reports on your Ekubs': 'Gabaasa Iqqubota keetii',
+  'Up to {pot} birr': 'Hanga qarshii {pot}',
+  'Any size': 'Daangaa hin qabu',
+  'pot each round': 'qarshii marsaa tokkoo',
+  'This is the plan you have now.': 'Karoorri ati amma qabdu kana.',
+  'It starts when it is paid.': 'Yeroo kaffalamu jalqaba.',
+  'We could not open this file. Send a screenshot (JPG or PNG) or the PDF receipt.':
+    'Faayila kana banuu hin dandeenye. Suuraa iskiriinii (JPG ykn PNG) ykn PDF nagahee ergi.',
+  'We could not read this picture. Take a new screenshot and send that.':
+    'Suuraa kana dubbisuu hin dandeenye. Suuraa iskiriinii haaraa kaasii ergi.',
+  'We could not read this file. Save the receipt again, or send a screenshot of it.':
+    "Faayila kana dubbisuu hin dandeenye. Nagahee irra deebiin olkaa'i, ykn suuraa iskiriinii isaa ergi.",
+  'This file has scripts or forms inside it. Send a screenshot of the receipt, or save it again as a plain PDF.':
+    "Faayilli kun iskiriptii ykn unka of keessaa qaba. Suuraa iskiriinii nagahee ergi, ykn akka PDF salphaatti irra deebiin olkaa'i.",
+  'This file has other files hidden inside it. Send a screenshot of the receipt, or save it again as a plain PDF.':
+    "Faayilli kun faayilota biroo dhokataa of keessaa qaba. Suuraa iskiriinii nagahee ergi, ykn akka PDF salphaatti irra deebiin olkaa'i.",
+  'The file did not arrive whole. Please try again.':
+    "Faayilli guutummaatti hin geenye. Maaloo irra deebi'ii yaali.",
+  'This file looks unsafe, so it was deleted. Send a screenshot of the receipt instead.':
+    'Faayilli kun balaa qabaachuu waan fakkaatuuf haqameera. Bakka isaa suuraa iskiriinii nagahee ergi.',
+  'iPhone photos (HEIC) cannot be read here. Take a screenshot of it and send that.':
+    "Suuraaleen iPhone (HEIC) asitti dubbifamuu hin danda'an. Suuraa iskiriinii isaa kaasii ergi.",
+  'Send a JPG, PNG or PDF file. A screenshot works best.':
+    'Faayila JPG, PNG ykn PDF ergi. Suuraan iskiriinii caalaatti hojjeta.',
+  'My payments': 'Kaffaltiiwwan koo',
+  'Only the organizer and helpers see everyone’s payments.':
+    'Kaffaltii hundaa kan argan qindeessaa fi gargaartota qofa.',
 };

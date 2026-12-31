@@ -996,18 +996,20 @@ model VerificationReview {
 }
 
 model FileObject {
-  id          String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  ownerId     String?        @map("owner_id") @db.Uuid
-  purpose     FilePurpose
-  bucket      String         @db.VarChar(100)
-  objectKey   String         @unique @map("object_key") @db.VarChar(500) // random, never user-supplied
-  contentType String         @map("content_type") @db.VarChar(100)
-  sizeBytes   Int            @map("size_bytes")
-  sha256      String         @db.Char(64)
-  scanStatus  FileScanStatus @default(PENDING) @map("scan_status")
-  encrypted   Boolean        @default(false) // object body sealed with FieldCipher (KYC photos)
-  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  purgedAt    DateTime?      @map("purged_at") @db.Timestamptz(6) // object deleted per retention policy
+  id           String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerId      String?        @map("owner_id") @db.Uuid
+  purpose      FilePurpose
+  bucket       String         @db.VarChar(100)
+  objectKey    String         @unique @map("object_key") @db.VarChar(500) // random, never user-supplied
+  contentType  String         @map("content_type") @db.VarChar(100)
+  sizeBytes    Int            @map("size_bytes")
+  sha256       String         @db.Char(64)
+  scanStatus   FileScanStatus @default(PENDING) @map("scan_status")
+  /// Why a REJECTED upload was refused (file-inspection RejectReason).
+  rejectReason String?        @map("reject_reason") @db.VarChar(32)
+  encrypted    Boolean        @default(false) // object body sealed with FieldCipher (KYC photos)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  purgedAt     DateTime?      @map("purged_at") @db.Timestamptz(6) // object deleted per retention policy
 
   owner                User?                 @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   verificationDocument VerificationDocument?

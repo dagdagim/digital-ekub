@@ -103,6 +103,7 @@ class SubscriptionScreen extends ConsumerWidget {
                                   child: OutlinedButton(
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: EkubColors.sunInk,
+                                      backgroundColor: Colors.transparent,
                                       side: const BorderSide(color: EkubColors.sunInk),
                                     ),
                                     onPressed: () => _cancel(context, ref),
@@ -136,21 +137,25 @@ class SubscriptionScreen extends ConsumerWidget {
                       final next = live == null
                           ? null
                           : sorted.where((p) => _perYear(p) > _perYear(live.plan)).firstOrNull;
-                      final biggest = sorted.fold<double>(0, (m, p) {
-                        final v = double.tryParse('${_limits(p)['maxPotPerRound'] ?? ''}') ?? 0;
-                        return v > m ? v : m;
-                      });
                       return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final p in sorted)
+                          if (live != null && next != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: Space.s3),
+                              child: Text(
+                                l.planUpgradeCredit,
+                                style: t.bodySmall?.copyWith(color: context.colors.ink3),
+                              ),
+                            ),
+                          for (final p in sorted)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Space.s4),
                               child: _PlanCard(
                                 p,
                                 current: sub?.plan.id == p.id,
                                 waiting: sub?.plan.id == p.id && sub?.status == 'PENDING',
                                 next: next?.id == p.id,
-                                biggestPot: biggest,
                                 live: live,
                               ),
                             ),
@@ -236,18 +241,12 @@ BigInt _perYear(PlanResponse p) {
 
 Map<dynamic, dynamic> _limits(PlanResponse p) => p.limits is Map ? p.limits as Map : const {};
 
-/// One plan: the price, then what it gives, one row each in the same order on every card so plans
-/// compare across. The biggest pot a round has a bar, against the largest plan's. Your plan wears
-/// the pot's yellow; the next step up is outlined.
+/// One plan, read top to bottom: its name, the price, the pot it allows (the one figure that tells
+/// plans apart, on the pot's yellow), then what else it gives, each with its icon. Extras a plan
+/// lacks are left out rather than marked "No". Your plan carries a yellow band; the next step up
+/// is outlined and its button is the filled one.
 class _PlanCard extends ConsumerWidget {
-  const _PlanCard(
-    this.p, {
-    required this.current,
-    this.waiting = false,
-    this.next = false,
-    this.biggestPot = 0,
-    this.live,
-  });
+  const _PlanCard(this.p, {required this.current, this.waiting = false, this.next = false, this.live});
 
   final PlanResponse p;
   final bool current;
@@ -257,7 +256,6 @@ class _PlanCard extends ConsumerWidget {
 
   /// The first plan bigger than the running one.
   final bool next;
-  final double biggestPot;
 
   /// The organiser's running plan: a bigger one is an upgrade, a smaller one waits until it ends.
   final SubscriptionResponse? live;
@@ -271,156 +269,157 @@ class _PlanCard extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final bigger = live == null || _perYear(p) > _perYear(live!.plan);
     final pot = limits['maxPotPerRound'];
-    final potValue = pot is String ? double.tryParse(pot) : null;
-    final ink = current ? EkubColors.sunInk : c.ink;
-    final soft = current ? EkubColors.sunInk.withValues(alpha: 0.74) : c.ink2;
-    final rule = current ? EkubColors.sunInk.withValues(alpha: 0.18) : c.line;
     final every = switch (p.billingInterval) {
       'MONTHLY' => l.perMonth,
       'QUARTERLY' => l.perQuarter,
       'YEARLY' => l.perYear,
       _ => '',
     };
-    final tag = waiting
-        ? l.planTagWaiting
-        : current
-        ? l.planYours
-        : next
-        ? l.planTagNext
-        : null;
 
-    Widget row(String label, String value, {Key? key, Widget? below}) => Container(
+    Widget gives(IconData icon, String text, {Key? key}) => Padding(
       key: key,
-      padding: const EdgeInsets.symmetric(vertical: Space.s2),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: rule)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.only(top: Space.s3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(label, style: t.bodyMedium?.copyWith(color: soft)),
-              ),
-              const SizedBox(width: Space.s3),
-              Text(
-                value,
-                style: t.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w700),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, size: 18, color: c.ink3),
           ),
-          ?below,
+          const SizedBox(width: Space.s3),
+          Expanded(
+            child: Text(text, style: t.bodyMedium?.copyWith(color: c.ink2, height: 1.35)),
+          ),
         ],
       ),
     );
 
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                p.name,
-                style: t.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w700),
+    final body = Padding(
+      padding: const EdgeInsets.fromLTRB(Space.s5, Space.s5, Space.s5, Space.s4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(p.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
               ),
-            ),
-            if (tag != null)
-              Container(
-                key: Key('plan.tag.${p.id}'),
-                padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: 3),
-                decoration: BoxDecoration(
-                  color: current ? EkubColors.sunInk : c.ink,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  tag,
-                  style: t.labelMedium?.copyWith(color: current ? c.gold : c.surface, fontWeight: FontWeight.w600),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: Space.s1),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            DefaultTextStyle.merge(
-              style: TextStyle(color: ink),
-              child: MoneyText(p.price, size: MoneySize.lg),
-            ),
-            const SizedBox(width: Space.s2),
-            Text(every, style: t.bodySmall?.copyWith(color: soft)),
-          ],
-        ),
-        const SizedBox(height: Space.s3),
-        Container(height: 1, color: rule),
-        if (limits['maxActiveGroups'] != null) row(l.planRowGroups, '${limits['maxActiveGroups']}'),
-        if (limits['maxMembersPerGroup'] != null) row(l.planRowMembers, '${limits['maxMembersPerGroup']}'),
-        row(
-          l.planRowPot,
-          potValue == null ? l.planNoLimit : formatMoney(MoneyResponse(amount: pot as String, currency: 'ETB'), locale),
-          key: Key('plan.pot.${p.id}'),
-          below: Padding(
-            padding: const EdgeInsets.only(top: Space.s2),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: Stack(
-                children: [
-                  Container(height: 6, color: current ? EkubColors.sunInk.withValues(alpha: 0.12) : c.sunken),
-                  FractionallySizedBox(
-                    widthFactor: potValue == null || biggestPot <= 0 ? 1 : (potValue / biggestPot).clamp(0.06, 1.0),
-                    child: Container(height: 6, color: current ? EkubColors.sunInk : c.gold),
-                  ),
-                ],
-              ),
-            ),
+              if (waiting || current || next) _Tag(p.id, waiting: waiting, current: current),
+            ],
           ),
-        ),
-        if (p.companyCommission != null)
-          row(l.planRowCommission, p.companyCommission!.label, key: Key('plan.commission.${p.id}')),
-        if (limits['publicGroups'] is bool) row(l.planRowPublic, limits['publicGroups'] == true ? l.yes : l.no),
-        if (limits['reports'] is bool) row(l.planRowReports, limits['reports'] == true ? l.yes : l.no),
-        if (!current && !bigger) ...[
-          const SizedBox(height: Space.s3),
-          Text(l.planLater, style: t.bodySmall?.copyWith(color: c.ink3)),
-        ],
-        if (!current && bigger) ...[
-          if (live != null) ...[const SizedBox(height: Space.s3), Text(l.planUpgradeCredit, style: t.bodySmall)],
+          const SizedBox(height: Space.s2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              MoneyText(p.price, size: MoneySize.xl),
+              const SizedBox(width: Space.s2),
+              Text(every, style: t.bodyMedium?.copyWith(color: c.ink3)),
+            ],
+          ),
           const SizedBox(height: Space.s4),
-          FilledButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              showDragHandle: true,
-              builder: (_) => _Subscribe(p),
+          Container(
+            key: Key('plan.pot.${p.id}'),
+            padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s3),
+            decoration: BoxDecoration(color: c.goldSoft, borderRadius: BorderRadius.circular(Radii.md)),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(color: EkubColors.sunInk, shape: BoxShape.circle),
+                  child: Icon(Icons.savings_outlined, size: 19, color: c.gold),
+                ),
+                const SizedBox(width: Space.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        pot is String && double.tryParse(pot) != null
+                            ? l.planPotUpTo(formatMoney(MoneyResponse(amount: pot, currency: 'ETB'), locale))
+                            : l.planPotAny,
+                        style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(l.planPotEachRound, style: t.bodySmall?.copyWith(color: c.goldText)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            child: Text(live != null ? l.planUpgrade(p.name) : l.planChoose(p.name)),
           ),
-          TextButton(
-            key: Key('plan.transfer.${p.id}'),
-            onPressed: () => _byTransfer(context, ref),
-            child: Text(l.transferInstead),
-          ),
+          const SizedBox(height: Space.s1),
+          if (limits['maxActiveGroups'] != null)
+            gives(Icons.grid_view_rounded, l.planGivesGroups('${limits['maxActiveGroups']}')),
+          if (limits['maxMembersPerGroup'] != null)
+            gives(Icons.group_outlined, l.planGivesMembers('${limits['maxMembersPerGroup']}')),
+          if (p.companyCommission != null)
+            gives(
+              Icons.receipt_long_outlined,
+              l.planGivesCommission(p.companyCommission!.label),
+              key: Key('plan.commission.${p.id}'),
+            ),
+          if (limits['publicGroups'] == true) gives(Icons.explore_outlined, l.planRowPublic),
+          if (limits['reports'] == true) gives(Icons.insights_outlined, l.planGivesReports),
+          const SizedBox(height: Space.s4),
+          if (current)
+            _Note(waiting ? l.planStartsWhenPaid : l.planNow, icon: waiting ? Icons.schedule : Icons.check_circle)
+          else if (!bigger)
+            _Note(l.planLater, icon: Icons.schedule)
+          else ...[
+            _Pressable(
+              child: next || live == null
+                  ? FilledButton(
+                      key: Key('plan.choose.${p.id}'),
+                      onPressed: () => _subscribe(context),
+                      child: Text(live != null ? l.planUpgrade(p.name) : l.planChoose(p.name)),
+                    )
+                  : OutlinedButton(
+                      key: Key('plan.choose.${p.id}'),
+                      onPressed: () => _subscribe(context),
+                      child: Text(live != null ? l.planUpgrade(p.name) : l.planChoose(p.name)),
+                    ),
+            ),
+            const SizedBox(height: Space.s1),
+            TextButton(
+              key: Key('plan.transfer.${p.id}'),
+              style: TextButton.styleFrom(foregroundColor: c.ink2),
+              onPressed: () => _byTransfer(context, ref),
+              child: Text(l.transferInstead),
+            ),
+          ],
         ],
-      ],
+      ),
     );
 
     final radius = BorderRadius.circular(Radii.lg);
     return Container(
       key: Key('plan.card.${p.id}'),
-      padding: const EdgeInsets.all(Space.s4),
       decoration: BoxDecoration(
         borderRadius: radius,
-        color: current ? c.gold : c.surface,
-        border: Border.all(color: current ? c.gold : (next ? c.ink : c.line), width: next ? 2 : 1),
+        color: c.surface,
+        border: Border.all(color: next ? c.ink : c.line, width: next ? 2 : 1),
         boxShadow: Depth.rest(context),
       ),
-      child: body,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (current) Container(height: 6, color: c.gold),
+            body,
+          ],
+        ),
+      ),
     );
   }
+
+  void _subscribe(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _Subscribe(p),
+  );
 
   /// Starts the plan to be paid by transfer: the API makes the invoice and says where to send it.
   Future<void> _byTransfer(BuildContext context, WidgetRef ref) async {
@@ -450,6 +449,101 @@ class _PlanCard extends ConsumerWidget {
       accounts: started.payTo,
     );
     if (sent) ref.invalidate(myTransfersProvider);
+  }
+}
+
+/// The word on a plan's corner: yours (ink with the pot's yellow), waiting for payment, or the
+/// next step up (yellow).
+class _Tag extends StatelessWidget {
+  const _Tag(this.id, {required this.waiting, required this.current});
+
+  final String id;
+  final bool waiting;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final (text, fg, bg, icon) = waiting
+        ? (l.planTagWaiting, c.warn, c.warnSoft, Icons.schedule)
+        : current
+        ? (l.planYours, c.gold, EkubColors.sunInk, Icons.check)
+        : (l.planTagNext, EkubColors.sunInk, c.gold, null);
+    return Container(
+      key: Key('plan.tag.$id'),
+      padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s1),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: Space.s1)],
+          Text(
+            text,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A quiet line at the foot of a card that has no button.
+class _Note extends StatelessWidget {
+  const _Note(this.text, {required this.icon});
+
+  final String text;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s1),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: c.ink3),
+          const SizedBox(width: Space.s2),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink3)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sinks a little under the finger, so a tap is felt before the sheet opens.
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  var _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down && !still ? 0.97 : 1,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
   }
 }
 

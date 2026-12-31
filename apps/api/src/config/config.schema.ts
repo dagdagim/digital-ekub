@@ -184,8 +184,8 @@ export const configSchema = z
       .default(10 * 1024 * 1024),
 
     /**
-     * `clamd` for container deploys. `strict` (marker checks, no antivirus engine; customers may
-     * not upload PDFs) for DEPLOY_TARGET=vercel, where no daemon can run. `signature` (EICAR-only)
+     * `clamd` for container deploys. `strict` (marker checks, no antivirus engine; customers send
+     * PDFs only as payment receipts or dispute evidence) for DEPLOY_TARGET=vercel, where no daemon can run. `signature` (EICAR-only)
      * is for local development and tests.
      */
     MALWARE_SCANNER: z.enum(['clamd', 'strict', 'signature']).default('clamd'),

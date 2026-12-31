@@ -5207,6 +5207,11 @@ export interface components {
             sizeBytes: number;
             /** @enum {string} */
             scanStatus: "PENDING" | "CLEAN" | "REJECTED" | "FAILED";
+            /**
+             * @description Why a REJECTED file was refused; null otherwise
+             * @enum {string|null}
+             */
+            rejectReason: "TYPE_MISMATCH" | "MALFORMED" | "TRAILING_DATA" | "ACTIVE_CONTENT" | "EMBEDDED_CONTENT" | "SIZE_MISMATCH" | "HASH_MISMATCH" | "TOO_LARGE" | "MALWARE" | null;
             /** Format: date-time */
             createdAt: string;
         };

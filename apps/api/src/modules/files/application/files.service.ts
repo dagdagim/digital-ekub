@@ -26,6 +26,12 @@ export const CUSTOMER_UPLOAD_PURPOSES = [
 ] as const;
 export type CustomerUploadPurpose = (typeof CUSTOMER_UPLOAD_PURPOSES)[number];
 
+/** Receipts and evidence, which banks and wallets often give as PDFs. */
+const PDF_RECEIPT_PURPOSES: readonly FilePurpose[] = [
+  FilePurpose.ATTESTATION_EVIDENCE,
+  FilePurpose.DISPUTE_EVIDENCE,
+];
+
 /** ID photos and face scans: sealed by the API before storage, opened only for permitted staff. */
 const SEALED_PURPOSES: readonly FilePurpose[] = [FilePurpose.KYC_DOCUMENT];
 
@@ -47,6 +53,8 @@ export interface FileView {
   contentType: string;
   sizeBytes: number;
   scanStatus: string;
+  /** Why a REJECTED file was refused, so the customer is told what to send instead. */
+  rejectReason: RejectReason | null;
   createdAt: Date;
 }
 
@@ -78,12 +86,15 @@ export class FilesService {
         { field: 'contentType', code: 'UNSUPPORTED' },
       ]);
     }
-    // Without an antivirus engine (MALWARE_SCANNER=strict) customers send photos, not PDFs:
-    // a receipt or document is photographed instead. Staff uploads are unaffected.
+    // Without an antivirus engine (MALWARE_SCANNER=strict) an identity document is a photo, not
+    // a PDF. A payment receipt or dispute evidence may be the PDF a bank or wallet gives out: the
+    // inspection refuses any with scripts, actions, attached files or hidden archives, and staff
+    // only ever download it. Staff uploads are unaffected.
     if (
       this.config.get('MALWARE_SCANNER') === 'strict' &&
       input.contentType === 'application/pdf' &&
-      principal.kind !== 'STAFF'
+      principal.kind !== 'STAFF' &&
+      !PDF_RECEIPT_PURPOSES.includes(input.purpose)
     ) {
       throw new AppError('VALIDATION_FAILED', 'Please upload a photo (JPEG or PNG) instead of a PDF', {}, [
         { field: 'contentType', code: 'PDF_NOT_ACCEPTED' },
@@ -307,13 +318,15 @@ export class FilesService {
       const sealed = this.cipher.encryptBytes(inspected.sanitized, fileAad(file.id));
       await this.storage.write('private', file.objectKey, Buffer.from(sealed), 'application/octet-stream');
     } else {
-      await this.storage.write('private', file.objectKey, inspected.sanitized, file.contentType);
+      await this.storage.write('private', file.objectKey, inspected.sanitized, inspected.contentType);
     }
     await this.prisma.inTransaction(async (tx) => {
       const updated = await tx.fileObject.updateMany({
         where: { id: file.id, scanStatus: 'PENDING' },
         data: {
           scanStatus: 'CLEAN',
+          // A JPEG saved as .png (or the reverse) is kept as what it really is.
+          contentType: inspected.contentType,
           encrypted: seal,
           bucket: this.storage.bucketName('private'),
           sizeBytes: inspected.sanitized.length,
@@ -330,6 +343,9 @@ export class FilesService {
           changes: {
             uploadedSha256: file.sha256,
             sanitized: inspected.sanitized.length !== file.sizeBytes,
+            ...(inspected.contentType !== file.contentType
+              ? { declaredType: file.contentType, contentType: inspected.contentType }
+              : {}),
             encrypted: seal,
           },
         });
@@ -344,7 +360,7 @@ export class FilesService {
     await this.prisma.inTransaction(async (tx) => {
       const updated = await tx.fileObject.updateMany({
         where: { id: file.id, scanStatus: 'PENDING' },
-        data: { scanStatus: 'REJECTED', purgedAt: this.clock.now() },
+        data: { scanStatus: 'REJECTED', rejectReason: reason, purgedAt: this.clock.now() },
       });
       if (updated.count === 1) {
         await this.audit.record(tx, {
@@ -405,6 +421,7 @@ function view(f: FileObject): FileView {
     contentType: f.contentType,
     sizeBytes: f.sizeBytes,
     scanStatus: f.scanStatus,
+    rejectReason: f.scanStatus === 'REJECTED' ? ((f.rejectReason as RejectReason | null) ?? null) : null,
     createdAt: f.createdAt,
   };
 }
