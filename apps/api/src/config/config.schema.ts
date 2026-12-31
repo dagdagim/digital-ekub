@@ -100,6 +100,13 @@ export const configSchema = z
     SESSION_APP_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     SESSION_WEB_HOURS: z.coerce.number().int().min(1).max(48).default(12),
     SESSION_ADMIN_HOURS: z.coerce.number().int().min(1).max(12).default(8),
+    /**
+     * A rotated refresh token presented again within this many seconds, while its replacement is
+     * still unused, gets that same replacement back: parallel requests, or a reply lost on a weak
+     * network, are not an attack. Later, or once the replacement was used, it is reuse: the
+     * session ends. 0 turns the allowance off.
+     */
+    REFRESH_REUSE_GRACE_SECONDS: z.coerce.number().int().min(0).max(3600).default(300),
     STEP_UP_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
     NEW_DEVICE_PAYOUT_HOLD_HOURS: z.coerce.number().int().min(0).default(48),
 

@@ -219,7 +219,13 @@ describe('AUTH-06 refresh token reuse', () => {
   it('revokes the whole family, records a risk event and queues a security alert', async () => {
     const u = await registerUser(t);
     const r1 = await t.http.post('/api/v1/auth/refresh').send({ refreshToken: u.refreshToken }).expect(200);
+    // The client moves on with the new token...
+    const r2 = await t.http
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: r1.body.refreshToken })
+      .expect(200);
 
+    // ...so the first token coming back now is someone else's copy.
     const reuse = await t.http
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: u.refreshToken })
@@ -227,8 +233,8 @@ describe('AUTH-06 refresh token reuse', () => {
     expect(reuse.body.code).toBe('SESSION_REVOKED');
 
     // The legitimately rotated token is dead too, and so is the access token.
-    await t.http.post('/api/v1/auth/refresh').send({ refreshToken: r1.body.refreshToken }).expect(401);
-    const denied = await t.http.get('/api/v1/users/me').set(bearer(r1.body.accessToken)).expect(401);
+    await t.http.post('/api/v1/auth/refresh').send({ refreshToken: r2.body.refreshToken }).expect(401);
+    const denied = await t.http.get('/api/v1/users/me').set(bearer(r2.body.accessToken)).expect(401);
     expect(denied.body.code).toBe('SESSION_REVOKED');
 
     const session = await t.prisma.session.findFirstOrThrow({ where: { userId: u.userId } });
@@ -243,6 +249,45 @@ describe('AUTH-06 refresh token reuse', () => {
       (await sinkMessages(t, u.phone.e164)).find((m) => /suspicious|አጠራጣሪ/.test(m.body)),
     );
     expect(sms.body).not.toMatch(/\d{6}/);
+  });
+
+  it('parallel refreshes after an idle spell share one result and keep the person signed in', async () => {
+    const u = await registerUser(t);
+    const [a, b, c] = await Promise.all(
+      [1, 2, 3].map(() => t.http.post('/api/v1/auth/refresh').send({ refreshToken: u.refreshToken })),
+    );
+    for (const r of [a, b, c]) expect(r!.status).toBe(200);
+    expect(new Set([a, b, c].map((r) => r!.body.refreshToken)).size).toBe(1);
+    await t.http.get('/api/v1/users/me').set(bearer(b!.body.accessToken)).expect(200);
+    await t.http.post('/api/v1/auth/refresh').send({ refreshToken: a!.body.refreshToken }).expect(200);
+    expect(await t.prisma.riskEvent.count({ where: { subjectUserId: u.userId } })).toBe(0);
+    expect(
+      await t.prisma.outboxEvent.count({ where: { aggregateId: u.userId, eventType: 'security.alert' } }),
+    ).toBe(0);
+  });
+
+  it('a refresh whose reply was lost can be sent again and gets the same new token', async () => {
+    const u = await registerUser(t);
+    const lost = await t.http.post('/api/v1/auth/refresh').send({ refreshToken: u.refreshToken }).expect(200);
+    const again = await t.http
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: u.refreshToken })
+      .expect(200);
+    expect(again.body.refreshToken).toBe(lost.body.refreshToken);
+    await t.http.get('/api/v1/users/me').set(bearer(again.body.accessToken)).expect(200);
+    const session = await t.prisma.session.findFirstOrThrow({ where: { userId: u.userId } });
+    expect(session.revokedAt).toBeNull();
+  });
+
+  it('long after, the old token coming back is reuse', async () => {
+    const u = await registerUser(t);
+    await t.http.post('/api/v1/auth/refresh').send({ refreshToken: u.refreshToken }).expect(200);
+    await t.prisma.refreshToken.updateMany({
+      where: { session: { userId: u.userId }, usedAt: { not: null } },
+      data: { usedAt: new Date(Date.now() - 10 * 60_000) },
+    });
+    const late = await t.http.post('/api/v1/auth/refresh').send({ refreshToken: u.refreshToken }).expect(401);
+    expect(late.body.code).toBe('SESSION_REVOKED');
   });
 });
 

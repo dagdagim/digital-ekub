@@ -49,7 +49,10 @@ payments, payouts, ledger and the admin portal. OWASP Mobile ASVS (MASVS) L2 for
 | Refresh | 256-bit random opaque, SHA-256 stored | 30 d mobile / 12 h web / 8 h admin absolute; rotated on every use | Mobile: `flutter_secure_storage` (Keystore/Keychain); Web: `__Host-` httpOnly, Secure, SameSite=Strict cookie |
 
 * **Rotation with reuse detection:** a used refresh token presented again revokes the whole session
-  family and alerts the user.
+  family and alerts the user. Exception (2026-12-31): the same refresh sent again within
+  `REFRESH_REUSE_GRACE_SECONDS` (default 300), while its replacement is still unused, gets that
+  replacement back (kept encrypted in Redis for the window). Parallel requests after an idle spell
+  and replies lost on a weak network were signing honest people out as "suspicious".
 * **Revocation:** session revocation writes `sid` to a Redis denylist (TTL = access-token lifetime),
   checked by the auth guard, so revocation is effective within seconds.
 * **Key management:** signing keys in KMS/HSM where available, else secret manager; rotation every
