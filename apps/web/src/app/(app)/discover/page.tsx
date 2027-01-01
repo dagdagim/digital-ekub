@@ -6,6 +6,7 @@ import { ApiError } from '@digital-ekub/web-kit/client';
 import { formatDay, perText } from '@/components/ekub';
 import { Async, EmptyState, Icon, Money, PageHead } from '@/components/ui';
 import { useApi, type Data } from '@/lib/api';
+import { potCycle } from '@/lib/cadence';
 import { refFrom } from '@/lib/share';
 import { useT } from '@/i18n/I18n';
 import { TrustBadge } from '@/components/turns';
@@ -91,6 +92,7 @@ function EkubCard({ g, suffix }: { g: Item; suffix: string }) {
           <span>
             {t('By {name} · starts {date}', { name: g.organizer.displayName, date: formatDay(g.startDate) })}
           </span>
+          {g.runByDigitalEkub && <span className="badge">{t('Run by Digital Ekub')}</span>}
           <span className="organizer-record">
             <TrustBadge trust={g.organizer.trust} />
           </span>
@@ -100,6 +102,9 @@ function EkubCard({ g, suffix }: { g: Item; suffix: string }) {
           <span>
             <Money value={g.contribution} /> {perText(g.frequency, t)}
           </span>
+          {g.paymentsPerRound > 1 && (
+            <span className="ekub-card-cycle">{t(...potCycle(g.frequency, g.paymentsPerRound))}</span>
+          )}
         </span>
       </span>
       <span className="places">

@@ -43,7 +43,7 @@ export class GoalsService {
         const left = goal && goal.amount > saved ? goal.amount - saved : 0n;
         const amount = rules.contributionAmount;
         const paymentsToGoal = amount > 0n ? Number((left + amount - 1n) / amount) : 0;
-        const paymentsLeftInEkub = Math.max(0, rules.numberOfRounds - paymentsMade);
+        const paymentsLeftInEkub = Math.max(0, rules.numberOfRounds * rules.paymentsPerRound - paymentsMade);
         if (goal && progress) {
           goals++;
           if (progress.reached) reached++;

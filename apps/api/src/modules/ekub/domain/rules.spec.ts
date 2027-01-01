@@ -113,6 +113,28 @@ describe('rules', () => {
     ).not.toThrow();
   });
 
+  it('takes payments per round: the pot and pool multiply by it, 1 stays out of the agreement', () => {
+    const one = mergeRules(null, VALID_RULES);
+    expect(one.paymentsPerRound).toBeUndefined();
+    expect(mergeRules(null, { ...VALID_RULES, paymentsPerRound: 1 })).toEqual(one);
+    const four = mergeRules(null, { ...VALID_RULES, paymentsPerRound: 4 });
+    expect(four.paymentsPerRound).toBe(4);
+    expect(() => validateRules(four, CTX)).not.toThrow();
+    // 1,000 birr × 5 members × 4 payments.
+    expect(potPerRound(four)).toBe(2_000_000n);
+    expect(expectedPool(four)).toBe(2_000_000n);
+    expect(rulesView(four, { version: 1, status: 'DRAFT', hash: 'h' }).paymentsPerRound).toBe(4);
+    expect(changedRuleFields(one, four)).toEqual(['paymentsPerRound']);
+    const tooMany = mergeRules(null, { ...VALID_RULES, paymentsPerRound: 13 });
+    expect(() => validateRules(tooMany, CTX)).toThrow(
+      expect.objectContaining({
+        errors: expect.arrayContaining([
+          expect.objectContaining({ field: 'rules.paymentsPerRound', code: 'OUT_OF_RANGE' }),
+        ]),
+      }),
+    );
+  });
+
   it('caps late fees at the configured percentage of the contribution', () => {
     const tooHigh = mergeRules(null, { ...VALID_RULES, lateFee: { type: 'FIXED', amount: '100.01' } });
     expect(fields(errorOf(() => validateRules(tooHigh, CTX)))).toEqual(['rules.lateFee.amount:TOO_HIGH']);

@@ -114,7 +114,8 @@ export class GroupViews {
       operatingMode: group.operatingMode,
       verificationStatus: group.verificationStatus,
       organizer: {
-        displayName: displayNameOf(organizer.profile),
+        // Company-run Ekubs show the company, never the staff member who opened them.
+        displayName: group.managedByPlatform ? 'Digital Ekub' : displayNameOf(organizer.profile),
         verified: kycAtLeast(organizer.kycLevel, 'L2_VERIFIED'),
         trust: await trustForUser(db, organizer.id),
       },
@@ -154,7 +155,8 @@ export class GroupViews {
       operatingMode: group.operatingMode,
       verificationStatus: group.verificationStatus,
       organizer: {
-        displayName: displayNameOf(organizer.profile),
+        // Company-run Ekubs show the company, never the staff member who opened them.
+        displayName: group.managedByPlatform ? 'Digital Ekub' : displayNameOf(organizer.profile),
         verified: kycAtLeast(organizer.kycLevel, 'L2_VERIFIED'),
         trust: await trustForUser(db, organizer.id),
       },

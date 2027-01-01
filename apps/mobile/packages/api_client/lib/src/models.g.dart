@@ -1745,10 +1745,12 @@ class DiscoveryDetail {
     this.description,
     required this.contribution,
     required this.frequency,
+    required this.paymentsPerRound,
     required this.maxMembers,
     required this.availableSlots,
     required this.startDate,
     required this.payoutPerRound,
+    required this.runByDigitalEkub,
     required this.organizer,
     required this.verificationStatus,
     required this.minKycLevel,
@@ -1764,10 +1766,12 @@ class DiscoveryDetail {
     description: json['description'] == null ? null : json['description'] as String,
     contribution: MoneyResponse.fromJson(asJsonMap(json['contribution'])),
     frequency: json['frequency'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
     maxMembers: json['maxMembers'] as num,
     availableSlots: json['availableSlots'] as num,
     startDate: json['startDate'] as String,
     payoutPerRound: MoneyResponse.fromJson(asJsonMap(json['payoutPerRound'])),
+    runByDigitalEkub: json['runByDigitalEkub'] as bool,
     organizer: DiscoveryOrganizer.fromJson(asJsonMap(json['organizer'])),
     verificationStatus: json['verificationStatus'] as String,
     minKycLevel: json['minKycLevel'] as String,
@@ -1782,10 +1786,16 @@ class DiscoveryDetail {
   final String? description;
   final MoneyResponse contribution;
   final String frequency;
+
+  /// Payments each member makes before the pot goes out
+  final num paymentsPerRound;
   final num maxMembers;
   final num availableSlots;
   final String startDate;
   final MoneyResponse payoutPerRound;
+
+  /// Opened and run by Digital Ekub staff; members pay the company
+  final bool runByDigitalEkub;
   final DiscoveryOrganizer organizer;
   final String verificationStatus;
   final String minKycLevel;
@@ -1805,10 +1815,12 @@ class DiscoveryDetail {
     'description': ?description,
     'contribution': contribution.toJson(),
     'frequency': frequency,
+    'paymentsPerRound': paymentsPerRound,
     'maxMembers': maxMembers,
     'availableSlots': availableSlots,
     'startDate': startDate,
     'payoutPerRound': payoutPerRound.toJson(),
+    'runByDigitalEkub': runByDigitalEkub,
     'organizer': organizer.toJson(),
     'verificationStatus': verificationStatus,
     'minKycLevel': minKycLevel,
@@ -1827,10 +1839,12 @@ class DiscoveryItem {
     this.description,
     required this.contribution,
     required this.frequency,
+    required this.paymentsPerRound,
     required this.maxMembers,
     required this.availableSlots,
     required this.startDate,
     required this.payoutPerRound,
+    required this.runByDigitalEkub,
     required this.organizer,
     required this.verificationStatus,
     required this.minKycLevel,
@@ -1845,10 +1859,12 @@ class DiscoveryItem {
     description: json['description'] == null ? null : json['description'] as String,
     contribution: MoneyResponse.fromJson(asJsonMap(json['contribution'])),
     frequency: json['frequency'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
     maxMembers: json['maxMembers'] as num,
     availableSlots: json['availableSlots'] as num,
     startDate: json['startDate'] as String,
     payoutPerRound: MoneyResponse.fromJson(asJsonMap(json['payoutPerRound'])),
+    runByDigitalEkub: json['runByDigitalEkub'] as bool,
     organizer: DiscoveryOrganizer.fromJson(asJsonMap(json['organizer'])),
     verificationStatus: json['verificationStatus'] as String,
     minKycLevel: json['minKycLevel'] as String,
@@ -1862,10 +1878,16 @@ class DiscoveryItem {
   final String? description;
   final MoneyResponse contribution;
   final String frequency;
+
+  /// Payments each member makes before the pot goes out
+  final num paymentsPerRound;
   final num maxMembers;
   final num availableSlots;
   final String startDate;
   final MoneyResponse payoutPerRound;
+
+  /// Opened and run by Digital Ekub staff; members pay the company
+  final bool runByDigitalEkub;
   final DiscoveryOrganizer organizer;
   final String verificationStatus;
   final String minKycLevel;
@@ -1884,10 +1906,12 @@ class DiscoveryItem {
     'description': ?description,
     'contribution': contribution.toJson(),
     'frequency': frequency,
+    'paymentsPerRound': paymentsPerRound,
     'maxMembers': maxMembers,
     'availableSlots': availableSlots,
     'startDate': startDate,
     'payoutPerRound': payoutPerRound.toJson(),
+    'runByDigitalEkub': runByDigitalEkub,
     'organizer': organizer.toJson(),
     'verificationStatus': verificationStatus,
     'minKycLevel': minKycLevel,
@@ -3656,6 +3680,7 @@ class MemberPaymentRecord {
   const MemberPaymentRecord({
     required this.id,
     required this.roundNumber,
+    required this.installmentNumber,
     required this.payer,
     required this.amount,
     required this.paidAt,
@@ -3675,6 +3700,7 @@ class MemberPaymentRecord {
   factory MemberPaymentRecord.fromJson(Map<String, dynamic> json) => MemberPaymentRecord(
     id: json['id'] as String,
     roundNumber: json['roundNumber'] as num,
+    installmentNumber: json['installmentNumber'] as num,
     payer: RecordPersonResponse.fromJson(asJsonMap(json['payer'])),
     amount: MoneyResponse.fromJson(asJsonMap(json['amount'])),
     paidAt: DateTime.parse(json['paidAt'] as String),
@@ -3697,6 +3723,9 @@ class MemberPaymentRecord {
 
   final String id;
   final num roundNumber;
+
+  /// Which of the round’s payments (1 when members pay once a round)
+  final num installmentNumber;
   final RecordPersonResponse payer;
   final MoneyResponse amount;
   final DateTime paidAt;
@@ -3724,6 +3753,7 @@ class MemberPaymentRecord {
   Map<String, dynamic> toJson() => {
     'id': id,
     'roundNumber': roundNumber,
+    'installmentNumber': installmentNumber,
     'payer': payer.toJson(),
     'amount': amount.toJson(),
     'paidAt': paidAt.toUtc().toIso8601String(),
@@ -3885,6 +3915,7 @@ class MoneyRecordGroup {
     required this.operatingMode,
     required this.collector,
     required this.frequency,
+    required this.paymentsPerRound,
   });
 
   factory MoneyRecordGroup.fromJson(Map<String, dynamic> json) => MoneyRecordGroup(
@@ -3893,6 +3924,7 @@ class MoneyRecordGroup {
     operatingMode: json['operatingMode'] as String,
     collector: json['collector'] as String,
     frequency: json['frequency'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
   );
 
   final String id;
@@ -3903,6 +3935,9 @@ class MoneyRecordGroup {
   final String collector;
   final String frequency;
 
+  /// Payments each member makes before the pot goes out
+  final num paymentsPerRound;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -3910,6 +3945,7 @@ class MoneyRecordGroup {
     'operatingMode': operatingMode,
     'collector': collector,
     'frequency': frequency,
+    'paymentsPerRound': paymentsPerRound,
   };
 }
 
@@ -4267,6 +4303,9 @@ class ObligationResponse {
     required this.id,
     required this.group,
     required this.roundNumber,
+    required this.installmentNumber,
+    required this.paymentsPerRound,
+    required this.frequency,
     required this.status,
     required this.amountDue,
     required this.lateFeeDue,
@@ -4291,6 +4330,9 @@ class ObligationResponse {
     id: json['id'] as String,
     group: IdName.fromJson(asJsonMap(json['group'])),
     roundNumber: json['roundNumber'] as num,
+    installmentNumber: json['installmentNumber'] as num,
+    paymentsPerRound: json['paymentsPerRound'] as num,
+    frequency: json['frequency'] as String,
     status: json['status'] as String,
     amountDue: MoneyResponse.fromJson(asJsonMap(json['amountDue'])),
     lateFeeDue: MoneyResponse.fromJson(asJsonMap(json['lateFeeDue'])),
@@ -4320,6 +4362,16 @@ class ObligationResponse {
   final String id;
   final IdName group;
   final num roundNumber;
+
+  /// Which of the round’s payments this is (1 when members pay once a round)
+  final num installmentNumber;
+
+  /// Payments each member makes in one round
+  final num paymentsPerRound;
+
+  /// How often members pay
+  /// One of: DAILY, WEEKLY, BIWEEKLY, MONTHLY.
+  final String frequency;
 
   /// One of: SCHEDULED, DUE, PROCESSING, SETTLED, OVERDUE, DEFAULTED, WAIVED, CANCELLED.
   final String status;
@@ -4358,6 +4410,9 @@ class ObligationResponse {
     'id': id,
     'group': group.toJson(),
     'roundNumber': roundNumber,
+    'installmentNumber': installmentNumber,
+    'paymentsPerRound': paymentsPerRound,
+    'frequency': frequency,
     'status': status,
     'amountDue': amountDue.toJson(),
     'lateFeeDue': lateFeeDue.toJson(),
@@ -6438,6 +6493,8 @@ class RoundDetailResponse {
     required this.id,
     required this.roundNumber,
     required this.status,
+    required this.paymentsPerRound,
+    this.currentPayment,
     required this.startsAt,
     required this.contributionDeadline,
     required this.graceEndsAt,
@@ -6455,6 +6512,8 @@ class RoundDetailResponse {
     id: json['id'] as String,
     roundNumber: json['roundNumber'] as num,
     status: json['status'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
+    currentPayment: json['currentPayment'] == null ? null : json['currentPayment'] as num,
     startsAt: DateTime.parse(json['startsAt'] as String),
     contributionDeadline: DateTime.parse(json['contributionDeadline'] as String),
     graceEndsAt: DateTime.parse(json['graceEndsAt'] as String),
@@ -6475,6 +6534,12 @@ class RoundDetailResponse {
   final String id;
   final num roundNumber;
   final String status;
+
+  /// Payments each member makes before this round’s pot goes out
+  final num paymentsPerRound;
+
+  /// The latest of the round’s payments that is open (null before the round opens)
+  final num? currentPayment;
   final DateTime startsAt;
   final DateTime contributionDeadline;
   final DateTime graceEndsAt;
@@ -6492,6 +6557,8 @@ class RoundDetailResponse {
     'id': id,
     'roundNumber': roundNumber,
     'status': status,
+    'paymentsPerRound': paymentsPerRound,
+    'currentPayment': ?currentPayment,
     'startsAt': startsAt.toUtc().toIso8601String(),
     'contributionDeadline': contributionDeadline.toUtc().toIso8601String(),
     'graceEndsAt': graceEndsAt.toUtc().toIso8601String(),
@@ -6511,6 +6578,8 @@ class RoundObligationSummary {
   const RoundObligationSummary({
     required this.membershipId,
     required this.displayName,
+    required this.installmentNumber,
+    required this.dueAt,
     required this.status,
     this.state,
     required this.isLate,
@@ -6520,6 +6589,8 @@ class RoundObligationSummary {
   factory RoundObligationSummary.fromJson(Map<String, dynamic> json) => RoundObligationSummary(
     membershipId: json['membershipId'] as String,
     displayName: json['displayName'] as String,
+    installmentNumber: json['installmentNumber'] as num,
+    dueAt: DateTime.parse(json['dueAt'] as String),
     status: json['status'] as String,
     state: json['state'] == null ? null : json['state'] as String,
     isLate: json['isLate'] as bool,
@@ -6528,6 +6599,10 @@ class RoundObligationSummary {
 
   final String membershipId;
   final String displayName;
+
+  /// Which of the round’s payments (1 when members pay once a round)
+  final num installmentNumber;
+  final DateTime dueAt;
   final String status;
 
   /// What to show next to the name: PAID, CHECKING (waiting for confirmation), LATE, DUE
@@ -6540,6 +6615,8 @@ class RoundObligationSummary {
   Map<String, dynamic> toJson() => {
     'membershipId': membershipId,
     'displayName': displayName,
+    'installmentNumber': installmentNumber,
+    'dueAt': dueAt.toUtc().toIso8601String(),
     'status': status,
     'state': ?state,
     'isLate': isLate,
@@ -6553,6 +6630,8 @@ class RoundResponse {
     required this.id,
     required this.roundNumber,
     required this.status,
+    required this.paymentsPerRound,
+    this.currentPayment,
     required this.startsAt,
     required this.contributionDeadline,
     required this.graceEndsAt,
@@ -6569,6 +6648,8 @@ class RoundResponse {
     id: json['id'] as String,
     roundNumber: json['roundNumber'] as num,
     status: json['status'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
+    currentPayment: json['currentPayment'] == null ? null : json['currentPayment'] as num,
     startsAt: DateTime.parse(json['startsAt'] as String),
     contributionDeadline: DateTime.parse(json['contributionDeadline'] as String),
     graceEndsAt: DateTime.parse(json['graceEndsAt'] as String),
@@ -6586,6 +6667,12 @@ class RoundResponse {
   final String id;
   final num roundNumber;
   final String status;
+
+  /// Payments each member makes before this round’s pot goes out
+  final num paymentsPerRound;
+
+  /// The latest of the round’s payments that is open (null before the round opens)
+  final num? currentPayment;
   final DateTime startsAt;
   final DateTime contributionDeadline;
   final DateTime graceEndsAt;
@@ -6602,6 +6689,8 @@ class RoundResponse {
     'id': id,
     'roundNumber': roundNumber,
     'status': status,
+    'paymentsPerRound': paymentsPerRound,
+    'currentPayment': ?currentPayment,
     'startsAt': startsAt.toUtc().toIso8601String(),
     'contributionDeadline': contributionDeadline.toUtc().toIso8601String(),
     'graceEndsAt': graceEndsAt.toUtc().toIso8601String(),
@@ -6761,6 +6850,7 @@ class RulesInputDto {
   const RulesInputDto({
     this.contributionAmount,
     this.frequency,
+    this.paymentsPerRound,
     this.maxMembers,
     this.startDate,
     this.deadline,
@@ -6785,6 +6875,7 @@ class RulesInputDto {
         ? null
         : json['contributionAmount'] as String,
     frequency: json['frequency'] == null ? null : json['frequency'] as String,
+    paymentsPerRound: json['paymentsPerRound'] == null ? null : json['paymentsPerRound'] as num,
     maxMembers: json['maxMembers'] == null ? null : json['maxMembers'] as num,
     startDate: json['startDate'] == null ? null : json['startDate'] as String,
     deadline: json['deadline'] == null ? null : DeadlineDto.fromJson(asJsonMap(json['deadline'])),
@@ -6822,6 +6913,9 @@ class RulesInputDto {
 
   /// One of: DAILY, WEEKLY, BIWEEKLY, MONTHLY.
   final String? frequency;
+
+  /// Payments each member makes before the pot goes out (e.g. 4 weekly payments, then the pot)
+  final num? paymentsPerRound;
   final num? maxMembers;
   final String? startDate;
   final DeadlineDto? deadline;
@@ -6854,6 +6948,7 @@ class RulesInputDto {
   Map<String, dynamic> toJson() => {
     'contributionAmount': ?contributionAmount,
     'frequency': ?frequency,
+    'paymentsPerRound': ?paymentsPerRound,
     'maxMembers': ?maxMembers,
     'startDate': ?startDate,
     'deadline': ?deadline?.toJson(),
@@ -6881,6 +6976,7 @@ class RulesResponse {
     required this.status,
     required this.contribution,
     required this.frequency,
+    required this.paymentsPerRound,
     required this.maxMembers,
     required this.numberOfRounds,
     required this.startDate,
@@ -6908,6 +7004,7 @@ class RulesResponse {
     status: json['status'] as String,
     contribution: MoneyResponse.fromJson(asJsonMap(json['contribution'])),
     frequency: json['frequency'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
     maxMembers: json['maxMembers'] as num,
     numberOfRounds: json['numberOfRounds'] as num,
     startDate: json['startDate'] as String,
@@ -6942,6 +7039,9 @@ class RulesResponse {
 
   /// One of: DAILY, WEEKLY, BIWEEKLY, MONTHLY.
   final String frequency;
+
+  /// Payments each member makes before the pot goes out
+  final num paymentsPerRound;
   final num maxMembers;
   final num numberOfRounds;
   final String startDate;
@@ -6981,6 +7081,7 @@ class RulesResponse {
     'status': status,
     'contribution': contribution.toJson(),
     'frequency': frequency,
+    'paymentsPerRound': paymentsPerRound,
     'maxMembers': maxMembers,
     'numberOfRounds': numberOfRounds,
     'startDate': startDate,
@@ -7183,9 +7284,11 @@ class SettlementSummary {
 class SheetCell {
   const SheetCell({
     required this.roundNumber,
+    required this.installmentNumber,
     required this.membershipId,
     required this.obligationId,
     required this.state,
+    required this.dueAt,
     required this.amountDue,
     this.amount,
     this.paidAt,
@@ -7199,9 +7302,11 @@ class SheetCell {
 
   factory SheetCell.fromJson(Map<String, dynamic> json) => SheetCell(
     roundNumber: json['roundNumber'] as num,
+    installmentNumber: json['installmentNumber'] as num,
     membershipId: json['membershipId'] as String,
     obligationId: json['obligationId'] as String,
     state: json['state'] as String,
+    dueAt: DateTime.parse(json['dueAt'] as String),
     amountDue: MoneyResponse.fromJson(asJsonMap(json['amountDue'])),
     amount: json['amount'] == null ? null : MoneyResponse.fromJson(asJsonMap(json['amount'])),
     paidAt: json['paidAt'] == null ? null : DateTime.parse(json['paidAt'] as String),
@@ -7218,11 +7323,17 @@ class SheetCell {
   );
 
   final num roundNumber;
+
+  /// Which of the round’s payments this box is
+  final num installmentNumber;
   final String membershipId;
   final String obligationId;
 
   /// One of: PAID, CHECKING, LATE, DUE, UPCOMING, EXCUSED, REJECTED.
   final String state;
+
+  /// This payment’s own deadline
+  final DateTime dueAt;
   final MoneyResponse amountDue;
   final MoneyResponse? amount;
   final DateTime? paidAt;
@@ -7236,9 +7347,11 @@ class SheetCell {
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'roundNumber': roundNumber,
+    'installmentNumber': installmentNumber,
     'membershipId': membershipId,
     'obligationId': obligationId,
     'state': state,
+    'dueAt': dueAt.toUtc().toIso8601String(),
     'amountDue': amountDue.toJson(),
     'amount': ?amount?.toJson(),
     'paidAt': ?paidAt?.toUtc().toIso8601String(),
@@ -7258,6 +7371,7 @@ class SheetGroup {
     required this.name,
     required this.collector,
     required this.frequency,
+    required this.paymentsPerRound,
   });
 
   factory SheetGroup.fromJson(Map<String, dynamic> json) => SheetGroup(
@@ -7265,6 +7379,7 @@ class SheetGroup {
     name: json['name'] as String,
     collector: json['collector'] as String,
     frequency: json['frequency'] as String,
+    paymentsPerRound: json['paymentsPerRound'] as num,
   );
 
   final String id;
@@ -7272,12 +7387,16 @@ class SheetGroup {
   final String collector;
   final String frequency;
 
+  /// Payments each member makes before the pot goes out: boxes under each round
+  final num paymentsPerRound;
+
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'collector': collector,
     'frequency': frequency,
+    'paymentsPerRound': paymentsPerRound,
   };
 }
 

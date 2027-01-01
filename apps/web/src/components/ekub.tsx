@@ -8,6 +8,7 @@ import { useLocale, useT, type T } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
 import { roundState, STATE_LABEL } from '@/lib/round-state';
 import { RoundTrack } from './track';
+import { potCycle, roundAndPayment } from '@/lib/cadence';
 
 type Ekub = Data<'/api/v1/ekubs'>['data'][number];
 type Obligation = Data<'/api/v1/contributions'>['data'][number];
@@ -133,7 +134,7 @@ export function ObligationRow({ o }: { o: Obligation }) {
       <span className="list-main">
         <span className="list-title">{o.group.name}</span>
         <span className="list-meta">
-          <span>{t('Round {n}', { n: o.roundNumber })}</span>
+          <span>{roundAndPayment(t, o)}</span>
           <span className={state === 'late' ? 'late' : undefined}>
             {state === 'paid'
               ? t('Paid {date}', { date: formatDue(o.settledAt ?? o.dueAt) })
@@ -264,6 +265,12 @@ export function RulesSummary({
             <dd>
               <Money value={payoutPerRound} />
             </dd>
+          </div>
+        )}
+        {(rules.paymentsPerRound ?? 1) > 1 && (
+          <div className="field">
+            <dt>{t('When the pot goes out')}</dt>
+            <dd>{t(...potCycle(rules.frequency, rules.paymentsPerRound))}</dd>
           </div>
         )}
         <div className="field">

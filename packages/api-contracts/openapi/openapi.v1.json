@@ -13128,6 +13128,16 @@
           "memberCount": {
             "type": "number"
           },
+          "goal": {
+            "nullable": true,
+            "description": "Goal Ekubs: what members save for",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalResponse"
+              }
+            ]
+          },
           "rules": {
             "$ref": "#/components/schemas/RulesResponse"
           },
@@ -13167,6 +13177,7 @@
           "managedByPlatform",
           "organizerId",
           "memberCount",
+          "goal",
           "rules",
           "members",
           "signatures",
@@ -15589,6 +15600,14 @@
                 "$ref": "#/components/schemas/RulesInputDto"
               }
             ]
+          },
+          "goal": {
+            "description": "Makes this a goal Ekub: what members save for, and each member’s target",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalDto"
+              }
+            ]
           }
         },
         "required": [
@@ -16327,6 +16346,10 @@
           "frequency": {
             "type": "string"
           },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before the pot goes out"
+          },
           "maxMembers": {
             "type": "number"
           },
@@ -16338,6 +16361,10 @@
           },
           "payoutPerRound": {
             "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "runByDigitalEkub": {
+            "type": "boolean",
+            "description": "Opened and run by Digital Ekub staff; members pay the company"
           },
           "organizer": {
             "$ref": "#/components/schemas/DiscoveryOrganizer"
@@ -16373,10 +16400,12 @@
           "description",
           "contribution",
           "frequency",
+          "paymentsPerRound",
           "maxMembers",
           "availableSlots",
           "startDate",
           "payoutPerRound",
+          "runByDigitalEkub",
           "organizer",
           "verificationStatus",
           "minKycLevel",
@@ -16407,6 +16436,10 @@
           "frequency": {
             "type": "string"
           },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before the pot goes out"
+          },
           "maxMembers": {
             "type": "number"
           },
@@ -16418,6 +16451,10 @@
           },
           "payoutPerRound": {
             "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "runByDigitalEkub": {
+            "type": "boolean",
+            "description": "Opened and run by Digital Ekub staff; members pay the company"
           },
           "organizer": {
             "$ref": "#/components/schemas/DiscoveryOrganizer"
@@ -16450,10 +16487,12 @@
           "description",
           "contribution",
           "frequency",
+          "paymentsPerRound",
           "maxMembers",
           "availableSlots",
           "startDate",
           "payoutPerRound",
+          "runByDigitalEkub",
           "organizer",
           "verificationStatus",
           "minKycLevel",
@@ -19294,6 +19333,10 @@
           "roundNumber": {
             "type": "number"
           },
+          "installmentNumber": {
+            "type": "number",
+            "description": "Which of the round’s payments (1 when members pay once a round)"
+          },
           "payer": {
             "$ref": "#/components/schemas/RecordPersonResponse"
           },
@@ -19369,6 +19412,7 @@
         "required": [
           "id",
           "roundNumber",
+          "installmentNumber",
           "payer",
           "amount",
           "paidAt",
@@ -19619,6 +19663,10 @@
           },
           "frequency": {
             "type": "string"
+          },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before the pot goes out"
           }
         },
         "required": [
@@ -19626,7 +19674,8 @@
           "name",
           "operatingMode",
           "collector",
-          "frequency"
+          "frequency",
+          "paymentsPerRound"
         ]
       },
       "MoneyRecordResponse": {
@@ -19993,6 +20042,24 @@
           "roundNumber": {
             "type": "number"
           },
+          "installmentNumber": {
+            "type": "number",
+            "description": "Which of the round’s payments this is (1 when members pay once a round)"
+          },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes in one round"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "BIWEEKLY",
+              "MONTHLY"
+            ],
+            "description": "How often members pay"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -20114,6 +20181,9 @@
           "id",
           "group",
           "roundNumber",
+          "installmentNumber",
+          "paymentsPerRound",
+          "frequency",
           "status",
           "amountDue",
           "lateFeeDue",
@@ -22962,6 +23032,15 @@
           "status": {
             "type": "string"
           },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before this round’s pot goes out"
+          },
+          "currentPayment": {
+            "type": "number",
+            "nullable": true,
+            "description": "The latest of the round’s payments that is open (null before the round opens)"
+          },
           "startsAt": {
             "format": "date-time",
             "type": "string"
@@ -23013,6 +23092,8 @@
           "id",
           "roundNumber",
           "status",
+          "paymentsPerRound",
+          "currentPayment",
           "startsAt",
           "contributionDeadline",
           "graceEndsAt",
@@ -23033,6 +23114,14 @@
             "type": "string"
           },
           "displayName": {
+            "type": "string"
+          },
+          "installmentNumber": {
+            "type": "number",
+            "description": "Which of the round’s payments (1 when members pay once a round)"
+          },
+          "dueAt": {
+            "format": "date-time",
             "type": "string"
           },
           "status": {
@@ -23063,6 +23152,8 @@
         "required": [
           "membershipId",
           "displayName",
+          "installmentNumber",
+          "dueAt",
           "status",
           "state",
           "isLate",
@@ -23080,6 +23171,15 @@
           },
           "status": {
             "type": "string"
+          },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before this round’s pot goes out"
+          },
+          "currentPayment": {
+            "type": "number",
+            "nullable": true,
+            "description": "The latest of the round’s payments that is open (null before the round opens)"
           },
           "startsAt": {
             "format": "date-time",
@@ -23126,6 +23226,8 @@
           "id",
           "roundNumber",
           "status",
+          "paymentsPerRound",
+          "currentPayment",
           "startsAt",
           "contributionDeadline",
           "graceEndsAt",
@@ -23296,6 +23398,12 @@
               "MONTHLY"
             ]
           },
+          "paymentsPerRound": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Payments each member makes before the pot goes out (e.g. 4 weekly payments, then the pot)"
+          },
           "maxMembers": {
             "type": "number",
             "minimum": 2,
@@ -23414,6 +23522,10 @@
               "MONTHLY"
             ]
           },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before the pot goes out"
+          },
           "maxMembers": {
             "type": "number"
           },
@@ -23516,6 +23628,7 @@
           "status",
           "contribution",
           "frequency",
+          "paymentsPerRound",
           "maxMembers",
           "numberOfRounds",
           "startDate",
@@ -23756,6 +23869,10 @@
           "roundNumber": {
             "type": "number"
           },
+          "installmentNumber": {
+            "type": "number",
+            "description": "Which of the round’s payments this box is"
+          },
           "membershipId": {
             "type": "string"
           },
@@ -23773,6 +23890,11 @@
               "EXCUSED",
               "REJECTED"
             ]
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "This payment’s own deadline"
           },
           "amountDue": {
             "$ref": "#/components/schemas/MoneyResponse"
@@ -23823,9 +23945,11 @@
         },
         "required": [
           "roundNumber",
+          "installmentNumber",
           "membershipId",
           "obligationId",
           "state",
+          "dueAt",
           "amountDue",
           "amount",
           "paidAt",
@@ -23851,13 +23975,18 @@
           },
           "frequency": {
             "type": "string"
+          },
+          "paymentsPerRound": {
+            "type": "number",
+            "description": "Payments each member makes before the pot goes out: boxes under each round"
           }
         },
         "required": [
           "id",
           "name",
           "collector",
-          "frequency"
+          "frequency",
+          "paymentsPerRound"
         ]
       },
       "SheetMember": {
@@ -24527,6 +24656,9 @@
           "roundNumber": {
             "type": "number"
           },
+          "installmentNumber": {
+            "type": "number"
+          },
           "payer": {
             "type": "string"
           },
@@ -24593,6 +24725,7 @@
           "ekub",
           "groupId",
           "roundNumber",
+          "installmentNumber",
           "payer",
           "payerPhone",
           "amount",

@@ -1,6 +1,7 @@
 /**
  * The organizer's payment table as a CSV file that Excel opens as a grid: one row per member, one
- * column per round, a total per round at the bottom. Pure, so it is tested without a browser.
+ * column per round (a column per payment when members pay several times a round), a total per
+ * round at the bottom. Pure, so it is tested without a browser.
  */
 
 export interface CsvMoney {
@@ -20,6 +21,9 @@ export interface CsvMember {
 }
 export interface CsvCell {
   roundNumber: number;
+  /** Which of the round's payments (1 when members pay once a round). */
+  installmentNumber?: number;
+  dueAt?: string;
   membershipId: string;
   state: string;
   amount: CsvMoney | null;
@@ -32,6 +36,8 @@ export interface CsvWords {
   member: string;
   turn: string;
   round: (n: number, due: string) => string;
+  /** Several payments a round: the column of payment `i` of round `n`. */
+  payment?: (n: number, i: number, due: string) => string;
   state: (s: string) => string;
   id: string;
   by: (name: string) => string;
@@ -55,19 +61,40 @@ function cellText(c: CsvCell | undefined, w: CsvWords): string {
   return parts.join(' | ');
 }
 
-export function sheetCsv(rounds: CsvRound[], members: CsvMember[], cells: CsvCell[], w: CsvWords): string {
-  const at = new Map(cells.map((c) => [`${c.membershipId}:${c.roundNumber}`, c]));
+export function sheetCsv(
+  rounds: CsvRound[],
+  members: CsvMember[],
+  cells: CsvCell[],
+  w: CsvWords,
+  paymentsPerRound = 1,
+): string {
+  const k = Math.max(1, paymentsPerRound);
+  const at = new Map(cells.map((c) => [`${c.membershipId}:${c.roundNumber}:${c.installmentNumber ?? 1}`, c]));
+  const cols = rounds.flatMap((r) => Array.from({ length: k }, (_, i) => ({ r, i: i + 1 })));
+  const dueOf = (r: CsvRound, i: number) =>
+    cells.find((c) => c.roundNumber === r.roundNumber && (c.installmentNumber ?? 1) === i)?.dueAt ?? r.dueAt;
   const lines: string[][] = [
-    [w.member, w.turn, ...rounds.map((r) => w.round(r.roundNumber, w.date(r.dueAt)))],
+    [
+      w.member,
+      w.turn,
+      ...cols.map(({ r, i }) =>
+        k > 1 && w.payment
+          ? w.payment(r.roundNumber, i, w.date(dueOf(r, i)))
+          : w.round(r.roundNumber, w.date(r.dueAt)),
+      ),
+    ],
     ...members.map((m) => [
       m.displayName,
       m.position === null ? '' : String(m.position),
-      ...rounds.map((r) => cellText(at.get(`${m.membershipId}:${r.roundNumber}`), w)),
+      ...cols.map(({ r, i }) => cellText(at.get(`${m.membershipId}:${r.roundNumber}:${i}`), w)),
     ]),
     [
       w.confirmed,
       '',
-      ...rounds.map((r) => `${r.confirmed.amount} / ${r.expected.amount} ${r.expected.currency}`),
+      // The round's total sits under its last payment.
+      ...cols.map(({ r, i }) =>
+        i === k ? `${r.confirmed.amount} / ${r.expected.amount} ${r.expected.currency}` : '',
+      ),
     ],
   ];
   // The byte-order mark makes Excel read Amharic and Afaan Oromo names as UTF-8.

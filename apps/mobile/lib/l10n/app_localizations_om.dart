@@ -4671,4 +4671,104 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get sheetLegendLate => 'Turiinsaan ykn hin geenye';
+
+  @override
+  String payOfRoundDay(String n, String total) {
+    return 'Guyyaa $n kan $total';
+  }
+
+  @override
+  String payOfRoundWeek(String n, String total) {
+    return 'Torban $n kan $total';
+  }
+
+  @override
+  String payOfRoundMonth(String n, String total) {
+    return 'Ji\'a $n kan $total';
+  }
+
+  @override
+  String payOfRoundPayment(String n, String total) {
+    return 'Kaffaltii $n kan $total';
+  }
+
+  @override
+  String get potCycleEach => 'Maallaqni kaffaltii hunda booda kennama.';
+
+  @override
+  String potCycleDays(String n) {
+    return 'Miseensonni guyyaa guyyaan kaffalu; maallaqni guyyaa $n keessatti al tokko kennama.';
+  }
+
+  @override
+  String potCycleWeeks(String n) {
+    return 'Miseensonni torbaniin kaffalu; maallaqni torban $n keessatti al tokko kennama.';
+  }
+
+  @override
+  String potCycleBiweekly(String n) {
+    return 'Miseensonni torban lamaan kaffalu; maallaqni torban $n keessatti al tokko kennama.';
+  }
+
+  @override
+  String potCycleMonths(String n) {
+    return 'Miseensonni ji\'aan kaffalu; maallaqni ji\'a $n keessatti al tokko kennama.';
+  }
+
+  @override
+  String get potEveryEach => 'Kaffaltii hunda waliin';
+
+  @override
+  String potEveryDays(String n) {
+    return 'Guyyaa $n keessatti al tokko';
+  }
+
+  @override
+  String potEveryWeeks(String n) {
+    return 'Torban $n keessatti al tokko';
+  }
+
+  @override
+  String potEveryMonths(String n) {
+    return 'Ji\'a $n keessatti al tokko';
+  }
+
+  @override
+  String get potFullYear => 'Maallaqni waggaa kanaa guutameera';
+
+  @override
+  String get potGoesOut => 'Maallaqni kan kennamu';
+
+  @override
+  String get errPaymentsPerRound => 'Kaffaltii 1 hanga 12 filadhu';
+
+  @override
+  String get errPublicCompany => 'Ekubii uummataa keessatti miseensonni herrega Digital Ekub kaffalu';
+
+  @override
+  String get visPublicCompanyBody =>
+      'Erga ilaalamee booda Discover irratti mul\'ata. Miseensonni herrega Digital Ekub kaffalu.';
+
+  @override
+  String get visPublicLocked => 'Yeroo herregni Digital Ekub kaffaltii fudhachuu jalqabu banama.';
+
+  @override
+  String get publicPaysCompany =>
+      'Ekubiin uummataa yeroo hunda Digital Ekub kaffala malee qindeessaa hin kaffalu. Gareen faayinaansii Digital Ekub kaffaltii hunda mirkaneessa, maallaqas ni kenna.';
+
+  @override
+  String payOpensOn(String date) {
+    return 'Kaffaltiin $date banama. Guyyaan isaa osoo hin ga\'in si yaadachiifna.';
+  }
+
+  @override
+  String get whenPotGoesOut => 'Maallaqni yoom kennama';
+
+  @override
+  String get runByDigitalEkub => 'Digital Ekubiin kan geggeeffamu';
+
+  @override
+  String csvPaymentColumn(String round, String payment) {
+    return 'Marsaa $round, $payment';
+  }
 }

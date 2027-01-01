@@ -47,6 +47,8 @@ interface ViewRow {
   organizer_display_name: string;
   organizer_verified: boolean;
   organizer_groups_completed: number;
+  payments_per_round: number;
+  managed_by_platform: boolean;
 }
 
 /** Sort column (whitelisted identifiers only), direction, and how the cursor key is read back. */
@@ -216,6 +218,9 @@ const FEATURED_STRIP = 3;
 
 function item(r: ViewRow, organizerTrust: Trust) {
   const amount = Money.ofSantim(BigInt(r.contribution_amount));
+  const k = Number(r.payments_per_round ?? 1);
+  // What one winner receives: a share from every member for every payment of the round.
+  const pot = amount.multiply(r.number_of_rounds * k);
   return {
     id: r.id,
     referenceCode: r.reference_code,
@@ -223,12 +228,15 @@ function item(r: ViewRow, organizerTrust: Trust) {
     description: r.description,
     contribution: amount.toJSON(),
     frequency: r.frequency,
+    paymentsPerRound: k,
     maxMembers: r.max_members,
     availableSlots: r.available_slots,
     startDate: r.start_date.toISOString().slice(0, 10),
-    payoutPerRound: amount.multiply(r.number_of_rounds).toJSON(),
+    payoutPerRound: pot.toJSON(),
+    runByDigitalEkub: Boolean(r.managed_by_platform),
     organizer: {
-      displayName: r.organizer_display_name,
+      // Staff open company-run Ekubs: members see the company, never a staff member's name.
+      displayName: r.managed_by_platform ? 'Digital Ekub' : r.organizer_display_name,
       verified: r.organizer_verified,
       groupsCompleted: Number(r.organizer_groups_completed),
       trust: organizerTrust,
@@ -237,7 +245,7 @@ function item(r: ViewRow, organizerTrust: Trust) {
     minKycLevel: r.min_kyc_level,
     goal: goalView(
       { goalName: r.goal_name, goalAmount: r.goal_amount === null ? null : BigInt(r.goal_amount) },
-      amount.multiply(r.number_of_rounds),
+      pot,
     ),
   };
 }

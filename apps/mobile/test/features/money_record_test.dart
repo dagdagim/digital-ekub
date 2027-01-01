@@ -16,12 +16,14 @@ Map<String, Object?> _record() => {
     'operatingMode': 'TRACKING',
     'collector': 'ORGANIZER',
     'frequency': 'WEEKLY',
+    'paymentsPerRound': 1,
   },
   'isOrganizer': true,
   'payments': [
     {
       'id': 'c2',
       'roundNumber': 2,
+      'installmentNumber': 1,
       'payer': {'membershipId': 'm2', 'displayName': 'Dawit Alemu'},
       'amount': _money('5000.00'),
       'paidAt': '2027-01-12T09:00:00.000Z',
@@ -40,6 +42,7 @@ Map<String, Object?> _record() => {
     {
       'id': 'c1',
       'roundNumber': 1,
+      'installmentNumber': 1,
       'payer': {'membershipId': 'm1', 'displayName': 'Abebe Kebede'},
       'amount': _money('5000.00'),
       'paidAt': '2027-01-05T09:00:00.000Z',
@@ -75,10 +78,12 @@ Map<String, Object?> _record() => {
   ],
 };
 
-Map<String, Object?> _cell(String m, int r, String state, {String? amount, String? ref, String? by}) => {
+Map<String, Object?> _cell(String m, int r, String state, {String? amount, String? ref, String? by, int i = 1}) => {
   'roundNumber': r,
+  'installmentNumber': i,
+  'dueAt': '2027-01-${(r * 7 + i).toString().padLeft(2, '0')}T15:00:00.000Z',
   'membershipId': m,
-  'obligationId': 'o-$m-$r',
+  'obligationId': 'o-$m-$r-$i',
   'state': state,
   'amountDue': _money('5000.00'),
   'amount': amount == null ? null : _money(amount),
@@ -92,7 +97,13 @@ Map<String, Object?> _cell(String m, int r, String state, {String? amount, Strin
 };
 
 Map<String, Object?> _sheet({required String dawitRound2}) => {
-  'group': {'id': 'g1', 'name': 'Merkato traders Ekub', 'collector': 'ORGANIZER', 'frequency': 'WEEKLY'},
+  'group': {
+    'id': 'g1',
+    'name': 'Merkato traders Ekub',
+    'collector': 'ORGANIZER',
+    'frequency': 'WEEKLY',
+    'paymentsPerRound': 1,
+  },
   'currentRound': 2,
   'rounds': [
     for (final n in [1, 2, 3])
@@ -235,6 +246,44 @@ void main() {
     expect(csv, contains('Dawit Alemu,2,Paid | 5000.00 ETB'));
     expect(csv, contains('ID CL45XYZ123 | checked by Abebe Kebede'));
     expect(csv, contains('Confirmed,,10000.00 / 10000.00 ETB,10000.00 / 10000.00 ETB,5000.00 / 10000.00 ETB'));
+  });
+
+  testWidgets('four payments a round: a box per payment under each round, and a CSV column per payment', (
+    tester,
+  ) async {
+    _tall(tester);
+    final four = _sheet(dawitRound2: 'PAID');
+    (four['group'] as Map)['paymentsPerRound'] = 4;
+    four['rounds'] = (four['rounds'] as List).take(1).toList();
+    four['currentRound'] = 1;
+    four['cells'] = [
+      for (final m in ['m1', 'm2'])
+        for (var i = 1; i <= 4; i++)
+          i <= 2
+              ? _cell(m, 1, 'PAID', amount: '5000.00', by: 'Abebe Kebede', i: i)
+              : _cell(m, 1, i == 3 ? 'DUE' : 'UPCOMING', i: i),
+    ];
+    String? csv;
+    final api = FakeApi()..on('GET /api/v1/ekubs/g1/payment-sheet', (_) => Reply(200, four));
+    await tester.pumpWidget(
+      screen(
+        const PaymentSheetScreen(groupId: 'g1'),
+        api,
+        extra: [csvSharerProvider.overrideWithValue((n, c) async => csv = c)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 1; i <= 4; i++) {
+      expect(find.byKey(Key('sheet.cell.m2.1.$i')), findsOneWidget);
+    }
+    // The yellow card follows the open payment: week 3 of 4.
+    expect(find.textContaining('Week 3 of 4'), findsWidgets);
+    await tester.tap(find.byKey(const Key('sheet.download')));
+    await tester.pumpAndSettle();
+    expect(csv, contains('Round 1, Week 1 of 4'));
+    expect(csv, contains('Round 1, Week 4 of 4'));
+    // The round's total sits under its last payment.
+    expect(csv, contains('Confirmed,,,,,'));
   });
 
   test('a CSV cell never runs as a formula in Excel', () {

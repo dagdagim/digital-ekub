@@ -10,6 +10,7 @@ import { useMe } from '@/components/Providers';
 import { formatDay } from '@/components/ekub';
 import { RoundTrack } from '@/components/track';
 import { errorText, useApi } from '@/lib/api';
+import { potCycle, potEveryLabel } from '@/lib/cadence';
 import { providerName } from '@/lib/form-copy';
 import {
   agreementText,
@@ -81,6 +82,8 @@ export function EkubForm({
   const tracking = draft.operatingMode === 'TRACKING';
   const collectorChanged = !initial || initial.collector !== draft.collector;
   const companyOffered = me.capabilities.companyEkubs || initial?.collector === 'COMPANY';
+  // A public Ekub's members pay Digital Ekub only: never the organizer who opened it.
+  const isPublic = draft.visibility === 'PUBLIC';
   const needsPlan =
     tracking && draft.collector !== 'COMPANY' && collectorChanged && !me.capabilities.paidPlan;
   const terms = useOrganizerAgreement(tracking && draft.collector === 'COMPANY' && collectorChanged);
@@ -274,14 +277,29 @@ export function EkubForm({
             </div>
           </details>
           {!edit &&
-            pick('visibility', t('Who can find it'), [
-              {
-                key: 'PRIVATE',
-                label: t('Only people I invite'),
-                body: t('They join with your code or link.'),
+            pick(
+              'visibility',
+              t('Who can find it'),
+              [
+                {
+                  key: 'PRIVATE',
+                  label: t('Only people I invite'),
+                  body: t('They join with your code or link.'),
+                },
+                {
+                  key: 'PUBLIC',
+                  label: t('Anyone'),
+                  body: me.capabilities.companyEkubs
+                    ? t('Listed in Discover after a review. Members pay Digital Ekub’s account.')
+                    : t('Opens once Digital Ekub’s account takes payments.'),
+                  disabled: !me.capabilities.companyEkubs && draft.visibility !== 'PUBLIC',
+                },
+              ],
+              (v) => {
+                set('visibility', v);
+                if (v === 'PUBLIC') set('collector', 'COMPANY');
               },
-              { key: 'PUBLIC', label: t('Anyone'), body: t('Listed in Discover after a review.') },
-            ])}
+            )}
         </section>
 
         <section>
@@ -304,11 +322,48 @@ export function EkubForm({
             FREQUENCIES.map((f) => ({ ...f, label: t(f.label) })),
             setFrequency,
           )}
+          <Field
+            id="ekub-paymentsPerRound"
+            label={t('The pot goes out')}
+            hint={
+              <span className="pot-cycle-hint">{t(...potCycle(draft.frequency, sum.paymentsPerRound))}</span>
+            }
+            error={errors.paymentsPerRound && t(errors.paymentsPerRound)}
+          >
+            {(aria) => (
+              <select
+                id="ekub-paymentsPerRound"
+                name="paymentsPerRound"
+                className="pot-every"
+                value={draft.paymentsPerRound}
+                onChange={(e) => set('paymentsPerRound', e.target.value)}
+                {...aria}
+              >
+                {Array.from({ length: 12 }, (_, i) => i + 1).map((k) => (
+                  <option key={k} value={String(k)}>
+                    {t(...potEveryLabel(draft.frequency, k))}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
           <div className="pair">
             {text('startDate', t('First round starts'), { type: 'date' })}
             {text('payByTime', t('Pay before'), { type: 'time', hint: t('Addis Ababa time.') })}
           </div>
           {draft.operatingMode === 'TRACKING' &&
+            isPublic &&
+            pick('collector', t('Who collects the money'), [
+              {
+                key: 'COMPANY',
+                label: t('Digital Ekub’s account'),
+                body: t(
+                  'Public Ekubs always pay Digital Ekub, never the organizer. Digital Ekub’s finance team checks each payment and pays each pot.',
+                ),
+              },
+            ])}
+          {draft.operatingMode === 'TRACKING' &&
+            !isPublic &&
             pick('collector', t('Who collects the money'), [
               {
                 key: 'RECIPIENT_DIRECT',
@@ -540,6 +595,9 @@ export function EkubForm({
       <aside className="sun outlook" aria-label={t('What this adds up to')}>
         <h2>{t('The pot each round')}</h2>
         {sum.pot ? <Money value={sum.pot} size="xl" /> : <span className="outlook-none">? {t('birr')}</span>}
+        {sum.paymentsPerRound > 1 && (
+          <p className="outlook-cycle">{t(...potCycle(draft.frequency, sum.paymentsPerRound))}</p>
+        )}
         {sum.members !== null && sum.members >= 2 && sum.members <= 500 && (
           <RoundTrack total={sum.members} current={null} done={0} />
         )}

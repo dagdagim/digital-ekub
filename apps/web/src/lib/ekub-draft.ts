@@ -16,6 +16,8 @@ export interface Draft {
   operatingMode: 'TRACKING' | 'PROVIDER_COLLECTED' | 'PARTNER_HELD';
   amount: string;
   frequency: Frequency;
+  /** Payments each member makes before the pot goes out: "1" pays the pot every payment. */
+  paymentsPerRound: string;
   members: string;
   startDate: string;
   payWithinDays: string;
@@ -81,6 +83,7 @@ export function emptyDraft(now = Date.now(), locale: Draft['locale'] = 'en'): Dr
     operatingMode: 'TRACKING',
     amount: '',
     frequency: 'WEEKLY',
+    paymentsPerRound: '1',
     members: '',
     startDate: addisDate(14, now),
     payByTime: '18:00',
@@ -129,8 +132,16 @@ function addPeriods(date: string, f: Frequency, n: number): string {
 export interface Outlook {
   pot: { amount: string; currency: string } | null;
   members: number | null;
+  /** Payments each member makes in one round. */
+  paymentsPerRound: number;
   firstDeadline: string | null;
   lastRound: string | null;
+}
+
+/** Payments per round as a number from 1 to 12 (1 when the answer is not one). */
+export function paymentsOf(d: Pick<Draft, 'paymentsPerRound'>): number {
+  const n = Number(d.paymentsPerRound);
+  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
 }
 
 /** What the answers add up to, for the summary beside the form. */
@@ -139,11 +150,14 @@ export function outlook(d: Draft): Outlook {
   const members = whole(d.members);
   const dated = /^\d{4}-\d{2}-\d{2}$/.test(d.startDate);
   const within = whole(d.payWithinDays);
+  const k = paymentsOf(d);
   return {
-    pot: amount && members ? timesMoney({ amount, currency: 'ETB' }, members) : null,
+    // Every member pays every payment of the round into one pot.
+    pot: amount && members ? timesMoney({ amount, currency: 'ETB' }, members * k) : null,
     members,
+    paymentsPerRound: k,
     firstDeadline: dated && within !== null ? addPeriods(d.startDate, 'DAILY', within) : null,
-    lastRound: dated && members ? addPeriods(d.startDate, d.frequency, members - 1) : null,
+    lastRound: dated && members ? addPeriods(d.startDate, d.frequency, (members - 1) * k) : null,
   };
 }
 
@@ -165,12 +179,22 @@ export function agreementText(d: Draft): string {
   const time = d.payByTime;
   const sum = grouped(amount);
   const every = EVERY[d.locale][d.frequency];
+  // Several payments a round: each payment has its own deadline and the pot goes out after the last.
+  const k = paymentsOf(d);
+  const pot = grouped(timesMoney({ amount, currency: 'ETB' }, members * k).amount);
   const feeAmount = d.lateFee === 'FIXED' ? toAmount(d.lateFeeAmount) : null;
   const bp = d.lateFee === 'BASIS_POINTS' ? feePercent(d.lateFeePercent) : null;
   const fixed = feeAmount && !/^0+\.00$/.test(feeAmount) ? grouped(feeAmount) : null;
   const percent = bp ? String(bp / 100) : null;
   if (d.locale === 'am') {
-    const when = days === 0 ? `ዙሩ በሚጀምርበት ቀን እስከ ${time} ድረስ` : `ዙሩ ከጀመረ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`;
+    const when =
+      k > 1
+        ? days === 0
+          ? `ክፍያው በሚከፈትበት ቀን እስከ ${time} ድረስ`
+          : `ክፍያው ከተከፈተ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`
+        : days === 0
+          ? `ዙሩ በሚጀምርበት ቀን እስከ ${time} ድረስ`
+          : `ዙሩ ከጀመረ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`;
     const fee = fixed
       ? ` ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${fixed} ብር ያስከፍላል።`
       : percent
@@ -178,15 +202,21 @@ export function agreementText(d: Draft): string {
         : '';
     return (
       `ይህ ዕቁብ ${members} አባላት አሉት። እያንዳንዱ አባል ${sum} ብር ${every} ይከፍላል፤ ${when}። ` +
-      'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ' +
+      (k > 1
+        ? `${k} ክፍያዎች አንድ ዙር ይሆናሉ፤ ከዙሩ የመጨረሻ ክፍያ በኋላ አንድ አባል ሙሉውን ${pot} ብር በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። `
+        : 'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ') +
       `ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል።${fee}`
     );
   }
   if (d.locale === 'om') {
     const when =
-      days === 0
-        ? `guyyaa marsaan jalqabu hanga sa'aatii ${time}tti`
-        : `marsaan erga jalqabee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`;
+      k > 1
+        ? days === 0
+          ? `guyyaa kaffaltiin banamu hanga sa'aatii ${time}tti`
+          : `kaffaltiin erga banamee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`
+        : days === 0
+          ? `guyyaa marsaan jalqabu hanga sa'aatii ${time}tti`
+          : `marsaan erga jalqabee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`;
     const fee = fixed
       ? ` Kaffaltiin yeroon hin kaffalamne qarshii ${fixed} dabalataan kaffalchiisa.`
       : percent
@@ -194,14 +224,17 @@ export function agreementText(d: Draft): string {
         : '';
     return (
       `Ekubiin kun miseensota ${members} qaba. Miseensi tokko tokkoon qarshii ${sum} ${every} kaffala; ${when}. ` +
-      'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. ' +
+      (k > 1
+        ? `Kaffaltiin ${k} marsaa tokko taasisa; kaffaltii marsaa isa dhumaa booda miseensi tokko maallaqa guutuu qarshii ${pot} tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. `
+        : 'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. ') +
       `Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa.${fee}`
     );
   }
+  const start = k > 1 ? 'each payment opens' : 'the round starts';
   const when =
     days === 0
-      ? `by ${time} on the day the round starts`
-      : `by ${time}, ${days} ${days === 1 ? 'day' : 'days'} after the round starts`;
+      ? `by ${time} on the day ${start}`
+      : `by ${time}, ${days} ${days === 1 ? 'day' : 'days'} after ${start}`;
   const fee = fixed
     ? ` A late payment costs ${fixed} birr more.`
     : percent
@@ -209,7 +242,9 @@ export function agreementText(d: Draft): string {
       : '';
   return (
     `This Ekub has ${members} members. Each member pays ${sum} birr ${every}, ${when}. ` +
-    `Each round one member receives the whole pot, in the agreed order, and every member receives it once. ` +
+    (k > 1
+      ? `Every ${k} payments make one round: after the round's last payment one member receives the whole pot of ${pot} birr, in the agreed order, and every member receives it once. `
+      : `Each round one member receives the whole pot, in the agreed order, and every member receives it once. `) +
     `A member who has received the pot keeps paying until the last round.${fee}`
   );
 }
@@ -243,7 +278,7 @@ export function scheduleProblem(d: Draft): { field: keyof Draft; message: string
   let gap = { DAILY: 1, WEEKLY: 7, BIWEEKLY: 14, MONTHLY: 28 }[d.frequency];
   if (start && members && members >= 2 && d.frequency === 'MONTHLY') {
     gap = Infinity;
-    for (let i = 0; i < members - 1; i++) {
+    for (let i = 0; i < members * paymentsOf(d) - 1; i++) {
       const a = Date.parse(addPeriods(start, 'MONTHLY', i));
       const b = Date.parse(addPeriods(start, 'MONTHLY', i + 1));
       gap = Math.min(gap, Math.round((b - a) / 86_400_000));
@@ -290,6 +325,8 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
   const amount = toAmount(d.amount);
   if (!amount || /^0\.00$/.test(amount)) e.amount = msg('Enter the amount in birr, like 2500');
   if (members === null || members < 2 || members > 500) e.members = msg('Enter a number from 2 to 500');
+  if (!/^(?:[1-9]|1[0-2])$/.test(d.paymentsPerRound.trim()))
+    e.paymentsPerRound = msg('Choose from 1 to 12 payments');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.startDate) || d.startDate < addisDate(1, now))
     e.startDate = msg('Choose a date from tomorrow on');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.payByTime)) e.payByTime = msg('Enter a time, like 18:00');
@@ -300,6 +337,8 @@ export function check(d: Draft, now = Date.now()): DraftErrors {
         : (WITHIN_TEXT[max] ?? `Enter 0 to ${max} days`);
   if (!range(d.graceHours, 0, 168)) e.graceHours = msg('Enter 0 to 168 hours');
   if (!range(d.payoutAfterDays, 0, 14)) e.payoutAfterDays = msg('Enter 0 to 14 days');
+  if (d.visibility === 'PUBLIC' && d.operatingMode === 'TRACKING' && d.collector !== 'COMPANY')
+    e.collector = msg('In a public Ekub members pay Digital Ekub’s account');
   if (d.operatingMode === 'TRACKING' && d.collector === 'ORGANIZER' && !d.payToAccountId && !d.currentPayTo)
     e.payToAccountId = msg('Choose the account members pay into');
   if (!e.payByTime && !e.payWithinDays && !e.graceHours && !e.payoutAfterDays) {
@@ -338,6 +377,7 @@ export function toBody(d: Draft) {
     rules: {
       contributionAmount: toAmount(d.amount)!,
       frequency: d.frequency,
+      paymentsPerRound: paymentsOf(d),
       maxMembers: Number(d.members),
       startDate: d.startDate,
       deadline: { offsetDays: Number(d.payWithinDays), localTime: d.payByTime },
@@ -385,6 +425,7 @@ const API_FIELD: Record<string, keyof Draft> = {
   operatingMode: 'operatingMode',
   'rules.contributionAmount': 'amount',
   'rules.frequency': 'frequency',
+  'rules.paymentsPerRound': 'paymentsPerRound',
   'rules.maxMembers': 'members',
   'rules.startDate': 'startDate',
   'rules.deadline.offsetDays': 'payWithinDays',
@@ -413,6 +454,7 @@ const API_CODE: Record<string, string> = {
   TOO_HIGH: msg('This fee is higher than allowed'),
   LENGTH: msg('Write at least 50 characters'),
   REQUIRED: msg('Fill this in'),
+  PUBLIC_EKUB_COMPANY_ONLY: msg('In a public Ekub members pay Digital Ekub’s account'),
 };
 
 /** The day limits of each rhythm, as whole sentences. */
@@ -442,6 +484,7 @@ interface GroupLike {
   rules: {
     contribution: { amount: string };
     frequency: string;
+    paymentsPerRound?: number;
     maxMembers: number;
     startDate: string;
     deadline: { offsetDays?: number; localTime?: string };
@@ -478,6 +521,7 @@ export function fromGroup(g: GroupLike): Draft {
     operatingMode: g.operatingMode as Draft['operatingMode'],
     amount: r.contribution.amount.replace(/\.00$/, ''),
     frequency: r.frequency as Frequency,
+    paymentsPerRound: String(r.paymentsPerRound ?? 1),
     members: String(r.maxMembers),
     startDate: r.startDate.slice(0, 10),
     payWithinDays: String(r.deadline.offsetDays ?? 0),

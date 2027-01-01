@@ -8,6 +8,7 @@ import { SetupSteps, Welcome, type SetupStep } from '@/components/home';
 import { Async, Icon, Loading, Money, PageHead } from '@/components/ui';
 import { useMe } from '@/components/Providers';
 import { useApi, type Data } from '@/lib/api';
+import { roundAndPayment } from '@/lib/cadence';
 import { useT } from '@/i18n/I18n';
 
 type Obligation = Data<'/api/v1/contributions'>['data'][number];
@@ -122,7 +123,7 @@ function ToPay({ owed }: { owed: Obligation[] }) {
         <Money value={first.totalDue} size="xl" />
         <div className="now-foot">
           <p>
-            {t('Round {n}', { n: first.roundNumber })} ·{' '}
+            {roundAndPayment(t, first)} ·{' '}
             {t(late ? 'was due {date}' : 'due {date}', { date: formatDue(first.dueAt) })}
           </p>
           <Link href={`/contributions/${first.id}`} className="button primary">

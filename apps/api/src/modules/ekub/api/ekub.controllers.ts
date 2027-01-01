@@ -113,6 +113,7 @@ export class EkubsController {
   constructor(
     private readonly groups: GroupsService,
     private readonly activation: ActivationService,
+    private readonly rounds: RoundsService,
   ) {}
 
   @Post()
@@ -147,6 +148,9 @@ export class EkubsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Res({ passthrough: true }) res: Response,
   ): R<GroupResponse> {
+    // A round already due opens now, not at the next daily job, so the page shows it open. This
+    // only does what the daily job would do, and reveals nothing; get() then checks access.
+    await this.rounds.openDueNow({ groupId: id });
     const view = await this.groups.get(p.userId, id);
     res.setHeader('ETag', view.etag);
     return view as GroupResponse;

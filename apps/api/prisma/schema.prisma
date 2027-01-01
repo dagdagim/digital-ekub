@@ -1114,6 +1114,8 @@ model EkubRuleVersion {
   timezone               String                 @default("Africa/Addis_Ababa") @db.VarChar(50)
   maxMembers             Int                    @map("max_members")
   numberOfRounds         Int                    @map("number_of_rounds") // = payout positions; v1: = maxMembers
+  /// How many payments each member makes in one round (e.g. weekly payments, the pot every 4 weeks).
+  paymentsPerRound       Int                    @default(1) @map("payments_per_round")
   startDate              DateTime               @map("start_date") @db.Date
   deadlineOffsetDays     Int                    @default(0) @map("deadline_offset_days") // days after round start
   deadlineLocalTime      DateTime               @map("deadline_local_time") @db.Time(0)
@@ -1471,21 +1473,25 @@ model Round {
 }
 
 model ContributionObligation {
-  id           String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  roundId      String           @map("round_id") @db.Uuid
-  groupId      String           @map("group_id") @db.Uuid
-  membershipId String           @map("membership_id") @db.Uuid
-  amountDue    BigInt           @map("amount_due") // santim
-  lateFeeDue   BigInt           @default(0) @map("late_fee_due")
-  dueAt        DateTime         @map("due_at") @db.Timestamptz(6)
-  graceEndsAt  DateTime         @map("grace_ends_at") @db.Timestamptz(6)
-  status       ObligationStatus @default(SCHEDULED)
-  settledAt    DateTime?        @map("settled_at") @db.Timestamptz(6)
-  isLate       Boolean          @default(false) @map("is_late")
-  statusReason String?          @map("status_reason") @db.VarChar(500)
-  version      Int              @default(0)
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  roundId           String           @map("round_id") @db.Uuid
+  groupId           String           @map("group_id") @db.Uuid
+  membershipId      String           @map("membership_id") @db.Uuid
+  amountDue         BigInt           @map("amount_due") // santim
+  lateFeeDue        BigInt           @default(0) @map("late_fee_due")
+  dueAt             DateTime         @map("due_at") @db.Timestamptz(6)
+  graceEndsAt       DateTime         @map("grace_ends_at") @db.Timestamptz(6)
+  /// 1..payments per round: which of the round's payments this is.
+  installmentNumber Int              @default(1) @map("installment_number")
+  /// When this payment becomes payable; null: when its round opens.
+  opensAt           DateTime?        @map("opens_at") @db.Timestamptz(6)
+  status            ObligationStatus @default(SCHEDULED)
+  settledAt         DateTime?        @map("settled_at") @db.Timestamptz(6)
+  isLate            Boolean          @default(false) @map("is_late")
+  statusReason      String?          @map("status_reason") @db.VarChar(500)
+  version           Int              @default(0)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   round         Round                @relation(fields: [roundId], references: [id], onDelete: Restrict)
   group         EkubGroup            @relation(fields: [groupId], references: [id], onDelete: Restrict)
@@ -1493,9 +1499,10 @@ model ContributionObligation {
   contributions Contribution[]
   payments      PaymentTransaction[]
 
-  @@unique([roundId, membershipId])
+  @@unique([roundId, membershipId, installmentNumber], map: "uq_obligation_installment")
   @@index([membershipId, status])
   @@index([status, dueAt])
+  @@index([status, opensAt])
   @@index([groupId, status])
   @@map("contribution_obligations")
 }

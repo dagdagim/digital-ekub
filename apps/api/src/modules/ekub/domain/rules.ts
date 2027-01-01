@@ -63,12 +63,24 @@ export interface RulesSpec {
   payTo?: PayTo;
   /** COMPANY collector only: the platform's rates, copied from the active fee schedules. */
   platformFees?: PlatformFees;
+  /**
+   * Payments each member makes before the round's pot goes out (2..12). Absent (not 1) when
+   * members pay once a round, so agreements signed before this existed keep their hash.
+   */
+  paymentsPerRound?: number;
+}
+
+/** Payments each member makes in one round: 1 unless the Ekub collects several times a round. */
+export function paymentsPerRoundOf(spec: Pick<RulesSpec, 'paymentsPerRound'>): number {
+  return spec.paymentsPerRound ?? 1;
 }
 
 /** API shape (decimal strings, nested deadline/lateFee/agreement); every field optional for merges. */
 export interface RulesInput {
   contributionAmount?: string;
   frequency?: ContributionFrequency;
+  /** How many payments make one round (the pot goes out after the last); default 1. */
+  paymentsPerRound?: number;
   maxMembers?: number;
   startDate?: string;
   deadline?: { offsetDays?: number; localTime?: string };
@@ -107,6 +119,7 @@ export const FINANCIAL_FIELDS = [
 export const FROZEN_AFTER_ACTIVATION = [
   'maxMembers',
   'numberOfRounds',
+  'paymentsPerRound',
   'startDate',
   'payoutAllocationMethod',
   'contributionCollector',
@@ -145,6 +158,7 @@ export function rulesFromRow(row: EkubRuleVersion): RulesSpec {
     agreementLocale: row.agreementLocale,
     ...(row.payTo ? { payTo: row.payTo as unknown as PayTo } : {}),
     ...(row.platformFees ? { platformFees: row.platformFees as unknown as PlatformFees } : {}),
+    ...(row.paymentsPerRound > 1 ? { paymentsPerRound: row.paymentsPerRound } : {}),
   };
 }
 
@@ -158,6 +172,7 @@ export function rulesToColumns(spec: RulesSpec) {
     timezone: spec.timezone,
     maxMembers: spec.maxMembers,
     numberOfRounds: spec.numberOfRounds,
+    paymentsPerRound: paymentsPerRoundOf(spec),
     startDate: new Date(`${spec.startDate}T00:00:00Z`),
     deadlineOffsetDays: spec.deadlineOffsetDays,
     deadlineLocalTime: new Date(`1970-01-01T${spec.deadlineLocalTime}:00Z`),
@@ -211,6 +226,7 @@ export function mergeRules(base: RulesSpec | null, input: RulesInput): RulesSpec
     lateFeeBasisPoints = input.lateFee.type === 'BASIS_POINTS' ? (input.lateFee.basisPoints ?? null) : null;
   }
   const collector = need(input.contributionCollector, base?.contributionCollector, 'contributionCollector');
+  const paymentsPerRound = input.paymentsPerRound ?? base?.paymentsPerRound ?? 1;
   // Only an organizer who collects has a receiving account; switching away drops it.
   const payTo =
     collector !== 'ORGANIZER' || input.payTo === null
@@ -259,6 +275,7 @@ export function mergeRules(base: RulesSpec | null, input: RulesInput): RulesSpec
     ...(payTo ? { payTo } : {}),
     // Set by the service from the active fee schedules; kept only while the company collects.
     ...(collector === 'COMPANY' && base?.platformFees ? { platformFees: base.platformFees } : {}),
+    ...(paymentsPerRound !== 1 ? { paymentsPerRound } : {}),
   };
 }
 
@@ -281,9 +298,15 @@ export interface RulesContext {
   maxPotPerRound?: bigint | null;
 }
 
-/** Contribution times members: what one round's winner receives before any fees. */
-export function potPerRound(spec: Pick<RulesSpec, 'contributionAmount' | 'maxMembers'>): bigint {
-  return spec.contributionAmount * BigInt(Math.max(0, Math.trunc(spec.maxMembers)));
+/** Contribution × members × payments a round: what one round's winner receives before any fees. */
+export function potPerRound(
+  spec: Pick<RulesSpec, 'contributionAmount' | 'maxMembers' | 'paymentsPerRound'>,
+): bigint {
+  return (
+    spec.contributionAmount *
+    BigInt(Math.max(0, Math.trunc(spec.maxMembers))) *
+    BigInt(paymentsPerRoundOf(spec))
+  );
 }
 
 /** Throws VALIDATION_FAILED (field errors) or SCHEDULE_INVALID. */
@@ -309,10 +332,12 @@ export function validateRules(spec: RulesSpec, ctx: RulesContext): void {
       field: 'rules.contributionAmount',
       code: 'POT_OVER_PLAN',
       message:
-        `A round's pot would be ${birr(potPerRound(spec))} birr (contribution × members). ` +
+        `A round's pot would be ${birr(potPerRound(spec))} birr (contribution × members × payments a round). ` +
         `Your plan allows up to ${birr(ctx.maxPotPerRound)}. Choose a bigger plan, or lower the amount or the members.`,
     });
   }
+  const k = spec.paymentsPerRound;
+  if (k !== undefined && (!Number.isInteger(k) || k < 2 || k > 12)) err('paymentsPerRound', 'OUT_OF_RANGE');
   if (!isValidDate(spec.startDate)) err('startDate', 'INVALID');
   else if (ctx.requireFutureStart && spec.startDate <= ctx.today) err('startDate', 'MUST_BE_FUTURE');
   if (spec.deadlineOffsetDays < 0 || spec.deadlineOffsetDays > maxDeadlineOffsetDays(spec.frequency)) {
@@ -371,6 +396,7 @@ export function rulesView(spec: RulesSpec, meta: { version: number; status: stri
     status: meta.status,
     contribution: Money.ofSantim(spec.contributionAmount).toJSON(),
     frequency: spec.frequency,
+    paymentsPerRound: paymentsPerRoundOf(spec),
     maxMembers: spec.maxMembers,
     numberOfRounds: spec.numberOfRounds,
     startDate: spec.startDate,
@@ -416,7 +442,7 @@ export function rulesView(spec: RulesSpec, meta: { version: number; status: stri
 export function platformFeesView(spec: RulesSpec) {
   if (spec.contributionCollector !== 'COMPANY') return null;
   const f = spec.platformFees;
-  const pot = spec.contributionAmount * BigInt(spec.maxMembers);
+  const pot = potPerRound(spec);
   const example = companyPayout({ contributions: pot, lateFees: 0n, fees: f });
   const item = (rate: PlatformFees[keyof PlatformFees] | undefined, amount: bigint) =>
     rate
@@ -440,5 +466,5 @@ export function platformFeesView(spec: RulesSpec) {
 }
 
 export function payoutPerRound(spec: RulesSpec): Money {
-  return Money.ofSantim(spec.contributionAmount).multiply(spec.numberOfRounds);
+  return Money.ofSantim(spec.contributionAmount).multiply(spec.numberOfRounds * paymentsPerRoundOf(spec));
 }

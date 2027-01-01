@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/cadence.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
@@ -55,6 +56,7 @@ class EveryonesPayments extends ConsumerWidget {
                         if (p.roundNumber.toInt() == n) p,
                     ],
                     locale: locale,
+                    group: d.group,
                   ),
                 ],
               ],
@@ -67,11 +69,12 @@ class EveryonesPayments extends ConsumerWidget {
 }
 
 class _RoundBlock extends StatelessWidget {
-  const _RoundBlock({required this.number, required this.rows, required this.locale});
+  const _RoundBlock({required this.number, required this.rows, required this.locale, required this.group});
 
   final int number;
   final List<MemberPaymentRecord> rows;
   final String locale;
+  final MoneyRecordGroup group;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +94,9 @@ class _RoundBlock extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Space.s2),
-        Panel(children: [for (final p in rows) _PaymentRow(p, locale: locale)]),
+        Panel(
+          children: [for (final p in rows) _PaymentRow(p, locale: locale, group: group)],
+        ),
       ],
     );
   }
@@ -110,10 +115,11 @@ MoneyResponse _sum(Iterable<MoneyResponse> items) {
 }
 
 class _PaymentRow extends StatelessWidget {
-  const _PaymentRow(this.p, {required this.locale});
+  const _PaymentRow(this.p, {required this.locale, this.group});
 
   final MemberPaymentRecord p;
   final String locale;
+  final MoneyRecordGroup? group;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +142,8 @@ class _PaymentRow extends StatelessWidget {
       title: Text(p.payer.displayName),
       subtitle: Text(
         [
+          if ((group?.paymentsPerRound ?? 1) > 1)
+            paymentOfRound(l, group!.frequency, p.installmentNumber.toInt(), group!.paymentsPerRound.toInt()),
           formatDateTime(p.paidAt, locale),
           if (p.externalReference != null) p.externalReference!.toUpperCase(),
           ?by,

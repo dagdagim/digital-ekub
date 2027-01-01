@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/cadence.dart';
 import '../../shared/format.dart';
 import '../../shared/speech.dart';
 import '../../shared/theme/theme.dart' show wideFont;
@@ -35,13 +36,15 @@ class PotLive extends ConsumerWidget {
   }
 }
 
-/// "This week's pot is full", by how often the Ekub collects.
-String potFullTitle(AppLocalizations l, String? frequency) => switch (frequency) {
-  'DAILY' => l.potFullToday,
-  'WEEKLY' => l.potFullWeek,
-  'MONTHLY' => l.potFullMonth,
-  _ => l.potFullRound,
-};
+/// With several payments a round, the names follow the payment that is open now.
+List<RoundObligationSummary> _nowPaying(RoundResponse round, List<RoundObligationSummary> all) {
+  if (round.paymentsPerRound <= 1) return all;
+  final now = (round.currentPayment ?? 1).toInt();
+  return [
+    for (final p in all)
+      if (p.installmentNumber.toInt() == now) p,
+  ];
+}
 
 /// The name of the day, in the app's language (Afaan Oromo is not in the date library).
 String weekdayName(AppLocalizations l, DateTime d) =>
@@ -73,6 +76,8 @@ class PotLiveCard extends StatelessWidget {
     final next = allIn
         ? (receiver == null ? l.potAllPaid : l.potAllPaidGoesTo(receiver))
         : (receiver == null ? l.potNoReceiver : l.potReceives(receiver));
+    final k = round.paymentsPerRound.toInt();
+    final paying = _nowPaying(round, people);
     return Container(
       key: const Key('ekub.potLive'),
       padding: const EdgeInsets.all(Space.s4),
@@ -123,6 +128,10 @@ class PotLiveCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l.potRound('${round.roundNumber}'), style: t.labelLarge?.copyWith(color: c.ink2)),
+                    if (k > 1) ...[
+                      const SizedBox(height: Space.s1),
+                      PaymentSteps(round: round, people: people, frequency: frequency),
+                    ],
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -149,7 +158,7 @@ class PotLiveCard extends StatelessWidget {
             next,
             style: t.bodyMedium?.copyWith(color: allIn ? c.ink : c.ink2, fontWeight: allIn ? FontWeight.w700 : null),
           ),
-          if (people.isNotEmpty) ...[
+          if (paying.isNotEmpty) ...[
             const SizedBox(height: Space.s3),
             Semantics(
               label: l.potWhoPaid,
@@ -157,7 +166,7 @@ class PotLiveCard extends StatelessWidget {
               child: Wrap(
                 spacing: Space.s1 + 2,
                 runSpacing: Space.s1 + 2,
-                children: [for (final p in people) _Person(p)],
+                children: [for (final p in paying) _Person(p)],
               ),
             ),
           ],
@@ -204,14 +213,16 @@ class _PotFullCardState extends ConsumerState<PotFullCard> with SingleTickerProv
     super.dispose();
   }
 
+  int get k => widget.round.paymentsPerRound.toInt();
+
   void _say() {
     final l = context.l10n;
     final english = lookupAppLocalizations(const Locale('en'));
     ref
         .read(speakerProvider)
         .say(
-          potFullTitle(l, widget.frequency),
-          english: potFullTitle(english, widget.frequency),
+          potFullTitle(l, widget.frequency, k),
+          english: potFullTitle(english, widget.frequency, k),
           languageCode: Localizations.localeOf(context).languageCode,
         );
   }
@@ -285,7 +296,7 @@ class _PotFullCardState extends ConsumerState<PotFullCard> with SingleTickerProv
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (widget.frequency == 'DAILY')
+                        if (widget.frequency == 'DAILY' && k <= 1)
                           Text(
                             weekdayName(l, DateTime.now()),
                             style: t.labelLarge?.copyWith(
@@ -294,7 +305,7 @@ class _PotFullCardState extends ConsumerState<PotFullCard> with SingleTickerProv
                             ),
                           ),
                         Text(
-                          potFullTitle(l, widget.frequency),
+                          potFullTitle(l, widget.frequency, k),
                           key: const Key('ekub.potFull.title'),
                           style: t.headlineSmall?.copyWith(
                             color: ink,
@@ -353,7 +364,7 @@ class _PotFullCardState extends ConsumerState<PotFullCard> with SingleTickerProv
               child: Wrap(
                 spacing: Space.s1 + 2,
                 runSpacing: Space.s1 + 2,
-                children: [for (final p in widget.people) _Person(p)],
+                children: [for (final p in _nowPaying(widget.round, widget.people)) _Person(p)],
               ),
             ),
           ],
@@ -505,4 +516,60 @@ class _Ring extends CustomPainter {
   @override
   bool shouldRepaint(_Ring old) =>
       old.value != value || old.fill != fill || old.track != track || old.tick != tick || old.coins != coins;
+}
+
+/// "Week 2 of 4" and one short bar per payment: done ones ink, the open one yellow.
+class PaymentSteps extends StatelessWidget {
+  const PaymentSteps({super.key, required this.round, required this.people, this.frequency});
+
+  final RoundResponse round;
+  final List<RoundObligationSummary> people;
+  final String? frequency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final k = round.paymentsPerRound.toInt();
+    final now = (round.currentPayment ?? 1).toInt();
+    bool done(int n) {
+      final mine = people.where((p) => p.installmentNumber.toInt() == n);
+      return mine.isNotEmpty && mine.every((p) => p.state == 'PAID' || p.state == 'EXCUSED');
+    }
+
+    return Wrap(
+      key: const Key('ekub.potSteps'),
+      spacing: Space.s2,
+      runSpacing: Space.s1,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          paymentOfRound(l, frequency, now, k),
+          style: t.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var n = 1; n <= k; n++)
+                Container(
+                  width: 14,
+                  height: 6,
+                  margin: const EdgeInsets.only(right: 3),
+                  decoration: BoxDecoration(
+                    color: done(n) ? c.ink : (n == now ? c.gold : c.line),
+                    borderRadius: BorderRadius.circular(3),
+                    border: !done(n) && n == now ? Border.all(color: EkubColors.sunInk) : null,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

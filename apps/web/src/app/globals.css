@@ -3342,6 +3342,38 @@ button.link.danger {
   margin: var(--s-2) 0 0;
   font-weight: 600;
 }
+/* Several payments a round: which one is open, and a short bar of the round's payments. */
+.pot-cycle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+}
+.pot-cycle-now {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pot-steps {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pot-steps li {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.pot-steps li.is-done {
+  background: var(--ink);
+}
+.pot-steps li.is-now {
+  background: #ffc72c;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
 /* The pot is full: one moment, once. The card takes the pot's yellow, the ring closes, a tick is
    drawn, five coins drop into the pot, then the words rise. */
 .pot-ring-wrap {
@@ -4332,4 +4364,54 @@ a.ledger-link:hover .ledger-title {
     animation: none;
     stroke-dashoffset: 0;
   }
+}
+/* Several payments a round: the pot's rhythm, in one plain sentence under the pot. */
+.outlook-cycle {
+  margin: var(--s-2) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  max-width: 28ch;
+}
+.ekub-form select.pot-every {
+  max-width: 260px;
+}
+/* Several payments a round: the round's heading spans its payments, a second heading row names
+   each one ("Week 2 of 4"), and a firmer rule marks where a new round (a new pot) begins. */
+.sheet.is-split thead tr:first-child .sheet-round {
+  height: 76px;
+  box-sizing: border-box;
+}
+.sheet.is-split thead tr:nth-child(2) th {
+  top: 76px;
+}
+.sheet-pay {
+  min-width: 104px;
+  padding: var(--s-1) var(--s-3) !important;
+  text-align: left;
+  font-weight: 500;
+}
+.sheet-pay-no {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sheet thead .sheet-pay.is-now {
+  background: var(--sun);
+  color: var(--sun-ink);
+}
+.sheet thead .sheet-pay.is-now .sheet-round-due {
+  color: var(--sun-ink);
+}
+.sheet .is-round-start {
+  border-left: 2px solid var(--line-strong);
+}
+.ledger-cycle {
+  font-weight: 700;
+}
+.ekub-card-cycle {
+  display: block;
+  max-width: 24ch;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }

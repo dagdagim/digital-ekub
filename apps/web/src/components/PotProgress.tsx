@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatMoney } from '@digital-ekub/web-kit/format';
 import { Icon } from '@/components/ui';
 import { useApi, type Data } from '@/lib/api';
+import { fullTitle, paymentOfRound } from '@/lib/cadence';
 import { useLocale, useT } from '@/i18n/I18n';
 import type { Locale } from '@/i18n/locale';
 import { msg, translate } from '@/i18n/translate';
@@ -23,19 +24,7 @@ const STATE: Record<string, { label: string; icon: 'check' | 'clock' | 'alert' |
   UPCOMING: { label: msg('To pay'), icon: 'circle' },
 };
 
-/** "This week's pot is full", by how often the Ekub collects. */
-export function fullTitle(frequency: string | undefined): string {
-  switch (frequency) {
-    case 'DAILY':
-      return msg('Today’s pot is full');
-    case 'WEEKLY':
-      return msg('This week’s pot is full');
-    case 'MONTHLY':
-      return msg('This month’s pot is full');
-    default:
-      return msg('This round’s pot is full');
-  }
-}
+export { fullTitle } from '@/lib/cadence';
 
 const WEEKDAYS = [
   msg('Sunday'),
@@ -92,7 +81,9 @@ export function PotProgress({ groupId, frequency }: { groupId: string; frequency
   }, [round]);
 
   const allIn = !!round && ALL_IN.includes(round.status);
-  const title = fullTitle(frequency);
+  // Several payments a round: the pot fills over the payout cycle ("This month's pot is full").
+  const k = round?.paymentsPerRound ?? 1;
+  const title = fullTitle(frequency, k);
   const speak = useCallback(() => say(t(title), translate('en', title), locale), [t, title, locale]);
 
   // Said aloud once per round and browser, when the full pot first shows.
@@ -119,7 +110,18 @@ export function PotProgress({ groupId, frequency }: { groupId: string; frequency
   const total = Number(round.expectedPool.amount);
   const inPot = Number(round.collected.amount);
   const share = allIn ? 1 : total > 0 ? Math.min(1, inPot / total) : 0;
-  const people = detail.data?.obligations ?? [];
+  const all = detail.data?.obligations ?? [];
+  // With several payments a round, the names follow the payment that is open now.
+  const current = round.currentPayment ?? 1;
+  const people = k > 1 ? all.filter((p) => p.installmentNumber === current) : all;
+  const steps =
+    k > 1
+      ? Array.from({ length: k }, (_, i) => {
+          const mine = all.filter((p) => p.installmentNumber === i + 1);
+          const done = mine.length > 0 && mine.every((p) => p.state === 'PAID' || p.state === 'EXCUSED');
+          return { n: i + 1, done, now: !done && i + 1 === current };
+        })
+      : [];
   const paid = round.states.paid;
   const count = round.settledCount + round.outstandingCount;
   const receiver = round.recipient?.displayName ?? null;
@@ -166,7 +168,9 @@ export function PotProgress({ groupId, frequency }: { groupId: string; frequency
       <div className="pot-live-main">
         {allIn ? (
           <>
-            {frequency === 'DAILY' && <p className="pot-full-day">{t(WEEKDAYS[new Date().getDay()]!)}</p>}
+            {frequency === 'DAILY' && k === 1 && (
+              <p className="pot-full-day">{t(WEEKDAYS[new Date().getDay()]!)}</p>
+            )}
             <h3 id="pot-live-title" className="pot-full-title">
               {t(title)}
             </h3>
@@ -196,6 +200,16 @@ export function PotProgress({ groupId, frequency }: { groupId: string; frequency
         ) : (
           <>
             <h3 id="pot-live-title">{t('Round {n} pot', { n: round.roundNumber })}</h3>
+            {k > 1 && (
+              <div className="pot-cycle">
+                <span className="pot-cycle-now">{t(...paymentOfRound(frequency ?? '', current, k))}</span>
+                <ol className="pot-steps" aria-hidden="true">
+                  {steps.map((s) => (
+                    <li key={s.n} className={s.done ? 'is-done' : s.now ? 'is-now' : undefined} />
+                  ))}
+                </ol>
+              </div>
+            )}
             <p className="pot-live-sum">
               <strong className="num">{formatMoney(round.collected)}</strong>{' '}
               <span>{t('of {total} collected', { total: formatMoney(round.expectedPool) })}</span>

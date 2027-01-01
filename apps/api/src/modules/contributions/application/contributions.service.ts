@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import type {
   AttestationDecision,
   AttesterRole,
+  ContributionFrequency,
   Contribution,
   ContributionCollector,
   ContributionObligation,
@@ -59,7 +60,12 @@ type ObligationRow = ContributionObligation & {
   round: {
     roundNumber: number;
     startsAt: Date;
-    ruleVersion: { contributionCollector: ContributionCollector; payTo: unknown };
+    ruleVersion: {
+      contributionCollector: ContributionCollector;
+      payTo: unknown;
+      frequency: ContributionFrequency;
+      paymentsPerRound: number;
+    };
     recipient: { userId: string; user: { profile: Profile } } | null;
   };
   membership: { userId: string; user: { profile: Parameters<typeof displayNameOf>[0] } };
@@ -84,7 +90,9 @@ const OBLIGATION_INCLUDE = {
     select: {
       roundNumber: true,
       startsAt: true,
-      ruleVersion: { select: { contributionCollector: true, payTo: true } },
+      ruleVersion: {
+        select: { contributionCollector: true, payTo: true, frequency: true, paymentsPerRound: true },
+      },
       recipient: { select: { userId: true, user: { select: { profile: true } } } },
     },
   },
@@ -1064,11 +1072,15 @@ export class ContributionsService {
       id: r.id,
       group: { id: r.group.id, name: r.group.name },
       roundNumber: r.round.roundNumber,
+      // "Week 2 of 4": which of the round's payments this is.
+      installmentNumber: r.installmentNumber,
+      paymentsPerRound: r.round.ruleVersion.paymentsPerRound,
+      frequency: r.round.ruleVersion.frequency,
       status: r.status,
       amountDue: Money.ofSantim(r.amountDue).toJSON(),
       lateFeeDue: Money.ofSantim(r.lateFeeDue).toJSON(),
       totalDue: Money.ofSantim(r.amountDue + r.lateFeeDue).toJSON(),
-      opensAt: r.round.startsAt,
+      opensAt: r.opensAt ?? r.round.startsAt,
       dueAt: r.dueAt,
       graceEndsAt: r.graceEndsAt,
       isLate: r.isLate,

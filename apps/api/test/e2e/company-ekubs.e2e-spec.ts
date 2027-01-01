@@ -79,11 +79,15 @@ describe('company-run public Ekubs', () => {
         .send({
           name: 'Digital Ekub monthly 3',
           description: 'Run by Digital Ekub',
-          rules: rulesInput({ maxMembers: 3, payoutAllocationMethod: 'RANDOM_DRAW' }),
+          rules: rulesInput({ maxMembers: 3, payoutAllocationMethod: 'RANDOM_DRAW', paymentsPerRound: 4 }),
+          // Staff open goal Ekubs too.
+          goal: { name: 'School fees for September', amount: '12000.00' },
         }),
       201,
     );
     const id = created.body.id as string;
+    expect(created.body.goal).toMatchObject({ name: 'School fees for September' });
+    expect(created.body.rules.paymentsPerRound).toBe(4);
     expect(created.body).toMatchObject({
       status: 'DRAFT',
       visibility: 'PUBLIC',
@@ -116,6 +120,15 @@ describe('company-run public Ekubs', () => {
       .set(bearer(browser.accessToken))
       .expect(200);
     expect(list.body.data.map((d: { id: string }) => d.id)).toContain(id);
+    // Listed as run by Digital Ekub, never under the staff member's name, with its goal.
+    const listed = list.body.data.find((d: { id: string }) => d.id === id);
+    expect(listed).toMatchObject({
+      runByDigitalEkub: true,
+      organizer: { displayName: 'Digital Ekub' },
+      paymentsPerRound: 4,
+      payoutPerRound: { amount: '12000.00' },
+      goal: { name: 'School fees for September' },
+    });
 
     // Four apply; staff see KYC and trust, reject one with a reason, approve three in order.
     const people = [

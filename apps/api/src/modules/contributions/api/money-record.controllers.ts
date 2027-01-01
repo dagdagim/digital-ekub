@@ -5,9 +5,16 @@ import { IsDate, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-val
 import type { Request } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
 import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
-import { AdminApi, Authenticated, CurrentPrincipal, ProxyAllowed, RequirePermission } from '../../auth/api/decorators';
+import {
+  AdminApi,
+  Authenticated,
+  CurrentPrincipal,
+  ProxyAllowed,
+  RequirePermission,
+} from '../../auth/api/decorators';
 import type { Principal } from '../../auth/domain/principal';
 import { MoneyResponse } from '../../ekub/api/dto';
+import { RoundsService } from '../../ekub/application/rounds.service';
 import { MoneyRecordService } from '../application/money-record.service';
 import { FileUrlResponse, SentToResponse } from './contributions.controllers';
 
@@ -36,11 +43,17 @@ export class ConfirmedByResponse {
 export class MemberPaymentRecord {
   @ApiProperty() id!: string;
   @ApiProperty() roundNumber!: number;
+  @ApiProperty({ description: 'Which of the round’s payments (1 when members pay once a round)' })
+  installmentNumber!: number;
   @ApiProperty({ type: RecordPersonResponse }) payer!: RecordPersonResponse;
   @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
   @ApiProperty() paidAt!: Date;
   @ApiProperty() recordedAt!: Date;
-  @ApiProperty({ nullable: true, type: String, description: 'IN_APP, CASH, MOBILE_MONEY_P2P, BANK_TRANSFER, OTHER' })
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'IN_APP, CASH, MOBILE_MONEY_P2P, BANK_TRANSFER, OTHER',
+  })
   method!: string | null;
   @ApiProperty({ nullable: true, type: String }) providerCode!: string | null;
   @ApiProperty({
@@ -85,6 +98,8 @@ export class MoneyRecordGroup {
   @ApiProperty() operatingMode!: string;
   @ApiProperty({ enum: ['ORGANIZER', 'COMPANY', 'RECIPIENT_DIRECT'] }) collector!: string;
   @ApiProperty() frequency!: string;
+  @ApiProperty({ description: 'Payments each member makes before the pot goes out' })
+  paymentsPerRound!: number;
 }
 
 export class MoneyRecordResponse {
@@ -115,9 +130,12 @@ export class SheetMember {
 
 export class SheetCell {
   @ApiProperty() roundNumber!: number;
+  @ApiProperty({ description: 'Which of the round’s payments this box is' }) installmentNumber!: number;
   @ApiProperty() membershipId!: string;
   @ApiProperty() obligationId!: string;
-  @ApiProperty({ enum: ['PAID', 'CHECKING', 'LATE', 'DUE', 'UPCOMING', 'EXCUSED', 'REJECTED'] }) state!: string;
+  @ApiProperty({ enum: ['PAID', 'CHECKING', 'LATE', 'DUE', 'UPCOMING', 'EXCUSED', 'REJECTED'] })
+  state!: string;
+  @ApiProperty({ description: 'This payment’s own deadline' }) dueAt!: Date;
   @ApiProperty({ type: MoneyResponse }) amountDue!: MoneyResponse;
   @ApiProperty({ type: MoneyResponse, nullable: true }) amount!: MoneyResponse | null;
   @ApiProperty({ nullable: true, type: Date }) paidAt!: Date | null;
@@ -134,6 +152,8 @@ export class SheetGroup {
   @ApiProperty() name!: string;
   @ApiProperty() collector!: string;
   @ApiProperty() frequency!: string;
+  @ApiProperty({ description: 'Payments each member makes before the pot goes out: boxes under each round' })
+  paymentsPerRound!: number;
 }
 
 export class PaymentSheetResponse {
@@ -197,6 +217,7 @@ export class StaffPaymentRecord {
   @ApiProperty() ekub!: string;
   @ApiProperty() groupId!: string;
   @ApiProperty() roundNumber!: number;
+  @ApiProperty() installmentNumber!: number;
   @ApiProperty() payer!: string;
   @ApiProperty({ nullable: true, type: String }) payerPhone!: string | null;
   @ApiProperty({ type: MoneyResponse }) amount!: MoneyResponse;
@@ -233,14 +254,21 @@ export class StaffPayoutPage {
 @ApiBearerAuth()
 @Controller('ekubs/:id')
 export class MoneyRecordController {
-  constructor(private readonly record: MoneyRecordService) {}
+  constructor(
+    private readonly record: MoneyRecordService,
+    private readonly rounds: RoundsService,
+  ) {}
 
   /** Every member payment and, apart, every pot handed over, for this Ekub's members. */
   @Get('money-record')
   @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: MoneyRecordResponse })
-  moneyRecord(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<MoneyRecordResponse> {
+  async moneyRecord(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<MoneyRecordResponse> {
+    await this.rounds.openDueNow({ groupId: id });
     return as(this.record.forGroup(p, id));
   }
 
@@ -248,7 +276,11 @@ export class MoneyRecordController {
   @Get('payment-sheet')
   @Authenticated()
   @ApiOkResponse({ type: PaymentSheetResponse })
-  paymentSheet(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<PaymentSheetResponse> {
+  async paymentSheet(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PaymentSheetResponse> {
+    await this.rounds.openDueNow({ groupId: id });
     return as(this.record.sheet(p, id));
   }
 
@@ -310,4 +342,3 @@ export class AdminMoneyRecordController {
     return as(this.record.staffPayoutEvidence(p.userId, id, clientInfo(req)));
   }
 }
-

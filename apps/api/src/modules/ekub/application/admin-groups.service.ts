@@ -8,7 +8,8 @@ import { OutboxService } from '../../../common/outbox/outbox.service';
 import { PrismaService, Tx } from '../../../common/persistence/prisma.service';
 import { maskPhone } from '../../../common/phone/phone-number';
 import { AuditService } from '../../audit/audit.service';
-import { rulesFromRow, rulesView } from '../domain/rules';
+import { goalView } from '../domain/goal';
+import { payoutPerRound, rulesFromRow, rulesView } from '../domain/rules';
 import { displayNameOf, lockGroupRow } from './group-access';
 import { MembershipEngine } from './membership-engine';
 import { RoundsService } from './rounds.service';
@@ -108,6 +109,7 @@ export class AdminGroupsService {
       ...clientAudit(client),
     });
     const rules = group.currentRuleVersion!;
+    const spec = rulesFromRow(rules);
     return {
       id: group.id,
       referenceCode: group.referenceCode,
@@ -121,7 +123,8 @@ export class AdminGroupsService {
       managedByPlatform: group.managedByPlatform,
       organizerId: group.organizerId,
       memberCount: group.memberCount,
-      rules: rulesView(rulesFromRow(rules), {
+      goal: goalView(group, payoutPerRound(spec)),
+      rules: rulesView(spec, {
         version: rules.version,
         status: rules.status,
         hash: rules.agreementHash,

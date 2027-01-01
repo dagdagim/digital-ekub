@@ -405,14 +405,15 @@ describe('NTF transparent draw', () => {
     const event = await t.prisma.outboxEvent.findFirstOrThrow({
       where: { aggregateId: g.id, eventType: 'ekub.draw_held' },
     });
-    const n = await t.app.get(NotificationEventsProcessor).handleEvent('ekub.draw_held', {
+    // The app's own sender may already have delivered these (a second send is deduplicated), so
+    // check that every member has the message rather than how many this call sent.
+    await t.app.get(NotificationEventsProcessor).handleEvent('ekub.draw_held', {
       eventId: event.id,
       aggregateType: event.aggregateType,
       aggregateId: event.aggregateId,
       payload: event.payload as Record<string, unknown>,
       occurredAt: event.occurredAt.toISOString(),
     });
-    expect(n).toBeGreaterThanOrEqual(members.length);
     for (const m of members) {
       const row = await t.prisma.notification.findFirstOrThrow({
         where: { userId: m.userId, templateKey: 'DRAW_HELD', channel: 'IN_APP' },

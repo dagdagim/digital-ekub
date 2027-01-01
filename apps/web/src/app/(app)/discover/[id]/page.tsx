@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { formatDay, perText, RulesSummary } from '@/components/ekub';
 import { Action, Async, Card, Icon, Money, PageHead } from '@/components/ui';
 import { useApi } from '@/lib/api';
+import { potCycle } from '@/lib/cadence';
 import { ekubShareLink, refFrom, telegramShare } from '@/lib/share';
 import { ShareBox } from '@/components/ShareBox';
 import { useT } from '@/i18n/I18n';
@@ -26,7 +27,11 @@ export default function DiscoverItem() {
             back={{ href: '/discover', label: t('Discover') }}
             meta={
               <>
-                <span>{t('Organised by {name}', { name: g.organizer.displayName })}</span>
+                <span>
+                  {g.runByDigitalEkub
+                    ? t('Run by Digital Ekub. Members pay Digital Ekub’s account.')
+                    : t('Organised by {name}', { name: g.organizer.displayName })}
+                </span>
                 <span className="organizer-record">
                   {t("Organizer's payment record")} <TrustBadge trust={g.organizer.trust} />
                 </span>
@@ -45,6 +50,9 @@ export default function DiscoverItem() {
               <div className="pot-sum">
                 <h2 id="pot-title">{t('The pot each round')}</h2>
                 <Money value={g.payoutPerRound} size="xl" />
+                {g.paymentsPerRound > 1 && (
+                  <p className="outlook-cycle">{t(...potCycle(g.frequency, g.paymentsPerRound))}</p>
+                )}
               </div>
               <dl className="pot-facts">
                 <div>

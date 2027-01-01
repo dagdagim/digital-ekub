@@ -8459,6 +8459,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Late or not received'**
   String get sheetLegendLate;
+
+  /// No description provided for @payOfRoundDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n} of {total}'**
+  String payOfRoundDay(String n, String total);
+
+  /// No description provided for @payOfRoundWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n} of {total}'**
+  String payOfRoundWeek(String n, String total);
+
+  /// No description provided for @payOfRoundMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {n} of {total}'**
+  String payOfRoundMonth(String n, String total);
+
+  /// No description provided for @payOfRoundPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment {n} of {total}'**
+  String payOfRoundPayment(String n, String total);
+
+  /// No description provided for @potCycleEach.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot goes out after every payment.'**
+  String get potCycleEach;
+
+  /// No description provided for @potCycleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay every day; the pot goes out every {n} days.'**
+  String potCycleDays(String n);
+
+  /// No description provided for @potCycleWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay every week; the pot goes out every {n} weeks.'**
+  String potCycleWeeks(String n);
+
+  /// No description provided for @potCycleBiweekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay every two weeks; the pot goes out every {n} weeks.'**
+  String potCycleBiweekly(String n);
+
+  /// No description provided for @potCycleMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Members pay every month; the pot goes out every {n} months.'**
+  String potCycleMonths(String n);
+
+  /// No description provided for @potEveryEach.
+  ///
+  /// In en, this message translates to:
+  /// **'With each payment'**
+  String get potEveryEach;
+
+  /// No description provided for @potEveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} days'**
+  String potEveryDays(String n);
+
+  /// No description provided for @potEveryWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} weeks'**
+  String potEveryWeeks(String n);
+
+  /// No description provided for @potEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} months'**
+  String potEveryMonths(String n);
+
+  /// No description provided for @potFullYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year’s pot is full'**
+  String get potFullYear;
+
+  /// No description provided for @potGoesOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot goes out'**
+  String get potGoesOut;
+
+  /// No description provided for @errPaymentsPerRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from 1 to 12 payments'**
+  String get errPaymentsPerRound;
+
+  /// No description provided for @errPublicCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'In a public Ekub members pay Digital Ekub’s account'**
+  String get errPublicCompany;
+
+  /// No description provided for @visPublicCompanyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed in Discover after a review. Members pay Digital Ekub’s account.'**
+  String get visPublicCompanyBody;
+
+  /// No description provided for @visPublicLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens once Digital Ekub’s account takes payments.'**
+  String get visPublicLocked;
+
+  /// No description provided for @publicPaysCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Ekubs always pay Digital Ekub, never the organizer. Digital Ekub’s finance team checks each payment and pays each pot.'**
+  String get publicPaysCompany;
+
+  /// No description provided for @payOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying opens on {date}. We remind you before it is due.'**
+  String payOpensOn(String date);
+
+  /// No description provided for @whenPotGoesOut.
+  ///
+  /// In en, this message translates to:
+  /// **'When the pot goes out'**
+  String get whenPotGoesOut;
+
+  /// No description provided for @runByDigitalEkub.
+  ///
+  /// In en, this message translates to:
+  /// **'Run by Digital Ekub'**
+  String get runByDigitalEkub;
+
+  /// No description provided for @csvPaymentColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round}, {payment}'**
+  String csvPaymentColumn(String round, String payment);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

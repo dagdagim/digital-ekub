@@ -15,6 +15,7 @@ import { cleanReference, localNow, TRANSFER_ERRORS } from '@/lib/transfer';
 import { useT, type T } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
 import { roundState, STATE_LABEL, type RoundState } from '@/lib/round-state';
+import { roundAndPayment } from '@/lib/cadence';
 
 type Obligation = Data<'/api/v1/contributions/{id}'>;
 type Account = Obligation['receivingAccounts'][number];
@@ -82,7 +83,7 @@ export function RoundView({ c, id }: { c: Obligation; id: string }) {
   return (
     <>
       <PageHead
-        title={t('Round {n}', { n: c.roundNumber })}
+        title={roundAndPayment(t, c)}
         back={{ href: '/contributions', label: t('Payments') }}
         sub={<Link href={`/ekubs/${c.group.id}`}>{c.group.name}</Link>}
       />
@@ -120,7 +121,11 @@ export function RoundView({ c, id }: { c: Obligation; id: string }) {
         </dl>
         {state === 'soon' && (
           <p className="bill-note">
-            {t('Paying opens when round {n} starts. We remind you before it is due.', { n: c.roundNumber })}
+            {c.paymentsPerRound > 1
+              ? t('Paying opens on {date}. We remind you before it is due.', { date: formatDue(c.opensAt) })
+              : t('Paying opens when round {n} starts. We remind you before it is due.', {
+                  n: c.roundNumber,
+                })}
           </p>
         )}
         {state === 'waiting' && c.settlement && (

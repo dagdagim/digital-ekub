@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Response } from 'supertest';
 import { ADDIS_ABABA_TZ } from '../../src/common/time/clock';
 import { addDaysToDate, utcToZonedDate } from '../../src/modules/ekub/domain/schedule';
-import { bearer, GOOD_PIN, registerUser, RegisteredUser, TestApp } from './test-app';
+import { bearer, createStaff, GOOD_PIN, registerUser, RegisteredUser, TestApp } from './test-app';
 
 export const AGREEMENT_TEXT =
   'Each member pays the agreed contribution before every deadline and receives the pool once, in the agreed order.';
@@ -169,6 +169,33 @@ export interface Group {
   body: Response['body'];
 }
 
+/**
+ * Members of a public Ekub pay the Digital Ekub account: an approved company account must exist
+ * (made once, through the two-admin flow) and the app must run with custody on.
+ */
+export async function companyAccountReady(t: TestApp): Promise<void> {
+  if (await t.prisma.companyAccount.count({ where: { status: 'ACTIVE' } })) return;
+  const admin = await createStaff(t, 'SUPER_ADMIN');
+  const approver = await createStaff(t, 'FINANCE_APPROVER');
+  const acc = await t.http
+    .post('/api/v1/admin/company-accounts')
+    .set(bearer(admin.accessToken))
+    .set(idem())
+    .send({
+      providerCode: 'TELEBIRR',
+      accountNumber: `09${String(Date.now()).slice(-8)}`,
+      accountHolderName: 'Digital Ekub PLC',
+      reason: 'Collection account',
+    });
+  if (acc.status !== 201) throw new Error(`company account failed: ${acc.status} ${JSON.stringify(acc.body)}`);
+  const ok = await t.http
+    .post(`/api/v1/admin/approval-requests/${acc.body.approvalRequestId}/decide`)
+    .set(bearer(approver.accessToken))
+    .set(idem())
+    .send({ decision: 'APPROVE', note: 'Checked' });
+  if (ok.status !== 200) throw new Error(`approve company account failed: ${ok.status}`);
+}
+
 export async function createGroup(
   t: TestApp,
   organizer: RegisteredUser,
@@ -180,9 +207,15 @@ export async function createGroup(
     goal?: { name: string; amount: string };
   } = {},
 ): Promise<Group> {
-  const collector = (opts.rules?.contributionCollector as string | undefined) ?? 'RECIPIENT_DIRECT';
+  // Public Ekubs pay Digital Ekub only.
+  const collector =
+    (opts.rules?.contributionCollector as string | undefined) ??
+    (opts.visibility === 'PUBLIC' ? 'COMPANY' : 'RECIPIENT_DIRECT');
   if (collector === 'ORGANIZER' || collector === 'RECIPIENT_DIRECT') await paidPlan(t, organizer.userId);
-  if (collector === 'COMPANY') await acceptOrganizerAgreement(t, organizer);
+  if (collector === 'COMPANY') {
+    await acceptOrganizerAgreement(t, organizer);
+    await companyAccountReady(t);
+  }
   const res = await t.http
     .post('/api/v1/ekubs')
     .set(bearer(organizer.accessToken))
@@ -191,7 +224,7 @@ export async function createGroup(
       name: opts.name ?? `Merkato Ekub ${randomUUID().slice(0, 6)}`,
       visibility: opts.visibility ?? 'PRIVATE',
       operatingMode: opts.operatingMode ?? 'TRACKING',
-      rules: rulesInput(opts.rules),
+      rules: rulesInput({ contributionCollector: collector, ...opts.rules }),
       ...(opts.goal && { goal: opts.goal }),
     });
   if (res.status !== 201) throw new Error(`create group failed: ${res.status} ${JSON.stringify(res.body)}`);

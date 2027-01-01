@@ -76,7 +76,7 @@ void main() {
   });
 
   testWidgets('the pot ring counts who has paid and says the pot goes out once everyone has', (tester) async {
-    RoundResponse round(String status, String collected, int paid) => RoundResponse.fromJson({
+    RoundResponse round(String status, String collected, int paid, {int k = 1, int? now}) => RoundResponse.fromJson({
       'id': 'r2',
       'roundNumber': 2,
       'status': status,
@@ -90,6 +90,8 @@ void main() {
       'settledCount': paid,
       'outstandingCount': 4 - paid,
       'states': {'paid': paid, 'checking': 0, 'late': 0, 'due': 4 - paid},
+      'paymentsPerRound': k,
+      'currentPayment': now,
     });
     final api = FakeApi();
     final said = <String>[];
@@ -123,6 +125,40 @@ void main() {
     expect(find.text('This week’s pot is full'), findsOneWidget);
     expect(find.text('Everyone has paid. The pot goes to Sara Tesfaye now.'), findsOneWidget);
     expect(said, ['This week’s pot is full']);
+
+    // Weekly payments, the pot every 4 weeks: the card says which week, the moment says "month".
+    await tester.pumpWidget(
+      screen(
+        Scaffold(
+          body: PotLiveCard(
+            round: round('COLLECTING', '10000.00', 2, k: 4, now: 2),
+            people: const [],
+            frequency: 'WEEKLY',
+          ),
+        ),
+        api,
+        extra: [speakerProvider.overrideWithValue(_Said(said))],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Week 2 of 4'), findsOneWidget);
+    expect(find.byKey(const Key('ekub.potSteps')), findsOneWidget);
+    await tester.pumpWidget(
+      screen(
+        Scaffold(
+          body: PotLiveCard(
+            round: round('COLLECTION_COMPLETE', '80000.00', 4, k: 4, now: 4),
+            people: const [],
+            frequency: 'WEEKLY',
+          ),
+        ),
+        api,
+        extra: [speakerProvider.overrideWithValue(_Said(said))],
+      ),
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('This month’s pot is full'), findsOneWidget);
   });
 }
 

@@ -36,9 +36,14 @@ describe('the create form', () => {
     expect(outlook(filled({ startDate: '2027-01-04', payWithinDays: '2' }))).toEqual({
       pot: { amount: '30000.00', currency: 'ETB' },
       members: 12,
+      paymentsPerRound: 1,
       firstDeadline: '2027-01-06',
       lastRound: '2027-03-22',
     });
+    // Weekly payments, the pot every 4 weeks: 4 times the pot, and 12 rounds take 44 weeks to start.
+    const four = outlook(filled({ startDate: '2027-01-04', payWithinDays: '2', paymentsPerRound: '4' }));
+    expect(four.pot).toEqual({ amount: '120000.00', currency: 'ETB' });
+    expect(four.lastRound).toBe('2027-11-08');
     // The 31st becomes the last day of a shorter month, not the start of the next.
     expect(outlook(filled({ frequency: 'MONTHLY', startDate: '2027-01-31', members: '2' })).lastRound).toBe(
       '2027-02-28',
@@ -125,6 +130,13 @@ describe('the create form', () => {
     // No goal: nothing is sent; emptying the goal of an Ekub that had one removes it.
     expect(toBody(filled()).goal).toBeUndefined();
     expect(toBody(filled({ hadGoal: true })).goal).toBeNull();
+  });
+
+  it('lets a public Ekub pay only Digital Ekub, and sends how many payments make a round', () => {
+    expect(check(filled({ visibility: 'PUBLIC', collector: 'ORGANIZER' }), NOW)).toHaveProperty('collector');
+    expect(check(filled({ visibility: 'PUBLIC', collector: 'COMPANY' }), NOW)).not.toHaveProperty('collector');
+    expect(check(filled({ paymentsPerRound: '13' }), NOW)).toHaveProperty('paymentsPerRound');
+    expect(toBody(filled({ paymentsPerRound: '4' })).rules.paymentsPerRound).toBe(4);
   });
 
   it('asks an organizer who collects which account members pay into', () => {

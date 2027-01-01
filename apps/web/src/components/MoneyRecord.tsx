@@ -9,6 +9,7 @@ import { providerName } from '@/lib/form-copy';
 import { useApi, type Data } from '@/lib/api';
 import { useT, type T } from '@/i18n/I18n';
 import { msg } from '@/i18n/translate';
+import { paymentOfRound } from '@/lib/cadence';
 
 type Record_ = Data<'/api/v1/ekubs/{id}/money-record'>;
 type Payment = Record_['payments'][number];
@@ -55,7 +56,7 @@ export function confirmedByText(c: Payment['confirmedBy'], t: T): string | null 
 
 const evidenceHref = (id: string) => `/bff/api/v1/contribution-records/${id}/evidence`;
 
-function PaymentRow({ p }: { p: Payment }) {
+function PaymentRow({ p, cycle }: { p: Payment; cycle?: { frequency: string; k: number } }) {
   const t = useT();
   const s = PAY_STATUS[p.status] ?? PAY_STATUS.PENDING!;
   const by = p.status === 'CONFIRMED' ? confirmedByText(p.confirmedBy, t) : null;
@@ -71,6 +72,11 @@ function PaymentRow({ p }: { p: Payment }) {
       <div className="ledger-main">
         <p className="ledger-title">{p.payer.displayName}</p>
         <p className="ledger-meta">
+          {cycle && cycle.k > 1 && (
+            <span className="ledger-cycle">
+              {t(...paymentOfRound(cycle.frequency, p.installmentNumber, cycle.k))}
+            </span>
+          )}
           <span>{formatDue(p.paidAt)}</span>
           {how && (
             <span className="ledger-how">
@@ -157,7 +163,11 @@ export function MemberPayments({ id, organizer }: { id: string; organizer: boole
               >
                 <ul className="ledger">
                   {rows.map((p) => (
-                    <PaymentRow key={p.id} p={p} />
+                    <PaymentRow
+                      key={p.id}
+                      p={p}
+                      cycle={{ frequency: d.group.frequency, k: d.group.paymentsPerRound ?? 1 }}
+                    />
                   ))}
                 </ul>
               </Card>

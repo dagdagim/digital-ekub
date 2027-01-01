@@ -42,6 +42,7 @@ const CONTRIBUTION_INCLUDE = {
       id: true,
       groupId: true,
       membershipId: true,
+      installmentNumber: true,
       group: { select: { id: true, name: true } },
       round: { select: { id: true, roundNumber: true, ruleVersionId: true, recipientMembershipId: true } },
     },
@@ -155,6 +156,7 @@ export class MoneyRecordService {
       payments.push({
         id: c.id,
         roundNumber: c.obligation.round.roundNumber,
+        installmentNumber: c.obligation.installmentNumber,
         payer: { membershipId: c.obligation.membershipId, displayName: displayNameOf(c.payer.profile) },
         amount: Money.ofSantim(c.amount).toJSON(),
         paidAt: c.paidAt,
@@ -212,6 +214,7 @@ export class MoneyRecordService {
         operatingMode: group.operatingMode,
         collector,
         frequency: rules.frequency,
+        paymentsPerRound: rules.paymentsPerRound,
       },
       isOrganizer: organizer,
       payments,
@@ -285,9 +288,11 @@ export class MoneyRecordService {
       const by = c ? confirmedBy({ ...c, payer: null, obligation: null } as unknown as ContributionRow, false) : null;
       return {
         roundNumber: round?.roundNumber ?? 0,
+        installmentNumber: o.installmentNumber,
         membershipId: o.membershipId,
         obligationId: o.id,
         state,
+        dueAt: o.dueAt,
         amountDue: Money.ofSantim(o.amountDue + o.lateFeeDue).toJSON(),
         amount: c ? Money.ofSantim(c.amount).toJSON() : null,
         paidAt: c?.paidAt ?? null,
@@ -300,7 +305,13 @@ export class MoneyRecordService {
       };
     });
     return {
-      group: { id: group.id, name: group.name, collector: rules.contributionCollector, frequency: rules.frequency },
+      group: {
+        id: group.id,
+        name: group.name,
+        collector: rules.contributionCollector,
+        frequency: rules.frequency,
+        paymentsPerRound: rules.paymentsPerRound,
+      },
       currentRound: current?.roundNumber ?? null,
       rounds: rounds.map((r) => {
         const mine = obligations.filter((o) => o.roundId === r.id);
@@ -386,6 +397,7 @@ export class MoneyRecordService {
         ekub: c.obligation.group.name,
         groupId: c.obligation.group.id,
         roundNumber: c.obligation.round.roundNumber,
+        installmentNumber: c.obligation.installmentNumber,
         payer: displayNameOf(c.payer.profile),
         payerPhone: maskPhone(c.payer.phoneE164),
         amount: Money.ofSantim(c.amount).toJSON(),

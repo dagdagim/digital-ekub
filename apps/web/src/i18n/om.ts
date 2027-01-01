@@ -1724,4 +1724,40 @@ export const om: Readonly<Record<string, string>> = {
   'Filter and download': 'Calali fi buufadhu',
   'Show one round, one member or one status, and download the table for Excel.':
     "Marsaa tokko, miseensa tokko ykn haala tokko agarsiisi, gabatee sanas Excel'f buufadhu.",
+  // Payments per round
+  'Day {n} of {total}': 'Guyyaa {n} kan {total}',
+  'Week {n} of {total}': 'Torban {n} kan {total}',
+  'Month {n} of {total}': "Ji'a {n} kan {total}",
+  'Payment {n} of {total}': 'Kaffaltii {n} kan {total}',
+  'The pot goes out after every payment.': 'Maallaqni kaffaltii hunda booda kennama.',
+  'Members pay every day; the pot goes out every {n} days.':
+    'Miseensonni guyyaa guyyaan kaffalu; maallaqni guyyaa {n} keessatti al tokko kennama.',
+  'Members pay every week; the pot goes out every {n} weeks.':
+    'Miseensonni torbaniin kaffalu; maallaqni torban {n} keessatti al tokko kennama.',
+  'Members pay every two weeks; the pot goes out every {n} weeks.':
+    'Miseensonni torban lamaan kaffalu; maallaqni torban {n} keessatti al tokko kennama.',
+  'Members pay every month; the pot goes out every {n} months.':
+    "Miseensonni ji'aan kaffalu; maallaqni ji'a {n} keessatti al tokko kennama.",
+  'With each payment': 'Kaffaltii hunda waliin',
+  'Every {n} days': 'Guyyaa {n} keessatti al tokko',
+  'Every {n} weeks': 'Torban {n} keessatti al tokko',
+  'Every {n} months': "Ji'a {n} keessatti al tokko",
+  'This year’s pot is full': 'Maallaqni waggaa kanaa guutameera',
+  'Choose from 1 to 12 payments': 'Kaffaltii 1 hanga 12 filadhu',
+  'In a public Ekub members pay Digital Ekub’s account':
+    'Ekubii uummataa keessatti miseensonni herrega Digital Ekub kaffalu',
+  'Listed in Discover after a review. Members pay Digital Ekub’s account.':
+    "Erga ilaalamee booda Discover irratti mul'ata. Miseensonni herrega Digital Ekub kaffalu.",
+  'Opens once Digital Ekub’s account takes payments.':
+    'Yeroo herregni Digital Ekub kaffaltii fudhachuu jalqabu banama.',
+  'The pot goes out': 'Maallaqni kan kennamu',
+  'Public Ekubs always pay Digital Ekub, never the organizer. Digital Ekub’s finance team checks each payment and pays each pot.':
+    'Ekubiin uummataa yeroo hunda Digital Ekub kaffala malee qindeessaa hin kaffalu. Gareen faayinaansii Digital Ekub kaffaltii hunda mirkaneessa, maallaqas ni kenna.',
+  'Paying opens on {date}. We remind you before it is due.':
+    "Kaffaltiin {date} banama. Guyyaan isaa osoo hin ga'in si yaadachiifna.",
+  'Round {n}, {payment}, pay by {date}': 'Marsaa {n}, {payment}, hanga {date} kaffali',
+  'When the pot goes out': 'Maallaqni yoom kennama',
+  'Run by Digital Ekub': 'Digital Ekubiin kan geggeeffamu',
+  'Run by Digital Ekub. Members pay Digital Ekub’s account.':
+    'Digital Ekubiin kan geggeeffamu. Miseensonni herrega Digital Ekub kaffalu.',
 };

@@ -10,6 +10,10 @@ class Draft {
   String operatingMode = 'TRACKING';
   String amount = '';
   String frequency = 'WEEKLY';
+
+  /// Payments each member makes before the pot goes out (1 to 12): weekly payments, the pot every
+  /// 4 weeks is 4.
+  int paymentsPerRound = 1;
   String members = '';
   String startDate;
   String payByTime = '18:00';
@@ -63,6 +67,7 @@ class Draft {
       ..operatingMode = g.operatingMode
       ..amount = r.contribution.amount.replaceFirst(RegExp(r'\.00$'), '')
       ..frequency = r.frequency
+      ..paymentsPerRound = r.paymentsPerRound.toInt()
       ..members = '${r.maxMembers}'
       ..startDate = r.startDate.substring(0, 10)
       ..payWithinDays = '${r.deadline.offsetDays ?? 0}'
@@ -155,11 +160,13 @@ String addPeriods(String date, String f, int n) {
   final members = _whole(d.members);
   final dated = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d.startDate);
   final within = _whole(d.payWithinDays);
+  // Every member pays every payment of the round into one pot.
+  final k = d.paymentsPerRound.clamp(1, 12);
   return (
-    pot: amount != null && members != null ? MoneyResponse(amount: _times(amount, members), currency: 'ETB') : null,
+    pot: amount != null && members != null ? MoneyResponse(amount: _times(amount, members * k), currency: 'ETB') : null,
     members: members,
     firstDeadline: dated && within != null ? addPeriods(d.startDate, 'DAILY', within) : null,
-    lastRound: dated && members != null && members > 0 ? addPeriods(d.startDate, d.frequency, members - 1) : null,
+    lastRound: dated && members != null && members > 0 ? addPeriods(d.startDate, d.frequency, (members - 1) * k) : null,
   );
 }
 
@@ -188,6 +195,9 @@ String agreementText(Draft d) {
   final fixed = feeAmount != null && !RegExp(r'^0+\.00$').hasMatch(feeAmount) ? _grouped(feeAmount) : null;
   final percent = bp == null || bp == 0 ? null : (bp % 100 == 0 ? '${bp ~/ 100}' : '${bp / 100}');
   final sum = _grouped(amount);
+  // Several payments a round: each payment has its own deadline and the pot goes out after the last.
+  final k = d.paymentsPerRound.clamp(1, 12);
+  final pot = _grouped(_times(amount, members * k));
   if (d.locale == 'am') {
     final every = switch (d.frequency) {
       'DAILY' => 'በየቀኑ',
@@ -195,14 +205,16 @@ String agreementText(Draft d) {
       'BIWEEKLY' => 'በየሁለት ሳምንቱ',
       _ => 'በየወሩ',
     };
-    final when = days == 0 ? 'ዙሩ በሚጀምርበት ቀን እስከ ${d.payByTime} ድረስ' : 'ዙሩ ከጀመረ በ$days ቀን ውስጥ እስከ ${d.payByTime} ድረስ';
+    final when = k > 1
+        ? (days == 0 ? 'ክፍያው በሚከፈትበት ቀን እስከ ${d.payByTime} ድረስ' : 'ክፍያው ከተከፈተ በ$days ቀን ውስጥ እስከ ${d.payByTime} ድረስ')
+        : (days == 0 ? 'ዙሩ በሚጀምርበት ቀን እስከ ${d.payByTime} ድረስ' : 'ዙሩ ከጀመረ በ$days ቀን ውስጥ እስከ ${d.payByTime} ድረስ');
     final fee = fixed != null
         ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ $fixed ብር ያስከፍላል።'
         : percent != null
         ? ' ዘግይቶ የሚከፈል ክፍያ ተጨማሪ $percent% ያስከፍላል።'
         : '';
     return 'ይህ ዕቁብ $members አባላት አሉት። እያንዳንዱ አባል $sum ብር $every ይከፍላል፤ $when። '
-        'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። '
+        '${k > 1 ? '$k ክፍያዎች አንድ ዙር ይሆናሉ፤ ከዙሩ የመጨረሻ ክፍያ በኋላ አንድ አባል ሙሉውን $pot ብር በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ' : 'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። '}'
         'ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል።$fee';
   }
   if (d.locale == 'om') {
@@ -212,16 +224,20 @@ String agreementText(Draft d) {
       'BIWEEKLY' => 'torban lamaan',
       _ => "ji'aan",
     };
-    final when = days == 0
-        ? "guyyaa marsaan jalqabu hanga sa'aatii ${d.payByTime}tti"
-        : "marsaan erga jalqabee guyyaa $days keessatti, hanga sa'aatii ${d.payByTime}tti";
+    final when = k > 1
+        ? (days == 0
+              ? "guyyaa kaffaltiin banamu hanga sa'aatii ${d.payByTime}tti"
+              : "kaffaltiin erga banamee guyyaa $days keessatti, hanga sa'aatii ${d.payByTime}tti")
+        : (days == 0
+              ? "guyyaa marsaan jalqabu hanga sa'aatii ${d.payByTime}tti"
+              : "marsaan erga jalqabee guyyaa $days keessatti, hanga sa'aatii ${d.payByTime}tti");
     final fee = fixed != null
         ? ' Kaffaltiin yeroon hin kaffalamne qarshii $fixed dabalataan kaffalchiisa.'
         : percent != null
         ? ' Kaffaltiin yeroon hin kaffalamne $percent% dabalataan kaffalchiisa.'
         : '';
     return 'Ekubiin kun miseensota $members qaba. Miseensi tokko tokkoon qarshii $sum $every kaffala; $when. '
-        'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. '
+        '${k > 1 ? 'Kaffaltiin $k marsaa tokko taasisa; kaffaltii marsaa isa dhumaa booda miseensi tokko maallaqa guutuu qarshii $pot tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. ' : 'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. '}'
         'Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa.$fee';
   }
   final every = switch (d.frequency) {
@@ -230,16 +246,17 @@ String agreementText(Draft d) {
     'BIWEEKLY' => 'every two weeks',
     _ => 'every month',
   };
+  final start = k > 1 ? 'each payment opens' : 'the round starts';
   final when = days == 0
-      ? 'by ${d.payByTime} on the day the round starts'
-      : 'by ${d.payByTime}, $days ${days == 1 ? 'day' : 'days'} after the round starts';
+      ? 'by ${d.payByTime} on the day $start'
+      : 'by ${d.payByTime}, $days ${days == 1 ? 'day' : 'days'} after $start';
   final fee = fixed != null
       ? ' A late payment costs $fixed birr more.'
       : percent != null
       ? ' A late payment costs $percent% more.'
       : '';
   return 'This Ekub has $members members. Each member pays $sum birr $every, $when. '
-      'Each round one member receives the whole pot, in the agreed order, and every member receives it once. '
+      '${k > 1 ? "Every $k payments make one round: after the round's last payment one member receives the whole pot of $pot birr, in the agreed order, and every member receives it once. " : 'Each round one member receives the whole pot, in the agreed order, and every member receives it once. '}'
       'A member who has received the pot keeps paying until the last round.$fee';
 }
 
@@ -259,6 +276,7 @@ enum DraftField {
   graceHours,
   payoutAfterDays,
   payTo,
+  collector,
   defaultAfterDays,
   lateFeeAmount,
   lateFeePercent,
@@ -303,7 +321,7 @@ const _payoutMinute = 9 * 60;
       RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d.startDate)) {
     final start = DateTime.parse('${d.startDate}T00:00:00Z');
     gap = 1 << 30;
-    for (var i = 0; i < members - 1; i++) {
+    for (var i = 0; i < members * d.paymentsPerRound.clamp(1, 12) - 1; i++) {
       final a = _sameDayMonthsLater(start, i);
       final b = _sameDayMonthsLater(start, i + 1);
       gap = gap < b.difference(a).inDays ? gap : b.difference(a).inDays;
@@ -351,6 +369,10 @@ List<DraftProblem> check(Draft d, {DateTime? now}) {
   if (within == null || within > max) bad(DraftField.payWithinDays, max);
   if (!range(d.graceHours, 0, 168)) bad(DraftField.graceHours);
   if (!range(d.payoutAfterDays, 0, 14)) bad(DraftField.payoutAfterDays);
+  // A public Ekub's members pay Digital Ekub only, never the organizer who opened it.
+  if (d.visibility == 'PUBLIC' && d.operatingMode == 'TRACKING' && d.collector != 'COMPANY') {
+    bad(DraftField.collector);
+  }
   if (d.operatingMode == 'TRACKING' &&
       d.collector == 'ORGANIZER' &&
       d.payToAccountId == null &&
@@ -380,6 +402,7 @@ List<DraftProblem> check(Draft d, {DateTime? now}) {
 RulesInputDto toRules(Draft d, {required bool create}) => RulesInputDto(
   contributionAmount: toAmount(d.amount),
   frequency: d.frequency,
+  paymentsPerRound: d.paymentsPerRound.clamp(1, 12),
   maxMembers: int.parse(d.members.trim()),
   startDate: d.startDate,
   deadline: DeadlineDto(offsetDays: int.parse(d.payWithinDays.trim()), localTime: d.payByTime),
@@ -430,6 +453,7 @@ const apiField = {
   'rules.payoutOffsetDays': DraftField.payoutAfterDays,
   'rules.defaultAfterDays': DraftField.defaultAfterDays,
   'rules.payTo': DraftField.payTo,
+  'rules.contributionCollector': DraftField.collector,
   'rules.payTo.payoutAccountId': DraftField.payTo,
   'rules.lateFee.amount': DraftField.lateFeeAmount,
   'rules.lateFee.basisPoints': DraftField.lateFeePercent,

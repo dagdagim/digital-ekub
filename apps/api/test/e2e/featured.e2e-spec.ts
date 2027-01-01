@@ -8,7 +8,7 @@ import { DiscoveryService } from '../../src/modules/ekub/application/discovery.s
 import { LedgerService } from '../../src/modules/ledger/application/ledger.service';
 import { PlatformAccount } from '../../src/modules/ledger/domain/accounts';
 import { createGroup, expectStatus, idem, publicOrganizer, submit, verifiedUser } from '../helpers/ekub';
-import { api } from '../helpers/finance';
+import { api, CUSTODY_ENV } from '../helpers/finance';
 import {
   bearer,
   createStaff,
@@ -37,7 +37,8 @@ let seq = Date.now() % 1_000_000_000;
 const txn = () => `TB${++seq}`;
 
 beforeAll(async () => {
-  t = await createTestApp();
+  // Public Ekubs pay the Digital Ekub account, which needs custody on.
+  t = await createTestApp(CUSTODY_ENV);
   admin = await createStaff(t, 'SUPER_ADMIN');
   approver = await createStaff(t, 'FINANCE_APPROVER');
   operator = await createStaff(t, 'FINANCE_OPERATOR');

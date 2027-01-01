@@ -35,6 +35,7 @@ Map<String, Object?> groupJson({
     'status': 'ACTIVE',
     'contribution': {'amount': '1000.00', 'currency': 'ETB'},
     'frequency': 'MONTHLY',
+    'paymentsPerRound': 1,
     'maxMembers': 10,
     'numberOfRounds': 10,
     'startDate': '2027-01-01',

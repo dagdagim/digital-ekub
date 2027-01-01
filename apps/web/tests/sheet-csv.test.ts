@@ -68,6 +68,33 @@ describe('the payment table as a file for Excel', () => {
     ]);
   });
 
+  it('has a column per payment when members pay several times a round', () => {
+    const cell = (i: number, state: string) => ({
+      roundNumber: 1,
+      installmentNumber: i,
+      dueAt: `2026-12-0${i}T15:00:00Z`,
+      membershipId: 'a',
+      state,
+      amount: null,
+      amountDue: ETB('500.00'),
+      paidAt: null,
+      externalReference: null,
+      confirmedBy: null,
+    });
+    const csv = sheetCsv(
+      [{ roundNumber: 1, dueAt: '2026-12-02T15:00:00Z', expected: ETB('2000.00'), confirmed: ETB('0.00') }],
+      [{ membershipId: 'a', displayName: 'Abebe', position: 1 }],
+      [cell(1, 'DUE'), cell(2, 'UPCOMING')],
+      { ...words, payment: (n, i, due) => `Round ${n}, week ${i}, pay by ${due}` },
+      2,
+    );
+    expect(csv.slice(1).trimEnd().split('\r\n')).toEqual([
+      'Member,Turn,"Round 1, week 1, pay by 2026-12-01","Round 1, week 2, pay by 2026-12-02"',
+      'Abebe,1,Not paid,UPCOMING',
+      'Confirmed,,,0.00 / 2000.00 ETB',
+    ]);
+  });
+
   it('never lets a cell run as a formula in Excel', () => {
     expect(csvField('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
     expect(csvField('+251911')).toBe("'+251911");

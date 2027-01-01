@@ -116,6 +116,19 @@ export class GroupsService {
   }
 
   /**
+   * In a public Ekub strangers pay in, so members' money goes to Digital Ekub (the company
+   * account, checked by Finance staff, or the in-app wallet), never to the organizer who opened it.
+   * Private Ekubs keep every choice.
+   */
+  private assertPublicCollector(visibility: GroupVisibility, collector: RulesSpec['contributionCollector']) {
+    if (visibility === 'PUBLIC' && collector !== 'COMPANY' && collector !== 'PLATFORM') {
+      throw new AppError('VALIDATION_FAILED', 'In a public Ekub members pay the Digital Ekub account', {}, [
+        { field: 'rules.contributionCollector', code: 'PUBLIC_EKUB_COMPANY_ONLY' },
+      ]);
+    }
+  }
+
+  /**
    * A company-managed Ekub holds members' money in company accounts: that is custody, so it is
    * offered only where custody is licensed and switched on. Its members agree to the platform's
    * current rates, copied into the rules.
@@ -167,6 +180,7 @@ export class GroupsService {
         mergeRules(null, await this.rulesIn(tx, user.id, input.rules)),
         user.id,
       );
+      this.assertPublicCollector(input.visibility, spec.contributionCollector);
       const active = await tx.ekubGroup.count({
         where: { organizerId: user.id, status: { in: [...COUNTED_GROUP_STATUSES] } },
       });
@@ -368,6 +382,8 @@ export class GroupsService {
           group.organizerId,
         );
         const fields = changedRuleFields(base, next);
+        if (fields.includes('contributionCollector'))
+          this.assertPublicCollector(group.visibility, next.contributionCollector);
         if (fields.length) {
           const live = await this.engine.liveCount(tx, group.id);
           if (next.maxMembers < live) {
@@ -449,6 +465,8 @@ export class GroupsService {
     client: ClientInfo,
   ) {
     if (!this.config.get('PUBLIC_EKUB_ENABLED')) throw new AppError('PUBLIC_EKUB_DISABLED');
+    // Staff may open a goal Ekub too: members save towards one named target.
+    const goal = input.goal ? goalColumns(input.goal) : null;
     return this.prisma.inTransaction(async (tx) => {
       const spec = await this.withPlatformFees(
         tx,
@@ -483,6 +501,7 @@ export class GroupsService {
           operatingMode: 'TRACKING',
           organizerId: staff.userId,
           managedByPlatform: true,
+          ...(goal ?? {}),
         },
       });
       const rules = await tx.ekubRuleVersion.create({
@@ -504,7 +523,7 @@ export class GroupsService {
         resourceId: group.id,
         groupId: group.id,
         outcome: 'SUCCESS',
-        changes: { rulesHash: rules.agreementHash },
+        changes: { rulesHash: rules.agreementHash, goal: goal ? input.goal : null },
         ...clientAudit(client),
       });
       return group.id;
@@ -556,6 +575,8 @@ export class GroupsService {
         lock: tx,
       });
       if (group.status !== 'DRAFT') throw new AppError('INVALID_GROUP_STATE');
+      // Drafts saved before public Ekubs became company-only must switch before review.
+      this.assertPublicCollector(group.visibility, rules.contributionCollector);
       const ent = await this.entitlements.of(group.organizerId, tx);
       validateRules(
         rulesFromRow(rules),

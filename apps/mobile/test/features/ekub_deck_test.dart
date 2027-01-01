@@ -16,6 +16,8 @@ DiscoveryItem item(String id, String name, {bool featured = false, Map<String, O
       'description': 'Traders of $name saving together.',
       'contribution': {'amount': '1000.00', 'currency': 'ETB'},
       'frequency': 'WEEKLY',
+      'paymentsPerRound': 1,
+      'runByDigitalEkub': false,
       'maxMembers': 10,
       'availableSlots': 4,
       'startDate': '2027-01-10',

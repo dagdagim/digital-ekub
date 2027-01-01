@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../core/net/problem.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/cadence.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
@@ -181,6 +182,7 @@ class _FormState extends ConsumerState<_Form> {
       DraftField.lateFeePercent => l.errPercent,
       DraftField.minAge => l.errMinAge,
       DraftField.agreement => l.errAgreement,
+      DraftField.collector => l.errPublicCompany,
     };
   }
 
@@ -352,6 +354,8 @@ class _FormState extends ConsumerState<_Form> {
     final me = ref.watch(meProvider).value;
     final companyOffered = (me?.capabilities.companyEkubs ?? false) || d.savedCollector == 'COMPANY';
     final collectOffered = me?.capabilities.collectedEkubs ?? false;
+    final publicOpen = (me?.capabilities.companyEkubs ?? false) || d.visibility == 'PUBLIC';
+    final public = d.visibility == 'PUBLIC';
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s12),
       children: [
@@ -380,6 +384,13 @@ class _FormState extends ConsumerState<_Form> {
                   '${l.lastRoundStarts}: ${day(sum.lastRound)}',
                   style: t.bodySmall?.copyWith(color: EkubColors.sunInk),
                 ),
+                if (d.paymentsPerRound > 1) ...[
+                  const SizedBox(height: Space.s2),
+                  Text(
+                    potCycle(l, d.frequency, d.paymentsPerRound),
+                    style: t.bodySmall?.copyWith(color: EkubColors.sunInk, fontWeight: FontWeight.w700),
+                  ),
+                ],
               ],
             ),
           ),
@@ -427,8 +438,17 @@ class _FormState extends ConsumerState<_Form> {
                 const SizedBox(height: Space.s2),
                 ChoiceCards<String>(
                   value: d.visibility,
-                  options: [('PRIVATE', l.visPrivate, l.visPrivateBody), ('PUBLIC', l.visPublic, l.visPublicBody)],
-                  onChanged: (v) => _set(() => d.visibility = v),
+                  options: [
+                    ('PRIVATE', l.visPrivate, l.visPrivateBody),
+                    ('PUBLIC', l.visPublic, publicOpen ? l.visPublicCompanyBody : l.visPublicLocked),
+                  ],
+                  disabled: publicOpen ? const {} : const {'PUBLIC'},
+                  // A public Ekub pays Digital Ekub's account only.
+                  onChanged: (v) => _set(() {
+                    d.visibility = v;
+                    if (v == 'PUBLIC') d.collector = 'COMPANY';
+                    if (v == 'PRIVATE' && d.collector == 'COMPANY' && !companyOffered) d.collector = 'RECIPIENT_DIRECT';
+                  }),
                 ),
               ],
               const SizedBox(height: Space.s3),
@@ -475,6 +495,23 @@ class _FormState extends ConsumerState<_Form> {
                       onSelected: rules ? (_) => _set(() => d.setFrequency(f)) : null,
                     ),
                 ],
+              ),
+              const SizedBox(height: Space.s3),
+              DropdownButtonFormField<int>(
+                key: const Key('ekubForm.paymentsPerRound'),
+                initialValue: d.paymentsPerRound.clamp(1, 12),
+                decoration: InputDecoration(labelText: l.potGoesOut),
+                items: [
+                  for (var k = 1; k <= 12; k++)
+                    DropdownMenuItem(value: k, child: Text(potEveryLabel(l, d.frequency, k))),
+                ],
+                onChanged: rules ? (v) => _set(() => d.paymentsPerRound = v ?? 1) : null,
+              ),
+              const SizedBox(height: Space.s1),
+              Text(
+                potCycle(l, d.frequency, d.paymentsPerRound),
+                key: const Key('ekubForm.potCycle'),
+                style: t.bodySmall?.copyWith(color: c.ink2),
               ),
               const SizedBox(height: Space.s3),
               Row(
@@ -540,12 +577,26 @@ class _FormState extends ConsumerState<_Form> {
                 ChoiceCards<String>(
                   value: d.collector,
                   options: [
-                    ('RECIPIENT_DIRECT', l.collectTurn, l.collectTurnBody),
-                    ('ORGANIZER', l.collectOrganizer, l.collectOrganizerBody),
-                    if (companyOffered) ('COMPANY', l.collectCompanyShort, l.collectCompanyNoPlan),
+                    if (!public) ('RECIPIENT_DIRECT', l.collectTurn, l.collectTurnBody),
+                    if (!public) ('ORGANIZER', l.collectOrganizer, l.collectOrganizerBody),
+                    if (companyOffered || public) ('COMPANY', l.collectCompanyShort, l.collectCompanyNoPlan),
                   ],
-                  onChanged: (v) => rules ? _set(() => d.collector = v) : null,
+                  onChanged: (v) => rules && !public ? _set(() => d.collector = v) : null,
                 ),
+                if (public) ...[
+                  const SizedBox(height: Space.s1),
+                  NoticeBox(
+                    key: const Key('ekub.publicPaysCompany'),
+                    tone: NoticeTone.info,
+                    icon: Icons.account_balance_outlined,
+                    title: l.collectCompanyShort,
+                    text: l.publicPaysCompany,
+                  ),
+                ],
+                if (_err(l, DraftField.collector) case final e?) ...[
+                  const SizedBox(height: Space.s1),
+                  Text(e, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+                ],
                 if (_overPot(me)) ...[
                   const SizedBox(height: Space.s1),
                   NoticeBox(

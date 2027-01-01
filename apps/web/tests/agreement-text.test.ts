@@ -14,6 +14,12 @@ const EXPECTED = {
     'This Ekub has 10 members. Each member pays 5,000 birr every week, by 18:00, 2 days after the round starts. Each round one member receives the whole pot, in the agreed order, and every member receives it once. A member who has received the pot keeps paying until the last round. A late payment costs 100 birr more.',
   weeklyOm:
     "Ekubiin kun miseensota 10 qaba. Miseensi tokko tokkoon qarshii 5,000 torbaniin kaffala; marsaan erga jalqabee guyyaa 2 keessatti, hanga sa'aatii 18:00tti. Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa. Kaffaltiin yeroon hin kaffalamne qarshii 100 dabalataan kaffalchiisa.",
+  fourEn:
+    "This Ekub has 10 members. Each member pays 5,000 birr every week, by 18:00, 2 days after each payment opens. Every 4 payments make one round: after the round's last payment one member receives the whole pot of 200,000 birr, in the agreed order, and every member receives it once. A member who has received the pot keeps paying until the last round. A late payment costs 100 birr more.",
+  fourAm:
+    'ይህ ዕቁብ 10 አባላት አሉት። እያንዳንዱ አባል 5,000 ብር በየሳምንቱ ይከፍላል፤ ክፍያው ከተከፈተ በ2 ቀን ውስጥ እስከ 18:00 ድረስ። 4 ክፍያዎች አንድ ዙር ይሆናሉ፤ ከዙሩ የመጨረሻ ክፍያ በኋላ አንድ አባል ሙሉውን 200,000 ብር በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል። ዘግይቶ የሚከፈል ክፍያ ተጨማሪ 100 ብር ያስከፍላል።',
+  fourOm:
+    "Ekubiin kun miseensota 10 qaba. Miseensi tokko tokkoon qarshii 5,000 torbaniin kaffala; kaffaltiin erga banamee guyyaa 2 keessatti, hanga sa'aatii 18:00tti. Kaffaltiin 4 marsaa tokko taasisa; kaffaltii marsaa isa dhumaa booda miseensi tokko maallaqa guutuu qarshii 200,000 tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa. Kaffaltiin yeroon hin kaffalamne qarshii 100 dabalataan kaffalchiisa.",
 };
 
 const daily = (over: Partial<Draft> = {}): Draft => ({
@@ -42,6 +48,19 @@ describe('the agreement written from the answers', () => {
     };
     expect(agreementText(daily(weekly))).toBe(EXPECTED.weeklyEn);
     expect(agreementText(daily({ ...weekly, locale: 'om' }))).toBe(EXPECTED.weeklyOm);
+  });
+
+  it('says how many payments make a round and the whole pot, the same words as the API', () => {
+    const four = {
+      frequency: 'WEEKLY' as const,
+      payWithinDays: '2',
+      lateFee: 'FIXED' as const,
+      lateFeeAmount: '100',
+      paymentsPerRound: '4',
+    };
+    expect(agreementText(daily(four))).toBe(EXPECTED.fourEn);
+    expect(agreementText(daily({ ...four, locale: 'am' }))).toBe(EXPECTED.fourAm);
+    expect(agreementText(daily({ ...four, locale: 'om' }))).toBe(EXPECTED.fourOm);
   });
 
   it('starts in the language asked for', () => {

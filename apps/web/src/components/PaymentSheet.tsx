@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney } from '@digital-ekub/web-kit/format';
 import { formatDue } from '@/components/ekub';
 import { confirmedByText } from '@/components/MoneyRecord';
+import { paymentOfRound } from '@/lib/cadence';
 import { sheetCsv } from '@/lib/sheet-csv';
 import { Icon } from '@/components/ui';
 import { type Data } from '@/lib/api';
@@ -66,7 +67,7 @@ const CSV_DATE = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Africa/Addis_Ababa',
 });
 
-const key = (m: string, r: number) => `${m}:${r}`;
+const key = (m: string, r: number, i = 1) => `${m}:${r}:${i}`;
 
 /** A pen tick, drawn rather than shown, so a box turning green reads like a mark in a book. */
 function Tick() {
@@ -91,6 +92,7 @@ function Box({
   fresh,
   dim,
   onOpen,
+  payment,
 }: {
   c: Cell | undefined;
   round: Round;
@@ -98,13 +100,16 @@ function Box({
   fresh: boolean;
   dim: boolean;
   onOpen: (c: Cell) => void;
+  /** Several payments a round: "Week 2 of 4", and whether this box starts its round. */
+  payment?: { words: string; first: boolean };
 }) {
   const t = useT();
-  if (!c) return <td className="sheet-cell is-none" />;
+  const split = payment?.first ? ' is-round-start' : '';
+  if (!c) return <td className={`sheet-cell is-none${split}`} />;
   const state = c.state.toLowerCase();
-  const label = `${t(STATE_TEXT[c.state])}, ${t('Round {n}', { n: round.roundNumber })}`;
+  const label = `${t(STATE_TEXT[c.state])}, ${t('Round {n}', { n: round.roundNumber })}${payment ? `, ${payment.words}` : ''}`;
   return (
-    <td className={`sheet-cell is-${state}${fresh ? ' is-fresh' : ''}${dim ? ' is-dim' : ''}`}>
+    <td className={`sheet-cell is-${state}${fresh ? ' is-fresh' : ''}${dim ? ' is-dim' : ''}${split}`}>
       <button type="button" onClick={() => onOpen(c)} aria-label={label} title={label}>
         <span className="sheet-cell-top">
           <Mark state={c.state} />
@@ -145,11 +150,13 @@ function Details({
   member,
   round,
   onClose,
+  payment,
 }: {
   c: Cell | null;
   member?: Member;
   round?: Round;
   onClose: () => void;
+  payment?: string;
 }) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
@@ -171,7 +178,8 @@ function Details({
             <div>
               <h2 id="sheet-detail-title">{member.displayName}</h2>
               <p>
-                {t('Round {n}', { n: round.roundNumber })}, {t(STATE_TEXT[c.state])}
+                {t('Round {n}', { n: round.roundNumber })}
+                {payment ? `, ${payment}` : ''}, {t(STATE_TEXT[c.state])}
               </p>
             </div>
             <button type="button" className="icon-button" onClick={onClose} aria-label={t('Close')}>
@@ -182,7 +190,7 @@ function Details({
             <dt>{t('To pay')}</dt>
             <dd className="num">{formatMoney(c.amountDue)}</dd>
             <dt>{t('Pay by')}</dt>
-            <dd>{formatDue(round.graceEndsAt)}</dd>
+            <dd>{formatDue(payment ? c.dueAt : round.graceEndsAt)}</dd>
             {c.amount && (
               <>
                 <dt>{t('Paid')}</dt>
@@ -245,7 +253,24 @@ export function PaymentSheet({ d }: { d: Sheet }) {
   const [ticks, setTicks] = useState(false);
   const [open, setOpen] = useState<Cell | null>(null);
 
-  const at = useMemo(() => new Map(d.cells.map((c) => [key(c.membershipId, c.roundNumber), c])), [d.cells]);
+  // Members may pay several times before one pot goes out: a box per payment under each round.
+  const k = d.group.paymentsPerRound ?? 1;
+  const split = k > 1;
+  const at = useMemo(
+    () => new Map(d.cells.map((c) => [key(c.membershipId, c.roundNumber, c.installmentNumber), c])),
+    [d.cells],
+  );
+  const payWords = (i: number) => t(...paymentOfRound(d.group.frequency, i, k));
+  // The payment being collected now: the latest of this round's payments that has opened.
+  const nowPayment = split
+    ? Math.max(
+        1,
+        ...d.cells
+          .filter((c) => c.roundNumber === d.currentRound && c.state !== 'UPCOMING')
+          .map((c) => c.installmentNumber),
+      )
+    : 1;
+  const payments = Array.from({ length: k }, (_, i) => i + 1);
 
   // Boxes that turned green since the last refresh get drawn in; on the first look, today's column.
   // (Unchanged data keeps the same cells array, so this only runs when something changed.)
@@ -254,14 +279,16 @@ export function PaymentSheet({ d }: { d: Sheet }) {
     const out = new Set<string>();
     const before = seen.current;
     for (const c of d.cells) {
-      const k = key(c.membershipId, c.roundNumber);
+      const id = key(c.membershipId, c.roundNumber, c.installmentNumber);
       if (c.state !== 'PAID') continue;
-      if (before ? before.get(k) !== 'PAID' : c.roundNumber === d.currentRound) out.add(k);
+      if (before ? before.get(id) !== 'PAID' : c.roundNumber === d.currentRound) out.add(id);
     }
     return out;
   }, [d.cells, d.currentRound]);
   useEffect(() => {
-    seen.current = new Map(d.cells.map((c) => [key(c.membershipId, c.roundNumber), c.state]));
+    seen.current = new Map(
+      d.cells.map((c) => [key(c.membershipId, c.roundNumber, c.installmentNumber), c.state]),
+    );
   }, [d.cells]);
 
   const states = FILTERS.find((f) => f.key === status)?.states ?? null;
@@ -270,14 +297,19 @@ export function PaymentSheet({ d }: { d: Sheet }) {
   const members = d.members.filter((m) => {
     if (needle && !m.displayName.toLowerCase().includes(needle)) return false;
     if (!states) return true;
-    return rounds.some((r) => {
-      const c = at.get(key(m.membershipId, r.roundNumber));
-      return c && (states as readonly string[]).includes(c.state);
-    });
+    return rounds.some((r) =>
+      payments.some((i) => {
+        const c = at.get(key(m.membershipId, r.roundNumber, i));
+        return c && (states as readonly string[]).includes(c.state);
+      }),
+    );
   });
 
   const now = d.rounds.find((r) => r.roundNumber === d.currentRound);
-  const nowCells = now ? d.cells.filter((c) => c.roundNumber === now.roundNumber) : [];
+  const nowCells = now
+    ? d.cells.filter((c) => c.roundNumber === now.roundNumber && c.installmentNumber === nowPayment)
+    : [];
+  const nowDue = split ? (nowCells[0]?.dueAt ?? now?.dueAt) : now?.dueAt;
   const count = (s: State[]) => nowCells.filter((c) => s.includes(c.state)).length;
   const nowWord = t(NOW_WORD[d.group.frequency] ?? 'Now');
 
@@ -300,16 +332,24 @@ export function PaymentSheet({ d }: { d: Sheet }) {
   }, [d]);
 
   function download() {
-    const csv = sheetCsv(rounds, members, d.cells, {
-      member: t('Member'),
-      turn: t('Turn'),
-      round: (n, due) => t('Round {n}, pay by {date}', { n, date: due }),
-      state: (s) => t(STATE_TEXT[s as State] ?? s),
-      id: t('ID'),
-      by: (name) => t('checked by {name}', { name }),
-      confirmed: t('Confirmed'),
-      date: (iso) => CSV_DATE.format(new Date(iso)),
-    });
+    const csv = sheetCsv(
+      rounds,
+      members,
+      d.cells,
+      {
+        member: t('Member'),
+        turn: t('Turn'),
+        round: (n, due) => t('Round {n}, pay by {date}', { n, date: due }),
+        payment: (n, i, due) =>
+          t('Round {n}, {payment}, pay by {date}', { n, payment: payWords(i), date: due }),
+        state: (s) => t(STATE_TEXT[s as State] ?? s),
+        id: t('ID'),
+        by: (name) => t('checked by {name}', { name }),
+        confirmed: t('Confirmed'),
+        date: (iso) => CSV_DATE.format(new Date(iso)),
+      },
+      k,
+    );
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
@@ -328,8 +368,9 @@ export function PaymentSheet({ d }: { d: Sheet }) {
           <div className="sheet-now-head">
             <p className="sheet-now-when">
               {nowWord}, {t('round {n} of {total}', { n: now.roundNumber, total: d.rounds.length })}
+              {split && <> · {payWords(nowPayment)}</>}
             </p>
-            <h2>{t('Pay by {date}', { date: formatDue(now.dueAt) })}</h2>
+            <h2>{t('Pay by {date}', { date: formatDue(nowDue ?? now.dueAt) })}</h2>
             {now.receiver && (
               <p className="sheet-now-pot">{t('The pot goes to {name}', { name: now.receiver })}</p>
             )}
@@ -399,16 +440,17 @@ export function PaymentSheet({ d }: { d: Sheet }) {
         tabIndex={0}
         aria-label={t('Payment table')}
       >
-        <table className="sheet">
+        <table className={`sheet${split ? ' is-split' : ''}`}>
           <thead>
             <tr>
-              <th scope="col" className="sheet-corner">
+              <th scope="col" className="sheet-corner" rowSpan={split ? 2 : undefined}>
                 {t('Member')}
               </th>
               {rounds.map((r) => (
                 <th
                   key={r.roundNumber}
                   scope="col"
+                  colSpan={split ? k : undefined}
                   className={`sheet-round${r.roundNumber === d.currentRound ? ' is-now' : ''}${r.status === 'COMPLETED' ? ' is-done' : ''}`}
                 >
                   {r.roundNumber === d.currentRound && <span className="sheet-now-flag">{nowWord}</span>}
@@ -418,6 +460,29 @@ export function PaymentSheet({ d }: { d: Sheet }) {
                 </th>
               ))}
             </tr>
+            {split && (
+              <tr>
+                {rounds.flatMap((r) =>
+                  payments.map((i) => {
+                    const due = d.cells.find(
+                      (c) => c.roundNumber === r.roundNumber && c.installmentNumber === i,
+                    )?.dueAt;
+                    const live = r.roundNumber === d.currentRound && i === nowPayment;
+                    return (
+                      <th
+                        key={`${r.roundNumber}-${i}`}
+                        scope="col"
+                        title={payWords(i)}
+                        className={`sheet-pay${live ? ' is-now' : ''}${i === 1 ? ' is-round-start' : ''}`}
+                      >
+                        <span className="sheet-pay-no">{payWords(i)}</span>
+                        {due && <span className="sheet-round-due">{SHORT.format(new Date(due))}</span>}
+                      </th>
+                    );
+                  }),
+                )}
+              </tr>
+            )}
           </thead>
           <tbody>
             {members.map((m) => (
@@ -426,26 +491,29 @@ export function PaymentSheet({ d }: { d: Sheet }) {
                   {m.position !== null && <span className="sheet-pos num">{m.position}</span>}
                   <span>{m.displayName}</span>
                 </th>
-                {rounds.map((r) => {
-                  const c = at.get(key(m.membershipId, r.roundNumber));
-                  const k = key(m.membershipId, r.roundNumber);
-                  return (
-                    <Box
-                      key={r.roundNumber}
-                      c={c}
-                      round={r}
-                      ticks={ticks}
-                      fresh={fresh.has(k)}
-                      dim={Boolean(states && c && !(states as readonly string[]).includes(c.state))}
-                      onOpen={setOpen}
-                    />
-                  );
-                })}
+                {rounds.flatMap((r) =>
+                  payments.map((i) => {
+                    const id = key(m.membershipId, r.roundNumber, i);
+                    const c = at.get(id);
+                    return (
+                      <Box
+                        key={`${r.roundNumber}-${i}`}
+                        c={c}
+                        round={r}
+                        ticks={ticks}
+                        fresh={fresh.has(id)}
+                        dim={Boolean(states && c && !(states as readonly string[]).includes(c.state))}
+                        onOpen={setOpen}
+                        payment={split ? { words: payWords(i), first: i === 1 } : undefined}
+                      />
+                    );
+                  }),
+                )}
               </tr>
             ))}
             {members.length === 0 && (
               <tr>
-                <td className="sheet-empty" colSpan={rounds.length + 1}>
+                <td className="sheet-empty" colSpan={rounds.length * k + 1}>
                   {t('Nobody matches these filters.')}
                 </td>
               </tr>
@@ -461,6 +529,7 @@ export function PaymentSheet({ d }: { d: Sheet }) {
                 return (
                   <td
                     key={r.roundNumber}
+                    colSpan={split ? k : undefined}
                     className={`sheet-total${full ? ' is-full' : ''}${r.roundNumber === d.currentRound ? ' is-now' : ''}`}
                   >
                     <span className="num">{formatMoney(r.confirmed).replace(' ETB', '')}</span>
@@ -496,7 +565,13 @@ export function PaymentSheet({ d }: { d: Sheet }) {
         )}
       </p>
 
-      <Details c={open} member={member} round={openRound} onClose={() => setOpen(null)} />
+      <Details
+        c={open}
+        member={member}
+        round={openRound}
+        onClose={() => setOpen(null)}
+        payment={split && open ? payWords(open.installmentNumber) : undefined}
+      />
     </div>
   );
 }

@@ -13,15 +13,27 @@ export interface ScheduleRules {
   gracePeriodHours: number;
   payoutOffsetDays: number;
   timezone: string;
+  /** Payments each member makes before the round's pot goes out (default 1). */
+  paymentsPerRound?: number;
+}
+
+/** One of a round's payments: its own opening, deadline and grace. */
+export interface InstallmentSchedule {
+  number: number;
+  startsAt: Date;
+  deadline: Date;
+  graceEndsAt: Date;
 }
 
 export interface RoundSchedule {
   roundNumber: number;
   roundStartDate: string;
   startsAt: Date;
+  /** The last payment's deadline and grace (the round's own, when it has one payment). */
   contributionDeadline: Date;
   graceEndsAt: Date;
   scheduledPayoutAt: Date;
+  installments: InstallmentSchedule[];
 }
 
 export const PAYOUT_LOCAL_TIME = '09:00';
@@ -40,6 +52,11 @@ export function maxDeadlineOffsetDays(frequency: ContributionFrequency): number 
   }
 }
 
+/**
+ * Round r holds `paymentsPerRound` payment periods: payment i opens at period
+ * (r - 1) × k + (i - 1) from the anchor and has its own deadline and grace. The pot goes out
+ * after the last payment's grace.
+ */
 export function computeSchedule(
   rules: ScheduleRules,
   fromRound = 1,
@@ -47,16 +64,27 @@ export function computeSchedule(
 ): RoundSchedule[] {
   const out: RoundSchedule[] = [];
   const base = anchor ?? { roundNumber: 1, date: rules.startDate };
+  const k = Math.max(1, Math.trunc(rules.paymentsPerRound ?? 1));
   for (let r = fromRound; r <= rules.numberOfRounds; r++) {
-    const roundStartDate = addPeriods(base.date, rules.frequency, r - base.roundNumber);
-    const startsAt = zonedToUtc(roundStartDate, '00:00', rules.timezone);
-    const contributionDeadline = zonedToUtc(
-      addDaysToDate(roundStartDate, rules.deadlineOffsetDays),
-      rules.deadlineLocalTime,
-      rules.timezone,
-    );
-    const graceEndsAt = new Date(contributionDeadline.getTime() + rules.gracePeriodHours * 3_600_000);
-    const graceLocalDate = utcToZonedDate(graceEndsAt, rules.timezone);
+    const installments: InstallmentSchedule[] = [];
+    let roundStartDate = '';
+    for (let i = 1; i <= k; i++) {
+      const date = addPeriods(base.date, rules.frequency, (r - base.roundNumber) * k + (i - 1));
+      if (i === 1) roundStartDate = date;
+      const deadline = zonedToUtc(
+        addDaysToDate(date, rules.deadlineOffsetDays),
+        rules.deadlineLocalTime,
+        rules.timezone,
+      );
+      installments.push({
+        number: i,
+        startsAt: zonedToUtc(date, '00:00', rules.timezone),
+        deadline,
+        graceEndsAt: new Date(deadline.getTime() + rules.gracePeriodHours * 3_600_000),
+      });
+    }
+    const last = installments[installments.length - 1]!;
+    const graceLocalDate = utcToZonedDate(last.graceEndsAt, rules.timezone);
     const scheduledPayoutAt = zonedToUtc(
       addDaysToDate(graceLocalDate, rules.payoutOffsetDays),
       PAYOUT_LOCAL_TIME,
@@ -65,10 +93,11 @@ export function computeSchedule(
     out.push({
       roundNumber: r,
       roundStartDate,
-      startsAt,
-      contributionDeadline,
-      graceEndsAt,
+      startsAt: installments[0]!.startsAt,
+      contributionDeadline: last.deadline,
+      graceEndsAt: last.graceEndsAt,
       scheduledPayoutAt,
+      installments,
     });
   }
   return out;
@@ -81,8 +110,9 @@ export type ScheduleViolation =
   | 'ROUNDS_NOT_INCREASING';
 
 /**
- * invariant: startsAt < deadline <= graceEndsAt < scheduledPayout <= next round's deadline,
- * and rounds strictly increase. Returns the first violation with its round.
+ * invariant: each payment's start < its deadline, payments strictly increase, the last grace
+ * < scheduledPayout <= the next round's first deadline, and rounds strictly increase.
+ * Returns the first violation with its round.
  */
 export function scheduleViolation(
   rounds: RoundSchedule[],
@@ -91,12 +121,18 @@ export function scheduleViolation(
     const r = rounds[i]!;
     if (!(r.startsAt < r.contributionDeadline))
       return { round: r.roundNumber, code: 'DEADLINE_NOT_AFTER_START' };
+    for (let j = 0; j < r.installments.length; j++) {
+      const p = r.installments[j]!;
+      if (!(p.startsAt < p.deadline)) return { round: r.roundNumber, code: 'DEADLINE_NOT_AFTER_START' };
+      const q = r.installments[j + 1];
+      if (q && !(p.startsAt < q.startsAt)) return { round: r.roundNumber, code: 'ROUNDS_NOT_INCREASING' };
+    }
     if (!(r.graceEndsAt < r.scheduledPayoutAt))
       return { round: r.roundNumber, code: 'PAYOUT_NOT_AFTER_GRACE' };
     const next = rounds[i + 1];
     if (next) {
       if (!(r.startsAt < next.startsAt)) return { round: r.roundNumber, code: 'ROUNDS_NOT_INCREASING' };
-      if (r.scheduledPayoutAt > next.contributionDeadline) {
+      if (r.scheduledPayoutAt > (next.installments[0]?.deadline ?? next.contributionDeadline)) {
         return { round: r.roundNumber, code: 'PAYOUT_AFTER_NEXT_DEADLINE' };
       }
     }

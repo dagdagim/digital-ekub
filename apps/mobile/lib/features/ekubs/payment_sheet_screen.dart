@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/cadence.dart';
 import '../../shared/format.dart';
 import '../../shared/theme/theme.dart' show wideFont;
 import '../../shared/widgets.dart';
@@ -92,7 +93,7 @@ class _PaymentSheetScreenState extends ConsumerState<PaymentSheetScreen> {
   Map<String, String>? _seen;
   Set<String> _fresh = const {};
 
-  static String _key(String m, num r) => '$m:$r';
+  static String _key(String m, num r, [num i = 1]) => '$m:$r:$i';
 
   @override
   void initState() {
@@ -108,12 +109,12 @@ class _PaymentSheetScreenState extends ConsumerState<PaymentSheetScreen> {
           if (c.state == 'PAID' &&
               (before == null
                   ? c.roundNumber == d.currentRound
-                  : before[_key(c.membershipId, c.roundNumber)] != 'PAID'))
-            _key(c.membershipId, c.roundNumber),
+                  : before[_key(c.membershipId, c.roundNumber, c.installmentNumber)] != 'PAID'))
+            _key(c.membershipId, c.roundNumber, c.installmentNumber),
       };
       setState(() {
         _fresh = fresh;
-        _seen = {for (final c in d.cells) _key(c.membershipId, c.roundNumber): c.state};
+        _seen = {for (final c in d.cells) _key(c.membershipId, c.roundNumber, c.installmentNumber): c.state};
       });
     }, fireImmediately: true);
   }
@@ -141,7 +142,12 @@ class _PaymentSheetScreenState extends ConsumerState<PaymentSheetScreen> {
         by: l.sheetCsvBy,
         confirmed: l.sheetConfirmedRow,
         date: (t) => stamp.format(t.toLocal()),
+        payment: (n, i, due) => l.csvPaymentColumn(
+          '$n',
+          '${paymentOfRound(l, d.group.frequency, i, d.group.paymentsPerRound.toInt())}, ${l.roundPayBy} $due',
+        ),
       ),
+      paymentsPerRound: d.group.paymentsPerRound.toInt(),
     );
     final name = d.group.name
         .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '-')
@@ -212,13 +218,18 @@ class _PaymentSheetScreenState extends ConsumerState<PaymentSheetScreen> {
   }
 
   List<SheetMember> _members(PaymentSheetResponse d, List<SheetRound> rounds) {
-    final at = {for (final c in d.cells) _key(c.membershipId, c.roundNumber): c};
+    final shown = {for (final r in rounds) r.roundNumber};
     final needle = _who.trim().toLowerCase();
     return [
       for (final m in d.members)
         if ((needle.isEmpty || m.displayName.toLowerCase().contains(needle)) &&
             (_filter == _Filter.all ||
-                rounds.any((r) => _filter.states.contains(at[_key(m.membershipId, r.roundNumber)]?.state))))
+                d.cells.any(
+                  (c) =>
+                      c.membershipId == m.membershipId &&
+                      shown.contains(c.roundNumber) &&
+                      _filter.states.contains(c.state),
+                )))
           m,
     ];
   }
@@ -311,7 +322,10 @@ class _NowCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final now = d.rounds.where((r) => r.roundNumber == d.currentRound).firstOrNull;
     if (now == null) return const SizedBox.shrink();
-    final cells = d.cells.where((c) => c.roundNumber == now.roundNumber);
+    final k = d.group.paymentsPerRound.toInt();
+    final pay = _nowPayment(d);
+    final cells = d.cells.where((c) => c.roundNumber == now.roundNumber && c.installmentNumber == pay);
+    final due = k > 1 ? (cells.firstOrNull?.dueAt ?? now.dueAt) : now.dueAt;
     int count(Set<String> s) => cells.where((c) => s.contains(c.state)).length;
     const ink = EkubColors.sunInk;
     Widget pill(String n, String word, {bool strong = false}) => Container(
@@ -341,12 +355,13 @@ class _NowCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${_nowWord(l, d.group.frequency)}, ${l.sheetRoundOf('${now.roundNumber}', '${d.rounds.length}')}',
+            '${_nowWord(l, d.group.frequency)}, ${l.sheetRoundOf('${now.roundNumber}', '${d.rounds.length}')}'
+            '${k > 1 ? ' · ${paymentOfRound(l, d.group.frequency, pay, k)}' : ''}',
             style: t.labelLarge?.copyWith(color: ink),
           ),
           const SizedBox(height: 2),
           Text(
-            l.sheetPayBy(formatDateTime(now.dueAt, locale)),
+            l.sheetPayBy(formatDateTime(due, locale)),
             style: t.titleLarge?.copyWith(color: ink, fontFamily: wideFont),
           ),
           if (now.receiver != null) Text(l.sheetPotTo(now.receiver!), style: t.bodyMedium?.copyWith(color: ink)),
@@ -409,6 +424,7 @@ class _GridState extends State<_Grid> {
 
   double get _cellW => widget.ticks ? 60 : 118;
   double get _cellH => widget.ticks ? 48 : 96;
+  int get _k => widget.d.group.paymentsPerRound.toInt().clamp(1, 12);
 
   @override
   void initState() {
@@ -416,7 +432,8 @@ class _GridState extends State<_Grid> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_placed || !_h.hasClients) return;
       final i = widget.rounds.indexWhere((r) => r.roundNumber == widget.d.currentRound);
-      if (i > 0) _h.jumpTo((i * _cellW - _cellW).clamp(0, _h.position.maxScrollExtent));
+      final span = _cellW * _k;
+      if (i > 0) _h.jumpTo((i * span - _cellW).clamp(0, _h.position.maxScrollExtent));
       _placed = true;
     });
   }
@@ -434,8 +451,13 @@ class _GridState extends State<_Grid> {
     final t = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).languageCode;
     final d = widget.d;
-    final at = {for (final x in d.cells) '${x.membershipId}:${x.roundNumber}': x};
-    final headH = widget.ticks ? 76.0 : 96.0;
+    final at = {for (final x in d.cells) '${x.membershipId}:${x.roundNumber}:${x.installmentNumber}': x};
+    final k = _k;
+    final pay = _nowPayment(d);
+    // Several payments a round: the round's head spans its payments, a row of payments under it.
+    const payH = 40.0;
+    final roundH = widget.ticks ? 76.0 : 96.0;
+    final headH = roundH + (k > 1 ? payH : 0);
     const footH = 50.0;
     final line = BorderSide(color: c.line);
     final now = _nowWord(l, d.group.frequency);
@@ -503,27 +525,50 @@ class _GridState extends State<_Grid> {
                           r: r,
                           isNow: r.roundNumber == d.currentRound,
                           nowWord: now,
-                          width: _cellW,
-                          height: headH,
+                          width: _cellW * k,
+                          height: roundH,
                           locale: locale,
                           compact: widget.ticks,
                         ),
                     ],
                   ),
+                  if (k > 1)
+                    Row(
+                      children: [
+                        for (final r in widget.rounds)
+                          for (var i = 1; i <= k; i++)
+                            _PayHead(
+                              number: i,
+                              due: d.cells
+                                  .where((x) => x.roundNumber == r.roundNumber && x.installmentNumber == i)
+                                  .firstOrNull
+                                  ?.dueAt,
+                              label: paymentOfRound(l, d.group.frequency, i, k),
+                              isNow: r.roundNumber == d.currentRound && i == pay,
+                              roundStart: i == 1,
+                              width: _cellW,
+                              height: payH,
+                              locale: locale,
+                            ),
+                      ],
+                    ),
                   for (final m in widget.members)
                     Row(
                       children: [
                         for (final r in widget.rounds)
-                          _Box(
-                            cell: at['${m.membershipId}:${r.roundNumber}'],
-                            round: r,
-                            member: m,
-                            width: _cellW,
-                            height: _cellH,
-                            ticks: widget.ticks,
-                            fresh: widget.fresh.contains('${m.membershipId}:${r.roundNumber}'),
-                            dimOutside: widget.dimOutside,
-                          ),
+                          for (var i = 1; i <= k; i++)
+                            _Box(
+                              cell: at['${m.membershipId}:${r.roundNumber}:$i'],
+                              round: r,
+                              member: m,
+                              width: _cellW,
+                              height: _cellH,
+                              ticks: widget.ticks,
+                              fresh: widget.fresh.contains('${m.membershipId}:${r.roundNumber}:$i'),
+                              dimOutside: widget.dimOutside,
+                              payment: k > 1 ? paymentOfRound(l, d.group.frequency, i, k) : null,
+                              roundStart: k > 1 && i == 1,
+                            ),
                       ],
                     ),
                   if (widget.members.isEmpty)
@@ -538,7 +583,7 @@ class _GridState extends State<_Grid> {
                     children: [
                       for (final r in widget.rounds)
                         Container(
-                          width: _cellW,
+                          width: _cellW * k,
                           height: footH,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           alignment: Alignment.centerLeft,
@@ -643,6 +688,89 @@ class _RoundHead extends StatelessWidget {
   }
 }
 
+/// The payment of this round that is open now: the latest one no longer waiting to open.
+int _nowPayment(PaymentSheetResponse d) {
+  var n = 1;
+  for (final c in d.cells) {
+    if (c.roundNumber == d.currentRound && c.state != 'UPCOMING' && c.installmentNumber > n) {
+      n = c.installmentNumber.toInt();
+    }
+  }
+  return n;
+}
+
+/// One payment under its round: its number and the day it is due; the open one is yellow.
+class _PayHead extends StatelessWidget {
+  const _PayHead({
+    required this.number,
+    required this.due,
+    required this.label,
+    required this.isNow,
+    required this.roundStart,
+    required this.width,
+    required this.height,
+    required this.locale,
+  });
+
+  final int number;
+  final DateTime? due;
+  final String label;
+  final bool isNow, roundStart;
+  final double width, height;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final ink = isNow ? EkubColors.sunInk : c.ink2;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        label: label,
+        excludeSemantics: true,
+        child: Container(
+          width: width,
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          alignment: Alignment.centerLeft,
+          decoration: BoxDecoration(
+            color: isNow ? const Color(0xFFFFE08A) : c.sunken,
+            border: Border(
+              left: roundStart ? BorderSide(color: c.lineStrong, width: 1.5) : BorderSide.none,
+              right: BorderSide(color: c.line),
+              bottom: BorderSide(color: isNow ? EkubColors.sunInk : c.lineStrong),
+            ),
+          ),
+          child: Row(
+            children: [
+              Text(
+                '$number',
+                style: t.labelLarge?.copyWith(
+                  color: ink,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (due != null) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    _short(due!, locale),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.labelSmall?.copyWith(color: ink),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Box extends StatelessWidget {
   const _Box({
     required this.cell,
@@ -653,6 +781,8 @@ class _Box extends StatelessWidget {
     required this.ticks,
     required this.fresh,
     required this.dimOutside,
+    this.payment,
+    this.roundStart = false,
   });
 
   final SheetCell? cell;
@@ -662,6 +792,12 @@ class _Box extends StatelessWidget {
   final bool ticks, fresh;
   final Set<String>? dimOutside;
 
+  /// "Week 2 of 4" when members pay several times a round.
+  final String? payment;
+
+  /// The first payment of a round: a firmer line on its left keeps each round together.
+  final bool roundStart;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -669,7 +805,9 @@ class _Box extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).languageCode;
     final x = cell;
+    final start = roundStart ? BorderSide(color: c.lineStrong, width: 1.5) : BorderSide.none;
     final border = Border(
+      left: start,
       right: BorderSide(color: c.line),
       bottom: BorderSide(color: c.line),
     );
@@ -687,7 +825,8 @@ class _Box extends StatelessWidget {
       _ => (c.surface, c.ink3),
     };
     final dim = dimOutside != null && !dimOutside!.contains(x.state);
-    final label = '${member.displayName}, ${l.roundNumber('${round.roundNumber}')}: ${stateText(l, x.state)}';
+    final label =
+        '${member.displayName}, ${l.roundNumber('${round.roundNumber}')}${payment == null ? '' : ', $payment'}: ${stateText(l, x.state)}';
     final by = x.confirmedBy;
     final mark = switch (x.state) {
       'PAID' => _Tick(color: fg, animate: fresh),
@@ -704,7 +843,9 @@ class _Box extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            key: Key('sheet.cell.${member.membershipId}.${round.roundNumber}'),
+            key: Key(
+              'sheet.cell.${member.membershipId}.${round.roundNumber}${payment == null ? '' : '.${x.installmentNumber}'}',
+            ),
             onTap: () => _details(context, x),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 700),
@@ -782,16 +923,17 @@ class _Box extends StatelessWidget {
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (_) => _Details(cell: x, round: round, member: member),
+    builder: (_) => _Details(cell: x, round: round, member: member, payment: payment),
   );
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.cell, required this.round, required this.member});
+  const _Details({required this.cell, required this.round, required this.member, this.payment});
 
   final SheetCell cell;
   final SheetRound round;
   final SheetMember member;
+  final String? payment;
 
   @override
   Widget build(BuildContext context) {
@@ -829,13 +971,13 @@ class _Details extends StatelessWidget {
           children: [
             Text(member.displayName, style: t.titleLarge),
             Text(
-              '${l.roundNumber('${round.roundNumber}')}, ${stateText(l, cell.state)}',
+              '${l.roundNumber('${round.roundNumber}')}${payment == null ? '' : ' · $payment'}, ${stateText(l, cell.state)}',
               key: const Key('sheet.detail.state'),
               style: t.titleSmall?.copyWith(color: tone),
             ),
             const SizedBox(height: Space.s3),
             fact(l.sheetToPay, formatMoney(cell.amountDue, locale)),
-            fact(l.dueAt, formatDateTime(round.graceEndsAt, locale)),
+            fact(l.dueAt, formatDateTime(payment == null ? round.graceEndsAt : cell.dueAt, locale)),
             if (cell.amount != null) fact(l.sheetPaidAmount, formatMoney(cell.amount!, locale)),
             if (cell.paidAt != null) fact(l.sheetSentOn, formatDateTime(cell.paidAt!, locale)),
             if (cell.externalReference != null) fact(l.confirmReference, cell.externalReference!.toUpperCase()),

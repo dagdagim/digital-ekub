@@ -4617,4 +4617,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetLegendLate => 'Late or not received';
+
+  @override
+  String payOfRoundDay(String n, String total) {
+    return 'Day $n of $total';
+  }
+
+  @override
+  String payOfRoundWeek(String n, String total) {
+    return 'Week $n of $total';
+  }
+
+  @override
+  String payOfRoundMonth(String n, String total) {
+    return 'Month $n of $total';
+  }
+
+  @override
+  String payOfRoundPayment(String n, String total) {
+    return 'Payment $n of $total';
+  }
+
+  @override
+  String get potCycleEach => 'The pot goes out after every payment.';
+
+  @override
+  String potCycleDays(String n) {
+    return 'Members pay every day; the pot goes out every $n days.';
+  }
+
+  @override
+  String potCycleWeeks(String n) {
+    return 'Members pay every week; the pot goes out every $n weeks.';
+  }
+
+  @override
+  String potCycleBiweekly(String n) {
+    return 'Members pay every two weeks; the pot goes out every $n weeks.';
+  }
+
+  @override
+  String potCycleMonths(String n) {
+    return 'Members pay every month; the pot goes out every $n months.';
+  }
+
+  @override
+  String get potEveryEach => 'With each payment';
+
+  @override
+  String potEveryDays(String n) {
+    return 'Every $n days';
+  }
+
+  @override
+  String potEveryWeeks(String n) {
+    return 'Every $n weeks';
+  }
+
+  @override
+  String potEveryMonths(String n) {
+    return 'Every $n months';
+  }
+
+  @override
+  String get potFullYear => 'This year’s pot is full';
+
+  @override
+  String get potGoesOut => 'The pot goes out';
+
+  @override
+  String get errPaymentsPerRound => 'Choose from 1 to 12 payments';
+
+  @override
+  String get errPublicCompany => 'In a public Ekub members pay Digital Ekub’s account';
+
+  @override
+  String get visPublicCompanyBody => 'Listed in Discover after a review. Members pay Digital Ekub’s account.';
+
+  @override
+  String get visPublicLocked => 'Opens once Digital Ekub’s account takes payments.';
+
+  @override
+  String get publicPaysCompany =>
+      'Public Ekubs always pay Digital Ekub, never the organizer. Digital Ekub’s finance team checks each payment and pays each pot.';
+
+  @override
+  String payOpensOn(String date) {
+    return 'Paying opens on $date. We remind you before it is due.';
+  }
+
+  @override
+  String get whenPotGoesOut => 'When the pot goes out';
+
+  @override
+  String get runByDigitalEkub => 'Run by Digital Ekub';
+
+  @override
+  String csvPaymentColumn(String round, String payment) {
+    return 'Round $round, $payment';
+  }
 }

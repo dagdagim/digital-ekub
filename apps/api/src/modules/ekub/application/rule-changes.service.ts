@@ -317,14 +317,17 @@ export class RuleChangesService {
           version: { increment: 1 },
         },
       });
-      await tx.contributionObligation.updateMany({
-        where: { roundId: round.id, status: 'SCHEDULED' },
-        data: {
-          amountDue: next.contributionAmount,
-          dueAt: s.contributionDeadline,
-          graceEndsAt: s.graceEndsAt,
-        },
-      });
+      for (const p of s.installments) {
+        await tx.contributionObligation.updateMany({
+          where: { roundId: round.id, installmentNumber: p.number, status: 'SCHEDULED' },
+          data: {
+            amountDue: next.contributionAmount,
+            dueAt: p.deadline,
+            graceEndsAt: p.graceEndsAt,
+            opensAt: p.number === 1 ? null : p.startsAt,
+          },
+        });
+      }
     }
     // Members who accepted are now bound by the new agreement text.
     const accepted = await tx.ruleChangeConsent.findMany({
@@ -379,6 +382,10 @@ export class RuleChangesService {
         contributionDeadline: r.contributionDeadline,
         graceEndsAt: r.graceEndsAt,
         scheduledPayoutAt: r.scheduledPayoutAt,
+        // Started rounds keep their dates; only the span (start to last deadline) is checked.
+        installments: [
+          { number: 1, startsAt: r.startsAt, deadline: r.contributionDeadline, graceEndsAt: r.graceEndsAt },
+        ],
       }));
     const violation = scheduleViolation([...started, ...future]);
     if (violation)

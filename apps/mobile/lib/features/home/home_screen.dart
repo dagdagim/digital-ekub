@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
+import '../../shared/cadence.dart';
 import '../../shared/format.dart';
 import '../../shared/theme/theme.dart' show wideFont;
 import '../../shared/widgets.dart';
@@ -225,7 +226,13 @@ class _PotCard extends StatelessWidget {
                   header: true,
                   child: Text(
                     // The pill beside it says when it's due, or how late it is.
-                    l.roundNumber('$round'),
+                    roundAndPayment(
+                      l,
+                      o.roundNumber,
+                      payment: o.installmentNumber,
+                      paymentsPerRound: o.paymentsPerRound,
+                      frequency: o.frequency,
+                    ),
                     style: t.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -589,7 +596,7 @@ class ObligationTile extends StatelessWidget {
       ),
       title: Text(o.group.name),
       subtitle: Text(
-        '${l.roundNumber('${o.roundNumber}')} · $when',
+        '${roundAndPayment(l, o.roundNumber, payment: o.installmentNumber, paymentsPerRound: o.paymentsPerRound, frequency: o.frequency)} · $when',
         style: state == RoundState.late ? TextStyle(color: c.bad) : null,
       ),
       trailing: Column(

@@ -182,15 +182,21 @@ export class ActivationService {
           expectedPoolAmount: pool,
         },
       });
+      // One obligation per member for each of the round's payments, each with its own dates.
+      // The first opens with the round; later ones open on their own day (opensAt).
       await tx.contributionObligation.createMany({
-        data: memberIds.map((membershipId) => ({
-          roundId: round.id,
-          groupId,
-          membershipId,
-          amountDue: spec.contributionAmount,
-          dueAt: s.contributionDeadline,
-          graceEndsAt: s.graceEndsAt,
-        })),
+        data: s.installments.flatMap((p) =>
+          memberIds.map((membershipId) => ({
+            roundId: round.id,
+            groupId,
+            membershipId,
+            installmentNumber: p.number,
+            opensAt: p.number === 1 ? null : p.startsAt,
+            amountDue: spec.contributionAmount,
+            dueAt: p.deadline,
+            graceEndsAt: p.graceEndsAt,
+          })),
+        ),
       });
     }
 

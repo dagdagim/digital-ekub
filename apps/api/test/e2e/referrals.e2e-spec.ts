@@ -17,13 +17,14 @@ import {
   submit,
   verifiedUser,
 } from '../helpers/ekub';
-import { api } from '../helpers/finance';
+import { api, CUSTODY_ENV } from '../helpers/finance';
 import { bearer, createStaff, createTestApp, resetRateLimits, TestApp, waitFor } from '../helpers/test-app';
 
 let t: TestApp;
 
 beforeAll(async () => {
-  t = await createTestApp();
+  // Public Ekubs pay the Digital Ekub account, which needs custody on.
+  t = await createTestApp(CUSTODY_ENV);
 });
 afterAll(async () => {
   await t.close();

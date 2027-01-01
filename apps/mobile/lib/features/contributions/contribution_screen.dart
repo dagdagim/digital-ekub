@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/cadence.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../data.dart';
@@ -90,7 +91,20 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
         GuideStep(l.guidePayReceiptTitle, l.guidePayReceiptBody),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(o == null ? '' : l.roundNumber('${o.roundNumber}')), actions: const [GuideButton()]),
+        appBar: AppBar(
+          title: Text(
+            o == null
+                ? ''
+                : roundAndPayment(
+                    l,
+                    o.roundNumber,
+                    payment: o.installmentNumber,
+                    paymentsPerRound: o.paymentsPerRound,
+                    frequency: o.frequency,
+                  ),
+          ),
+          actions: const [GuideButton()],
+        ),
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(contributionProvider(widget.id)),
           child: ListView(
@@ -300,7 +314,8 @@ class RoundBill extends StatelessWidget {
       if (!_zero(o.lateFeeDue.amount)) (l.roundLateFeeIncluded, Text(formatMoney(o.lateFeeDue, locale)), true),
     ];
     final note = switch (state) {
-      RoundState.soon => l.roundOpensNote('${o.roundNumber}'),
+      RoundState.soon =>
+        o.paymentsPerRound > 1 ? l.payOpensOn(formatDateTime(o.opensAt, locale)) : l.roundOpensNote('${o.roundNumber}'),
       RoundState.checking when o.settlement != null => l.roundWaitingNote(
         formatDateTime(o.settlement!.paidAt, locale),
         checker,
@@ -328,6 +343,14 @@ class RoundBill extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 RoundTag(state),
+                if (o.paymentsPerRound > 1) ...[
+                  const SizedBox(height: Space.s2),
+                  Text(
+                    paymentOfRound(l, o.frequency, o.installmentNumber.toInt(), o.paymentsPerRound.toInt()),
+                    key: const Key('round.payment'),
+                    style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ],
                 const SizedBox(height: Space.s3),
                 MoneyText(o.totalDue, size: MoneySize.xl),
                 const SizedBox(height: Space.s4),

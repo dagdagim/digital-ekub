@@ -137,7 +137,8 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     }
     if (type.startsWith('membership.')) return this.membership(type, e);
     if (type.startsWith('group.')) return this.group(type, e);
-    if (type === 'round.opened') return this.roundOpened(e);
+    if (type === 'round.opened') return this.roundOpened(e, 1);
+    if (type === 'round.payment_opened') return this.roundOpened(e, Number(e.payload.installmentNumber) || 1);
     if (type === 'round.payout_pending') return this.roundReadyForPayout(e);
     if (type === 'ekub.draw_held') return this.drawHeld(e);
     if (type.startsWith('contribution.')) return this.contribution(type, e);
@@ -273,12 +274,16 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     }));
   }
 
-  private async roundOpened(e: OutboxJob): Promise<number> {
+  /** A round, or one of its later payments, is open: each member hears what to pay and by when. */
+  private async roundOpened(e: OutboxJob, installment: number): Promise<number> {
     const round = await this.prisma.round.findUnique({
       where: { id: e.aggregateId },
       include: {
         group: { select: { name: true } },
-        obligations: { select: { amountDue: true, membership: { select: { userId: true } } } },
+        obligations: {
+          where: { installmentNumber: installment },
+          select: { amountDue: true, dueAt: true, membership: { select: { userId: true } } },
+        },
       },
     });
     if (!round) return 0;
@@ -291,9 +296,12 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
           groupName: round.group.name,
           roundNumber: String(round.roundNumber),
           amount: formatAmount(o.amountDue),
-          dueDate: formatDate(round.contributionDeadline, locale),
+          dueDate: formatDate(o.dueAt, locale),
         }),
-        dedupeKey: `round-opened:${round.id}:${o.membership.userId}`,
+        dedupeKey:
+          installment === 1
+            ? `round-opened:${round.id}:${o.membership.userId}`
+            : `round-payment-opened:${round.id}:${installment}:${o.membership.userId}`,
       });
     }
     return n;

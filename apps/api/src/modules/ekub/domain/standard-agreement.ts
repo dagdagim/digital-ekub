@@ -21,6 +21,7 @@ type Inputs = Pick<
   | 'lateFeeType'
   | 'lateFeeAmount'
   | 'lateFeeBasisPoints'
+  | 'paymentsPerRound'
 >;
 
 const EVERY: Record<AgreementLocale, Record<string, string>> = {
@@ -42,12 +43,22 @@ export function standardAgreement(r: Inputs, locale: AgreementLocale): string {
   const days = r.deadlineOffsetDays;
   const time = r.deadlineLocalTime;
   const every = EVERY[locale][r.frequency] ?? EVERY[locale].MONTHLY;
+  // Several payments a round: each payment has its own deadline and the pot goes out after the last.
+  const k = r.paymentsPerRound ?? 1;
+  const pot = grouped(r.contributionAmount * BigInt(members) * BigInt(k));
   const fixed = r.lateFeeType === 'FIXED' && r.lateFeeAmount ? grouped(r.lateFeeAmount) : null;
   const percent =
     r.lateFeeType === 'BASIS_POINTS' && r.lateFeeBasisPoints ? String(r.lateFeeBasisPoints / 100) : null;
   switch (locale) {
     case 'am': {
-      const when = days === 0 ? `ዙሩ በሚጀምርበት ቀን እስከ ${time} ድረስ` : `ዙሩ ከጀመረ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`;
+      const when =
+        k > 1
+          ? days === 0
+            ? `ክፍያው በሚከፈትበት ቀን እስከ ${time} ድረስ`
+            : `ክፍያው ከተከፈተ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`
+          : days === 0
+            ? `ዙሩ በሚጀምርበት ቀን እስከ ${time} ድረስ`
+            : `ዙሩ ከጀመረ በ${days} ቀን ውስጥ እስከ ${time} ድረስ`;
       const fee = fixed
         ? ` ዘግይቶ የሚከፈል ክፍያ ተጨማሪ ${fixed} ብር ያስከፍላል።`
         : percent
@@ -55,15 +66,21 @@ export function standardAgreement(r: Inputs, locale: AgreementLocale): string {
           : '';
       return (
         `ይህ ዕቁብ ${members} አባላት አሉት። እያንዳንዱ አባል ${sum} ብር ${every} ይከፍላል፤ ${when}። ` +
-        'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ' +
+        (k > 1
+          ? `${k} ክፍያዎች አንድ ዙር ይሆናሉ፤ ከዙሩ የመጨረሻ ክፍያ በኋላ አንድ አባል ሙሉውን ${pot} ብር በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። `
+          : 'በየዙሩ አንድ አባል ሙሉውን ገንዘብ በተስማማንበት ቅደም ተከተል ይወስዳል፤ እያንዳንዱ አባል አንድ ጊዜ ይወስዳል። ') +
         `ገንዘቡን የወሰደ አባል እስከ መጨረሻው ዙር መክፈሉን ይቀጥላል።${fee}`
       );
     }
     case 'om': {
       const when =
-        days === 0
-          ? `guyyaa marsaan jalqabu hanga sa'aatii ${time}tti`
-          : `marsaan erga jalqabee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`;
+        k > 1
+          ? days === 0
+            ? `guyyaa kaffaltiin banamu hanga sa'aatii ${time}tti`
+            : `kaffaltiin erga banamee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`
+          : days === 0
+            ? `guyyaa marsaan jalqabu hanga sa'aatii ${time}tti`
+            : `marsaan erga jalqabee guyyaa ${days} keessatti, hanga sa'aatii ${time}tti`;
       const fee = fixed
         ? ` Kaffaltiin yeroon hin kaffalamne qarshii ${fixed} dabalataan kaffalchiisa.`
         : percent
@@ -71,15 +88,18 @@ export function standardAgreement(r: Inputs, locale: AgreementLocale): string {
           : '';
       return (
         `Ekubiin kun miseensota ${members} qaba. Miseensi tokko tokkoon qarshii ${sum} ${every} kaffala; ${when}. ` +
-        'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. ' +
+        (k > 1
+          ? `Kaffaltiin ${k} marsaa tokko taasisa; kaffaltii marsaa isa dhumaa booda miseensi tokko maallaqa guutuu qarshii ${pot} tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. `
+          : 'Marsaa hundatti miseensi tokko maallaqa guutuu tartiiba irratti waliigalleen fudhata; miseensi hundi al tokko fudhata. ') +
         `Miseensi maallaqa fudhate hanga marsaa dhumaatti kaffaluu itti fufa.${fee}`
       );
     }
     default: {
+      const start = k > 1 ? 'each payment opens' : 'the round starts';
       const when =
         days === 0
-          ? `by ${time} on the day the round starts`
-          : `by ${time}, ${days} ${days === 1 ? 'day' : 'days'} after the round starts`;
+          ? `by ${time} on the day ${start}`
+          : `by ${time}, ${days} ${days === 1 ? 'day' : 'days'} after ${start}`;
       const fee = fixed
         ? ` A late payment costs ${fixed} birr more.`
         : percent
@@ -87,7 +107,9 @@ export function standardAgreement(r: Inputs, locale: AgreementLocale): string {
           : '';
       return (
         `This Ekub has ${members} members. Each member pays ${sum} birr ${every}, ${when}. ` +
-        'Each round one member receives the whole pot, in the agreed order, and every member receives it once. ' +
+        (k > 1
+          ? `Every ${k} payments make one round: after the round's last payment one member receives the whole pot of ${pot} birr, in the agreed order, and every member receives it once. `
+          : 'Each round one member receives the whole pot, in the agreed order, and every member receives it once. ') +
         `A member who has received the pot keeps paying until the last round.${fee}`
       );
     }

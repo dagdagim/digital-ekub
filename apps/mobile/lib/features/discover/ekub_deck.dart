@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/cadence.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
@@ -217,7 +218,10 @@ class _DeckCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      TrustChip(g.organizer.trust, size: 13),
+                      if (g.runByDigitalEkub)
+                        Pill(l.runByDigitalEkub, tone: (c.goldText, c.goldSoft))
+                      else
+                        TrustChip(g.organizer.trust, size: 13),
                     ],
                   ),
                 ),
@@ -251,6 +255,14 @@ class _DeckCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (g.paymentsPerRound > 1) ...[
+              const SizedBox(height: Space.s2),
+              Text(
+                potCycle(l, g.frequency, g.paymentsPerRound.toInt()),
+                key: const Key('deck.cycle'),
+                style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
             const SizedBox(height: Space.s3),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,

@@ -25,6 +25,60 @@ const base: ScheduleRules = {
   timezone: TZ,
 };
 
+describe('several payments a round (weekly payments, the pot every 4 weeks)', () => {
+  const four: ScheduleRules = { ...base, numberOfRounds: 10, paymentsPerRound: 4 };
+
+  it('gives each round 4 weekly payments with their own deadline, and the pot after the last', () => {
+    const rounds = computeSchedule(four);
+    expect(rounds).toHaveLength(10);
+    const [r1, r2] = rounds;
+    expect(r1!.installments.map((p) => utcToZonedDate(p.startsAt, TZ))).toEqual([
+      '2027-01-05',
+      '2027-01-12',
+      '2027-01-19',
+      '2027-01-26',
+    ]);
+    // Each payment: deadline 2 days after it opens at 18:00, grace 24 h.
+    expect(r1!.installments[1]!.deadline.toISOString()).toBe('2027-01-14T15:00:00.000Z');
+    expect(r1!.installments[1]!.graceEndsAt.toISOString()).toBe('2027-01-15T15:00:00.000Z');
+    // The round's own deadline and grace are the last payment's; the pot goes the day after.
+    expect(r1!.contributionDeadline).toEqual(r1!.installments[3]!.deadline);
+    expect(r1!.graceEndsAt).toEqual(r1!.installments[3]!.graceEndsAt);
+    expect(r1!.scheduledPayoutAt.toISOString()).toBe('2027-01-30T06:00:00.000Z');
+    // Round 2 opens 4 weeks after round 1.
+    expect(utcToZonedDate(r2!.startsAt, TZ)).toBe('2027-02-02');
+    // Ten payouts, one every 4 weeks: the last round opens 36 weeks in.
+    expect(utcToZonedDate(rounds[9]!.startsAt, TZ)).toBe('2027-09-14');
+    expect(scheduleViolation(rounds)).toBeNull();
+  });
+
+  it('one payment a round is the schedule it always was', () => {
+    const one = computeSchedule({ ...base, paymentsPerRound: 1 });
+    const none = computeSchedule(base);
+    expect(one).toEqual(none);
+    expect(none[0]!.installments).toHaveLength(1);
+    expect(none[0]!.installments[0]!.deadline).toEqual(none[0]!.contributionDeadline);
+  });
+
+  it('a monthly Ekub paid 3 times a round moves 3 months a round and keeps the day of month', () => {
+    const rounds = computeSchedule({
+      ...base,
+      frequency: 'MONTHLY',
+      startDate: '2027-01-31',
+      deadlineOffsetDays: 5,
+      numberOfRounds: 3,
+      paymentsPerRound: 3,
+    });
+    expect(rounds.map((r) => utcToZonedDate(r.startsAt, TZ))).toEqual(['2027-01-31', '2027-04-30', '2027-07-31']);
+    expect(rounds[0]!.installments.map((p) => utcToZonedDate(p.startsAt, TZ))).toEqual([
+      '2027-01-31',
+      '2027-02-28',
+      '2027-03-31',
+    ]);
+    expect(scheduleViolation(rounds)).toBeNull();
+  });
+});
+
 describe('schedule (Africa/Addis_Ababa, UTC+3, no DST)', () => {
   it('places round 1 at local midnight and the deadline at local 18:00', () => {
     const [r1] = computeSchedule(base);

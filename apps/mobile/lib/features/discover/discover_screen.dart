@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../shared/cadence.dart';
 import '../../shared/errors.dart';
 import '../../shared/format.dart';
 import '../../shared/share.dart';
@@ -405,6 +406,7 @@ class RulesPanel extends StatelessWidget {
         Facts([
           (l.amountDue, formatMoney(r.contribution, locale)),
           (l.ruleFrequency, frequencyName(l, r.frequency)),
+          if (r.paymentsPerRound > 1) (l.whenPotGoesOut, potCycle(l, r.frequency, r.paymentsPerRound.toInt())),
           (l.ruleMaxMembers, '${r.maxMembers}'),
           (l.rounds, '${r.numberOfRounds}'),
           (l.ruleStart, formatDate(DateTime.parse(r.startDate), locale)),

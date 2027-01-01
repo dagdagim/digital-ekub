@@ -1,5 +1,5 @@
 import { Money } from '../../../common/money/money';
-import type { RulesSpec } from './rules';
+import { paymentsPerRoundOf, type RulesSpec } from './rules';
 import type { ScheduleRules } from './schedule';
 
 export function scheduleRulesOf(spec: RulesSpec): ScheduleRules {
@@ -12,12 +12,13 @@ export function scheduleRulesOf(spec: RulesSpec): ScheduleRules {
     gracePeriodHours: spec.gracePeriodHours,
     payoutOffsetDays: spec.payoutOffsetDays,
     timezone: spec.timezone,
+    paymentsPerRound: paymentsPerRoundOf(spec),
   };
 }
 
-/** Pool a round collects when every member pays: amount × members (one share each, v1). */
+/** Pool a round collects when every member pays every payment: amount × members × payments. */
 export function expectedPool(spec: RulesSpec): bigint {
-  return Money.ofSantim(spec.contributionAmount).multiply(spec.maxMembers).santim;
+  return Money.ofSantim(spec.contributionAmount).multiply(spec.maxMembers * paymentsPerRoundOf(spec)).santim;
 }
 
 /** Late fee charged once when an obligation becomes OVERDUE. Rounded down: never over-charge. */

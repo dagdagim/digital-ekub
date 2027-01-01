@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ethiopianMsisdn, MSISDN } from '../../../common/validation/msisdn';
 import { say } from '../../../common/validation/validation.pipe';
+import { RoundsService } from '../../ekub/application/rounds.service';
 import {
   ApiAcceptedResponse,
   ApiBearerAuth,
@@ -232,6 +233,11 @@ export class ObligationResponse {
   @ApiProperty() id!: string;
   @ApiProperty({ type: IdName }) group!: IdName;
   @ApiProperty() roundNumber!: number;
+  @ApiProperty({ description: 'Which of the round’s payments this is (1 when members pay once a round)' })
+  installmentNumber!: number;
+  @ApiProperty({ description: 'Payments each member makes in one round' }) paymentsPerRound!: number;
+  @ApiProperty({ enum: ['DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'], description: 'How often members pay' })
+  frequency!: string;
   @ApiProperty({ enum: OBLIGATION_STATUSES }) status!: string;
   @ApiProperty({ type: MoneyResponse }) amountDue!: MoneyResponse;
   @ApiProperty({ type: MoneyResponse }) lateFeeDue!: MoneyResponse;
@@ -384,13 +390,18 @@ export class ReceiptVerificationResponse {
 @ApiBearerAuth()
 @Controller('contributions')
 export class ContributionsController {
-  constructor(private readonly contributions: ContributionsService) {}
+  constructor(
+    private readonly contributions: ContributionsService,
+    private readonly rounds: RoundsService,
+  ) {}
 
   @Get()
   @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: ObligationPage })
-  list(@CurrentPrincipal() p: Principal, @Query() q: ListContributionsQuery): Promise<ObligationPage> {
+  async list(@CurrentPrincipal() p: Principal, @Query() q: ListContributionsQuery): Promise<ObligationPage> {
+    // The member's rounds already due open now, not at the next daily job.
+    await this.rounds.openDueNow({ userId: p.userId });
     return as(
       this.contributions.listMine(p, {
         status: q.status,
@@ -406,7 +417,11 @@ export class ContributionsController {
   @ProxyAllowed()
   @Authenticated()
   @ApiOkResponse({ type: ObligationResponse })
-  get(@CurrentPrincipal() p: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<ObligationResponse> {
+  async get(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ObligationResponse> {
+    await this.rounds.openDueNow({ userId: p.userId });
     return as(this.contributions.get(p, id));
   }
 

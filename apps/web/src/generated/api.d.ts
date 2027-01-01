@@ -4280,6 +4280,8 @@ export interface components {
             managedByPlatform: boolean;
             organizerId: string;
             memberCount: number;
+            /** @description Goal Ekubs: what members save for */
+            goal: components["schemas"]["GoalResponse"] | null;
             rules: components["schemas"]["RulesResponse"];
             members: components["schemas"]["AdminGroupMember"][];
             /** @description Signed copies of the agreement, oldest first */
@@ -4943,6 +4945,8 @@ export interface components {
             description?: string;
             /** @description Members pay Digital Ekub, applicants need approval and turns follow approval order: those rule fields are set for you */
             rules: components["schemas"]["RulesInputDto"];
+            /** @description Makes this a goal Ekub: what members save for, and each member’s target */
+            goal?: components["schemas"]["GoalDto"];
         };
         CreatedInvitationResponse: {
             id: string;
@@ -5172,10 +5176,14 @@ export interface components {
             description: string | null;
             contribution: components["schemas"]["MoneyResponse"];
             frequency: string;
+            /** @description Payments each member makes before the pot goes out */
+            paymentsPerRound: number;
             maxMembers: number;
             availableSlots: number;
             startDate: string;
             payoutPerRound: components["schemas"]["MoneyResponse"];
+            /** @description Opened and run by Digital Ekub staff; members pay the company */
+            runByDigitalEkub: boolean;
             organizer: components["schemas"]["DiscoveryOrganizer"];
             verificationStatus: string;
             minKycLevel: string;
@@ -5192,10 +5200,14 @@ export interface components {
             description: string | null;
             contribution: components["schemas"]["MoneyResponse"];
             frequency: string;
+            /** @description Payments each member makes before the pot goes out */
+            paymentsPerRound: number;
             maxMembers: number;
             availableSlots: number;
             startDate: string;
             payoutPerRound: components["schemas"]["MoneyResponse"];
+            /** @description Opened and run by Digital Ekub staff; members pay the company */
+            runByDigitalEkub: boolean;
             organizer: components["schemas"]["DiscoveryOrganizer"];
             verificationStatus: string;
             minKycLevel: string;
@@ -5958,6 +5970,8 @@ export interface components {
         MemberPaymentRecord: {
             id: string;
             roundNumber: number;
+            /** @description Which of the round’s payments (1 when members pay once a round) */
+            installmentNumber: number;
             payer: components["schemas"]["RecordPersonResponse"];
             amount: components["schemas"]["MoneyResponse"];
             /** Format: date-time */
@@ -6042,6 +6056,8 @@ export interface components {
             /** @enum {string} */
             collector: "ORGANIZER" | "COMPANY" | "RECIPIENT_DIRECT";
             frequency: string;
+            /** @description Payments each member makes before the pot goes out */
+            paymentsPerRound: number;
         };
         MoneyRecordResponse: {
             group: components["schemas"]["MoneyRecordGroup"];
@@ -6136,6 +6152,15 @@ export interface components {
             id: string;
             group: components["schemas"]["IdName"];
             roundNumber: number;
+            /** @description Which of the round’s payments this is (1 when members pay once a round) */
+            installmentNumber: number;
+            /** @description Payments each member makes in one round */
+            paymentsPerRound: number;
+            /**
+             * @description How often members pay
+             * @enum {string}
+             */
+            frequency: "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
             /** @enum {string} */
             status: "SCHEDULED" | "DUE" | "PROCESSING" | "SETTLED" | "OVERDUE" | "DEFAULTED" | "WAIVED" | "CANCELLED";
             amountDue: components["schemas"]["MoneyResponse"];
@@ -6966,6 +6991,10 @@ export interface components {
             id: string;
             roundNumber: number;
             status: string;
+            /** @description Payments each member makes before this round’s pot goes out */
+            paymentsPerRound: number;
+            /** @description The latest of the round’s payments that is open (null before the round opens) */
+            currentPayment: number | null;
             /** Format: date-time */
             startsAt: string;
             /** Format: date-time */
@@ -6985,6 +7014,10 @@ export interface components {
         RoundObligationSummary: {
             membershipId: string;
             displayName: string;
+            /** @description Which of the round’s payments (1 when members pay once a round) */
+            installmentNumber: number;
+            /** Format: date-time */
+            dueAt: string;
             status: string;
             /**
              * @description What to show next to the name: PAID, CHECKING (waiting for confirmation), LATE, DUE
@@ -6999,6 +7032,10 @@ export interface components {
             id: string;
             roundNumber: number;
             status: string;
+            /** @description Payments each member makes before this round’s pot goes out */
+            paymentsPerRound: number;
+            /** @description The latest of the round’s payments that is open (null before the round opens) */
+            currentPayment: number | null;
             /** Format: date-time */
             startsAt: string;
             /** Format: date-time */
@@ -7059,6 +7096,8 @@ export interface components {
             contributionAmount?: string;
             /** @enum {string} */
             frequency?: "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
+            /** @description Payments each member makes before the pot goes out (e.g. 4 weekly payments, then the pot) */
+            paymentsPerRound?: number;
             maxMembers?: number;
             /** @example 2027-01-05 */
             startDate?: string;
@@ -7090,6 +7129,8 @@ export interface components {
             contribution: components["schemas"]["MoneyResponse"];
             /** @enum {string} */
             frequency: "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
+            /** @description Payments each member makes before the pot goes out */
+            paymentsPerRound: number;
             maxMembers: number;
             numberOfRounds: number;
             startDate: string;
@@ -7181,10 +7222,17 @@ export interface components {
         };
         SheetCell: {
             roundNumber: number;
+            /** @description Which of the round’s payments this box is */
+            installmentNumber: number;
             membershipId: string;
             obligationId: string;
             /** @enum {string} */
             state: "PAID" | "CHECKING" | "LATE" | "DUE" | "UPCOMING" | "EXCUSED" | "REJECTED";
+            /**
+             * Format: date-time
+             * @description This payment’s own deadline
+             */
+            dueAt: string;
             amountDue: components["schemas"]["MoneyResponse"];
             amount: components["schemas"]["MoneyResponse"] | null;
             /** Format: date-time */
@@ -7202,6 +7250,8 @@ export interface components {
             name: string;
             collector: string;
             frequency: string;
+            /** @description Payments each member makes before the pot goes out: boxes under each round */
+            paymentsPerRound: number;
         };
         SheetMember: {
             membershipId: string;
@@ -7390,6 +7440,7 @@ export interface components {
             ekub: string;
             groupId: string;
             roundNumber: number;
+            installmentNumber: number;
             payer: string;
             payerPhone: string | null;
             amount: components["schemas"]["MoneyResponse"];

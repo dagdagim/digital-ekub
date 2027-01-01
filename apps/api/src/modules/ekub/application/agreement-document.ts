@@ -30,6 +30,8 @@ interface Words {
   pays: string;
   pot: string;
   potNote: string;
+  /** Several payments a round: the pot goes out after every k payments. */
+  potAfter: (k: number) => string;
   length: string;
   rounds: (n: number) => string;
   from: (date: string) => string;
@@ -51,9 +53,13 @@ interface Words {
     short: string;
     leaving: string;
     payTo: string;
+    perRound: string;
   };
   members: (n: number) => string;
   due: (days: number, time: string) => string;
+  /** Several payments a round: each payment's own due day. */
+  duePayment: (days: number, time: string) => string;
+  perRound: (k: number) => string;
   grace: (hours: number) => string;
   feeNone: string;
   feeFixed: (amount: string) => string;
@@ -97,6 +103,7 @@ const EN: Words = {
   pays: 'Each member pays',
   pot: "Each round's pot",
   potNote: 'paid to one member each round',
+  potAfter: (k) => `paid to one member after every ${k} payments`,
   length: 'Length',
   rounds: (n) => (n === 1 ? '1 round' : `${n} rounds`),
   from: (d) => `starting ${d}`,
@@ -124,6 +131,7 @@ const EN: Words = {
     short: 'If a round is short',
     leaving: 'Leaving',
     payTo: 'Account for payments',
+    perRound: 'Payments a round',
   },
   members: (n) => `Up to ${n}`,
   due: (d, t) =>
@@ -132,6 +140,13 @@ const EN: Words = {
       : d === 1
         ? `The day after each round opens, by ${t} (Addis Ababa time)`
         : `${d} days after each round opens, by ${t} (Addis Ababa time)`,
+  duePayment: (d, t) =>
+    d <= 0
+      ? `The day each payment opens, by ${t} (Addis Ababa time)`
+      : d === 1
+        ? `The day after each payment opens, by ${t} (Addis Ababa time)`
+        : `${d} days after each payment opens, by ${t} (Addis Ababa time)`,
+  perRound: (k) => `${k} payments, each with its own due day; the pot goes out after the last`,
   grace: (h) =>
     h <= 0
       ? 'As soon as the deadline passes'
@@ -217,6 +232,7 @@ const AM: Words = {
   pays: 'እያንዳንዱ አባል የሚከፍለው',
   pot: 'የእያንዳንዱ ዙር ገንዘብ',
   potNote: 'በየዙሩ ለአንድ አባል ይከፈላል',
+  potAfter: (k) => `በየ${k} ክፍያዎች በኋላ ለአንድ አባል ይከፈላል`,
   length: 'የዙሮች ብዛት',
   rounds: (n) => `${n} ዙር`,
   from: (d) => `ከ${d} ጀምሮ`,
@@ -244,6 +260,7 @@ const AM: Words = {
     short: 'ዙሩ ከጎደለ',
     leaving: 'መውጣት',
     payTo: 'የክፍያ ሂሳብ',
+    perRound: 'በአንድ ዙር ያሉ ክፍያዎች',
   },
   members: (n) => `እስከ ${n}`,
   due: (d, t) =>
@@ -252,6 +269,13 @@ const AM: Words = {
       : d === 1
         ? `ዙሩ ከተከፈተ በማግስቱ፣ እስከ ${t} (የአዲስ አበባ ሰዓት)`
         : `ዙሩ ከተከፈተ ከ${d} ቀን በኋላ፣ እስከ ${t} (የአዲስ አበባ ሰዓት)`,
+  duePayment: (d, t) =>
+    d <= 0
+      ? `ክፍያው በሚከፈትበት ቀን፣ እስከ ${t} (የአዲስ አበባ ሰዓት)`
+      : d === 1
+        ? `ክፍያው ከተከፈተ በማግስቱ፣ እስከ ${t} (የአዲስ አበባ ሰዓት)`
+        : `ክፍያው ከተከፈተ ከ${d} ቀን በኋላ፣ እስከ ${t} (የአዲስ አበባ ሰዓት)`,
+  perRound: (k) => `${k} ክፍያዎች፣ እያንዳንዱ የራሱ ቀነ ገደብ አለው፤ ገንዘቡ ከመጨረሻው ክፍያ በኋላ ይከፈላል`,
   grace: (h) => (h <= 0 ? 'ቀነ ገደቡ እንዳለፈ ወዲያውኑ' : `ከቀነ ገደቡ ${h} ሰዓት በኋላ`),
   feeNone: 'የለም',
   feeFixed: (a) => `ለእያንዳንዱ የዘገየ ክፍያ ${a}`,
@@ -322,6 +346,7 @@ const OM: Words = {
   pays: 'Miseensi tokko kan kaffalu',
   pot: 'Maallaqa marsaa tokkoo',
   potNote: 'marsaa hundaan miseensa tokkoof kennama',
+  potAfter: (k) => `kaffaltii ${k} booda miseensa tokkoof kennama`,
   length: 'Dheerina',
   rounds: (n) => `Marsaa ${n}`,
   from: (d) => `${d} irraa jalqabee`,
@@ -349,6 +374,7 @@ const OM: Words = {
     short: "Yoo marsaan hir'ate",
     leaving: "Ba'uu",
     payTo: 'Herrega kaffaltii',
+    perRound: 'Kaffaltii marsaa tokkoo',
   },
   members: (n) => `Hanga ${n}`,
   due: (d, t) =>
@@ -357,6 +383,14 @@ const OM: Words = {
       : d === 1
         ? `Guyyaa marsaan banamee booda jiru, hanga ${t}tti (sa'aatii Finfinnee)`
         : `Marsaan erga banamee guyyaa ${d} booda, hanga ${t}tti (sa'aatii Finfinnee)`,
+  duePayment: (d, t) =>
+    d <= 0
+      ? `Guyyaa kaffaltiin banamu, hanga ${t}tti (sa'aatii Finfinnee)`
+      : d === 1
+        ? `Guyyaa kaffaltiin banamee booda jiru, hanga ${t}tti (sa'aatii Finfinnee)`
+        : `Kaffaltiin erga banamee guyyaa ${d} booda, hanga ${t}tti (sa'aatii Finfinnee)`,
+  perRound: (k) =>
+    `Kaffaltii ${k}, tokkoon tokkoon guyyaa dhumaa mataa isaa qaba; maallaqni kaffaltii isa dhumaa booda kennama`,
   grace: (h) => (h <= 0 ? 'Akkuma guyyaan dhumaa darbeen' : `Guyyaa dhumaa booda sa'aatii ${h}`),
   feeNone: 'Hin jiru',
   feeFixed: (a) => `Kaffaltii tursiifame tokkoon tokkoon ${a}`,
@@ -510,9 +544,14 @@ export function agreementTerms(spec: RulesSpec, locale: DocLocale): [string, str
       : spec.lateFeeType === 'BASIS_POINTS' && spec.lateFeeBasisPoints
         ? w.feePercent(percent(spec.lateFeeBasisPoints))
         : w.feeNone;
+  const k = spec.paymentsPerRound ?? 1;
   const rows: [string, string][] = [
     [l.members, w.members(spec.maxMembers)],
-    [l.due, w.due(spec.deadlineOffsetDays, spec.deadlineLocalTime)],
+    ...(k > 1 ? ([[l.perRound, w.perRound(k)]] as [string, string][]) : []),
+    [
+      l.due,
+      (k > 1 ? w.duePayment : w.due)(spec.deadlineOffsetDays, spec.deadlineLocalTime),
+    ],
     [l.lateAfter, w.grace(spec.gracePeriodHours)],
     [l.lateFee, fee],
     [l.missed, w.missed(spec.defaultAfterDays)],
@@ -569,7 +608,11 @@ export async function agreementPdf(input: {
       value: birr(spec.contributionAmount, locale),
       note: w.per[spec.frequency] ?? spec.frequency,
     },
-    { label: w.pot, value: birr(payoutPerRound(spec).santim, locale), note: w.potNote },
+    {
+      label: w.pot,
+      value: birr(payoutPerRound(spec).santim, locale),
+      note: (spec.paymentsPerRound ?? 1) > 1 ? w.potAfter(spec.paymentsPerRound!) : w.potNote,
+    },
     { label: w.length, value: w.rounds(spec.numberOfRounds), note: w.from(longDay(spec.startDate, locale)) },
   ]);
 

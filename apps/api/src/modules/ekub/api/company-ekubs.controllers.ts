@@ -23,6 +23,7 @@ import {
   AdminGroupDetail,
   ApplicationResponse,
   ApplicationsQuery,
+  GoalDto,
   RejectApplicationDto,
   RulesInputDto,
   StaffApplicationPage,
@@ -51,6 +52,15 @@ export class CreateCompanyEkubDto {
   @ValidateNested()
   @Type(() => RulesInputDto)
   rules!: RulesInputDto;
+
+  @ApiPropertyOptional({
+    type: GoalDto,
+    description: 'Makes this a goal Ekub: what members save for, and each member’s target',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => GoalDto)
+  goal?: GoalDto;
 }
 
 /**

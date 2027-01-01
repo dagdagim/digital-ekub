@@ -4530,4 +4530,103 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get sheetLegendLate => 'ዘግይቷል ወይም አልደረሰም';
+
+  @override
+  String payOfRoundDay(String n, String total) {
+    return 'ቀን $n ከ$total';
+  }
+
+  @override
+  String payOfRoundWeek(String n, String total) {
+    return 'ሳምንት $n ከ$total';
+  }
+
+  @override
+  String payOfRoundMonth(String n, String total) {
+    return 'ወር $n ከ$total';
+  }
+
+  @override
+  String payOfRoundPayment(String n, String total) {
+    return 'ክፍያ $n ከ$total';
+  }
+
+  @override
+  String get potCycleEach => 'ገንዘቡ ከእያንዳንዱ ክፍያ በኋላ ይሰጣል።';
+
+  @override
+  String potCycleDays(String n) {
+    return 'አባላት በየቀኑ ይከፍላሉ፤ ገንዘቡ በየ$n ቀኑ ይሰጣል።';
+  }
+
+  @override
+  String potCycleWeeks(String n) {
+    return 'አባላት በየሳምንቱ ይከፍላሉ፤ ገንዘቡ በየ$n ሳምንቱ ይሰጣል።';
+  }
+
+  @override
+  String potCycleBiweekly(String n) {
+    return 'አባላት በየሁለት ሳምንቱ ይከፍላሉ፤ ገንዘቡ በየ$n ሳምንቱ ይሰጣል።';
+  }
+
+  @override
+  String potCycleMonths(String n) {
+    return 'አባላት በየወሩ ይከፍላሉ፤ ገንዘቡ በየ$n ወሩ ይሰጣል።';
+  }
+
+  @override
+  String get potEveryEach => 'ከእያንዳንዱ ክፍያ ጋር';
+
+  @override
+  String potEveryDays(String n) {
+    return 'በየ$n ቀኑ';
+  }
+
+  @override
+  String potEveryWeeks(String n) {
+    return 'በየ$n ሳምንቱ';
+  }
+
+  @override
+  String potEveryMonths(String n) {
+    return 'በየ$n ወሩ';
+  }
+
+  @override
+  String get potFullYear => 'የዘንድሮው ገንዘብ ሞልቷል';
+
+  @override
+  String get potGoesOut => 'ገንዘቡ የሚሰጠው';
+
+  @override
+  String get errPaymentsPerRound => 'ከ1 እስከ 12 ክፍያዎች ይምረጡ';
+
+  @override
+  String get errPublicCompany => 'በሕዝባዊ ዕቁብ አባላት ለዲጂታል ዕቁብ ሂሳብ ይከፍላሉ';
+
+  @override
+  String get visPublicCompanyBody => 'ከግምገማ በኋላ በ«ያግኙ» ላይ ይታያል። አባላት ለዲጂታል ዕቁብ ሂሳብ ይከፍላሉ።';
+
+  @override
+  String get visPublicLocked => 'የዲጂታል ዕቁብ ሂሳብ ክፍያ መቀበል ሲጀምር ይከፈታል።';
+
+  @override
+  String get publicPaysCompany =>
+      'በሕዝባዊ ዕቁብ ሁልጊዜ ለዲጂታል ዕቁብ ይከፈላል እንጂ ለአደራጁ አይከፈልም። የዲጂታል ዕቁብ የፋይናንስ ቡድን እያንዳንዱን ክፍያ ያረጋግጣል፣ ገንዘቡንም ይሰጣል።';
+
+  @override
+  String payOpensOn(String date) {
+    return 'ክፍያው በ$date ይከፈታል። ቀነ ገደቡ ከመድረሱ በፊት እናስታውስዎታለን።';
+  }
+
+  @override
+  String get whenPotGoesOut => 'ገንዘቡ መቼ ይሰጣል';
+
+  @override
+  String get runByDigitalEkub => 'በዲጂታል ዕቁብ የሚመራ';
+
+  @override
+  String csvPaymentColumn(String round, String payment) {
+    return 'ዙር $round፣ $payment';
+  }
 }

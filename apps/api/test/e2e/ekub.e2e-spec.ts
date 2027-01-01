@@ -6,6 +6,7 @@ import { DiscoveryService } from '../../src/modules/ekub/application/discovery.s
 import { RoundsService } from '../../src/modules/ekub/application/rounds.service';
 import { RuleChangesService } from '../../src/modules/ekub/application/rule-changes.service';
 import { computeSchedule, daysInMonth, parseDate } from '../../src/modules/ekub/domain/schedule';
+import { CUSTODY_ENV } from '../helpers/finance';
 import {
   accept,
   addisDate,
@@ -36,7 +37,9 @@ import {
 let t: TestApp;
 
 beforeAll(async () => {
-  t = await createTestApp();
+  // Public Ekubs pay the Digital Ekub account, which needs custody on. The custody-off checks
+  // run on their own app below.
+  t = await createTestApp(CUSTODY_ENV);
 });
 afterAll(async () => {
   await t.close();
@@ -79,20 +82,46 @@ describe('EKB-01 create private group', () => {
     expect(audit).not.toBeNull();
   });
 
-  it('does not offer company-managed Ekubs until custody is licensed', async () => {
-    const organizer = await verifiedUser(t);
-    const res = await t.http
-      .post(api('/ekubs'))
-      .set(bearer(organizer.accessToken))
-      .set(idem())
-      .send({
-        name: 'Company Ekub',
-        visibility: 'PRIVATE',
-        operatingMode: 'TRACKING',
-        rules: rulesInput({ contributionCollector: 'COMPANY' }),
+  it('does not offer company-managed or in-app Ekubs until custody is licensed', async () => {
+    const off = await createTestApp();
+    try {
+      const organizer = await registerUser(off);
+      await off.prisma.userProfile.create({
+        data: {
+          userId: organizer.userId,
+          givenName: 'Sara',
+          fatherName: 'Haile',
+          dateOfBirth: new Date('1990-01-01'),
+        },
       });
-    expect(res.status).toBe(422);
-    expect(res.body.code).toBe('OPERATING_MODE_NOT_AVAILABLE');
+      await off.prisma.user.update({ where: { id: organizer.userId }, data: { kycLevel: 'L1_BASIC' } });
+      const res = await off.http
+        .post(api('/ekubs'))
+        .set(bearer(organizer.accessToken))
+        .set(idem())
+        .send({
+          name: 'Company Ekub',
+          visibility: 'PRIVATE',
+          operatingMode: 'TRACKING',
+          rules: rulesInput({ contributionCollector: 'COMPANY' }),
+        });
+      expect(res.status).toBe(422);
+      expect(res.body.code).toBe('OPERATING_MODE_NOT_AVAILABLE');
+      const custodial = await off.http
+        .post(api('/ekubs'))
+        .set(bearer(organizer.accessToken))
+        .set(idem())
+        .send({
+          name: 'Custody',
+          visibility: 'PRIVATE',
+          operatingMode: 'PROVIDER_COLLECTED',
+          rules: rulesInput(),
+        })
+        .expect(422);
+      expect(custodial.body.code).toBe('OPERATING_MODE_NOT_AVAILABLE');
+    } finally {
+      await off.close();
+    }
   });
 
   it('requires KYC level 1 and validates rules', async () => {
@@ -120,19 +149,6 @@ describe('EKB-01 create private group', () => {
     expect(bad.body.errors).toEqual(
       expect.arrayContaining([expect.objectContaining({ field: 'rules.startDate' })]),
     );
-
-    const custodial = await t.http
-      .post(api('/ekubs'))
-      .set(bearer(organizer.accessToken))
-      .set(idem())
-      .send({
-        name: 'Custody',
-        visibility: 'PRIVATE',
-        operatingMode: 'PROVIDER_COLLECTED',
-        rules: rulesInput(),
-      })
-      .expect(422);
-    expect(custodial.body.code).toBe('OPERATING_MODE_NOT_AVAILABLE');
   });
 
   it('PATCH needs If-Match; a rules edit resets confirmations', async () => {
@@ -176,6 +192,33 @@ describe('EKB-02 create public group', () => {
     const org = await publicOrganizer(t);
     const g = await createGroup(t, org, { visibility: 'PUBLIC' });
     expect(g.body.visibility).toBe('PUBLIC');
+    expect(g.body.rules.contributionCollector).toBe('COMPANY');
+
+    // Members of a public Ekub pay Digital Ekub, never the organizer or each winner.
+    for (const collector of ['ORGANIZER', 'RECIPIENT_DIRECT']) {
+      const other = await t.http
+        .post(api('/ekubs'))
+        .set(bearer(org.accessToken))
+        .set(idem())
+        .send({
+          name: 'Public, paid to the organizer',
+          visibility: 'PUBLIC',
+          operatingMode: 'TRACKING',
+          rules: rulesInput({ contributionCollector: collector }),
+        })
+        .expect(400);
+      expect(other.body.errors).toEqual([
+        expect.objectContaining({ field: 'rules.contributionCollector', code: 'PUBLIC_EKUB_COMPANY_ONLY' }),
+      ]);
+    }
+    // Nor can a public Ekub's rules be switched to the organizer afterwards.
+    const edit = await t.http
+      .patch(api(`/ekubs/${g.id}`))
+      .set(bearer(org.accessToken))
+      .set('If-Match', g.body.etag)
+      .send({ rules: { contributionCollector: 'ORGANIZER' } })
+      .expect(400);
+    expect(edit.body.errors[0]).toMatchObject({ code: 'PUBLIC_EKUB_COMPANY_ONLY' });
 
     const l1 = await verifiedUser(t);
     const res = await t.http
@@ -732,6 +775,182 @@ describe('EKB-09 activation output', () => {
     });
     // A second activation is refused.
     expect((await activate(g)).body.code).toBe('GROUP_ALREADY_ACTIVE');
+  });
+
+  it('a round already due opens as soon as someone opens the Ekub, without waiting for the daily job', async () => {
+    const one = await readyGroup(t);
+    const two = await readyGroup(t);
+    expectStatus(await activate(one.g), 200);
+    expectStatus(await activate(two.g), 200);
+    const firstRound = (groupId: string) =>
+      t.prisma.round.findFirstOrThrow({ where: { groupId, roundNumber: 1 } });
+    const past = new Date(Date.now() - 60_000);
+    for (const g of [one.g, two.g]) {
+      await t.prisma.round.update({ where: { id: (await firstRound(g.id)).id }, data: { startsAt: past } });
+    }
+    const opened = async (groupId: string) =>
+      t.prisma.outboxEvent.count({
+        where: { aggregateId: (await firstRound(groupId)).id, eventType: 'round.opened' },
+      });
+
+    // A member opens the Ekub page: round 1 is open on that same page, its payments due.
+    const page = await t.http
+      .get(api(`/ekubs/${one.g.id}`))
+      .set(bearer(one.members[1]!.accessToken))
+      .expect(200);
+    expect(page.body.status).toBe('ACTIVE');
+    expect((await firstRound(one.g.id)).status).toBe('COLLECTING');
+    expect(
+      await t.prisma.contributionObligation.count({
+        where: { groupId: one.g.id, roundId: (await firstRound(one.g.id)).id, status: 'DUE' },
+      }),
+    ).toBe(3);
+    const rounds = await t.http
+      .get(api(`/ekubs/${one.g.id}/rounds`))
+      .set(bearer(one.members[1]!.accessToken))
+      .expect(200);
+    expect(rounds.body[0]).toMatchObject({ roundNumber: 1, status: 'COLLECTING' });
+    // Opening it again sends no second "round opened" message.
+    await t.http
+      .get(api(`/ekubs/${one.g.id}`))
+      .set(bearer(one.members[2]!.accessToken))
+      .expect(200);
+    expect(await opened(one.g.id)).toBe(1);
+
+    // Only the reader's own Ekubs open: the other Ekub waits for its own members (or the daily job).
+    expect((await firstRound(two.g.id)).status).toBe('SCHEDULED');
+    // The pay screen opens the member's due rounds too.
+    const mine = await t.http
+      .get(api(`/contributions?groupId=${two.g.id}&status=DUE`))
+      .set(bearer(two.members[1]!.accessToken))
+      .expect(200);
+    expect(mine.body.data).toHaveLength(1);
+    expect((await firstRound(two.g.id)).status).toBe('COLLECTING');
+    expect(await opened(two.g.id)).toBe(1);
+    // The daily job finds nothing left to open.
+    const ticks = t.app.get(RoundsService);
+    expect(await ticks.openDueRounds({ groupId: one.g.id })).toBe(0);
+    expect(await ticks.openDueRounds({ groupId: two.g.id })).toBe(0);
+  });
+
+  it('several payments a round: 4 weekly payments per member, the pot after the 4th, each payment opens on its day', async () => {
+    const { g, members } = await readyGroup(t, { rules: { paymentsPerRound: 4 } });
+    expect(g.body.rules.paymentsPerRound).toBe(4);
+    // 1,000 birr × 3 members × 4 payments.
+    expect(g.body.payoutPerRound).toEqual({ amount: '12000.00', currency: 'ETB' });
+    expect(g.body.rules.agreement.translations).toBeNull(); // the test agreement is custom text
+    expectStatus(await activate(g), 200);
+
+    const rules = await t.prisma.ekubRuleVersion.findFirstOrThrow({ where: { groupId: g.id } });
+    expect(rules.paymentsPerRound).toBe(4);
+    const expected = computeSchedule({
+      startDate: rules.startDate.toISOString().slice(0, 10),
+      frequency: 'WEEKLY',
+      numberOfRounds: 3,
+      deadlineOffsetDays: 2,
+      deadlineLocalTime: '18:00',
+      gracePeriodHours: 24,
+      payoutOffsetDays: 1,
+      timezone: 'Africa/Addis_Ababa',
+      paymentsPerRound: 4,
+    });
+    const rounds = await t.prisma.round.findMany({
+      where: { groupId: g.id },
+      orderBy: { roundNumber: 'asc' },
+    });
+    expect(rounds).toHaveLength(3);
+    for (const [i, r] of rounds.entries()) {
+      expect(r.expectedPoolAmount).toBe(1_200_000n);
+      expect(r.startsAt.toISOString()).toBe(expected[i]!.startsAt.toISOString());
+      expect(r.contributionDeadline.toISOString()).toBe(expected[i]!.contributionDeadline.toISOString());
+    }
+    // Round 2 opens four weeks after round 1.
+    expect(rounds[1]!.startsAt.getTime() - rounds[0]!.startsAt.getTime()).toBe(28 * 86_400_000);
+    const r1 = rounds[0]!;
+    const obligations = await t.prisma.contributionObligation.findMany({
+      where: { roundId: r1.id },
+      orderBy: [{ installmentNumber: 'asc' }],
+    });
+    expect(obligations).toHaveLength(12);
+    expect(await t.prisma.contributionObligation.count({ where: { groupId: g.id } })).toBe(36);
+    for (const o of obligations) {
+      const p = expected[0]!.installments[o.installmentNumber - 1]!;
+      expect(o.dueAt.toISOString()).toBe(p.deadline.toISOString());
+      expect(o.graceEndsAt.toISOString()).toBe(p.graceEndsAt.toISOString());
+      expect(o.opensAt?.toISOString() ?? null).toBe(
+        o.installmentNumber === 1 ? null : p.startsAt.toISOString(),
+      );
+    }
+
+    // The round opens: only its first payment is due.
+    const past = new Date(Date.now() - 60_000);
+    await t.prisma.round.update({ where: { id: r1.id }, data: { startsAt: past } });
+    const ticks = t.app.get(RoundsService);
+    await ticks.openDueRounds();
+    const due = (n: number) =>
+      t.prisma.contributionObligation.count({
+        where: { roundId: r1.id, installmentNumber: n, status: 'DUE' },
+      });
+    expect(await due(1)).toBe(3);
+    expect(await due(2)).toBe(0);
+    // The second payment's day comes: it opens by itself, and members hear about it.
+    await t.prisma.contributionObligation.updateMany({
+      where: { roundId: r1.id, installmentNumber: 2 },
+      data: { opensAt: past },
+    });
+    expect(await ticks.openDueRounds()).toBe(1);
+    expect(await due(2)).toBe(3);
+    expect(await due(3)).toBe(0);
+    expect(
+      await t.prisma.outboxEvent.count({ where: { aggregateId: r1.id, eventType: 'round.payment_opened' } }),
+    ).toBe(1);
+
+    // "Week 2 of 4" on the member's own payments and on the round.
+    const mine = await t.http
+      .get(api(`/contributions?groupId=${g.id}&status=DUE`))
+      .set(bearer(members[1]!.accessToken))
+      .expect(200);
+    expect(mine.body.data.map((o: { installmentNumber: number }) => o.installmentNumber)).toEqual([1, 2]);
+    expect(mine.body.data[1]).toMatchObject({ paymentsPerRound: 4, frequency: 'WEEKLY', roundNumber: 1 });
+    const list = await t.http
+      .get(api(`/ekubs/${g.id}/rounds`))
+      .set(bearer(members[1]!.accessToken))
+      .expect(200);
+    expect(list.body[0]).toMatchObject({
+      paymentsPerRound: 4,
+      currentPayment: 2,
+      expectedPool: { amount: '12000.00' },
+      outstandingCount: 12,
+    });
+    // The organizer's table has a box per payment.
+    const sheet = await t.http
+      .get(api(`/ekubs/${g.id}/payment-sheet`))
+      .set(bearer(g.organizer.accessToken))
+      .expect(200);
+    expect(sheet.body.group.paymentsPerRound).toBe(4);
+    expect(sheet.body.cells).toHaveLength(36);
+    expect(
+      sheet.body.cells
+        .filter((c: { roundNumber: number }) => c.roundNumber === 1)
+        .map((c: { installmentNumber: number }) => c.installmentNumber)
+        .sort(),
+    ).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]);
+
+    // The pot waits for every payment of the round, not only the open ones.
+    await t.prisma.contributionObligation.updateMany({
+      where: { roundId: r1.id, installmentNumber: { in: [1, 2] } },
+      data: { status: 'SETTLED', settledAt: new Date() },
+    });
+    await ticks.evaluateDeadlines();
+    expect((await t.prisma.round.findUniqueOrThrow({ where: { id: r1.id } })).status).toBe('COLLECTING');
+    await t.prisma.contributionObligation.updateMany({
+      where: { roundId: r1.id },
+      data: { status: 'SETTLED', settledAt: new Date() },
+    });
+    await ticks.evaluateDeadlines();
+    expect((await t.prisma.round.findUniqueOrThrow({ where: { id: r1.id } })).status).toBe(
+      'COLLECTION_COMPLETE',
+    );
   });
 
   it('clamps monthly rounds that start on a month end', async () => {

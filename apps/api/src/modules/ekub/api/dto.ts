@@ -166,6 +166,17 @@ export class RulesInputDto {
   @IsIn(FREQUENCIES)
   frequency?: (typeof FREQUENCIES)[number];
 
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 12,
+    description: 'Payments each member makes before the pot goes out (e.g. 4 weekly payments, then the pot)',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  paymentsPerRound?: number;
+
   @ApiPropertyOptional({ minimum: 2, maximum: 500 })
   @IsOptional()
   @IsInt()
@@ -660,6 +671,8 @@ export class RulesResponse {
   @ApiProperty({ enum: ['DRAFT', 'ACTIVE', 'SUPERSEDED', 'REJECTED'] }) status!: string;
   @ApiProperty({ type: MoneyResponse }) contribution!: MoneyResponse;
   @ApiProperty({ enum: FREQUENCIES }) frequency!: string;
+  @ApiProperty({ description: 'Payments each member makes before the pot goes out' })
+  paymentsPerRound!: number;
   @ApiProperty() maxMembers!: number;
   @ApiProperty() numberOfRounds!: number;
   @ApiProperty() startDate!: string;
@@ -1047,10 +1060,14 @@ export class DiscoveryItem {
   @ApiProperty({ nullable: true, type: String }) description!: string | null;
   @ApiProperty({ type: MoneyResponse }) contribution!: MoneyResponse;
   @ApiProperty() frequency!: string;
+  @ApiProperty({ description: 'Payments each member makes before the pot goes out' })
+  paymentsPerRound!: number;
   @ApiProperty() maxMembers!: number;
   @ApiProperty() availableSlots!: number;
   @ApiProperty() startDate!: string;
   @ApiProperty({ type: MoneyResponse }) payoutPerRound!: MoneyResponse;
+  @ApiProperty({ description: 'Opened and run by Digital Ekub staff; members pay the company' })
+  runByDigitalEkub!: boolean;
   @ApiProperty({ type: DiscoveryOrganizer }) organizer!: DiscoveryOrganizer;
   @ApiProperty() verificationStatus!: string;
   @ApiProperty() minKycLevel!: string;
@@ -1150,6 +1167,14 @@ export class RoundResponse {
   @ApiProperty() id!: string;
   @ApiProperty() roundNumber!: number;
   @ApiProperty() status!: string;
+  @ApiProperty({ description: 'Payments each member makes before this round’s pot goes out' })
+  paymentsPerRound!: number;
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    description: 'The latest of the round’s payments that is open (null before the round opens)',
+  })
+  currentPayment!: number | null;
   @ApiProperty() startsAt!: Date;
   @ApiProperty() contributionDeadline!: Date;
   @ApiProperty() graceEndsAt!: Date;
@@ -1165,6 +1190,9 @@ export class RoundResponse {
 export class RoundObligationSummary {
   @ApiProperty() membershipId!: string;
   @ApiProperty() displayName!: string;
+  @ApiProperty({ description: 'Which of the round’s payments (1 when members pay once a round)' })
+  installmentNumber!: number;
+  @ApiProperty() dueAt!: Date;
   @ApiProperty() status!: string;
   @ApiProperty({
     enum: PAYMENT_STATES,
@@ -1263,6 +1291,8 @@ export class AdminGroupDetail {
   managedByPlatform!: boolean;
   @ApiProperty() organizerId!: string;
   @ApiProperty() memberCount!: number;
+  @ApiProperty({ type: GoalResponse, nullable: true, description: 'Goal Ekubs: what members save for' })
+  goal!: GoalResponse | null;
   @ApiProperty({ type: RulesResponse }) rules!: RulesResponse;
   @ApiProperty({ type: [AdminGroupMember] }) members!: AdminGroupMember[];
   @ApiProperty({ type: [AdminGroupSignature], description: 'Signed copies of the agreement, oldest first' })

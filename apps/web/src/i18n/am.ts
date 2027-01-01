@@ -1649,4 +1649,34 @@ export const am: Readonly<Record<string, string>> = {
   'Filter and download': 'ያጣሩ እና ያውርዱ',
   'Show one round, one member or one status, and download the table for Excel.':
     'አንድ ዙር፣ አንድ አባል ወይም አንድ ሁኔታ ያሳዩ፣ ሰንጠረዡንም ለኤክሴል ያውርዱ።',
+  // Payments per round
+  'Day {n} of {total}': 'ቀን {n} ከ{total}',
+  'Week {n} of {total}': 'ሳምንት {n} ከ{total}',
+  'Month {n} of {total}': 'ወር {n} ከ{total}',
+  'Payment {n} of {total}': 'ክፍያ {n} ከ{total}',
+  'The pot goes out after every payment.': 'ገንዘቡ ከእያንዳንዱ ክፍያ በኋላ ይሰጣል።',
+  'Members pay every day; the pot goes out every {n} days.': 'አባላት በየቀኑ ይከፍላሉ፤ ገንዘቡ በየ{n} ቀኑ ይሰጣል።',
+  'Members pay every week; the pot goes out every {n} weeks.': 'አባላት በየሳምንቱ ይከፍላሉ፤ ገንዘቡ በየ{n} ሳምንቱ ይሰጣል።',
+  'Members pay every two weeks; the pot goes out every {n} weeks.':
+    'አባላት በየሁለት ሳምንቱ ይከፍላሉ፤ ገንዘቡ በየ{n} ሳምንቱ ይሰጣል።',
+  'Members pay every month; the pot goes out every {n} months.': 'አባላት በየወሩ ይከፍላሉ፤ ገንዘቡ በየ{n} ወሩ ይሰጣል።',
+  'With each payment': 'ከእያንዳንዱ ክፍያ ጋር',
+  'Every {n} days': 'በየ{n} ቀኑ',
+  'Every {n} weeks': 'በየ{n} ሳምንቱ',
+  'Every {n} months': 'በየ{n} ወሩ',
+  'This year’s pot is full': 'የዘንድሮው ገንዘብ ሞልቷል',
+  'Choose from 1 to 12 payments': 'ከ1 እስከ 12 ክፍያዎች ይምረጡ',
+  'In a public Ekub members pay Digital Ekub’s account': 'በሕዝባዊ ዕቁብ አባላት ለዲጂታል ዕቁብ ሂሳብ ይከፍላሉ',
+  'Listed in Discover after a review. Members pay Digital Ekub’s account.':
+    'ከግምገማ በኋላ በ«ያግኙ» ላይ ይታያል። አባላት ለዲጂታል ዕቁብ ሂሳብ ይከፍላሉ።',
+  'Opens once Digital Ekub’s account takes payments.': 'የዲጂታል ዕቁብ ሂሳብ ክፍያ መቀበል ሲጀምር ይከፈታል።',
+  'The pot goes out': 'ገንዘቡ የሚሰጠው',
+  'Public Ekubs always pay Digital Ekub, never the organizer. Digital Ekub’s finance team checks each payment and pays each pot.':
+    'በሕዝባዊ ዕቁብ ሁልጊዜ ለዲጂታል ዕቁብ ይከፈላል እንጂ ለአደራጁ አይከፈልም። የዲጂታል ዕቁብ የፋይናንስ ቡድን እያንዳንዱን ክፍያ ያረጋግጣል፣ ገንዘቡንም ይሰጣል።',
+  'Paying opens on {date}. We remind you before it is due.':
+    'ክፍያው በ{date} ይከፈታል። ቀነ ገደቡ ከመድረሱ በፊት እናስታውስዎታለን።',
+  'Round {n}, {payment}, pay by {date}': 'ዙር {n}፣ {payment}፣ እስከ {date} ይክፈሉ',
+  'When the pot goes out': 'ገንዘቡ መቼ ይሰጣል',
+  'Run by Digital Ekub': 'በዲጂታል ዕቁብ የሚመራ',
+  'Run by Digital Ekub. Members pay Digital Ekub’s account.': 'በዲጂታል ዕቁብ የሚመራ። አባላት ለዲጂታል ዕቁብ ሂሳብ ይከፍላሉ።',
 };

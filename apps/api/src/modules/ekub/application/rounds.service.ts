@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ObligationStatus, Round, RoundStatus } from '@prisma/client';
+import { ObligationStatus, Prisma, Round, RoundStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error';
 import { Money } from '../../../common/money/money';
 import { OutboxService } from '../../../common/outbox/outbox.service';
@@ -25,6 +25,16 @@ import { paymentState, stateCounts } from '../domain/payment-state';
 const SETTLED_LIKE: ObligationStatus[] = ['SETTLED', 'WAIVED'];
 
 const BATCH = 200;
+
+/** One Ekub, or the Ekubs one member belongs to: what a read may open on the spot. */
+export type DueScope = { groupId: string } | { userId: string };
+
+function activeGroups(scope?: DueScope): Prisma.EkubGroupWhereInput {
+  if (!scope) return { status: 'ACTIVE' };
+  return 'groupId' in scope
+    ? { status: 'ACTIVE', id: scope.groupId }
+    : { status: 'ACTIVE', memberships: { some: { userId: scope.userId } } };
+}
 /** Pre-activation groups are cancelled this many days after their start date passes. */
 export const STALE_GROUP_DAYS = 7;
 
@@ -47,13 +57,17 @@ export class RoundsService {
 
   async list(principal: Principal, groupId: string) {
     await this.access.member(groupId, principal.userId);
+    await this.openDueNow({ groupId });
     const rounds = await this.prisma.round.findMany({
       where: { groupId },
       orderBy: { roundNumber: 'asc' },
-      include: { recipient: { include: { user: { select: { profile: true } } } } },
+      include: {
+        recipient: { include: { user: { select: { profile: true } } } },
+        ruleVersion: { select: { paymentsPerRound: true, frequency: true } },
+      },
     });
     const counts = await this.prisma.contributionObligation.groupBy({
-      by: ['roundId', 'status'],
+      by: ['roundId', 'status', 'installmentNumber'],
       where: { groupId },
       _count: { _all: true },
       _sum: { amountDue: true },
@@ -69,17 +83,20 @@ export class RoundsService {
   async get(principal: Principal, roundId: string) {
     const round = await this.prisma.round.findUnique({
       where: { id: roundId },
-      include: { recipient: { include: { user: { select: { profile: true } } } } },
+      include: {
+        recipient: { include: { user: { select: { profile: true } } } },
+        ruleVersion: { select: { paymentsPerRound: true, frequency: true } },
+      },
     });
     if (!round) throw new AppError('NOT_FOUND');
     await this.access.member(round.groupId, principal.userId);
     const obligations = await this.prisma.contributionObligation.findMany({
       where: { roundId },
       include: { membership: { include: { user: { select: { profile: true } } } } },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ installmentNumber: 'asc' }, { createdAt: 'asc' }],
     });
     const counts = await this.prisma.contributionObligation.groupBy({
-      by: ['roundId', 'status'],
+      by: ['roundId', 'status', 'installmentNumber'],
       where: { roundId },
       _count: { _all: true },
       _sum: { amountDue: true },
@@ -90,6 +107,8 @@ export class RoundsService {
       obligations: obligations.map((o) => ({
         membershipId: o.membershipId,
         displayName: displayNameOf(o.membership.user.profile),
+        installmentNumber: o.installmentNumber,
+        dueAt: o.dueAt,
         status: o.status,
         state: paymentState(o.status),
         isLate: o.isLate,
@@ -99,9 +118,19 @@ export class RoundsService {
   }
 
   private roundView(
-    r: Round & { recipient: { id: string; user: { profile: Parameters<typeof displayNameOf>[0] } } | null },
-    counts: Array<{ status: ObligationStatus; _count: { _all: number }; _sum: { amountDue: bigint | null } }>,
+    r: Round & {
+      recipient: { id: string; user: { profile: Parameters<typeof displayNameOf>[0] } } | null;
+      ruleVersion: { paymentsPerRound: number; frequency: string };
+    },
+    counts: Array<{
+      status: ObligationStatus;
+      installmentNumber: number;
+      _count: { _all: number };
+      _sum: { amountDue: bigint | null };
+    }>,
   ) {
+    // The latest of the round's payments that has opened ("week 2 of 4").
+    const opened = counts.filter((c) => c.status !== 'SCHEDULED').map((c) => c.installmentNumber);
     const settled = counts.filter((c) => SETTLED_LIKE.includes(c.status));
     const collected = counts
       .filter((c) => c.status === 'SETTLED')
@@ -110,6 +139,8 @@ export class RoundsService {
       id: r.id,
       roundNumber: r.roundNumber,
       status: r.status,
+      paymentsPerRound: r.ruleVersion.paymentsPerRound,
+      currentPayment: opened.length ? Math.max(...opened) : null,
       startsAt: r.startsAt,
       contributionDeadline: r.contributionDeadline,
       graceEndsAt: r.graceEndsAt,
@@ -129,10 +160,23 @@ export class RoundsService {
 
   // ---------------------------------------------------------------- ticks
 
+  /**
+   * Opens what is already due for one Ekub, or for one member's Ekubs, as soon as someone looks,
+   * instead of waiting for the daily job (on serverless hosting that job runs once a day). It
+   * never fails the read: if opening fails here, the daily job still opens the round.
+   */
+  async openDueNow(scope: DueScope): Promise<void> {
+    try {
+      await this.openDueRounds(scope);
+    } catch (e) {
+      this.logger.warn(`Opening due rounds on read failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
   /** SCHEDULED rounds whose start has passed begin collecting; their obligations become DUE. */
-  async openDueRounds(): Promise<number> {
+  async openDueRounds(scope?: DueScope): Promise<number> {
     const due = await this.prisma.round.findMany({
-      where: { status: 'SCHEDULED', startsAt: { lte: this.clock.now() }, group: { status: 'ACTIVE' } },
+      where: { status: 'SCHEDULED', startsAt: { lte: this.clock.now() }, group: activeGroups(scope) },
       orderBy: [{ startsAt: 'asc' }, { roundNumber: 'asc' }],
       take: BATCH,
       select: { id: true, groupId: true },
@@ -147,8 +191,13 @@ export class RoundsService {
         });
         if (round.status !== 'SCHEDULED' || round.group.status !== 'ACTIVE') return;
         await this.roundTo(tx, round, 'COLLECTING', { openedAt: this.clock.now() });
+        // The round's first payment opens now; later payments open on their own day.
         await tx.contributionObligation.updateMany({
-          where: { roundId: round.id, status: 'SCHEDULED' },
+          where: {
+            roundId: round.id,
+            status: 'SCHEDULED',
+            OR: [{ opensAt: null }, { opensAt: { lte: this.clock.now() } }],
+          },
           data: { status: 'DUE' },
         });
         await this.outbox.add(tx, {
@@ -156,6 +205,55 @@ export class RoundsService {
           aggregateId: round.id,
           eventType: 'round.opened',
           payload: { groupId: round.groupId, roundNumber: round.roundNumber },
+        });
+        opened++;
+      });
+    }
+    return opened + (await this.openDuePayments(scope));
+  }
+
+  /**
+   * Rounds with several payments: each later payment becomes DUE on its own opening day, while
+   * its round is collecting. Members hear about it like a round opening.
+   */
+  private async openDuePayments(scope?: DueScope): Promise<number> {
+    const now = this.clock.now();
+    const due = await this.prisma.contributionObligation.groupBy({
+      by: ['roundId', 'groupId', 'installmentNumber'],
+      where: {
+        status: 'SCHEDULED',
+        opensAt: { lte: now },
+        round: { status: { in: ['COLLECTING', 'OVERDUE'] } },
+        group: activeGroups(scope),
+      },
+      orderBy: [{ roundId: 'asc' }, { installmentNumber: 'asc' }],
+      take: BATCH,
+    });
+    let opened = 0;
+    for (const d of due) {
+      await this.prisma.inTransaction(async (tx) => {
+        await lockGroupRow(tx, d.groupId);
+        const round = await tx.round.findUniqueOrThrow({ where: { id: d.roundId } });
+        if (round.status !== 'COLLECTING' && round.status !== 'OVERDUE') return;
+        const moved = await tx.contributionObligation.updateMany({
+          where: {
+            roundId: d.roundId,
+            installmentNumber: d.installmentNumber,
+            status: 'SCHEDULED',
+            opensAt: { lte: this.clock.now() },
+          },
+          data: { status: 'DUE' },
+        });
+        if (moved.count === 0) return;
+        await this.outbox.add(tx, {
+          aggregateType: 'round',
+          aggregateId: round.id,
+          eventType: 'round.payment_opened',
+          payload: {
+            groupId: round.groupId,
+            roundNumber: round.roundNumber,
+            installmentNumber: d.installmentNumber,
+          },
         });
         opened++;
       });
