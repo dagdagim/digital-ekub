@@ -222,6 +222,11 @@ export const configSchema = z
     CUSTODY_ENABLED: bool,
     CUSTODY_AUTHORISATION_REF: z.string().optional(),
     PUBLIC_EKUB_ENABLED: bool,
+    /**
+     * Ekubs whose members transfer to the company's own account outside the app, each payment
+     * confirmed by Finance staff. The company still holds members' money: needs docs/17 D-01/D-03.
+     */
+    COMPANY_ACCOUNT_EKUBS_ENABLED: bool,
     SANDBOX_PROVIDER_ENABLED: bool,
     PAYMENT_PROVIDERS_ENABLED: csv,
 

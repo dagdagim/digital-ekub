@@ -9,6 +9,9 @@ export const api = (p: string) => `/api/v1${p}`;
 
 export const CUSTODY_ENV = { CUSTODY_ENABLED: 'true', CUSTODY_AUTHORISATION_REF: 'TEST-AUTH-REF' };
 
+/** Members pay the company's account outside the app; custody stays off. */
+export const COMPANY_ACCOUNT_ENV = { COMPANY_ACCOUNT_EKUBS_ENABLED: 'true', CUSTODY_ENABLED: 'false' };
+
 let walletSeq = Date.now() % 1_000_000;
 
 /** An ACTIVE payout account (the cooldown is covered by the users tests). */

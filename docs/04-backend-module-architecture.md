@@ -182,6 +182,7 @@ queue. Queue-to-module ownership and schedules are defined in
 | Flag / config | Default | Effect |
 |---|---|---|
 | `CUSTODY_ENABLED` | `false` | Allows PROVIDER_COLLECTED/PARTNER_HELD groups. Boot fails in production if true without `custody_authorisation_ref` |
+| `COMPANY_ACCOUNT_EKUBS_ENABLED` | `false` until D-01/D-03 resolved | Allows Ekubs whose members transfer to the company's own account outside the app, confirmed by Finance, with custody off. The company still holds members' money (booked in the CUSTODY ledger) |
 | `PUBLIC_EKUB_ENABLED` | `false` in production until D-03 resolved | Enables public group creation and discovery |
 | `PAYMENT_PROVIDERS_ENABLED` | `[]` | Allow-list of provider codes |
 | `SANDBOX_PROVIDER_ENABLED` | `true` dev/staging, **must be false** in production (boot check) | |

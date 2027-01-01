@@ -14498,7 +14498,7 @@
           },
           "companyEkubs": {
             "type": "boolean",
-            "description": "Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan."
+            "description": "Ekubs paid through the Digital Ekub account can be created now (company-account Ekubs on, a company account active). They need the organizer agreement, not a plan."
           },
           "collectedEkubs": {
             "type": "boolean",

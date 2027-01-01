@@ -124,7 +124,7 @@ export class CapabilitiesResponse {
   paidPlan!: boolean;
   @ApiProperty({
     description:
-      'Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.',
+      'Ekubs paid through the Digital Ekub account can be created now (company-account Ekubs on, a company account active). They need the organizer agreement, not a plan.',
   })
   companyEkubs!: boolean;
   @ApiProperty({

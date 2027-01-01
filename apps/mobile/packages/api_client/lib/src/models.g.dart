@@ -658,7 +658,7 @@ class CapabilitiesResponse {
   /// On a paid plan: may run Ekubs where members pay the organizer or each winner. Without one, only Ekubs paid through the Digital Ekub account (after accepting the organizer agreement).
   final bool paidPlan;
 
-  /// Ekubs paid through the Digital Ekub account can be created now (custody on, a company account active). They need the organizer agreement, not a plan.
+  /// Ekubs paid through the Digital Ekub account can be created now (company-account Ekubs on, a company account active). They need the organizer agreement, not a plan.
   final bool companyEkubs;
 
   /// Ekubs where Digital Ekub collects the money (operating mode PROVIDER_COLLECTED) can be created now. While false, offer only TRACKING.

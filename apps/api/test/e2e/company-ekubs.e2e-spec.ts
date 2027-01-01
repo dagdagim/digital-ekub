@@ -13,7 +13,7 @@ import {
   submit,
   verifiedUser,
 } from '../helpers/ekub';
-import { api, CUSTODY_ENV } from '../helpers/finance';
+import { api, COMPANY_ACCOUNT_ENV } from '../helpers/finance';
 import {
   bearer,
   createStaff,
@@ -32,7 +32,7 @@ let approver: StaffUser;
 const as = (s: StaffUser) => ({ ...bearer(s.accessToken), ...idem() });
 
 beforeAll(async () => {
-  t = await createTestApp(CUSTODY_ENV);
+  t = await createTestApp(COMPANY_ACCOUNT_ENV);
   admin = await createStaff(t, 'SUPER_ADMIN');
   compliance = await createStaff(t, 'COMPLIANCE_OFFICER');
   approver = await createStaff(t, 'FINANCE_APPROVER');
@@ -69,6 +69,36 @@ const apply = (u: RegisteredUser, groupId: string, hash: string) =>
     .set(bearer(u.accessToken))
     .set(idem())
     .send({ agreementHash: hash });
+
+describe('public Ekubs paid to the company account, custody off', () => {
+  it('a verified organizer can open one; Ekubs where the app collects stay refused', async () => {
+    const org = await publicOrganizer(t);
+    const me = await t.http.get(api('/users/me')).set(bearer(org.accessToken)).expect(200);
+    expect(me.body.capabilities).toMatchObject({
+      canCreatePublicEkub: true,
+      companyEkubs: true,
+      collectedEkubs: false,
+    });
+    const g = await createGroup(t, org, { visibility: 'PUBLIC' });
+    expect(g.body).toMatchObject({
+      visibility: 'PUBLIC',
+      operatingMode: 'TRACKING',
+      rules: { contributionCollector: 'COMPANY' },
+    });
+    const collected = await t.http
+      .post(api('/ekubs'))
+      .set(bearer(org.accessToken))
+      .set(idem())
+      .send({
+        name: 'App collects',
+        visibility: 'PUBLIC',
+        operatingMode: 'PROVIDER_COLLECTED',
+        rules: rulesInput({ contributionCollector: 'PLATFORM' }),
+      })
+      .expect(422);
+    expect(collected.body.code).toBe('OPERATING_MODE_NOT_AVAILABLE');
+  });
+});
 
 describe('company-run public Ekubs', () => {
   it('created by one admin, published by another, applicants decided by staff, started by staff', async () => {

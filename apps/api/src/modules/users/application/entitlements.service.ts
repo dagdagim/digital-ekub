@@ -122,7 +122,7 @@ export class EntitlementsService {
       paidPlan: ent.tier !== 'FREE',
       companyEkubs:
         canOrganize &&
-        this.config.get('CUSTODY_ENABLED') &&
+        (this.config.get('COMPANY_ACCOUNT_EKUBS_ENABLED') || this.config.get('CUSTODY_ENABLED')) &&
         (await this.prisma.companyAccount.count({ where: { status: 'ACTIVE' } })) > 0,
       collectedEkubs: canOrganize && this.config.get('CUSTODY_ENABLED'),
       maxPotPerRound:

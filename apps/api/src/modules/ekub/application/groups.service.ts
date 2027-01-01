@@ -129,13 +129,13 @@ export class GroupsService {
   }
 
   /**
-   * A company-managed Ekub holds members' money in company accounts: that is custody, so it is
-   * offered only where custody is licensed and switched on. Its members agree to the platform's
-   * current rates, copied into the rules.
+   * A company-managed Ekub holds members' money in company accounts, so it is offered only where
+   * the deployment switched it on: by itself (transfers outside the app, checked by Finance) or
+   * with custody. Its members agree to the platform's current rates, copied into the rules.
    */
   private async withPlatformFees(tx: Tx, spec: RulesSpec, organizerId: string): Promise<RulesSpec> {
     if (spec.contributionCollector !== 'COMPANY') return spec;
-    if (!this.config.get('CUSTODY_ENABLED')) {
+    if (!this.config.get('COMPANY_ACCOUNT_EKUBS_ENABLED') && !this.config.get('CUSTODY_ENABLED')) {
       throw new AppError('OPERATING_MODE_NOT_AVAILABLE', 'Company-managed Ekubs are not available yet');
     }
     return { ...spec, platformFees: await this.fees.forCompanyEkub(organizerId, tx) };
