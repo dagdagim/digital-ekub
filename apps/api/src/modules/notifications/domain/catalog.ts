@@ -601,6 +601,26 @@ export const TEMPLATES = {
       om: 'Digital Ekub: maaloo kaffaltii {groupName} keessatti galmeeffame mirkaneessaa.',
     },
   },
+  ROUND_READY_FOR_PAYOUT: {
+    category: 'ROUND',
+    channels: ALL_TG,
+    vars: ['groupName', 'roundNumber', 'amount', 'recipientName'],
+    title: {
+      en: 'Everyone has paid: hand over the pot',
+      am: 'ሁሉም ከፍለዋል፦ ገንዘቡን ያስረክቡ',
+      om: 'Namni hundi kaffaleera: maallaqa walitti qabame kenni',
+    },
+    body: {
+      en: 'Every payment for {groupName} round {roundNumber} is in and confirmed. Hand the pot of {amount} to {recipientName} now, then record it in the app.',
+      am: 'የ{groupName} ዙር {roundNumber} ክፍያዎች በሙሉ ገብተው ተረጋግጠዋል። {amount} ለ{recipientName} አሁን ያስረክቡ፣ ከዚያ በመተግበሪያው ይመዝግቡ።',
+      om: "Kaffaltiin {groupName} marsaa {roundNumber} hundi galee mirkanaa'eera. Maallaqa {amount} amma {recipientName}f kenniitii appii keessatti galmeessi.",
+    },
+    sms: {
+      en: 'Digital Ekub: everyone paid {groupName} round {roundNumber}. Hand {amount} to {recipientName} now.',
+      am: 'Digital Ekub፦ የ{groupName} ዙር {roundNumber} ሁሉም ከፍለዋል። {amount} ለ{recipientName} አሁን ያስረክቡ።',
+      om: 'Digital Ekub: {groupName} marsaa {roundNumber} namni hundi kaffaleera. {amount} amma {recipientName}f kenni.',
+    },
+  },
   OBLIGATION_OVERDUE: {
     category: 'ROUND',
     channels: ALL_TG,

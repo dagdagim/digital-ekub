@@ -71,10 +71,16 @@ export function evaluateEligibility(f: EligibilityFacts): EligibilityCheck[] {
       ? 'Every contribution is settled'
       : `${f.unsettledObligations} contributions outstanding (${f.shortfallPolicy})`,
   );
+  // Everyone paid and every payment is confirmed: the pot goes out now, not at the scheduled time.
+  // The scheduled time is the latest it waits for, while payments are still coming in.
+  const allIn =
+    f.unsettledObligations === 0 && ['COLLECTION_COMPLETE', 'PAYOUT_PENDING'].includes(f.roundStatus);
   add(
     'SCHEDULED_DATE_REACHED',
-    f.now >= f.scheduledPayoutAt,
-    `Payout scheduled for ${f.scheduledPayoutAt.toISOString()}`,
+    allIn || f.now >= f.scheduledPayoutAt,
+    allIn
+      ? 'Everyone has paid: the pot can be handed over now'
+      : `Payout scheduled for ${f.scheduledPayoutAt.toISOString()}`,
   );
   add(
     'GROUP_AND_ROUND_ACTIVE',

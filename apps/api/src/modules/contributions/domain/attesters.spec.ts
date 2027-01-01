@@ -1,4 +1,4 @@
-import { AttestationContext, attesterRole, counterpartyFor } from './attesters';
+import { AttestationContext, attesterRole, counterpartyFor, paysOwnShare } from './attesters';
 
 const base: AttestationContext = {
   payerUserId: 'payer',
@@ -45,5 +45,23 @@ describe('tracking attestation counterparty', () => {
     expect(attesterRole(base, 'org')).toBeNull();
     expect(attesterRole(late, 'org')).toBe('ORGANIZER');
     expect(attesterRole({ ...late, payerUserId: 'org', recipientUserId: 'rcpt' }, 'org')).toBeNull();
+  });
+});
+
+describe('paying your own share', () => {
+  it('the organizer paying an organizer-collected Ekub keeps the money: nobody confirms it', () => {
+    expect(paysOwnShare({ ...base, collector: 'ORGANIZER', payerUserId: 'org' })).toBe(true);
+  });
+
+  it('the round recipient paying their own share when members pay the recipient directly', () => {
+    expect(paysOwnShare({ ...base, payerUserId: 'rcpt' })).toBe(true);
+  });
+
+  it('anyone paying someone else, and every payment to a company account, is checked', () => {
+    expect(paysOwnShare(base)).toBe(false);
+    expect(paysOwnShare({ ...base, collector: 'ORGANIZER', payerUserId: 'rcpt' })).toBe(false);
+    expect(paysOwnShare({ ...base, collector: 'COMPANY', payerUserId: 'org' })).toBe(false);
+    // Before the order is set there is no recipient yet.
+    expect(paysOwnShare({ ...base, recipientUserId: null })).toBe(false);
   });
 });

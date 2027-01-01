@@ -30,10 +30,10 @@ export class RoundProgress {
 
   /**
    * payouts.advance-rounds: a collected round where members paid the recipient directly is done;
-   * otherwise it becomes PAYOUT_PENDING at its scheduled payout time (the organizer then requests).
+   * otherwise it becomes PAYOUT_PENDING straight away (everyone has paid and every payment is
+   * confirmed): whoever holds the pot hands it over now, not at the scheduled payout time.
    */
   async advance(): Promise<number> {
-    const now = this.clock.now();
     const due = await this.prisma.round.findMany({
       where: { status: 'COLLECTION_COMPLETE', group: { status: 'ACTIVE' } },
       include: { ruleVersion: { select: { contributionCollector: true } } },
@@ -42,7 +42,6 @@ export class RoundProgress {
     let moved = 0;
     for (const r of due) {
       const direct = r.ruleVersion.contributionCollector === 'RECIPIENT_DIRECT';
-      if (!direct && r.scheduledPayoutAt > now) continue;
       await this.prisma.inTransaction(async (tx) => {
         await lockGroupRow(tx, r.groupId);
         const round = await tx.round.findUniqueOrThrow({ where: { id: r.id } });

@@ -30,6 +30,9 @@ const ROUTES: Array<{ prefix: string; queues: string[] }> = [
   // Discovery read model refresh (debounced by the maintenance worker).
   { prefix: 'group.', queues: [Queues.MAINTENANCE] },
   { prefix: 'membership.', queues: [Queues.MAINTENANCE] },
+  // Everyone has paid and every payment is confirmed: the pot moves on now, not at the next
+  // scheduled run (which on the serverless host may be hours away).
+  { prefix: 'round.collection_complete', queues: [Queues.PAYOUTS] },
 ];
 
 const BATCH = 200;
@@ -53,11 +56,13 @@ export class OutboxRelayProcessor extends GracefulWorkerHost implements OnModule
     @InjectQueue(Queues.OUTBOX) private readonly outboxQueue: Queue,
     @InjectQueue(Queues.NOTIFICATIONS) notifications: Queue,
     @InjectQueue(Queues.MAINTENANCE) maintenance: Queue,
+    @InjectQueue(Queues.PAYOUTS) payouts: Queue,
   ) {
     super();
     this.queues = new Map([
       [Queues.NOTIFICATIONS, notifications],
       [Queues.MAINTENANCE, maintenance],
+      [Queues.PAYOUTS, payouts],
     ]);
   }
 

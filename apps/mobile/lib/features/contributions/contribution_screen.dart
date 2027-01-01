@@ -114,7 +114,7 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
     final t = Theme.of(context).textTheme;
     final state = roundState(o);
     final outside = o.operatingMode == 'TRACKING';
-    final checker = checkerName(l, o.collector);
+    final checker = checkerFor(l, o);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s8),
       child: Column(
@@ -127,7 +127,7 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
             child: RoundBill(o, state: state, checker: checker),
           ),
           if (actions.contains('VIEW_RECEIPT')) _Receipt(o.id),
-          if (outside && state != RoundState.paid && state != RoundState.soon) ...[
+          if (outside && !o.ownShare && state != RoundState.paid && state != RoundState.soon) ...[
             const SizedBox(height: Space.s5),
             _Steps(state: state, checker: checker),
           ],
@@ -145,7 +145,9 @@ class _ContributionScreenState extends ConsumerState<ContributionScreen> {
             const SizedBox(height: Space.s5),
             GuideTarget(
               id: actions.contains('PAY') ? 'offPlatform' : 'pay',
-              child: _SendTo(o, checker: checker, onSent: () => _recordOffPlatform(o)),
+              child: o.ownShare
+                  ? _OwnShare(o, onDone: () => ref.invalidate(contributionProvider(o.id)))
+                  : _SendTo(o, checker: checker, onSent: () => _recordOffPlatform(o)),
             ),
           ],
           const SizedBox(height: Space.s4),
@@ -213,7 +215,21 @@ IconData roundIcon(RoundState s) => switch (s) {
   RoundState.paid => Icons.check,
 };
 
-/// Who looks at a payment made outside the app and confirms it.
+/// Who looks at this payment and approves it, by name where it is one person: the organizer,
+/// the member whose round it is, Digital Ekub staff, or another member when no one else can.
+String checkerFor(AppLocalizations l, ObligationResponse o) {
+  final who = o.checker;
+  final name = who?.displayName;
+  return switch (who?.role) {
+    'PLATFORM' => l.checkerCompany,
+    'MEMBER' => l.checkerMember,
+    'ORGANIZER' when name != null => l.checkerOrganizerNamed(name),
+    'RECIPIENT' when name != null => l.checkerRecipientNamed(name),
+    _ => checkerName(l, o.collector),
+  };
+}
+
+/// Who looks at a payment made outside the app and confirms it, by role.
 String checkerName(AppLocalizations l, String collector) => switch (collector) {
   'RECIPIENT_DIRECT' => l.checkerRecipient,
   'COMPANY' => l.checkerCompany,
@@ -438,6 +454,11 @@ class _SendTo extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final accounts = o.receivingAccounts;
     final payTo = o.collector == 'RECIPIENT_DIRECT' ? l.payToRecipient : l.payToOrganizer;
+    String owner(String o) => switch (o) {
+      'RECIPIENT' => l.accountOfRecipient,
+      'COMPANY' => l.accountOfCompany,
+      _ => l.accountOfOrganizer,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -467,7 +488,10 @@ class _SendTo extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(providerName(a.providerCode), style: t.bodySmall?.copyWith(color: c.ink3)),
+                        Text(
+                          '${owner(a.owner)} · ${providerName(a.providerCode)}',
+                          style: t.bodySmall?.copyWith(color: c.ink3),
+                        ),
                         SelectableText(
                           a.accountNumber,
                           style: t.titleMedium?.copyWith(
@@ -501,13 +525,94 @@ class _SendTo extends StatelessWidget {
           icon: const Icon(Icons.send_outlined, size: 18),
           label: Text(l.transferSentIt),
         ),
-        const SizedBox(height: Space.s2),
-        Text(
-          l.roundCheckedBy(checker),
-          style: t.bodySmall?.copyWith(color: c.ink3),
-          textAlign: TextAlign.center,
+        const SizedBox(height: Space.s3),
+        Row(
+          key: const Key('round.checker'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.verified_user_outlined, size: 18, color: c.ink2),
+            const SizedBox(width: Space.s2),
+            Expanded(
+              child: Text(l.roundApprovedBy(checker), style: t.bodySmall?.copyWith(color: c.ink2)),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+/// The collector's own share: the money never leaves their hands, so nothing is sent and nobody
+/// confirms it. One tap records it as paid, and every member sees it as paid.
+class _OwnShare extends ConsumerStatefulWidget {
+  const _OwnShare(this.o, {required this.onDone});
+
+  final ObligationResponse o;
+  final VoidCallback onDone;
+
+  @override
+  ConsumerState<_OwnShare> createState() => _OwnShareState();
+}
+
+class _OwnShareState extends ConsumerState<_OwnShare> {
+  // Kept for the idempotency key: tapping again after a lost answer is the same command.
+  final _paidAt = paidAtFor(DateTime.now(), DateTime.now());
+
+  Future<void> _mark() async {
+    final o = widget.o;
+    final dto = OffPlatformDto(paidAt: _paidAt, method: 'OTHER');
+    final ok = await runCommand(
+      context,
+      () => ref.read(commandsProvider).run('Contributions_offPlatform', {
+        'id': o.id,
+        'body': dto.toJson(),
+      }, (key) => ref.read(apiProvider).contributions.offPlatform(id: o.id, body: dto, idempotencyKey: key)),
+      done: context.l10n.ownShareDone,
+    );
+    if (ok) {
+      ref.invalidate(contributionsByStatusProvider);
+      widget.onDone();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('round.ownShare'),
+      padding: const EdgeInsets.all(Space.s4),
+      decoration: BoxDecoration(
+        color: c.goldSoft,
+        borderRadius: BorderRadius.circular(Radii.lg),
+        border: Border.all(color: c.gold),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.ownShareTitle, style: t.titleMedium),
+          const SizedBox(height: Space.s1),
+          Text(
+            widget.o.collector == 'RECIPIENT_DIRECT' ? l.ownShareRecipient : l.ownShareOrganizer,
+            style: t.bodyMedium?.copyWith(color: c.ink2),
+          ),
+          const SizedBox(height: Space.s4),
+          FilledButton.icon(
+            key: const Key('round.ownShare.mark'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: _mark,
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: Text(l.ownShareMark),
+          ),
+          const SizedBox(height: Space.s2),
+          Text(
+            l.ownShareNobody,
+            style: t.bodySmall?.copyWith(color: c.ink2),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -758,7 +863,7 @@ class _SentItSheetState extends ConsumerState<SentItSheet> {
     final locale = Localizations.localeOf(context).languageCode;
     final o = widget.o;
     final accounts = o.receivingAccounts;
-    final checker = checkerName(l, o.collector);
+    final checker = checkerFor(l, o);
     return Padding(
       padding: EdgeInsets.fromLTRB(Space.s4, 0, Space.s4, Space.s6 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(

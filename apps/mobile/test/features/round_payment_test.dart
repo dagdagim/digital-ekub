@@ -12,6 +12,8 @@ Map<String, Object?> _ob({
   String collector = 'COMPANY',
   List<Object?> accounts = const [],
   List<String> actions = const ['RECORD_OFF_PLATFORM_PAYMENT'],
+  Map<String, Object?>? checker,
+  bool ownShare = false,
 }) => {
   'id': 'o1',
   'group': {'id': 'g1', 'name': 'Merkato traders Ekub'},
@@ -28,6 +30,8 @@ Map<String, Object?> _ob({
   'operatingMode': 'TRACKING',
   'collector': collector,
   'receivingAccounts': accounts,
+  'checker': checker ?? {'role': collector == 'COMPANY' ? 'PLATFORM' : 'ORGANIZER', 'displayName': null},
+  'ownShare': ownShare,
   'settlement': null,
   'payment': null,
   'paymentOptions': <Object?>[],
@@ -86,6 +90,9 @@ void main() {
     expect(find.text('1000123456789'), findsOneWidget);
     expect(find.text('0911223344'), findsOneWidget);
     expect(find.text('Digital Ekub staff checks it'), findsOneWidget);
+    // Whose account it is, and who approves the payment.
+    expect(find.textContaining('Digital Ekub’s account'), findsNWidgets(2));
+    expect(find.text('Digital Ekub staff checks that the money arrived and approves your payment.'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('contribution.offPlatform')));
     await tester.pumpAndSettle();
@@ -141,5 +148,69 @@ void main() {
     final body = api.calls('POST', '/api/v1/contributions/o1/off-platform').single.body as Map;
     expect(body['method'], 'CASH');
     expect(body.containsKey('providerCode'), isFalse);
+  });
+
+  testWidgets('the organizer’s account says whose it is, and the organizer is named as the one who approves', (
+    tester,
+  ) async {
+    final api = FakeApi()
+      ..on(
+        'GET /api/v1/contributions/o1',
+        (_) => Reply(
+          200,
+          _ob(
+            collector: 'ORGANIZER',
+            accounts: const [
+              {
+                'owner': 'ORGANIZER',
+                'id': 'a3',
+                'providerCode': 'TELEBIRR',
+                'accountNumber': '0911000111',
+                'accountName': 'Abebe Kebede',
+              },
+            ],
+            checker: const {'role': 'ORGANIZER', 'displayName': 'Abebe Kebede'},
+          ),
+        ),
+      );
+    tester.view
+      ..physicalSize = const Size(420 * 3, 1800 * 3)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(screen(const ContributionScreen(id: 'o1'), api));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The organizer’s account'), findsOneWidget);
+    expect(find.text('0911000111'), findsOneWidget);
+    expect(find.byKey(const Key('round.copy.a3')), findsOneWidget);
+    expect(
+      find.text('Abebe Kebede, the organizer checks that the money arrived and approves your payment.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the collector’s own share is marked paid in one tap, with nothing to send and nobody to confirm', (
+    tester,
+  ) async {
+    final api = FakeApi()
+      ..on('GET /api/v1/contributions/o1', (_) => Reply(200, _ob(collector: 'ORGANIZER', ownShare: true)))
+      ..on(
+        'POST /api/v1/contributions/o1/off-platform',
+        (_) => Reply(201, {..._record, 'status': 'CONFIRMED', 'awaiting': <Object?>[]}),
+      );
+    tester.view
+      ..physicalSize = const Size(420 * 3, 1800 * 3)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(screen(const ContributionScreen(id: 'o1'), api));
+    await tester.pumpAndSettle();
+    expect(find.text('Your own share'), findsOneWidget);
+    expect(find.byKey(const Key('contribution.offPlatform')), findsNothing);
+    expect(find.text('Send the money'), findsNothing);
+    await tester.tap(find.byKey(const Key('round.ownShare.mark')));
+    await tester.pumpAndSettle();
+    final body = api.calls('POST', '/api/v1/contributions/o1/off-platform').single.body as Map;
+    expect(body['method'], 'OTHER');
+    expect(body.containsKey('providerCode'), isFalse);
+    expect(body.containsKey('externalReference'), isFalse);
   });
 }

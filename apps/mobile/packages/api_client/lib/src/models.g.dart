@@ -1057,6 +1057,26 @@ class ChatReadResponse {
 }
 
 @immutable
+class CheckerResponse {
+  const CheckerResponse({required this.role, this.displayName});
+
+  factory CheckerResponse.fromJson(Map<String, dynamic> json) => CheckerResponse(
+    role: json['role'] as String,
+    displayName: json['displayName'] == null ? null : json['displayName'] as String,
+  );
+
+  /// PLATFORM: Digital Ekub staff; MEMBER: another member, when no one else can
+  /// One of: ORGANIZER, RECIPIENT, PLATFORM, MEMBER.
+  final String role;
+
+  /// The person, when it is one
+  final String? displayName;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'role': role, 'displayName': ?displayName};
+}
+
+@immutable
 class CommissionResponse {
   const CommissionResponse({required this.label, this.basisPoints});
 
@@ -1183,6 +1203,24 @@ class ConfirmReceiptDto {
     'method': ?method,
     'note': ?note,
   };
+}
+
+@immutable
+class ConfirmedByResponse {
+  const ConfirmedByResponse({required this.role, this.displayName});
+
+  factory ConfirmedByResponse.fromJson(Map<String, dynamic> json) => ConfirmedByResponse(
+    role: json['role'] as String,
+    displayName: json['displayName'] == null ? null : json['displayName'] as String,
+  );
+
+  /// PLATFORM: Digital Ekub staff; OWN_SHARE: the collector’s own share, nobody else asked; PROVIDER: paid in the app
+  /// One of: ORGANIZER, RECIPIENT, PLATFORM, OWN_SHARE, PROVIDER.
+  final String role;
+  final String? displayName;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'role': role, 'displayName': ?displayName};
 }
 
 @immutable
@@ -3614,6 +3652,96 @@ class MemberObligationPage {
 }
 
 @immutable
+class MemberPaymentRecord {
+  const MemberPaymentRecord({
+    required this.id,
+    required this.roundNumber,
+    required this.payer,
+    required this.amount,
+    required this.paidAt,
+    required this.recordedAt,
+    this.method,
+    this.providerCode,
+    this.externalReference,
+    required this.hasEvidence,
+    required this.canOpenEvidence,
+    this.sentTo,
+    required this.status,
+    this.confirmedBy,
+    this.confirmedAt,
+    this.rejectionReason,
+  });
+
+  factory MemberPaymentRecord.fromJson(Map<String, dynamic> json) => MemberPaymentRecord(
+    id: json['id'] as String,
+    roundNumber: json['roundNumber'] as num,
+    payer: RecordPersonResponse.fromJson(asJsonMap(json['payer'])),
+    amount: MoneyResponse.fromJson(asJsonMap(json['amount'])),
+    paidAt: DateTime.parse(json['paidAt'] as String),
+    recordedAt: DateTime.parse(json['recordedAt'] as String),
+    method: json['method'] == null ? null : json['method'] as String,
+    providerCode: json['providerCode'] == null ? null : json['providerCode'] as String,
+    externalReference: json['externalReference'] == null
+        ? null
+        : json['externalReference'] as String,
+    hasEvidence: json['hasEvidence'] as bool,
+    canOpenEvidence: json['canOpenEvidence'] as bool,
+    sentTo: json['sentTo'] == null ? null : SentToResponse.fromJson(asJsonMap(json['sentTo'])),
+    status: json['status'] as String,
+    confirmedBy: json['confirmedBy'] == null
+        ? null
+        : ConfirmedByResponse.fromJson(asJsonMap(json['confirmedBy'])),
+    confirmedAt: json['confirmedAt'] == null ? null : DateTime.parse(json['confirmedAt'] as String),
+    rejectionReason: json['rejectionReason'] == null ? null : json['rejectionReason'] as String,
+  );
+
+  final String id;
+  final num roundNumber;
+  final RecordPersonResponse payer;
+  final MoneyResponse amount;
+  final DateTime paidAt;
+  final DateTime recordedAt;
+
+  /// IN_APP, CASH, MOBILE_MONEY_P2P, BANK_TRANSFER, OTHER
+  final String? method;
+  final String? providerCode;
+
+  /// Shown to the one who collects the money and to the payer
+  final String? externalReference;
+  final bool hasEvidence;
+
+  /// The caller may open the screenshot (contribution-records/{id}/evidence)
+  final bool canOpenEvidence;
+  final SentToResponse? sentTo;
+
+  /// One of: PENDING, CONFIRMED, REJECTED, REVERSED.
+  final String status;
+  final ConfirmedByResponse? confirmedBy;
+  final DateTime? confirmedAt;
+  final String? rejectionReason;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'roundNumber': roundNumber,
+    'payer': payer.toJson(),
+    'amount': amount.toJson(),
+    'paidAt': paidAt.toUtc().toIso8601String(),
+    'recordedAt': recordedAt.toUtc().toIso8601String(),
+    'method': ?method,
+    'providerCode': ?providerCode,
+    'externalReference': ?externalReference,
+    'hasEvidence': hasEvidence,
+    'canOpenEvidence': canOpenEvidence,
+    'sentTo': ?sentTo?.toJson(),
+    'status': status,
+    'confirmedBy': ?confirmedBy?.toJson(),
+    'confirmedAt': ?confirmedAt?.toUtc().toIso8601String(),
+    'rejectionReason': ?rejectionReason,
+  };
+}
+
+@immutable
 class MemberResponse {
   const MemberResponse({
     required this.membershipId,
@@ -3747,6 +3875,78 @@ class MessageDto {
 
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {'body': body};
+}
+
+@immutable
+class MoneyRecordGroup {
+  const MoneyRecordGroup({
+    required this.id,
+    required this.name,
+    required this.operatingMode,
+    required this.collector,
+    required this.frequency,
+  });
+
+  factory MoneyRecordGroup.fromJson(Map<String, dynamic> json) => MoneyRecordGroup(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    operatingMode: json['operatingMode'] as String,
+    collector: json['collector'] as String,
+    frequency: json['frequency'] as String,
+  );
+
+  final String id;
+  final String name;
+  final String operatingMode;
+
+  /// One of: ORGANIZER, COMPANY, RECIPIENT_DIRECT.
+  final String collector;
+  final String frequency;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'operatingMode': operatingMode,
+    'collector': collector,
+    'frequency': frequency,
+  };
+}
+
+@immutable
+class MoneyRecordResponse {
+  const MoneyRecordResponse({
+    required this.group,
+    required this.isOrganizer,
+    required this.payments,
+    required this.payouts,
+  });
+
+  factory MoneyRecordResponse.fromJson(Map<String, dynamic> json) => MoneyRecordResponse(
+    group: MoneyRecordGroup.fromJson(asJsonMap(json['group'])),
+    isOrganizer: json['isOrganizer'] as bool,
+    payments: (json['payments'] as List)
+        .map((e) => MemberPaymentRecord.fromJson(asJsonMap(e)))
+        .toList(),
+    payouts: (json['payouts'] as List).map((e) => PotPayoutRecord.fromJson(asJsonMap(e))).toList(),
+  );
+
+  final MoneyRecordGroup group;
+  final bool isOrganizer;
+
+  /// Newest first
+  final List<MemberPaymentRecord> payments;
+
+  /// Newest round first
+  final List<PotPayoutRecord> payouts;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'group': group.toJson(),
+    'isOrganizer': isOrganizer,
+    'payments': payments.map((e) => e.toJson()).toList(),
+    'payouts': payouts.map((e) => e.toJson()).toList(),
+  };
 }
 
 @immutable
@@ -4079,6 +4279,8 @@ class ObligationResponse {
     required this.operatingMode,
     required this.collector,
     required this.receivingAccounts,
+    this.checker,
+    required this.ownShare,
     this.settlement,
     this.payment,
     required this.paymentOptions,
@@ -4103,6 +4305,8 @@ class ObligationResponse {
     receivingAccounts: (json['receivingAccounts'] as List)
         .map((e) => ReceivingAccountResponse.fromJson(asJsonMap(e)))
         .toList(),
+    checker: json['checker'] == null ? null : CheckerResponse.fromJson(asJsonMap(json['checker'])),
+    ownShare: json['ownShare'] as bool,
     settlement: json['settlement'] == null
         ? null
         : SettlementSummary.fromJson(asJsonMap(json['settlement'])),
@@ -4138,6 +4342,12 @@ class ObligationResponse {
 
   /// Where to send the money (own, payable only)
   final List<ReceivingAccountResponse> receivingAccounts;
+
+  /// Who checks a payment made outside the app; null when it is the payer’s own share
+  final CheckerResponse? checker;
+
+  /// The payer is the one this money goes to (organizer collecting, or this round’s recipient): it is recorded as paid without proof and without anyone confirming it
+  final bool ownShare;
   final SettlementSummary? settlement;
   final PaymentSummary? payment;
   final List<PaymentOption> paymentOptions;
@@ -4160,6 +4370,8 @@ class ObligationResponse {
     'operatingMode': operatingMode,
     'collector': collector,
     'receivingAccounts': receivingAccounts.map((e) => e.toJson()).toList(),
+    'checker': ?checker?.toJson(),
+    'ownShare': ownShare,
     'settlement': ?settlement?.toJson(),
     'payment': ?payment?.toJson(),
     'paymentOptions': paymentOptions.map((e) => e.toJson()).toList(),
@@ -4613,6 +4825,42 @@ class PaymentResponse {
 }
 
 @immutable
+class PaymentSheetResponse {
+  const PaymentSheetResponse({
+    required this.group,
+    this.currentRound,
+    required this.rounds,
+    required this.members,
+    required this.cells,
+  });
+
+  factory PaymentSheetResponse.fromJson(Map<String, dynamic> json) => PaymentSheetResponse(
+    group: SheetGroup.fromJson(asJsonMap(json['group'])),
+    currentRound: json['currentRound'] == null ? null : json['currentRound'] as num,
+    rounds: (json['rounds'] as List).map((e) => SheetRound.fromJson(asJsonMap(e))).toList(),
+    members: (json['members'] as List).map((e) => SheetMember.fromJson(asJsonMap(e))).toList(),
+    cells: (json['cells'] as List).map((e) => SheetCell.fromJson(asJsonMap(e))).toList(),
+  );
+
+  final SheetGroup group;
+
+  /// The round being collected now
+  final num? currentRound;
+  final List<SheetRound> rounds;
+  final List<SheetMember> members;
+  final List<SheetCell> cells;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'group': group.toJson(),
+    'currentRound': ?currentRound,
+    'rounds': rounds.map((e) => e.toJson()).toList(),
+    'members': members.map((e) => e.toJson()).toList(),
+    'cells': cells.map((e) => e.toJson()).toList(),
+  };
+}
+
+@immutable
 class PaymentStartedResponse {
   const PaymentStartedResponse({
     required this.paymentId,
@@ -4945,6 +5193,7 @@ class PendingAttestationResponse {
     this.providerCode,
     this.externalReference,
     required this.hasEvidence,
+    this.sentTo,
     required this.riskFlags,
     required this.paidAt,
     required this.recordedAt,
@@ -4965,6 +5214,7 @@ class PendingAttestationResponse {
             ? null
             : json['externalReference'] as String,
         hasEvidence: json['hasEvidence'] as bool,
+        sentTo: json['sentTo'] == null ? null : SentToResponse.fromJson(asJsonMap(json['sentTo'])),
         riskFlags: (json['riskFlags'] as List).map((e) => e as String).toList(),
         paidAt: DateTime.parse(json['paidAt'] as String),
         recordedAt: DateTime.parse(json['recordedAt'] as String),
@@ -4981,6 +5231,9 @@ class PendingAttestationResponse {
   final String? providerCode;
   final String? externalReference;
   final bool hasEvidence;
+
+  /// The account the payer was shown to send to (yours), masked
+  final SentToResponse? sentTo;
 
   /// Why to look twice, e.g. REFERENCE_REJECTED_BEFORE
   final List<String> riskFlags;
@@ -5002,6 +5255,7 @@ class PendingAttestationResponse {
     'providerCode': ?providerCode,
     'externalReference': ?externalReference,
     'hasEvidence': hasEvidence,
+    'sentTo': ?sentTo?.toJson(),
     'riskFlags': riskFlags.map((e) => e).toList(),
     'paidAt': paidAt.toUtc().toIso8601String(),
     'recordedAt': recordedAt.toUtc().toIso8601String(),
@@ -5315,6 +5569,81 @@ class PositionsResponse {
 
   /// JSON for a request body. Absent (null) optional fields are left out.
   Map<String, dynamic> toJson() => {'positions': positions.map((e) => e.toJson()).toList()};
+}
+
+@immutable
+class PotPayoutRecord {
+  const PotPayoutRecord({
+    required this.id,
+    required this.roundNumber,
+    required this.kind,
+    this.receiver,
+    required this.amount,
+    required this.status,
+    required this.requestedAt,
+    this.sentAt,
+    this.providerCode,
+    this.externalReference,
+    required this.hasEvidence,
+    required this.canOpenEvidence,
+    this.receiverConfirmedAt,
+  });
+
+  factory PotPayoutRecord.fromJson(Map<String, dynamic> json) => PotPayoutRecord(
+    id: json['id'] as String,
+    roundNumber: json['roundNumber'] as num,
+    kind: json['kind'] as String,
+    receiver: json['receiver'] == null ? null : json['receiver'] as String,
+    amount: MoneyResponse.fromJson(asJsonMap(json['amount'])),
+    status: json['status'] as String,
+    requestedAt: DateTime.parse(json['requestedAt'] as String),
+    sentAt: json['sentAt'] == null ? null : DateTime.parse(json['sentAt'] as String),
+    providerCode: json['providerCode'] == null ? null : json['providerCode'] as String,
+    externalReference: json['externalReference'] == null
+        ? null
+        : json['externalReference'] as String,
+    hasEvidence: json['hasEvidence'] as bool,
+    canOpenEvidence: json['canOpenEvidence'] as bool,
+    receiverConfirmedAt: json['receiverConfirmedAt'] == null
+        ? null
+        : DateTime.parse(json['receiverConfirmedAt'] as String),
+  );
+
+  final String id;
+  final num roundNumber;
+
+  /// HANDOVER: the collector sent the pot; DIRECT: members paid the receiver themselves
+  /// One of: HANDOVER, DIRECT.
+  final String kind;
+  final String? receiver;
+  final MoneyResponse amount;
+
+  /// One of: WAITING, SENT, CONFIRMED, REJECTED, FAILED.
+  final String status;
+  final DateTime requestedAt;
+  final DateTime? sentAt;
+  final String? providerCode;
+  final String? externalReference;
+  final bool hasEvidence;
+  final bool canOpenEvidence;
+  final DateTime? receiverConfirmedAt;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'roundNumber': roundNumber,
+    'kind': kind,
+    'receiver': ?receiver,
+    'amount': amount.toJson(),
+    'status': status,
+    'requestedAt': requestedAt.toUtc().toIso8601String(),
+    'sentAt': ?sentAt?.toUtc().toIso8601String(),
+    'providerCode': ?providerCode,
+    'externalReference': ?externalReference,
+    'hasEvidence': hasEvidence,
+    'canOpenEvidence': canOpenEvidence,
+    'receiverConfirmedAt': ?receiverConfirmedAt?.toUtc().toIso8601String(),
+  };
 }
 
 @immutable
@@ -5732,7 +6061,7 @@ class ReceivingAccountResponse {
     accountName: json['accountName'] as String,
   );
 
-  /// One of: ORGANIZER, COMPANY.
+  /// One of: ORGANIZER, RECIPIENT, COMPANY.
   final String owner;
   final String id;
   final String providerCode;
@@ -5772,6 +6101,22 @@ class RecipientSummary {
   const RecipientSummary({required this.membershipId, required this.displayName});
 
   factory RecipientSummary.fromJson(Map<String, dynamic> json) => RecipientSummary(
+    membershipId: json['membershipId'] as String,
+    displayName: json['displayName'] as String,
+  );
+
+  final String membershipId;
+  final String displayName;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {'membershipId': membershipId, 'displayName': displayName};
+}
+
+@immutable
+class RecordPersonResponse {
+  const RecordPersonResponse({required this.membershipId, required this.displayName});
+
+  factory RecordPersonResponse.fromJson(Map<String, dynamic> json) => RecordPersonResponse(
     membershipId: json['membershipId'] as String,
     displayName: json['displayName'] as String,
   );
@@ -6723,6 +7068,32 @@ class SendChatMessageDto {
 }
 
 @immutable
+class SentToResponse {
+  const SentToResponse({
+    required this.providerCode,
+    required this.accountMasked,
+    required this.accountName,
+  });
+
+  factory SentToResponse.fromJson(Map<String, dynamic> json) => SentToResponse(
+    providerCode: json['providerCode'] as String,
+    accountMasked: json['accountMasked'] as String,
+    accountName: json['accountName'] as String,
+  );
+
+  final String providerCode;
+  final String accountMasked;
+  final String accountName;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'providerCode': providerCode,
+    'accountMasked': accountMasked,
+    'accountName': accountName,
+  };
+}
+
+@immutable
 class SessionResponse {
   const SessionResponse({
     required this.id,
@@ -6805,6 +7176,190 @@ class SettlementSummary {
     'paidAt': paidAt.toUtc().toIso8601String(),
     'confirmedAt': ?confirmedAt?.toUtc().toIso8601String(),
     'rejectionReason': ?rejectionReason,
+  };
+}
+
+@immutable
+class SheetCell {
+  const SheetCell({
+    required this.roundNumber,
+    required this.membershipId,
+    required this.obligationId,
+    required this.state,
+    required this.amountDue,
+    this.amount,
+    this.paidAt,
+    this.externalReference,
+    this.contributionId,
+    required this.hasEvidence,
+    this.confirmedBy,
+    this.confirmedAt,
+    this.rejectionReason,
+  });
+
+  factory SheetCell.fromJson(Map<String, dynamic> json) => SheetCell(
+    roundNumber: json['roundNumber'] as num,
+    membershipId: json['membershipId'] as String,
+    obligationId: json['obligationId'] as String,
+    state: json['state'] as String,
+    amountDue: MoneyResponse.fromJson(asJsonMap(json['amountDue'])),
+    amount: json['amount'] == null ? null : MoneyResponse.fromJson(asJsonMap(json['amount'])),
+    paidAt: json['paidAt'] == null ? null : DateTime.parse(json['paidAt'] as String),
+    externalReference: json['externalReference'] == null
+        ? null
+        : json['externalReference'] as String,
+    contributionId: json['contributionId'] == null ? null : json['contributionId'] as String,
+    hasEvidence: json['hasEvidence'] as bool,
+    confirmedBy: json['confirmedBy'] == null
+        ? null
+        : ConfirmedByResponse.fromJson(asJsonMap(json['confirmedBy'])),
+    confirmedAt: json['confirmedAt'] == null ? null : DateTime.parse(json['confirmedAt'] as String),
+    rejectionReason: json['rejectionReason'] == null ? null : json['rejectionReason'] as String,
+  );
+
+  final num roundNumber;
+  final String membershipId;
+  final String obligationId;
+
+  /// One of: PAID, CHECKING, LATE, DUE, UPCOMING, EXCUSED, REJECTED.
+  final String state;
+  final MoneyResponse amountDue;
+  final MoneyResponse? amount;
+  final DateTime? paidAt;
+  final String? externalReference;
+  final String? contributionId;
+  final bool hasEvidence;
+  final ConfirmedByResponse? confirmedBy;
+  final DateTime? confirmedAt;
+  final String? rejectionReason;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'roundNumber': roundNumber,
+    'membershipId': membershipId,
+    'obligationId': obligationId,
+    'state': state,
+    'amountDue': amountDue.toJson(),
+    'amount': ?amount?.toJson(),
+    'paidAt': ?paidAt?.toUtc().toIso8601String(),
+    'externalReference': ?externalReference,
+    'contributionId': ?contributionId,
+    'hasEvidence': hasEvidence,
+    'confirmedBy': ?confirmedBy?.toJson(),
+    'confirmedAt': ?confirmedAt?.toUtc().toIso8601String(),
+    'rejectionReason': ?rejectionReason,
+  };
+}
+
+@immutable
+class SheetGroup {
+  const SheetGroup({
+    required this.id,
+    required this.name,
+    required this.collector,
+    required this.frequency,
+  });
+
+  factory SheetGroup.fromJson(Map<String, dynamic> json) => SheetGroup(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    collector: json['collector'] as String,
+    frequency: json['frequency'] as String,
+  );
+
+  final String id;
+  final String name;
+  final String collector;
+  final String frequency;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'collector': collector,
+    'frequency': frequency,
+  };
+}
+
+@immutable
+class SheetMember {
+  const SheetMember({
+    required this.membershipId,
+    required this.displayName,
+    this.position,
+    required this.status,
+  });
+
+  factory SheetMember.fromJson(Map<String, dynamic> json) => SheetMember(
+    membershipId: json['membershipId'] as String,
+    displayName: json['displayName'] as String,
+    position: json['position'] == null ? null : json['position'] as num,
+    status: json['status'] as String,
+  );
+
+  final String membershipId;
+  final String displayName;
+  final num? position;
+  final String status;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'membershipId': membershipId,
+    'displayName': displayName,
+    'position': ?position,
+    'status': status,
+  };
+}
+
+@immutable
+class SheetRound {
+  const SheetRound({
+    required this.id,
+    required this.roundNumber,
+    required this.status,
+    required this.opensAt,
+    required this.dueAt,
+    required this.graceEndsAt,
+    this.receiver,
+    required this.expected,
+    required this.confirmed,
+  });
+
+  factory SheetRound.fromJson(Map<String, dynamic> json) => SheetRound(
+    id: json['id'] as String,
+    roundNumber: json['roundNumber'] as num,
+    status: json['status'] as String,
+    opensAt: DateTime.parse(json['opensAt'] as String),
+    dueAt: DateTime.parse(json['dueAt'] as String),
+    graceEndsAt: DateTime.parse(json['graceEndsAt'] as String),
+    receiver: json['receiver'] == null ? null : json['receiver'] as String,
+    expected: MoneyResponse.fromJson(asJsonMap(json['expected'])),
+    confirmed: MoneyResponse.fromJson(asJsonMap(json['confirmed'])),
+  );
+
+  final String id;
+  final num roundNumber;
+  final String status;
+  final DateTime opensAt;
+  final DateTime dueAt;
+  final DateTime graceEndsAt;
+  final String? receiver;
+  final MoneyResponse expected;
+
+  /// Confirmed payments only
+  final MoneyResponse confirmed;
+
+  /// JSON for a request body. Absent (null) optional fields are left out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'roundNumber': roundNumber,
+    'status': status,
+    'opensAt': opensAt.toUtc().toIso8601String(),
+    'dueAt': dueAt.toUtc().toIso8601String(),
+    'graceEndsAt': graceEndsAt.toUtc().toIso8601String(),
+    'receiver': ?receiver,
+    'expected': expected.toJson(),
+    'confirmed': confirmed.toJson(),
   };
 }
 

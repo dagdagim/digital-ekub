@@ -1,4 +1,16 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
 import { ethiopianMsisdn, MSISDN } from '../../../common/validation/msisdn';
 import { say } from '../../../common/validation/validation.pipe';
 import {
@@ -6,6 +18,7 @@ import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiProduces,
   ApiProperty,
   ApiPropertyOptional,
   ApiTags,
@@ -26,7 +39,7 @@ import {
   MinLength,
 } from 'class-validator';
 import type { ObligationStatus } from '@prisma/client';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { clientInfo } from '../../../common/http/client-info';
 import { PageInfo, pageLimit, PageQuery } from '../../../common/http/pagination';
 import { Idempotent } from '../../../common/idempotency/idempotency.interceptor';
@@ -158,11 +171,27 @@ export class AttestDto {
 // ---------------------------------------------------------------- responses
 
 export class ReceivingAccountResponse {
-  @ApiProperty({ enum: ['ORGANIZER', 'COMPANY'] }) owner!: string;
+  @ApiProperty({ enum: ['ORGANIZER', 'RECIPIENT', 'COMPANY'] }) owner!: string;
   @ApiProperty() id!: string;
   @ApiProperty({ example: 'TELEBIRR' }) providerCode!: string;
   @ApiProperty({ description: 'Full number: shown only to a member who owes a payment' })
   accountNumber!: string;
+  @ApiProperty() accountName!: string;
+}
+
+export class CheckerResponse {
+  @ApiProperty({
+    enum: ['ORGANIZER', 'RECIPIENT', 'PLATFORM', 'MEMBER'],
+    description: 'PLATFORM: Digital Ekub staff; MEMBER: another member, when no one else can',
+  })
+  role!: string;
+  @ApiProperty({ nullable: true, type: String, description: 'The person, when it is one' })
+  displayName!: string | null;
+}
+
+export class SentToResponse {
+  @ApiProperty({ example: 'TELEBIRR' }) providerCode!: string;
+  @ApiProperty({ example: '+2519****4321' }) accountMasked!: string;
   @ApiProperty() accountName!: string;
 }
 
@@ -219,6 +248,18 @@ export class ObligationResponse {
     description: 'Where to send the money (own, payable only)',
   })
   receivingAccounts!: ReceivingAccountResponse[];
+  @ApiProperty({
+    nullable: true,
+    type: CheckerResponse,
+    description: 'Who checks a payment made outside the app; null when it is the payer’s own share',
+  })
+  checker!: CheckerResponse | null;
+  @ApiProperty({
+    description:
+      'The payer is the one this money goes to (organizer collecting, or this round’s recipient): ' +
+      'it is recorded as paid without proof and without anyone confirming it',
+  })
+  ownShare!: boolean;
   @ApiProperty({ nullable: true, type: SettlementSummary }) settlement!: SettlementSummary | null;
   @ApiProperty({ nullable: true, type: PaymentSummary }) payment!: PaymentSummary | null;
   @ApiProperty({ type: [PaymentOption] }) paymentOptions!: PaymentOption[];
@@ -296,6 +337,12 @@ export class PendingAttestationResponse {
   @ApiProperty({ nullable: true, type: String }) providerCode!: string | null;
   @ApiProperty({ nullable: true, type: String }) externalReference!: string | null;
   @ApiProperty() hasEvidence!: boolean;
+  @ApiProperty({
+    nullable: true,
+    type: SentToResponse,
+    description: 'The account the payer was shown to send to (yours), masked',
+  })
+  sentTo!: SentToResponse | null;
   @ApiProperty({ type: [String], description: 'Why to look twice, e.g. REFERENCE_REJECTED_BEFORE' })
   riskFlags!: string[];
   @ApiProperty() paidAt!: Date;
@@ -448,6 +495,32 @@ export class ContributionRecordsController {
     @Req() req: Request,
   ): Promise<FileUrlResponse> {
     return as(this.contributions.evidenceUrl(p, id, clientInfo(req)));
+  }
+
+  /**
+   * The payment screenshot itself, for the same people, so the confirm screen can show it (the
+   * storage link cannot be shown inside the website's pages). Audited like the link.
+   */
+  @Get(':id/evidence')
+  @Authenticated()
+  @RateLimit({ name: 'contribution-evidence', limit: 30, windowSeconds: 60, by: 'user' })
+  @ApiProduces('image/jpeg', 'image/png', 'application/pdf')
+  @ApiOkResponse({ description: 'The screenshot or PDF' })
+  async evidenceFile(
+    @CurrentPrincipal() p: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.contributions.evidenceFile(p, id, clientInfo(req));
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; sandbox");
+    return new StreamableFile(file.body, {
+      type: file.contentType,
+      disposition: 'inline',
+      length: file.body.length,
+    });
   }
 }
 

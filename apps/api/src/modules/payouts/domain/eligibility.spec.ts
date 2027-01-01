@@ -34,7 +34,6 @@ describe('payout eligibility (PO-02)', () => {
   it.each<[string, Partial<EligibilityFacts>]>([
     ['ROUND_COLLECTION_COMPLETE', { roundStatus: 'COLLECTING' }],
     ['SHORTFALL_POLICY_SATISFIED', { unsettledObligations: 1 }],
-    ['SCHEDULED_DATE_REACHED', { scheduledPayoutAt: new Date('2027-02-02T00:00:00Z') }],
     ['GROUP_AND_ROUND_ACTIVE', { groupActive: false }],
     ['RECIPIENT_IN_GOOD_STANDING', { recipient: { ...ok.recipient!, membershipStatus: 'SUSPENDED' } }],
     ['RECIPIENT_NOT_PREVIOUSLY_PAID', { recipient: { ...ok.recipient!, previouslyPaid: true } }],
@@ -53,6 +52,26 @@ describe('payout eligibility (PO-02)', () => {
     ['PAYOUTS_NOT_PAUSED', { payoutsPaused: true }],
   ])('%s fails on its own', (code, change) => {
     expect(failedChecks(evaluateEligibility({ ...ok, ...change }))).toEqual([code]);
+  });
+
+  it('everyone paid and confirmed: the pot goes out now, before the scheduled time', () => {
+    const early = { ...ok, scheduledPayoutAt: new Date('2027-02-02T06:00:00Z') };
+    expect(eligible(evaluateEligibility(early))).toBe(true);
+    expect(eligible(evaluateEligibility({ ...early, roundStatus: 'COLLECTION_COMPLETE' }))).toBe(true);
+  });
+
+  it('while a payment is still missing, it waits for the scheduled time as well', () => {
+    const early = {
+      ...ok,
+      roundStatus: 'OVERDUE' as const,
+      unsettledObligations: 1,
+      scheduledPayoutAt: new Date('2027-02-02T06:00:00Z'),
+    };
+    expect(failedChecks(evaluateEligibility(early))).toEqual([
+      'ROUND_COLLECTION_COMPLETE',
+      'SHORTFALL_POLICY_SATISFIED',
+      'SCHEDULED_DATE_REACHED',
+    ]);
   });
 
   it('a payout account in cooldown or with a name mismatch is not usable (PO-09)', () => {

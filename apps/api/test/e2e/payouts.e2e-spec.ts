@@ -50,13 +50,10 @@ async function custodialRoundReady(amount = '1000.00', rules: Record<string, unk
     const p = await t.prisma.paymentTransaction.findFirstOrThrow({ where: { obligationId: ob.id } });
     await deliverWebhooks(t, p.reference);
   }
-  expect((await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } })).status).toBe(
-    'COLLECTION_COMPLETE',
+  // Everyone paid: the round moves to PAYOUT_PENDING right away (the worker may be first).
+  expect(['COLLECTION_COMPLETE', 'PAYOUT_PENDING']).toContain(
+    (await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } })).status,
   );
-  await t.prisma.round.update({
-    where: { id: g.roundId },
-    data: { scheduledPayoutAt: new Date(Date.now() - 60_000) },
-  });
   await t.app.get(RoundProgress).advance();
   expect((await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } })).status).toBe(
     'PAYOUT_PENDING',
@@ -199,15 +196,20 @@ describe('PO-02 ineligible payouts', () => {
     expect(direct.body.code).toBe('PAYOUT_NOT_APPLICABLE');
   });
 
-  it('refuses before the scheduled payout time', async () => {
+  it('once everyone has paid, the pot goes out before the scheduled payout time', async () => {
     const g = await custodialRoundReady();
     await t.prisma.round.update({
       where: { id: g.roundId },
       data: { scheduledPayoutAt: new Date(Date.now() + 86_400_000) },
     });
-    const res = await requestPayout(g);
-    expect(res.status).toBe(422);
-    expect(res.body.failedChecks).toEqual(['SCHEDULED_DATE_REACHED']);
+    const view = await t.http
+      .get(api(`/rounds/${g.roundId}/payout-eligibility`))
+      .set(bearer(g.organizer.accessToken))
+      .expect(200);
+    expect(view.body.checks).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: 'SCHEDULED_DATE_REACHED', passed: true })]),
+    );
+    expectStatus(await requestPayout(g), 201);
   });
 });
 
@@ -519,7 +521,12 @@ describe('PO-10 tracking payout through the organizer', () => {
           .send({ method: 'CASH', paidAt: new Date().toISOString() }),
         201,
       );
-      const attester = payer.userId === g.organizer.userId ? g.members[2]! : g.organizer;
+      // The organizer collects: their own share never leaves them, so it is confirmed at once.
+      if (payer.userId === g.organizer.userId) {
+        expect(rec.body.status).toBe('CONFIRMED');
+        continue;
+      }
+      const attester = g.organizer;
       expectStatus(
         await t.http
           .post(api(`/contribution-records/${rec.body.id}/attest`))

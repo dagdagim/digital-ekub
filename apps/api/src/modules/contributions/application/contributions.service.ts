@@ -40,7 +40,7 @@ import { companyDeposit, offplatformContribution } from '../../ledger/domain/tem
 import { PaymentsService } from '../../payments/application/payments.service';
 import type { NextAction } from '../../payments/infrastructure/providers/provider.port';
 import { ProviderRegistry } from '../../payments/infrastructure/providers/provider.registry';
-import { AttestationContext, attesterRole, counterpartyFor } from '../domain/attesters';
+import { AttestationContext, attesterRole, counterpartyFor, paysOwnShare } from '../domain/attesters';
 import { ObligationSettlement, PAYABLE } from './obligations';
 
 const BATCH = 200;
@@ -50,12 +50,17 @@ const LIVE_RECORD: Array<'PENDING_ATTESTATION' | 'CONFIRMED'> = ['PENDING_ATTEST
 
 type Actor = { type: 'CUSTOMER' | 'STAFF'; id: string };
 
+type Profile = Parameters<typeof displayNameOf>[0];
+
 type ObligationRow = ContributionObligation & {
-  group: Pick<EkubGroup, 'id' | 'name' | 'operatingMode' | 'status' | 'organizerId'>;
+  group: Pick<EkubGroup, 'id' | 'name' | 'operatingMode' | 'status' | 'organizerId'> & {
+    organizer: { profile: Profile };
+  };
   round: {
     roundNumber: number;
     startsAt: Date;
     ruleVersion: { contributionCollector: ContributionCollector; payTo: unknown };
+    recipient: { userId: string; user: { profile: Profile } } | null;
   };
   membership: { userId: string; user: { profile: Parameters<typeof displayNameOf>[0] } };
   contributions: Array<
@@ -65,12 +70,22 @@ type ObligationRow = ContributionObligation & {
 };
 
 const OBLIGATION_INCLUDE = {
-  group: { select: { id: true, name: true, operatingMode: true, status: true, organizerId: true } },
+  group: {
+    select: {
+      id: true,
+      name: true,
+      operatingMode: true,
+      status: true,
+      organizerId: true,
+      organizer: { select: { profile: true } },
+    },
+  },
   round: {
     select: {
       roundNumber: true,
       startsAt: true,
       ruleVersion: { select: { contributionCollector: true, payTo: true } },
+      recipient: { select: { userId: true, user: { select: { profile: true } } } },
     },
   },
   membership: { select: { userId: true, user: { select: { profile: true } } } },
@@ -178,10 +193,14 @@ export class ContributionsService {
     for (const r of rows) {
       const payable = r.group.status === 'ACTIVE' && PAYABLE.includes(r.status);
       if (r.membership.userId !== viewerId || !payable || r.group.operatingMode !== 'TRACKING') continue;
+      // Your own share: nothing to send anywhere.
+      if (ownShareOf(r)) continue;
       const collector = r.round.ruleVersion.contributionCollector;
       const payTo = (r.round.ruleVersion.payTo ?? null) as PayTo | null;
-      const key = `${collector}:${payTo?.payoutAccountId ?? ''}`;
-      if (!byKey.has(key)) byKey.set(key, await this.receiving.forCollector(collector, payTo));
+      const people = { organizerId: r.group.organizerId, recipientUserId: r.round.recipient?.userId ?? null };
+      const key = `${collector}:${payTo?.payoutAccountId ?? ''}:${people.organizerId}:${people.recipientUserId}`;
+      if (!byKey.has(key))
+        byKey.set(key, await this.receiving.forCollector(collector, payTo, undefined, people));
       out.set(r.id, byKey.get(key)!);
     }
     return out;
@@ -249,6 +268,7 @@ export class ContributionsService {
         providerCode: c.providerCode,
         externalReference: c.externalReference,
         hasEvidence: Boolean(c.evidenceFileId),
+        sentTo: await this.sentTo(c.obligation.round.ruleVersionId, ctx),
         riskFlags: c.riskFlags,
         paidAt: c.paidAt,
         recordedAt: c.createdAt,
@@ -256,6 +276,18 @@ export class ContributionsService {
       });
     }
     return out;
+  }
+
+  /** Where the payer was told to send this money (masked), for the person confirming it. */
+  private async sentTo(ruleVersionId: string, ctx: AttestationContext) {
+    const rv = await this.prisma.ekubRuleVersion.findUniqueOrThrow({
+      where: { id: ruleVersionId },
+      select: { payTo: true },
+    });
+    return this.receiving.maskedFor(ctx.collector, (rv.payTo ?? null) as PayTo | null, {
+      organizerId: ctx.organizerUserId,
+      recipientUserId: ctx.recipientUserId,
+    });
   }
 
   // ---------------------------------------------------------------- custodial: pay
@@ -360,10 +392,21 @@ export class ContributionsService {
         if (!PAYABLE.includes(ob.status)) throw new AppError('OBLIGATION_NOT_PAYABLE');
         const round = await tx.round.findUniqueOrThrow({
           where: { id: ob.roundId },
-          include: { ruleVersion: { select: { contributionCollector: true, payTo: true } } },
+          include: {
+            ruleVersion: { select: { contributionCollector: true, payTo: true } },
+            recipient: { select: { userId: true } },
+          },
         });
         const collector = round.ruleVersion.contributionCollector;
         const total = ob.amountDue + ob.lateFeeDue;
+        // The organizer paying an organizer-collected Ekub, or the round's recipient their own share:
+        // the money stays with them. It is recorded as paid, no proof, nobody asked to confirm it.
+        const own = paysOwnShare({
+          collector,
+          organizerUserId: group.organizerId,
+          recipientUserId: round.recipient?.userId ?? null,
+          payerUserId: principal.userId,
+        });
 
         // A transfer to a company account must say which wallet or bank it came from; cash is
         // something only a person (organizer or recipient) can receive.
@@ -377,12 +420,13 @@ export class ContributionsService {
           if (sent !== total) {
             throw new AppError('AMOUNT_MISMATCH', undefined, { expected: Money.ofSantim(total).toJSON() });
           }
-        } else if (providerCode) {
+        } else if (providerCode && !own) {
           throw new AppError('VALIDATION_FAILED', 'Enter the amount you sent', {}, [
             { field: 'amount', code: 'REQUIRED' },
           ]);
         }
-        if (method !== 'CASH' && !reference && !input.evidenceFileId) throw new AppError('PROOF_REQUIRED');
+        if (!own && method !== 'CASH' && !reference && !input.evidenceFileId)
+          throw new AppError('PROOF_REQUIRED');
 
         let evidenceSha256: string | null = null;
         if (input.evidenceFileId) {
@@ -392,16 +436,18 @@ export class ContributionsService {
         }
         const refKey = referenceKey(providerCode ?? method, reference);
         await this.assertProofUnused(tx, refKey, evidenceSha256);
-        const flags = await this.riskFlags(tx, {
-          payerUserId: principal.userId,
-          refKey,
-          evidenceSha256,
-          paidAt: input.paidAt,
-          roundStartsAt: round.startsAt,
-          providerCode,
-          collector,
-          payTo: (round.ruleVersion.payTo ?? null) as PayTo | null,
-        });
+        const flags = own
+          ? []
+          : await this.riskFlags(tx, {
+              payerUserId: principal.userId,
+              refKey,
+              evidenceSha256,
+              paidAt: input.paidAt,
+              roundStartsAt: round.startsAt,
+              providerCode,
+              collector,
+              payTo: (round.ruleVersion.payTo ?? null) as PayTo | null,
+            });
 
         const contribution = await tx.contribution.create({
           data: {
@@ -420,6 +466,19 @@ export class ContributionsService {
             paidAt: input.paidAt,
           },
         });
+        await this.obligations.toProcessing(tx, ob);
+        if (own) {
+          // Confirmed at once by the one it belongs to; members see it as paid.
+          await this.decideInTx(
+            tx,
+            { ...contribution, obligation: ob },
+            { type: 'CUSTOMER', id: principal.userId },
+            'PAYER',
+            { decision: 'CONFIRM', note: 'Own share: the money stays with the payer' },
+            client,
+          );
+          return contribution.id;
+        }
         await tx.contributionAttestation.create({
           data: {
             contributionId: contribution.id,
@@ -428,7 +487,6 @@ export class ContributionsService {
             decision: 'CONFIRM',
           },
         });
-        await this.obligations.toProcessing(tx, ob);
         if (flags.length) {
           await tx.riskEvent.create({
             data: {
@@ -733,6 +791,33 @@ export class ContributionsService {
     return issued;
   }
 
+  /** The screenshot's bytes, for the payer and whoever must confirm it; audited. */
+  async evidenceFile(principal: Principal, contributionId: string, client: ClientInfo) {
+    const c = await this.prisma.contribution.findUnique({
+      where: { id: contributionId },
+      include: { obligation: true, evidenceFile: true },
+    });
+    if (!c || !c.evidenceFile) throw new AppError('NOT_FOUND');
+    const role =
+      c.payerUserId === principal.userId
+        ? 'PAYER'
+        : attesterRole(await this.attestationContext(this.prisma, c), principal.userId);
+    if (!role) throw new AppError('NOT_FOUND');
+    const body = await this.files.readForDocument(c.evidenceFile, c.evidenceFile.sizeBytes + 64);
+    await this.audit.recordStandalone({
+      actorType: 'CUSTOMER',
+      actorId: principal.userId,
+      action: 'file.viewed',
+      resourceType: 'file',
+      resourceId: c.evidenceFile.id,
+      groupId: c.obligation.groupId,
+      outcome: 'SUCCESS',
+      reason: `contribution-evidence:${c.id}:${role}`,
+      ...clientAudit(client),
+    });
+    return { body, contentType: c.evidenceFile.contentType };
+  }
+
   /** Staff view of a company-collected payment's screenshot; audited. */
   async staffEvidenceUrl(staff: Principal, contributionId: string, client: ClientInfo) {
     const c = await this.prisma.contribution.findUnique({
@@ -991,6 +1076,8 @@ export class ContributionsService {
       operatingMode: r.group.operatingMode,
       collector: r.round.ruleVersion.contributionCollector,
       receivingAccounts,
+      checker: checkerOf(r),
+      ownShare: ownShareOf(r),
       settlement: latest
         ? {
             contributionId: latest.id,
@@ -1051,4 +1138,34 @@ function duplicateError(err: unknown): AppError | null {
   if (target.includes('evidence')) return new AppError('SCREENSHOT_ALREADY_USED');
   if (target.includes('reference')) return new AppError('TRANSACTION_ID_ALREADY_USED');
   return null;
+}
+
+/** The payer is the person this round's money goes to (see paysOwnShare). */
+function ownShareOf(r: ObligationRow): boolean {
+  return paysOwnShare({
+    collector: r.round.ruleVersion.contributionCollector,
+    organizerUserId: r.group.organizerId,
+    recipientUserId: r.round.recipient?.userId ?? null,
+    payerUserId: r.membership.userId,
+  });
+}
+
+/** Who checks this member's payment made outside the app, by name where it is one person. */
+function checkerOf(r: ObligationRow): { role: string; displayName: string | null } | null {
+  if (ownShareOf(r)) return null;
+  const cp = counterpartyFor({
+    payerUserId: r.membership.userId,
+    organizerUserId: r.group.organizerId,
+    collector: r.round.ruleVersion.contributionCollector,
+    recipientUserId: r.round.recipient?.userId ?? null,
+    activeMemberUserIds: [],
+    recordedAt: new Date(0),
+    now: new Date(0),
+    escalationDays: 0,
+  });
+  if (cp.role === 'PLATFORM') return { role: 'PLATFORM', displayName: null };
+  if (cp.userId === null) return { role: 'MEMBER', displayName: null };
+  const profile =
+    cp.userId === r.round.recipient?.userId ? r.round.recipient.user.profile : r.group.organizer.profile;
+  return { role: cp.role, displayName: displayNameOf(profile) };
 }

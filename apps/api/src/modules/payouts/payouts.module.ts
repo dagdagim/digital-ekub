@@ -62,6 +62,8 @@ export class PayoutsProcessor extends GracefulWorkerHost implements OnModuleInit
         return this.execution.pollSubmitted();
       case 'sweep':
         return this.execution.sweep();
+      // A round's collection just completed (relayed from the outbox): move it on right away.
+      case 'round.collection_complete':
       case 'advance-rounds': {
         const moved = await this.rounds.advance();
         if (moved) this.logger.log({ moved }, 'rounds advanced');

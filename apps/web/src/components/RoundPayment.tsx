@@ -45,6 +45,27 @@ const PAY_TO: Record<string, string> = {
   PLATFORM: msg('Digital Ekub'),
 };
 
+/** Whose account it is, above the number. */
+const OWNER: Record<string, string> = {
+  ORGANIZER: msg('The organizer’s account'),
+  RECIPIENT: msg('The account of this round’s receiver'),
+  COMPANY: msg('Digital Ekub’s account'),
+};
+
+/** The person (or team) who checks this payment arrived and approves it, by name when it is one. */
+function checkerName(c: Obligation, t: T): string {
+  const k = c.checker;
+  if (!k) return t(CHECKER[c.collector] ?? CHECKER.ORGANIZER!);
+  if (k.role === 'PLATFORM') return t('Digital Ekub staff');
+  if (k.role === 'MEMBER') return t('Another member of the Ekub');
+  if (k.displayName) {
+    return k.role === 'ORGANIZER'
+      ? t('{name}, the organizer', { name: k.displayName })
+      : t('{name}, who receives this round', { name: k.displayName });
+  }
+  return t(CHECKER[k.role === 'RECIPIENT' ? 'RECIPIENT_DIRECT' : k.role] ?? CHECKER.ORGANIZER!);
+}
+
 const isZero = (amount: string) => /^0+(\.0+)?$/.test(amount);
 
 /** A round's payment: the bill, how to pay it, and what happens after. */
@@ -53,7 +74,7 @@ export function RoundView({ c, id }: { c: Obligation; id: string }) {
   const [showReceipt, setShowReceipt] = useState(false);
   const state = roundState(c);
   const outside = c.operatingMode === 'TRACKING';
-  const checker = t(CHECKER[c.collector] ?? CHECKER.ORGANIZER!);
+  const checker = checkerName(c, t);
   const payActions = c.allowedActions.filter(
     (a) => CONTRIBUTION_ACTIONS[a] && a !== 'RECORD_OFF_PLATFORM_PAYMENT',
   );
@@ -136,7 +157,9 @@ export function RoundView({ c, id }: { c: Obligation; id: string }) {
       </section>
       {showReceipt && <Receipt id={id} />}
 
-      {outside && state !== 'paid' && state !== 'soon' && <Steps state={state} checker={checker} />}
+      {outside && !c.ownShare && state !== 'paid' && state !== 'soon' && (
+        <Steps state={state} checker={checker} />
+      )}
 
       {state !== 'paid' && payActions.length > 0 && (
         <Card
@@ -172,7 +195,8 @@ export function RoundView({ c, id }: { c: Obligation; id: string }) {
           </div>
         </Card>
       )}
-      {canRecord && <SendOutside c={c} id={id} checker={checker} />}
+      {canRecord && c.ownShare && <OwnShare c={c} id={id} />}
+      {canRecord && !c.ownShare && <SendOutside c={c} id={id} checker={checker} />}
     </>
   );
 }
@@ -273,6 +297,7 @@ function SendOutside({ c, id, checker }: { c: Obligation; id: string; checker: s
             <li key={a.id}>
               <ProviderLogo code={a.providerCode} />
               <span className="send-to-main">
+                <span className="send-to-owner">{t(OWNER[a.owner] ?? '')}</span>
                 <span className="send-to-name">{providerName(a.providerCode)}</span>
                 <span className="send-to-number num">{a.accountNumber}</span>
                 <span className="send-to-holder">{a.accountName}</span>
@@ -292,6 +317,10 @@ function SendOutside({ c, id, checker }: { c: Obligation; id: string; checker: s
           ))}
         </ul>
       )}
+      <p className="send-checker">
+        <Icon name="shield" size={14} />{' '}
+        {t('{who} checks that the money arrived and approves your payment.', { who: checker })}
+      </p>
       {!open ? (
         <button type="button" className="primary send-cta" onClick={() => setOpen(true)}>
           <Icon name="send" /> {t('I sent it')}
@@ -424,6 +453,51 @@ function SendOutside({ c, id, checker }: { c: Obligation; id: string; checker: s
           </p>
         </form>
       )}
+    </Card>
+  );
+}
+
+/**
+ * The payer is the one this round's money goes to (the organizer collecting, or this round's
+ * receiver): nothing is sent anywhere. One tap records the share as paid; members see it as paid.
+ */
+function OwnShare({ c, id }: { c: Obligation; id: string }) {
+  const t = useT();
+  const record = useCommand('post', '/api/v1/contributions/{id}/off-platform', {
+    invalidates: ['/api/v1/contributions/{id}', '/api/v1/contributions'],
+  });
+  if (record.isSuccess) {
+    return (
+      <Notice tone="good" role="status">
+        {t('Your share is marked as paid. The other members see it as paid.')}
+      </Notice>
+    );
+  }
+  return (
+    <Card
+      title={t('Your own share')}
+      description={
+        c.collector === 'ORGANIZER'
+          ? t('You collect this Ekub’s money, so your share stays with you. There is nothing to send.')
+          : t('This round’s pot comes to you, so your share stays with you. There is nothing to send.')
+      }
+    >
+      {record.error && (
+        <Notice tone="bad" role="alert">
+          {sendError(record.error, t)}
+        </Notice>
+      )}
+      <button
+        type="button"
+        className={`primary ${record.isPending ? 'busy' : ''}`}
+        disabled={record.isPending}
+        onClick={() =>
+          record.mutate({ params: { id }, body: { paidAt: new Date().toISOString(), method: 'OTHER' } })
+        }
+      >
+        <Icon name="check" /> {t('Mark my share as paid')}
+      </button>
+      <p className="hint">{t('Nobody needs to confirm it. It shows as paid to everyone in the Ekub.')}</p>
     </Card>
   );
 }

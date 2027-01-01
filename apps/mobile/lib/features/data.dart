@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:api_client/api_client.dart';
+import 'package:dio/dio.dart' show Options, ResponseType;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
@@ -23,6 +26,20 @@ final organizerAgreementProvider = FutureProvider.autoDispose<OrganizerAgreement
 final contributionsByStatusProvider = FutureProvider.autoDispose.family<ObligationPage, String?>(
   (ref, status) => sessionApi(ref).contributions.list(status: status, limit: _page(ref, 50)),
 );
+
+/// The screenshot or receipt a payer sent with a payment, for the payer and whoever confirms it.
+/// Fetched with the customer's sign-in and never cached on the phone.
+final evidenceProvider = FutureProvider.autoDispose.family<({Uint8List bytes, String type}), String>((ref, id) async {
+  sessionApi(ref); // rebuilt when the customer changes
+  final res = await ref
+      .watch(apiStackProvider)
+      .dio
+      .get<List<int>>(
+        '/api/v1/contribution-records/${Uri.encodeComponent(id)}/evidence',
+        options: Options(responseType: ResponseType.bytes),
+      );
+  return (bytes: Uint8List.fromList(res.data ?? const []), type: res.headers.value('content-type') ?? '');
+});
 
 final pendingAttestationsProvider = FutureProvider.autoDispose<List<PendingAttestationResponse>>(
   (ref) => sessionApi(ref).contributionRecords.pending(),
@@ -55,6 +72,16 @@ final myGroupContributionsProvider = FutureProvider.autoDispose.family<Obligatio
 
 final groupPayoutsProvider = FutureProvider.autoDispose.family<List<PayoutRequestResponse>, String>(
   (ref, id) => sessionApi(ref).payouts.listForGroup(id: id),
+);
+
+/// One Ekub's money record: every member payment and every pot handed over.
+final moneyRecordProvider = FutureProvider.autoDispose.family<MoneyRecordResponse, String>(
+  (ref, id) => sessionApi(ref).moneyRecord.moneyRecord(id: id),
+);
+
+/// The organizer's payment table: a row per member, a box per round.
+final paymentSheetProvider = FutureProvider.autoDispose.family<PaymentSheetResponse, String>(
+  (ref, id) => sessionApi(ref).moneyRecord.paymentSheet(id: id),
 );
 
 final contributionProvider = FutureProvider.autoDispose.family<ObligationResponse, String>(
@@ -191,6 +218,8 @@ void refreshAfterPush(void Function(ProviderOrFamily) invalidate, Map<String, Ob
     invalidate(roundsProvider(group));
     invalidate(myGroupContributionsProvider(group));
     invalidate(groupPayoutsProvider(group));
+    invalidate(moneyRecordProvider(group));
+    invalidate(paymentSheetProvider(group));
   }
   final obligation = data['obligationId'];
   if (obligation is String) invalidate(contributionProvider(obligation));

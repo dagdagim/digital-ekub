@@ -568,6 +568,23 @@ class ContributionRecordsApi {
     return FileUrlResponse.fromJson(asJsonMap(response.data));
   }
 
+  /// `GET /api/v1/contribution-records/{id}/evidence`
+  Future<Object?> evidenceFile({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/contribution-records/${Uri.encodeComponent(id)}/evidence',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'ContributionRecords_evidenceFile',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return response.data;
+  }
+
   /// `GET /api/v1/contribution-records/pending-attestation`
   Future<List<PendingAttestationResponse>> pending({CancelToken? cancelToken}) async {
     final response = await _dio.request<Object?>(
@@ -2070,6 +2087,68 @@ class ManualPaymentsApi {
   }
 }
 
+/// Operations of the API's `MoneyRecord` controller.
+class MoneyRecordApi {
+  const MoneyRecordApi(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/v1/ekubs/{id}/money-record`
+  Future<MoneyRecordResponse> moneyRecord({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/money-record',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'MoneyRecord_moneyRecord',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return MoneyRecordResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/payment-sheet`
+  Future<PaymentSheetResponse> paymentSheet({required String id, CancelToken? cancelToken}) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/payment-sheet',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'MoneyRecord_paymentSheet',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return PaymentSheetResponse.fromJson(asJsonMap(response.data));
+  }
+
+  /// `GET /api/v1/ekubs/{id}/money-record/payouts/{payoutId}/evidence-url`
+  Future<FileUrlResponse> payoutEvidence({
+    required String id,
+    required String payoutId,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dio.request<Object?>(
+      '/api/v1/ekubs/${Uri.encodeComponent(id)}/money-record/payouts/${Uri.encodeComponent(payoutId)}/evidence-url',
+      options: Options(
+        method: 'GET',
+        extra: const {
+          ApiExtra.operationId: 'MoneyRecord_payoutEvidence',
+          ApiExtra.stepUp: false,
+          ApiExtra.idempotent: false,
+        },
+      ),
+      cancelToken: cancelToken,
+    );
+    return FileUrlResponse.fromJson(asJsonMap(response.data));
+  }
+}
+
 /// Operations of the API's `MyApplications` controller.
 class MyApplicationsApi {
   const MyApplicationsApi(this._dio);
@@ -3518,6 +3597,7 @@ class EkubApi {
       invitations = InvitationsApi(dio),
       kycHandoff = KycHandoffApi(dio),
       manualPayments = ManualPaymentsApi(dio),
+      moneyRecord = MoneyRecordApi(dio),
       myApplications = MyApplicationsApi(dio),
       notifications = NotificationsApi(dio),
       organizer = OrganizerApi(dio),
@@ -3555,6 +3635,7 @@ class EkubApi {
   final InvitationsApi invitations;
   final KycHandoffApi kycHandoff;
   final ManualPaymentsApi manualPayments;
+  final MoneyRecordApi moneyRecord;
   final MyApplicationsApi myApplications;
   final NotificationsApi notifications;
   final OrganizerApi organizer;

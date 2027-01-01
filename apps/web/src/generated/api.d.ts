@@ -1156,6 +1156,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/money-record/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminMoneyRecord_payments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/money-record/payments/{id}/evidence-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminMoneyRecord_paymentEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/money-record/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminMoneyRecord_payouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/money-record/payouts/{id}/evidence-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminMoneyRecord_payoutEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/operations/alerts": {
         parameters: {
             query?: never;
@@ -2276,6 +2340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contribution-records/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ContributionRecords_evidenceFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contribution-records/{id}/evidence-url": {
         parameters: {
             query?: never;
@@ -2864,6 +2944,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["Signatures_sendCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/money-record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MoneyRecord_moneyRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/money-record/payouts/{payoutId}/evidence-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MoneyRecord_payoutEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ekubs/{id}/payment-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MoneyRecord_paymentSheet"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4622,6 +4750,15 @@ export interface components {
             lastReadId: string;
             unread: number;
         };
+        CheckerResponse: {
+            /**
+             * @description PLATFORM: Digital Ekub staff; MEMBER: another member, when no one else can
+             * @enum {string}
+             */
+            role: "ORGANIZER" | "RECIPIENT" | "PLATFORM" | "MEMBER";
+            /** @description The person, when it is one */
+            displayName: string | null;
+        };
         CommissionResponse: {
             /** @example 3% */
             label: string;
@@ -4717,6 +4854,14 @@ export interface components {
             reason: string;
             /** @description Version read before the change (optimistic concurrency) */
             expectedVersion?: number;
+        };
+        ConfirmedByResponse: {
+            /**
+             * @description PLATFORM: Digital Ekub staff; OWN_SHARE: the collector’s own share, nobody else asked; PROVIDER: paid in the app
+             * @enum {string}
+             */
+            role: "ORGANIZER" | "RECIPIENT" | "PLATFORM" | "OWN_SHARE" | "PROVIDER";
+            displayName: string | null;
         };
         ConfirmMembershipDto: {
             /** @description Hash of the agreement the member read */
@@ -5810,6 +5955,31 @@ export interface components {
             data: components["schemas"]["MemberObligationLine"][];
             page: components["schemas"]["PageInfo"];
         };
+        MemberPaymentRecord: {
+            id: string;
+            roundNumber: number;
+            payer: components["schemas"]["RecordPersonResponse"];
+            amount: components["schemas"]["MoneyResponse"];
+            /** Format: date-time */
+            paidAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** @description IN_APP, CASH, MOBILE_MONEY_P2P, BANK_TRANSFER, OTHER */
+            method: string | null;
+            providerCode: string | null;
+            /** @description Shown to the one who collects the money and to the payer */
+            externalReference: string | null;
+            hasEvidence: boolean;
+            /** @description The caller may open the screenshot (contribution-records/{id}/evidence) */
+            canOpenEvidence: boolean;
+            sentTo: components["schemas"]["SentToResponse"] | null;
+            /** @enum {string} */
+            status: "PENDING" | "CONFIRMED" | "REJECTED" | "REVERSED";
+            confirmedBy: components["schemas"]["ConfirmedByResponse"] | null;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            rejectionReason: string | null;
+        };
         MemberResponse: {
             membershipId: string;
             displayName: string;
@@ -5864,6 +6034,22 @@ export interface components {
         };
         MessageDto: {
             body: string;
+        };
+        MoneyRecordGroup: {
+            id: string;
+            name: string;
+            operatingMode: string;
+            /** @enum {string} */
+            collector: "ORGANIZER" | "COMPANY" | "RECIPIENT_DIRECT";
+            frequency: string;
+        };
+        MoneyRecordResponse: {
+            group: components["schemas"]["MoneyRecordGroup"];
+            isOrganizer: boolean;
+            /** @description Newest first */
+            payments: components["schemas"]["MemberPaymentRecord"][];
+            /** @description Newest round first */
+            payouts: components["schemas"]["PotPayoutRecord"][];
         };
         MoneyResponse: {
             /** @example 1000.00 */
@@ -5973,6 +6159,10 @@ export interface components {
             collector: "RECIPIENT_DIRECT" | "ORGANIZER" | "PLATFORM" | "COMPANY";
             /** @description Where to send the money (own, payable only) */
             receivingAccounts: components["schemas"]["ReceivingAccountResponse"][];
+            /** @description Who checks a payment made outside the app; null when it is the payer’s own share */
+            checker: components["schemas"]["CheckerResponse"] | null;
+            /** @description The payer is the one this money goes to (organizer collecting, or this round’s recipient): it is recorded as paid without proof and without anyone confirming it */
+            ownShare: boolean;
             settlement: components["schemas"]["SettlementSummary"] | null;
             payment: components["schemas"]["PaymentSummary"] | null;
             paymentOptions: components["schemas"]["PaymentOption"][];
@@ -6122,6 +6312,14 @@ export interface components {
             expiresAt: string | null;
             failure: components["schemas"]["PaymentFailureResponse"] | null;
         };
+        PaymentSheetResponse: {
+            group: components["schemas"]["SheetGroup"];
+            /** @description The round being collected now */
+            currentRound: number | null;
+            rounds: components["schemas"]["SheetRound"][];
+            members: components["schemas"]["SheetMember"][];
+            cells: components["schemas"]["SheetCell"][];
+        };
         PaymentStartedResponse: {
             paymentId: string;
             status: string;
@@ -6253,6 +6451,8 @@ export interface components {
             providerCode: string | null;
             externalReference: string | null;
             hasEvidence: boolean;
+            /** @description The account the payer was shown to send to (yours), masked */
+            sentTo: components["schemas"]["SentToResponse"] | null;
             /** @description Why to look twice, e.g. REFERENCE_REJECTED_BEFORE */
             riskFlags: string[];
             /** Format: date-time */
@@ -6360,6 +6560,29 @@ export interface components {
         };
         PositionsResponse: {
             positions: components["schemas"]["PositionAssignmentDto"][];
+        };
+        PotPayoutRecord: {
+            id: string;
+            roundNumber: number;
+            /**
+             * @description HANDOVER: the collector sent the pot; DIRECT: members paid the receiver themselves
+             * @enum {string}
+             */
+            kind: "HANDOVER" | "DIRECT";
+            receiver: string | null;
+            amount: components["schemas"]["MoneyResponse"];
+            /** @enum {string} */
+            status: "WAITING" | "SENT" | "CONFIRMED" | "REJECTED" | "FAILED";
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            sentAt: string | null;
+            providerCode: string | null;
+            externalReference: string | null;
+            hasEvidence: boolean;
+            canOpenEvidence: boolean;
+            /** Format: date-time */
+            receiverConfirmedAt: string | null;
         };
         PreferenceItem: {
             /** @enum {string} */
@@ -6481,7 +6704,7 @@ export interface components {
         };
         ReceivingAccountResponse: {
             /** @enum {string} */
-            owner: "ORGANIZER" | "COMPANY";
+            owner: "ORGANIZER" | "RECIPIENT" | "COMPANY";
             id: string;
             /** @example TELEBIRR */
             providerCode: string;
@@ -6544,6 +6767,10 @@ export interface components {
             startedAt: string;
             /** Format: date-time */
             finishedAt: string | null;
+        };
+        RecordPersonResponse: {
+            membershipId: string;
+            displayName: string;
         };
         ReferralCreditResponse: {
             id: string;
@@ -6921,6 +7148,13 @@ export interface components {
             /** @description Made by the phone; a retried send keeps one message */
             clientId: string;
         };
+        SentToResponse: {
+            /** @example TELEBIRR */
+            providerCode: string;
+            /** @example +2519****4321 */
+            accountMasked: string;
+            accountName: string;
+        };
         SessionResponse: {
             id: string;
             audience: string;
@@ -6944,6 +7178,51 @@ export interface components {
             confirmedAt: string | null;
             /** @description Why it was not accepted */
             rejectionReason: string | null;
+        };
+        SheetCell: {
+            roundNumber: number;
+            membershipId: string;
+            obligationId: string;
+            /** @enum {string} */
+            state: "PAID" | "CHECKING" | "LATE" | "DUE" | "UPCOMING" | "EXCUSED" | "REJECTED";
+            amountDue: components["schemas"]["MoneyResponse"];
+            amount: components["schemas"]["MoneyResponse"] | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            externalReference: string | null;
+            contributionId: string | null;
+            hasEvidence: boolean;
+            confirmedBy: components["schemas"]["ConfirmedByResponse"] | null;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            rejectionReason: string | null;
+        };
+        SheetGroup: {
+            id: string;
+            name: string;
+            collector: string;
+            frequency: string;
+        };
+        SheetMember: {
+            membershipId: string;
+            displayName: string;
+            position: number | null;
+            status: string;
+        };
+        SheetRound: {
+            id: string;
+            roundNumber: number;
+            status: string;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            graceEndsAt: string;
+            receiver: string | null;
+            expected: components["schemas"]["MoneyResponse"];
+            /** @description Confirmed payments only */
+            confirmed: components["schemas"]["MoneyResponse"];
         };
         SignAgreementDto: {
             /** @description The agreement fingerprint the member read */
@@ -7101,6 +7380,62 @@ export interface components {
         StaffOrganizerAgreementPage: {
             data: components["schemas"]["StaffOrganizerAgreement"][];
             page: components["schemas"]["PageInfo"];
+        };
+        StaffPaymentPage: {
+            data: components["schemas"]["StaffPaymentRecord"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        StaffPaymentRecord: {
+            id: string;
+            ekub: string;
+            groupId: string;
+            roundNumber: number;
+            payer: string;
+            payerPhone: string | null;
+            amount: components["schemas"]["MoneyResponse"];
+            /** Format: date-time */
+            paidAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            method: string | null;
+            providerCode: string | null;
+            externalReference: string | null;
+            hasEvidence: boolean;
+            /** @enum {string} */
+            status: "PENDING" | "CONFIRMED" | "REJECTED" | "REVERSED";
+            confirmedBy: components["schemas"]["ConfirmedByResponse"] | null;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            rejectionReason: string | null;
+        };
+        StaffPayoutPage: {
+            data: components["schemas"]["StaffPayoutRecord"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        StaffPayoutRecord: {
+            id: string;
+            roundNumber: number;
+            /**
+             * @description HANDOVER: the collector sent the pot; DIRECT: members paid the receiver themselves
+             * @enum {string}
+             */
+            kind: "HANDOVER" | "DIRECT";
+            receiver: string | null;
+            amount: components["schemas"]["MoneyResponse"];
+            /** @enum {string} */
+            status: "WAITING" | "SENT" | "CONFIRMED" | "REJECTED" | "FAILED";
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            sentAt: string | null;
+            providerCode: string | null;
+            externalReference: string | null;
+            hasEvidence: boolean;
+            canOpenEvidence: boolean;
+            /** Format: date-time */
+            receiverConfirmedAt: string | null;
+            ekub: string;
+            groupId: string;
         };
         StaffRoleOption: {
             key: string;
@@ -9172,6 +9507,116 @@ export interface operations {
             };
         };
     };
+    AdminMoneyRecord_payments: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                /** @description One Ekub by id */
+                groupId?: string;
+                /** @description Ekub name contains */
+                ekub?: string;
+                /** @description Member name or phone digits */
+                member?: string;
+                /** @description From (inclusive) */
+                from?: string;
+                /** @description Until (inclusive) */
+                to?: string;
+                status?: "PENDING" | "CONFIRMED" | "REJECTED" | "REVERSED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPaymentPage"];
+                };
+            };
+        };
+    };
+    AdminMoneyRecord_paymentEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUrlResponse"];
+                };
+            };
+        };
+    };
+    AdminMoneyRecord_payouts: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque cursor from page.nextCursor */
+                cursor?: string;
+                /** @description One Ekub by id */
+                groupId?: string;
+                /** @description Ekub name contains */
+                ekub?: string;
+                /** @description Member name or phone digits */
+                member?: string;
+                /** @description From (inclusive) */
+                from?: string;
+                /** @description Until (inclusive) */
+                to?: string;
+                status?: "WAITING" | "SENT" | "CONFIRMED" | "REJECTED" | "FAILED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayoutPage"];
+                };
+            };
+        };
+    };
+    AdminMoneyRecord_payoutEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUrlResponse"];
+                };
+            };
+        };
+    };
     AdminOperations_listAlerts: {
         parameters: {
             query?: {
@@ -10915,6 +11360,26 @@ export interface operations {
             };
         };
     };
+    ContributionRecords_evidenceFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The screenshot or PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ContributionRecords_evidence: {
         parameters: {
             query?: never;
@@ -12107,6 +12572,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChallengeResponse"];
+                };
+            };
+        };
+    };
+    MoneyRecord_moneyRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoneyRecordResponse"];
+                };
+            };
+        };
+    };
+    MoneyRecord_payoutEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                payoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUrlResponse"];
+                };
+            };
+        };
+    };
+    MoneyRecord_paymentSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSheetResponse"];
                 };
             };
         };

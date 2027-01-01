@@ -3462,6 +3462,305 @@
         ]
       }
     },
+    "/api/v1/admin/money-record/payments": {
+      "get": {
+        "operationId": "AdminMoneyRecord_payments",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "required": false,
+            "in": "query",
+            "description": "One Ekub by id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ekub",
+            "required": false,
+            "in": "query",
+            "description": "Ekub name contains",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "member",
+            "required": false,
+            "in": "query",
+            "description": "Member name or phone digits",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "From (inclusive)",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Until (inclusive)",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "REJECTED",
+                "REVERSED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPaymentPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-money-record"
+        ],
+        "x-permissions": [
+          "transactions:read"
+        ]
+      }
+    },
+    "/api/v1/admin/money-record/payments/{id}/evidence-url": {
+      "get": {
+        "operationId": "AdminMoneyRecord_paymentEvidence",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUrlResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-money-record"
+        ],
+        "x-permissions": [
+          "transactions:read"
+        ]
+      }
+    },
+    "/api/v1/admin/money-record/payouts": {
+      "get": {
+        "operationId": "AdminMoneyRecord_payouts",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from page.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "required": false,
+            "in": "query",
+            "description": "One Ekub by id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ekub",
+            "required": false,
+            "in": "query",
+            "description": "Ekub name contains",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "member",
+            "required": false,
+            "in": "query",
+            "description": "Member name or phone digits",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "From (inclusive)",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Until (inclusive)",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WAITING",
+                "SENT",
+                "CONFIRMED",
+                "REJECTED",
+                "FAILED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPayoutPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-money-record"
+        ],
+        "x-permissions": [
+          "transactions:read"
+        ]
+      }
+    },
+    "/api/v1/admin/money-record/payouts/{id}/evidence-url": {
+      "get": {
+        "operationId": "AdminMoneyRecord_payoutEvidence",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUrlResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin-money-record"
+        ],
+        "x-permissions": [
+          "transactions:read"
+        ]
+      }
+    },
     "/api/v1/admin/operations/alerts": {
       "get": {
         "operationId": "AdminOperations_listAlerts",
@@ -6800,6 +7099,34 @@
         "x-idempotent": true
       }
     },
+    "/api/v1/contribution-records/{id}/evidence": {
+      "get": {
+        "operationId": "ContributionRecords_evidenceFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The screenshot or PDF"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "contributions"
+        ]
+      }
+    },
     "/api/v1/contribution-records/{id}/evidence-url": {
       "get": {
         "operationId": "ContributionRecords_evidence",
@@ -9171,6 +9498,120 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/money-record": {
+      "get": {
+        "operationId": "MoneyRecord_moneyRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneyRecordResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ],
+        "x-proxy-allowed": true
+      }
+    },
+    "/api/v1/ekubs/{id}/money-record/payouts/{payoutId}/evidence-url": {
+      "get": {
+        "operationId": "MoneyRecord_payoutEvidence",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "payoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUrlResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ekubs"
+        ]
+      }
+    },
+    "/api/v1/ekubs/{id}/payment-sheet": {
+      "get": {
+        "operationId": "MoneyRecord_paymentSheet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSheetResponse"
                 }
               }
             }
@@ -14432,6 +14873,30 @@
           "unread"
         ]
       },
+      "CheckerResponse": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "ORGANIZER",
+              "RECIPIENT",
+              "PLATFORM",
+              "MEMBER"
+            ],
+            "description": "PLATFORM: Digital Ekub staff; MEMBER: another member, when no one else can"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The person, when it is one"
+          }
+        },
+        "required": [
+          "role",
+          "displayName"
+        ]
+      },
       "CommissionResponse": {
         "type": "object",
         "properties": {
@@ -14819,6 +15284,30 @@
         "required": [
           "value",
           "reason"
+        ]
+      },
+      "ConfirmedByResponse": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "ORGANIZER",
+              "RECIPIENT",
+              "PLATFORM",
+              "OWN_SHARE",
+              "PROVIDER"
+            ],
+            "description": "PLATFORM: Digital Ekub staff; OWN_SHARE: the collector’s own share, nobody else asked; PROVIDER: paid in the app"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "role",
+          "displayName"
         ]
       },
       "ConfirmMembershipDto": {
@@ -18796,6 +19285,106 @@
           "page"
         ]
       },
+      "MemberPaymentRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/RecordPersonResponse"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "nullable": true,
+            "description": "IN_APP, CASH, MOBILE_MONEY_P2P, BANK_TRANSFER, OTHER"
+          },
+          "providerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true,
+            "description": "Shown to the one who collects the money and to the payer"
+          },
+          "hasEvidence": {
+            "type": "boolean"
+          },
+          "canOpenEvidence": {
+            "type": "boolean",
+            "description": "The caller may open the screenshot (contribution-records/{id}/evidence)"
+          },
+          "sentTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SentToResponse"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "REJECTED",
+              "REVERSED"
+            ]
+          },
+          "confirmedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedByResponse"
+              }
+            ]
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "payer",
+          "amount",
+          "paidAt",
+          "recordedAt",
+          "method",
+          "providerCode",
+          "externalReference",
+          "hasEvidence",
+          "canOpenEvidence",
+          "sentTo",
+          "status",
+          "confirmedBy",
+          "confirmedAt",
+          "rejectionReason"
+        ]
+      },
       "MemberResponse": {
         "type": "object",
         "properties": {
@@ -19006,6 +19595,69 @@
         },
         "required": [
           "body"
+        ]
+      },
+      "MoneyRecordGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operatingMode": {
+            "type": "string"
+          },
+          "collector": {
+            "type": "string",
+            "enum": [
+              "ORGANIZER",
+              "COMPANY",
+              "RECIPIENT_DIRECT"
+            ]
+          },
+          "frequency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "operatingMode",
+          "collector",
+          "frequency"
+        ]
+      },
+      "MoneyRecordResponse": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/MoneyRecordGroup"
+          },
+          "isOrganizer": {
+            "type": "boolean"
+          },
+          "payments": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberPaymentRecord"
+            }
+          },
+          "payouts": {
+            "description": "Newest round first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PotPayoutRecord"
+            }
+          }
+        },
+        "required": [
+          "group",
+          "isOrganizer",
+          "payments",
+          "payouts"
         ]
       },
       "MoneyResponse": {
@@ -19408,6 +20060,20 @@
               "$ref": "#/components/schemas/ReceivingAccountResponse"
             }
           },
+          "checker": {
+            "nullable": true,
+            "description": "Who checks a payment made outside the app; null when it is the payer’s own share",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckerResponse"
+              }
+            ]
+          },
+          "ownShare": {
+            "type": "boolean",
+            "description": "The payer is the one this money goes to (organizer collecting, or this round’s recipient): it is recorded as paid without proof and without anyone confirming it"
+          },
           "settlement": {
             "nullable": true,
             "type": "object",
@@ -19460,6 +20126,8 @@
           "operatingMode",
           "collector",
           "receivingAccounts",
+          "checker",
+          "ownShare",
           "settlement",
           "payment",
           "paymentOptions",
@@ -19938,6 +20606,44 @@
           "verifiedAt",
           "expiresAt",
           "failure"
+        ]
+      },
+      "PaymentSheetResponse": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/SheetGroup"
+          },
+          "currentRound": {
+            "type": "number",
+            "nullable": true,
+            "description": "The round being collected now"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetRound"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetMember"
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetCell"
+            }
+          }
+        },
+        "required": [
+          "group",
+          "currentRound",
+          "rounds",
+          "members",
+          "cells"
         ]
       },
       "PaymentStartedResponse": {
@@ -20440,6 +21146,16 @@
           "hasEvidence": {
             "type": "boolean"
           },
+          "sentTo": {
+            "nullable": true,
+            "description": "The account the payer was shown to send to (yours), masked",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SentToResponse"
+              }
+            ]
+          },
           "riskFlags": {
             "description": "Why to look twice, e.g. REFERENCE_REJECTED_BEFORE",
             "type": "array",
@@ -20474,6 +21190,7 @@
           "providerCode",
           "externalReference",
           "hasEvidence",
+          "sentTo",
           "riskFlags",
           "paidAt",
           "recordedAt",
@@ -20813,6 +21530,85 @@
         },
         "required": [
           "positions"
+        ]
+      },
+      "PotPayoutRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "HANDOVER",
+              "DIRECT"
+            ],
+            "description": "HANDOVER: the collector sent the pot; DIRECT: members paid the receiver themselves"
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "SENT",
+              "CONFIRMED",
+              "REJECTED",
+              "FAILED"
+            ]
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "providerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasEvidence": {
+            "type": "boolean"
+          },
+          "canOpenEvidence": {
+            "type": "boolean"
+          },
+          "receiverConfirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "kind",
+          "receiver",
+          "amount",
+          "status",
+          "requestedAt",
+          "sentAt",
+          "providerCode",
+          "externalReference",
+          "hasEvidence",
+          "canOpenEvidence",
+          "receiverConfirmedAt"
         ]
       },
       "PreferenceItem": {
@@ -21271,6 +22067,7 @@
             "type": "string",
             "enum": [
               "ORGANIZER",
+              "RECIPIENT",
               "COMPANY"
             ]
           },
@@ -21530,6 +22327,21 @@
           "totals",
           "startedAt",
           "finishedAt"
+        ]
+      },
+      "RecordPersonResponse": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName"
         ]
       },
       "ReferralCreditResponse": {
@@ -22831,6 +23643,27 @@
           "clientId"
         ]
       },
+      "SentToResponse": {
+        "type": "object",
+        "properties": {
+          "providerCode": {
+            "type": "string",
+            "example": "TELEBIRR"
+          },
+          "accountMasked": {
+            "type": "string",
+            "example": "+2519****4321"
+          },
+          "accountName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerCode",
+          "accountMasked",
+          "accountName"
+        ]
+      },
       "SessionResponse": {
         "type": "object",
         "properties": {
@@ -22915,6 +23748,192 @@
           "paidAt",
           "confirmedAt",
           "rejectionReason"
+        ]
+      },
+      "SheetCell": {
+        "type": "object",
+        "properties": {
+          "roundNumber": {
+            "type": "number"
+          },
+          "membershipId": {
+            "type": "string"
+          },
+          "obligationId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PAID",
+              "CHECKING",
+              "LATE",
+              "DUE",
+              "UPCOMING",
+              "EXCUSED",
+              "REJECTED"
+            ]
+          },
+          "amountDue": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "amount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "contributionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasEvidence": {
+            "type": "boolean"
+          },
+          "confirmedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedByResponse"
+              }
+            ]
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "roundNumber",
+          "membershipId",
+          "obligationId",
+          "state",
+          "amountDue",
+          "amount",
+          "paidAt",
+          "externalReference",
+          "contributionId",
+          "hasEvidence",
+          "confirmedBy",
+          "confirmedAt",
+          "rejectionReason"
+        ]
+      },
+      "SheetGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "collector": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "collector",
+          "frequency"
+        ]
+      },
+      "SheetMember": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "displayName",
+          "position",
+          "status"
+        ]
+      },
+      "SheetRound": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "opensAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "graceEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "expected": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "confirmed": {
+            "description": "Confirmed payments only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "status",
+          "opensAt",
+          "dueAt",
+          "graceEndsAt",
+          "receiver",
+          "expected",
+          "confirmed"
         ]
       },
       "SignAgreementDto": {
@@ -23473,6 +24492,225 @@
         "required": [
           "data",
           "page"
+        ]
+      },
+      "StaffPaymentPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffPaymentRecord"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "StaffPaymentRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ekub": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "payer": {
+            "type": "string"
+          },
+          "payerPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasEvidence": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "REJECTED",
+              "REVERSED"
+            ]
+          },
+          "confirmedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedByResponse"
+              }
+            ]
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "ekub",
+          "groupId",
+          "roundNumber",
+          "payer",
+          "payerPhone",
+          "amount",
+          "paidAt",
+          "recordedAt",
+          "method",
+          "providerCode",
+          "externalReference",
+          "hasEvidence",
+          "status",
+          "confirmedBy",
+          "confirmedAt",
+          "rejectionReason"
+        ]
+      },
+      "StaffPayoutPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffPayoutRecord"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ]
+      },
+      "StaffPayoutRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundNumber": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "HANDOVER",
+              "DIRECT"
+            ],
+            "description": "HANDOVER: the collector sent the pot; DIRECT: members paid the receiver themselves"
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyResponse"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "SENT",
+              "CONFIRMED",
+              "REJECTED",
+              "FAILED"
+            ]
+          },
+          "requestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "providerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasEvidence": {
+            "type": "boolean"
+          },
+          "canOpenEvidence": {
+            "type": "boolean"
+          },
+          "receiverConfirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "ekub": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "roundNumber",
+          "kind",
+          "receiver",
+          "amount",
+          "status",
+          "requestedAt",
+          "sentAt",
+          "providerCode",
+          "externalReference",
+          "hasEvidence",
+          "canOpenEvidence",
+          "receiverConfirmedAt",
+          "ekub",
+          "groupId"
         ]
       },
       "StaffRoleOption": {

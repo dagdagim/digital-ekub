@@ -254,6 +254,23 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/contribution-records/{id}/evidence": {
+    "method": "GET",
+    "path": "/api/v1/contribution-records/{id}/evidence",
+    "summary": null,
+    "description": null,
+    "tag": "contributions",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/contribution-records/{id}/evidence-url": {
     "method": "GET",
     "path": "/api/v1/contribution-records/{id}/evidence-url",
@@ -830,6 +847,58 @@
   "GET /api/v1/ekubs/{id}/members": {
     "method": "GET",
     "path": "/api/v1/ekubs/{id}/members",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/money-record": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/money-record",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/money-record/payouts/{payoutId}/evidence-url": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/money-record/payouts/{payoutId}/evidence-url",
+    "summary": null,
+    "description": null,
+    "tag": "ekubs",
+    "permissions": [],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id",
+      "payoutId"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/ekubs/{id}/payment-sheet": {
+    "method": "GET",
+    "path": "/api/v1/ekubs/{id}/payment-sheet",
     "summary": null,
     "description": null,
     "tag": "ekubs",

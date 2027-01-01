@@ -7709,6 +7709,756 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.'**
   String get orderBeforeSigning;
+
+  /// No description provided for @checkerMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Another member of the Ekub'**
+  String get checkerMember;
+
+  /// No description provided for @checkerOrganizerNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, the organizer'**
+  String checkerOrganizerNamed(String name);
+
+  /// No description provided for @checkerRecipientNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, who receives this round'**
+  String checkerRecipientNamed(String name);
+
+  /// No description provided for @accountOfOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'The organizer’s account'**
+  String get accountOfOrganizer;
+
+  /// No description provided for @accountOfRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'The account of this round’s receiver'**
+  String get accountOfRecipient;
+
+  /// No description provided for @accountOfCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Ekub’s account'**
+  String get accountOfCompany;
+
+  /// No description provided for @roundApprovedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} checks that the money arrived and approves your payment.'**
+  String roundApprovedBy(String who);
+
+  /// No description provided for @ownShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own share'**
+  String get ownShareTitle;
+
+  /// No description provided for @ownShareOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'You collect this Ekub’s money, so your share stays with you. There is nothing to send.'**
+  String get ownShareOrganizer;
+
+  /// No description provided for @ownShareRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'This round’s pot comes to you, so your share stays with you. There is nothing to send.'**
+  String get ownShareRecipient;
+
+  /// No description provided for @ownShareMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark my share as paid'**
+  String get ownShareMark;
+
+  /// No description provided for @ownShareNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody needs to confirm it. It shows as paid to everyone in the Ekub.'**
+  String get ownShareNobody;
+
+  /// No description provided for @ownShareDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share is marked as paid. The other members see it as paid.'**
+  String get ownShareDone;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did this money reach you?'**
+  String get confirmTitle;
+
+  /// No description provided for @confirmSaysPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} says they paid you'**
+  String confirmSaysPaid(String name);
+
+  /// No description provided for @confirmReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID'**
+  String get confirmReference;
+
+  /// No description provided for @confirmNoneGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'None given'**
+  String get confirmNoneGiven;
+
+  /// No description provided for @confirmAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get confirmAmount;
+
+  /// No description provided for @confirmHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How'**
+  String get confirmHow;
+
+  /// No description provided for @confirmSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your account'**
+  String get confirmSentTo;
+
+  /// No description provided for @confirmRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at this one carefully: something about it is unusual.'**
+  String get confirmRisk;
+
+  /// No description provided for @confirmCheckFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your bank or wallet and check that this money arrived before you answer.'**
+  String get confirmCheckFirst;
+
+  /// No description provided for @confirmNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get confirmNo;
+
+  /// No description provided for @confirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I received it'**
+  String get confirmYes;
+
+  /// No description provided for @confirmWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong? {name} will see this.'**
+  String confirmWhyTitle(String name);
+
+  /// No description provided for @confirmWhyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: no money arrived, or a different amount'**
+  String get confirmWhyHint;
+
+  /// No description provided for @confirmNoSend.
+  ///
+  /// In en, this message translates to:
+  /// **'No, I did not receive it'**
+  String get confirmNoSend;
+
+  /// No description provided for @confirmDoneYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. {name}’s payment is confirmed.'**
+  String confirmDoneYes(String name);
+
+  /// No description provided for @confirmDoneNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. {name} sees your reason and can send it again.'**
+  String confirmDoneNo(String name);
+
+  /// No description provided for @confirmOpenProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the proof they sent'**
+  String get confirmOpenProof;
+
+  /// No description provided for @confirmShot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot of the transfer'**
+  String get confirmShot;
+
+  /// No description provided for @confirmShotTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see it full size'**
+  String get confirmShotTap;
+
+  /// No description provided for @potPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} paid'**
+  String potPaidOf(String n, String total);
+
+  /// No description provided for @potPaidWord.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get potPaidWord;
+
+  /// No description provided for @potRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {n} pot'**
+  String potRound(String n);
+
+  /// No description provided for @potOfCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} collected'**
+  String potOfCollected(String total);
+
+  /// No description provided for @potAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has paid.'**
+  String get potAllPaid;
+
+  /// No description provided for @potAllPaidGoesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has paid. The pot goes to {name} now.'**
+  String potAllPaidGoesTo(String name);
+
+  /// No description provided for @potNoReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver not set yet'**
+  String get potNoReceiver;
+
+  /// No description provided for @potReceives.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} receives this round.'**
+  String potReceives(String name);
+
+  /// No description provided for @potWhoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has paid'**
+  String get potWhoPaid;
+
+  /// No description provided for @potHandOverBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot handed over as soon as everyone has paid, by {date} at the latest'**
+  String potHandOverBy(String date);
+
+  /// No description provided for @potFullToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s pot is full'**
+  String get potFullToday;
+
+  /// No description provided for @potFullWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week’s pot is full'**
+  String get potFullWeek;
+
+  /// No description provided for @potFullMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month’s pot is full'**
+  String get potFullMonth;
+
+  /// No description provided for @potFullRound.
+  ///
+  /// In en, this message translates to:
+  /// **'This round’s pot is full'**
+  String get potFullRound;
+
+  /// No description provided for @potHearAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear it again'**
+  String get potHearAgain;
+
+  /// No description provided for @dayMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get dayMonday;
+
+  /// No description provided for @dayTuesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get dayTuesday;
+
+  /// No description provided for @dayWednesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get dayWednesday;
+
+  /// No description provided for @dayThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get dayThursday;
+
+  /// No description provided for @dayFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get dayFriday;
+
+  /// No description provided for @daySaturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get daySaturday;
+
+  /// No description provided for @daySunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get daySunday;
+
+  /// No description provided for @moneyEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone\'s payments'**
+  String get moneyEveryone;
+
+  /// No description provided for @moneyPotsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pots handed over'**
+  String get moneyPotsTitle;
+
+  /// No description provided for @moneyConfirmedStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by Digital Ekub staff'**
+  String get moneyConfirmedStaff;
+
+  /// No description provided for @moneyConfirmedProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by the payment provider'**
+  String get moneyConfirmedProvider;
+
+  /// No description provided for @moneyConfirmedOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own share: nobody else needed to confirm'**
+  String get moneyConfirmedOwn;
+
+  /// No description provided for @moneyConfirmedRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by {name}, who received this round'**
+  String moneyConfirmedRecipient(String name);
+
+  /// No description provided for @moneyConfirmedOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by {name}, the organizer'**
+  String moneyConfirmedOrganizer(String name);
+
+  /// No description provided for @moneyNotReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Not received: {reason}'**
+  String moneyNotReceived(String reason);
+
+  /// No description provided for @moneyStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get moneyStatusConfirmed;
+
+  /// No description provided for @moneyStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get moneyStatusPending;
+
+  /// No description provided for @moneyStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get moneyStatusRejected;
+
+  /// No description provided for @moneyStatusReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get moneyStatusReversed;
+
+  /// No description provided for @moneyRoundConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} confirmed'**
+  String moneyRoundConfirmed(String amount);
+
+  /// No description provided for @moneyScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get moneyScreenshot;
+
+  /// No description provided for @moneyMethodInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app'**
+  String get moneyMethodInApp;
+
+  /// No description provided for @potStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get potStatusWaiting;
+
+  /// No description provided for @potStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, waiting for the receiver'**
+  String get potStatusSent;
+
+  /// No description provided for @potStatusReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get potStatusReceived;
+
+  /// No description provided for @potStatusRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get potStatusRefused;
+
+  /// No description provided for @potStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not go through'**
+  String get potStatusFailed;
+
+  /// No description provided for @potDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Members paid the receiver directly'**
+  String get potDirect;
+
+  /// No description provided for @potSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String potSentOn(String date);
+
+  /// No description provided for @potAskedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked {date}'**
+  String potAskedOn(String date);
+
+  /// No description provided for @potReceiverConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The receiver confirmed on {date}'**
+  String potReceiverConfirmed(String date);
+
+  /// No description provided for @sheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment table'**
+  String get sheetTitle;
+
+  /// No description provided for @sheetEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member and every round on one sheet. Download it for Excel.'**
+  String get sheetEntryBody;
+
+  /// No description provided for @sheetStatePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get sheetStatePaid;
+
+  /// No description provided for @sheetStateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get sheetStateChecking;
+
+  /// No description provided for @sheetStateLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get sheetStateLate;
+
+  /// No description provided for @sheetStateDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get sheetStateDue;
+
+  /// No description provided for @sheetStateUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due yet'**
+  String get sheetStateUpcoming;
+
+  /// No description provided for @sheetStateExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get sheetStateExcused;
+
+  /// No description provided for @sheetStateRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not received'**
+  String get sheetStateRejected;
+
+  /// No description provided for @sheetFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Every status'**
+  String get sheetFilterAll;
+
+  /// No description provided for @sheetNowToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get sheetNowToday;
+
+  /// No description provided for @sheetNowWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get sheetNowWeek;
+
+  /// No description provided for @sheetNowTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'These two weeks'**
+  String get sheetNowTwoWeeks;
+
+  /// No description provided for @sheetNowMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get sheetNowMonth;
+
+  /// No description provided for @sheetNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get sheetNow;
+
+  /// No description provided for @sheetRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'round {n} of {total}'**
+  String sheetRoundOf(String n, String total);
+
+  /// No description provided for @sheetPayBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by {date}'**
+  String sheetPayBy(String date);
+
+  /// No description provided for @sheetPotTo.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot goes to {name}'**
+  String sheetPotTo(String name);
+
+  /// No description provided for @sheetCountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get sheetCountPaid;
+
+  /// No description provided for @sheetCountChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'being checked'**
+  String get sheetCountChecking;
+
+  /// No description provided for @sheetCountLate.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get sheetCountLate;
+
+  /// No description provided for @sheetCountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'not paid yet'**
+  String get sheetCountDue;
+
+  /// No description provided for @sheetEveryRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Every round'**
+  String get sheetEveryRound;
+
+  /// No description provided for @sheetMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Member name'**
+  String get sheetMemberHint;
+
+  /// No description provided for @sheetTicksOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticks only'**
+  String get sheetTicksOnly;
+
+  /// No description provided for @sheetDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for Excel'**
+  String get sheetDownload;
+
+  /// No description provided for @sheetNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches these filters.'**
+  String get sheetNobody;
+
+  /// No description provided for @sheetConfirmedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get sheetConfirmedRow;
+
+  /// No description provided for @sheetMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get sheetMember;
+
+  /// No description provided for @sheetTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get sheetTurn;
+
+  /// No description provided for @sheetCsvRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {n}, pay by {date}'**
+  String sheetCsvRound(String n, String date);
+
+  /// No description provided for @sheetCsvId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID'**
+  String get sheetCsvId;
+
+  /// No description provided for @sheetCsvBy.
+  ///
+  /// In en, this message translates to:
+  /// **'checked by {name}'**
+  String sheetCsvBy(String name);
+
+  /// No description provided for @sheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts are in ETB. A box turns green by itself when you answer Yes to “Did this money reach you?”.'**
+  String get sheetHint;
+
+  /// No description provided for @sheetToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get sheetToPay;
+
+  /// No description provided for @sheetPaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get sheetPaidAmount;
+
+  /// No description provided for @sheetSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent on'**
+  String get sheetSentOn;
+
+  /// No description provided for @sheetChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get sheetChecked;
+
+  /// No description provided for @sheetReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get sheetReason;
+
+  /// No description provided for @sheetOwnShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Own share'**
+  String get sheetOwnShare;
+
+  /// No description provided for @sheetStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get sheetStaff;
+
+  /// No description provided for @sheetNoRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'No rounds yet'**
+  String get sheetNoRounds;
+
+  /// No description provided for @sheetNoRoundsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The table fills in once the Ekub starts.'**
+  String get sheetNoRoundsBody;
+
+  /// No description provided for @sheetShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be shared. Try again.'**
+  String get sheetShareFailed;
+
+  /// No description provided for @sheetLegendPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid and confirmed'**
+  String get sheetLegendPaid;
+
+  /// No description provided for @sheetLegendChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, being checked'**
+  String get sheetLegendChecking;
+
+  /// No description provided for @sheetLegendLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late or not received'**
+  String get sheetLegendLate;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

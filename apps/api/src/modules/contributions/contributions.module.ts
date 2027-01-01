@@ -9,16 +9,18 @@ import {
   GroupContributionsController,
   ReceiptVerificationController,
 } from './api/contributions.controllers';
+import { AdminMoneyRecordController, MoneyRecordController } from './api/money-record.controllers';
 import { ContributionSettlement } from './application/contribution-settlement';
 import { ContributionsService } from './application/contributions.service';
+import { MoneyRecordService } from './application/money-record.service';
 import { ObligationSettlement } from './application/obligations';
 
-const SERVICES = [ObligationSettlement, ContributionSettlement, ContributionsService];
+const SERVICES = [ObligationSettlement, ContributionSettlement, ContributionsService, MoneyRecordService];
 
 /** Obligations, custodial and tracking contributions, receipts (docs/07 §2, §6). */
 @Module({})
 export class ContributionsModule {
-  static register(opts: { http?: boolean } = {}): DynamicModule {
+  static register(opts: { http?: boolean; admin?: boolean } = {}): DynamicModule {
     const http = opts.http ?? true;
     return {
       module: ContributionsModule,
@@ -29,6 +31,8 @@ export class ContributionsModule {
             ContributionRecordsController,
             GroupContributionsController,
             ReceiptVerificationController,
+            MoneyRecordController,
+            ...(opts.admin ? [AdminMoneyRecordController] : []),
           ]
         : [],
       providers: SERVICES,

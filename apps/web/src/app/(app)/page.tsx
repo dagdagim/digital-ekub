@@ -1,10 +1,11 @@
 'use client';
 
+import { ConfirmPayments } from '@/components/ConfirmPayments';
 import Link from 'next/link';
 import { sumMoney } from '@digital-ekub/web-kit/format';
 import { EkubCard, ekubLine, formatDue, isAhead, ObligationRow } from '@/components/ekub';
 import { SetupSteps, Welcome, type SetupStep } from '@/components/home';
-import { Action, Async, Icon, Loading, Money, PageHead } from '@/components/ui';
+import { Async, Icon, Loading, Money, PageHead } from '@/components/ui';
 import { useMe } from '@/components/Providers';
 import { useApi, type Data } from '@/lib/api';
 import { useT } from '@/i18n/I18n';
@@ -80,7 +81,7 @@ export default function Home() {
         <PaidUp next={active[0]} />
       )}
 
-      <ToConfirm />
+      <ConfirmPayments />
 
       {!isNew && (
         <section className="home-ekubs" aria-labelledby="home-ekubs">
@@ -179,48 +180,3 @@ function PaidUp({ next }: { next?: Ekub }) {
 }
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-
-/** Cash and transfers other members say they paid you. Hidden while there are none. */
-function ToConfirm() {
-  const q = useApi('/api/v1/contribution-records/pending-attestation');
-  const t = useT();
-  if (q.isPending || (q.isSuccess && q.data.length === 0)) return null;
-  return (
-    <section className="panel" aria-labelledby="confirm-title">
-      <div className="panel-head">
-        <h2 id="confirm-title">{t('Did this money reach you?')}</h2>
-      </div>
-      <div className="panel-body flush-sides">
-        <Async q={q}>
-          {(rows) => (
-            <>
-              {rows.map((r) => (
-                <div key={r.id} className="confirm-item">
-                  <div className="spread">
-                    <div className="list-main">
-                      <span className="list-title">{t('{name} says they paid you', { name: r.payer })}</span>
-                      <span className="list-meta">
-                        <span>{r.group.name}</span>
-                        <span>{t('Round {n}', { n: r.roundNumber })}</span>
-                        <span>{formatDue(r.paidAt)}</span>
-                        {r.method && <span>{r.method.replace(/_/g, ' ').toLowerCase()}</span>}
-                        {r.externalReference && <span className="mono">{r.externalReference}</span>}
-                      </span>
-                    </div>
-                    <Money value={r.amount} size="lg" />
-                  </div>
-                  <Action
-                    opKey="POST /api/v1/contribution-records/{id}/attest"
-                    params={{ id: r.id }}
-                    label={t('Confirm or dispute')}
-                    primary
-                  />
-                </div>
-              ))}
-            </>
-          )}
-        </Async>
-      </div>
-    </section>
-  );
-}

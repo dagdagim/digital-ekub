@@ -13,6 +13,7 @@ import '../features/ekubs/chat_screen.dart';
 import '../features/ekubs/featured_screen.dart';
 import '../features/ekubs/live_draw_screen.dart';
 import '../features/ekubs/my_goals_screen.dart';
+import '../features/ekubs/payment_sheet_screen.dart';
 import '../features/ekubs/ekub_form_screen.dart';
 import '../features/ekubs/round_screen.dart';
 import '../features/ekubs/ekub_screen.dart';
@@ -122,6 +123,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'chat',
                         parentNavigatorKey: rootNavigatorKey,
                         builder: (_, s) => ChatScreen(groupId: s.pathParameters['id']!),
+                      ),
+                      GoRoute(
+                        path: 'sheet',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (_, s) => PaymentSheetScreen(groupId: s.pathParameters['id']!),
                       ),
                       GoRoute(
                         path: 'rounds/:roundId',

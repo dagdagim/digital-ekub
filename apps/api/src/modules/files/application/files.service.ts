@@ -228,8 +228,9 @@ export class FilesService {
   }
 
   /**
-   * The bytes of a CLEAN private file, decrypted when it is sealed. Only for documents the API
-   * builds itself (such as a signed agreement); never sent to anyone as they are.
+   * The bytes of a CLEAN private file, decrypted when it is sealed. For documents the API builds
+   * itself (such as a signed agreement), and for showing a payment screenshot to someone who may
+   * already download it; callers check access and audit.
    */
   async readForDocument(file: FileObject, maxBytes: number): Promise<Buffer> {
     if (file.scanStatus !== 'CLEAN' || file.purgedAt || file.bucket !== this.storage.bucketName('private')) {

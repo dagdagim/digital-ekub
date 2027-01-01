@@ -562,10 +562,12 @@ describe('PAY-12 tracking mode attestation', () => {
     for (let i = 0; i < g.members.length; i++) {
       const { res } = await record(g, i);
       expectStatus(res, 201);
-      const attester =
-        g.members[i]!.userId === recipient.userId
-          ? g.members.find((m) => m.userId !== recipient.userId)!
-          : recipient;
+      // The receiver's own share never leaves them: it is confirmed at once, nobody is asked.
+      if (g.members[i]!.userId === recipient.userId) {
+        expect(res.body.status).toBe('CONFIRMED');
+        continue;
+      }
+      const attester = recipient;
       const pending = await t.http
         .get(api('/contribution-records/pending-attestation'))
         .set(bearer(attester.accessToken))
@@ -578,8 +580,9 @@ describe('PAY-12 tracking mode attestation', () => {
         .send({ decision: 'CONFIRM' })
         .expect(200);
     }
-    expect((await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } })).status).toBe(
-      'COLLECTION_COMPLETE',
+    // Collected; members paid the recipient directly, so the worker may already have closed it.
+    expect(['COLLECTION_COMPLETE', 'COMPLETED']).toContain(
+      (await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } })).status,
     );
     const view = await t.http
       .get(api(`/ekubs/${g.id}/contributions?roundNumber=1`))

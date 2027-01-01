@@ -4241,4 +4241,434 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String get orderBeforeSigning =>
       'Osoo miseensotni hin mallatteessin dura murteessuun wayya. Mallattooleen ni turu; miseensa marsaa isaa booda jijjiirte qofatu bakka isaa irra deebi\'ee akka mirkaneessu gaafatama.';
+
+  @override
+  String get checkerMember => 'Miseensa Ekubii biraa';
+
+  @override
+  String checkerOrganizerNamed(String name) {
+    return '$name, qindeessaa';
+  }
+
+  @override
+  String checkerRecipientNamed(String name) {
+    return '$name, kan marsaa kana fudhatu';
+  }
+
+  @override
+  String get accountOfOrganizer => 'Herrega qindeessaa';
+
+  @override
+  String get accountOfRecipient => 'Herrega nama marsaa kanaa fudhatuu';
+
+  @override
+  String get accountOfCompany => 'Herrega Digital Ekub';
+
+  @override
+  String roundApprovedBy(String who) {
+    return '$who maallaqni ga\'uu isaa mirkaneessee kaffaltii kee raggaasisa.';
+  }
+
+  @override
+  String get ownShareTitle => 'Qooda kee';
+
+  @override
+  String get ownShareOrganizer =>
+      'Maallaqa Ekubii kanaa kan walitti qabdu ati waan taateef qoodni kee si bira tura. Wanti ergamu hin jiru.';
+
+  @override
+  String get ownShareRecipient =>
+      'Maallaqni marsaa kanaa siif waan kennamuuf qoodni kee si bira tura. Wanti ergamu hin jiru.';
+
+  @override
+  String get ownShareMark => 'Qooda koo akka kaffalameetti mallatteessi';
+
+  @override
+  String get ownShareNobody =>
+      'Namni mirkaneessuu hin barbaachisu. Namoota Ekubii keessa jiran hundaaf akka kaffalameetti mul\'ata.';
+
+  @override
+  String get ownShareDone => 'Qoodni kee akka kaffalameetti galmaa\'eera. Miseensonni kaan akka kaffalameetti argu.';
+
+  @override
+  String get confirmTitle => 'Maallaqni kun si ga\'eeraa?';
+
+  @override
+  String confirmSaysPaid(String name) {
+    return '$name akka siif kaffalan himu';
+  }
+
+  @override
+  String get confirmReference => 'Eenyummaa daldalaa';
+
+  @override
+  String get confirmNoneGiven => 'Hin kennamne';
+
+  @override
+  String get confirmAmount => 'Hanga';
+
+  @override
+  String get confirmHow => 'Akkamitti';
+
+  @override
+  String get confirmSentTo => 'Herrega keetti kan ergame';
+
+  @override
+  String get confirmRisk => 'Kana of eeggannoon ilaali: wanti baratamaa hin taane qaba.';
+
+  @override
+  String get confirmCheckFirst =>
+      'Osoo hin deebisin dura baankii ykn waalleetii kee banii maallaqni kun ga\'uu isaa mirkaneessi.';
+
+  @override
+  String get confirmNo => 'Lakki';
+
+  @override
+  String get confirmYes => 'Eeyyee, fudhadheera';
+
+  @override
+  String confirmWhyTitle(String name) {
+    return 'Maaltu dogoggora? $name kana ni arga.';
+  }
+
+  @override
+  String get confirmWhyHint => 'Fakkeenyaaf: maallaqni hin dhufne, ykn hanga biraa';
+
+  @override
+  String get confirmNoSend => 'Lakki, hin arganne';
+
+  @override
+  String confirmDoneYes(String name) {
+    return 'Galatoomi. Kaffaltiin $name mirkanaa\'eera.';
+  }
+
+  @override
+  String confirmDoneNo(String name) {
+    return 'Ergameera. $name sababa kee argee irra deebi\'ee erguu danda\'a.';
+  }
+
+  @override
+  String get confirmOpenProof => 'Ragaa isaan ergan bani';
+
+  @override
+  String get confirmShot => 'Suuraa dabarsaa';
+
+  @override
+  String get confirmShotTap => 'Guutummaatti ilaaluuf tuqi';
+
+  @override
+  String potPaidOf(String n, String total) {
+    return '$n $total keessaa kaffalaniiru';
+  }
+
+  @override
+  String get potPaidWord => 'kaffalan';
+
+  @override
+  String potRound(String n) {
+    return 'Maallaqa marsaa $n';
+  }
+
+  @override
+  String potOfCollected(String total) {
+    return 'kan $total keessaa walitti qabame';
+  }
+
+  @override
+  String get potAllPaid => 'Namni hundi kaffaleera.';
+
+  @override
+  String potAllPaidGoesTo(String name) {
+    return 'Namni hundi kaffaleera. Maallaqni amma ${name}f kennama.';
+  }
+
+  @override
+  String get potNoReceiver => 'Fudhataan ammaaf hin murtoofne';
+
+  @override
+  String potReceives(String name) {
+    return '$name marsaa kana fudhata.';
+  }
+
+  @override
+  String get potWhoPaid => 'Eenyutu kaffale';
+
+  @override
+  String potHandOverBy(String date) {
+    return 'Maallaqni akkuma namni hundi kaffaleen kennama, yoo tursiise $date';
+  }
+
+  @override
+  String get potFullToday => 'Maallaqni har\'aa guutameera';
+
+  @override
+  String get potFullWeek => 'Maallaqni torban kanaa guutameera';
+
+  @override
+  String get potFullMonth => 'Maallaqni ji\'a kanaa guutameera';
+
+  @override
+  String get potFullRound => 'Maallaqni marsaa kanaa guutameera';
+
+  @override
+  String get potHearAgain => 'Irra deebi\'ii dhaggeeffadhu';
+
+  @override
+  String get dayMonday => 'Wiixata';
+
+  @override
+  String get dayTuesday => 'Kibxata';
+
+  @override
+  String get dayWednesday => 'Roobii';
+
+  @override
+  String get dayThursday => 'Kamiisa';
+
+  @override
+  String get dayFriday => 'Jimaata';
+
+  @override
+  String get daySaturday => 'Sanbata';
+
+  @override
+  String get daySunday => 'Dilbata';
+
+  @override
+  String get moneyEveryone => 'Kaffaltii hundaa';
+
+  @override
+  String get moneyPotsTitle => 'Qabeenya kennaman';
+
+  @override
+  String get moneyConfirmedStaff => 'Hojjettoota Digital Ekub\'n mirkanaa\'e';
+
+  @override
+  String get moneyConfirmedProvider => 'Dhiyeessaa kaffaltiin mirkanaa\'e';
+
+  @override
+  String get moneyConfirmedOwn => 'Qooda ofii: namni biraa mirkaneessuun hin barbaachisne';
+
+  @override
+  String moneyConfirmedRecipient(String name) {
+    return '$name, kan marsaa kana fudhateen mirkanaa\'e';
+  }
+
+  @override
+  String moneyConfirmedOrganizer(String name) {
+    return 'Qindeessaa ${name}n mirkanaa\'e';
+  }
+
+  @override
+  String moneyNotReceived(String reason) {
+    return 'Hin geenye: $reason';
+  }
+
+  @override
+  String get moneyStatusConfirmed => 'Mirkanaa\'e';
+
+  @override
+  String get moneyStatusPending => 'Mirkanaa\'aa jira';
+
+  @override
+  String get moneyStatusRejected => 'Didame';
+
+  @override
+  String get moneyStatusReversed => 'Deebi\'e';
+
+  @override
+  String moneyRoundConfirmed(String amount) {
+    return '$amount mirkanaa\'e';
+  }
+
+  @override
+  String get moneyScreenshot => 'Suuraa iskiriinii';
+
+  @override
+  String get moneyMethodInApp => 'Appiicha keessaan';
+
+  @override
+  String get potStatusWaiting => 'Ammallee hin ergamne';
+
+  @override
+  String get potStatusSent => 'Ergameera, fudhataa eegaa jira';
+
+  @override
+  String get potStatusReceived => 'Ga\'eera';
+
+  @override
+  String get potStatusRefused => 'Didame';
+
+  @override
+  String get potStatusFailed => 'Hin milkoofne';
+
+  @override
+  String get potDirect => 'Miseensonni fudhataaf kallattiin kaffalan';
+
+  @override
+  String potSentOn(String date) {
+    return '$date ergame';
+  }
+
+  @override
+  String potAskedOn(String date) {
+    return '$date gaafatame';
+  }
+
+  @override
+  String potReceiverConfirmed(String date) {
+    return 'Fudhataan $date mirkaneesse';
+  }
+
+  @override
+  String get sheetTitle => 'Gabatee kaffaltii';
+
+  @override
+  String get sheetEntryBody => 'Miseensota hundaa fi marsaa hunda fuula tokko irratti. Excel\'f buufadhu.';
+
+  @override
+  String get sheetStatePaid => 'Kaffalameera';
+
+  @override
+  String get sheetStateChecking => 'Mirkanaa\'aa jira';
+
+  @override
+  String get sheetStateLate => 'Turiinsaan';
+
+  @override
+  String get sheetStateDue => 'Hin kaffalamne';
+
+  @override
+  String get sheetStateUpcoming => 'Yeroon isaa hin geenye';
+
+  @override
+  String get sheetStateExcused => 'Dhiifameera';
+
+  @override
+  String get sheetStateRejected => 'Hin geenye';
+
+  @override
+  String get sheetFilterAll => 'Haala hunda';
+
+  @override
+  String get sheetNowToday => 'Har\'a';
+
+  @override
+  String get sheetNowWeek => 'Torban kana';
+
+  @override
+  String get sheetNowTwoWeeks => 'Torban lamaan kana';
+
+  @override
+  String get sheetNowMonth => 'Ji\'a kana';
+
+  @override
+  String get sheetNow => 'Amma';
+
+  @override
+  String sheetRoundOf(String n, String total) {
+    return 'marsaa $n kan $total keessaa';
+  }
+
+  @override
+  String sheetPayBy(String date) {
+    return 'Hanga $date kaffali';
+  }
+
+  @override
+  String sheetPotTo(String name) {
+    return 'Qabeenyi ${name}f kennama';
+  }
+
+  @override
+  String get sheetCountPaid => 'kaffalan';
+
+  @override
+  String get sheetCountChecking => 'mirkanaa\'aa jira';
+
+  @override
+  String get sheetCountLate => 'turiinsaan';
+
+  @override
+  String get sheetCountDue => 'ammallee hin kaffalle';
+
+  @override
+  String get sheetEveryRound => 'Marsaa hunda';
+
+  @override
+  String get sheetMemberHint => 'Maqaa miseensaa';
+
+  @override
+  String get sheetTicksOnly => 'Mallattoo qofa';
+
+  @override
+  String get sheetDownload => 'Excel\'f buufadhu';
+
+  @override
+  String get sheetNobody => 'Calaltoota kanaan namni argame hin jiru.';
+
+  @override
+  String get sheetConfirmedRow => 'Kan mirkanaa\'e';
+
+  @override
+  String get sheetMember => 'Miseensa';
+
+  @override
+  String get sheetTurn => 'Dabaree';
+
+  @override
+  String sheetCsvRound(String n, String date) {
+    return 'Marsaa $n, hanga $date kaffalama';
+  }
+
+  @override
+  String get sheetCsvId => 'Eenyummaa';
+
+  @override
+  String sheetCsvBy(String name) {
+    return '${name}n mirkanaa\'e';
+  }
+
+  @override
+  String get sheetHint =>
+      'Hangi qarshii (ETB)\'n. “Maallaqni kun si ga\'eeraa?” jedhuuf Eeyyee yoo jette saanduqni ofumaan magariisa ta\'a.';
+
+  @override
+  String get sheetToPay => 'Kan kaffalamu';
+
+  @override
+  String get sheetPaidAmount => 'Kan kaffalame';
+
+  @override
+  String get sheetSentOn => 'Kan ergame';
+
+  @override
+  String get sheetChecked => 'Kan mirkaneesse';
+
+  @override
+  String get sheetReason => 'Sababa';
+
+  @override
+  String get sheetOwnShare => 'Qooda ofii';
+
+  @override
+  String get sheetStaff => 'Hojjettoota';
+
+  @override
+  String get sheetNoRounds => 'Ammallee marsaan hin jiru';
+
+  @override
+  String get sheetNoRoundsBody => 'Ekubichi yommuu jalqabu gabateen ni guutama.';
+
+  @override
+  String get sheetShareFailed => 'Faayilichi qoodamuu hin dandeenye. Irra deebi\'ii yaali.';
+
+  @override
+  String get sheetLegendPaid => 'Kaffalamee mirkanaa\'e';
+
+  @override
+  String get sheetLegendChecking => 'Ergameera, mirkanaa\'aa jira';
+
+  @override
+  String get sheetLegendLate => 'Turiinsaan ykn hin geenye';
 }

@@ -3,7 +3,7 @@ import { providerLogo } from '@/lib/providers';
 import { Icon } from './ui';
 
 /** The wallet's or bank's own logo; a bank icon for one we have no logo of. */
-export function ProviderLogo({ code, size = 'md' }: { code: string; size?: 'md' | 'lg' }) {
+export function ProviderLogo({ code, size = 'md' }: { code: string; size?: 'sm' | 'md' | 'lg' }) {
   const src = providerLogo(code);
   return (
     <span className={`provider-logo ${size}`}>

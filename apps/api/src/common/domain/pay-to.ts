@@ -20,8 +20,8 @@ export interface PayTo {
 
 /** A receiving account as members see it when they are about to transfer. */
 export interface ReceivingAccount {
-  /** ORGANIZER: the organizer's account; COMPANY: one of the company's accounts. */
-  owner: 'ORGANIZER' | 'COMPANY';
+  /** ORGANIZER: the organizer's account; RECIPIENT: the round recipient's; COMPANY: the company's. */
+  owner: 'ORGANIZER' | 'RECIPIENT' | 'COMPANY';
   id: string;
   providerCode: string;
   accountNumber: string;

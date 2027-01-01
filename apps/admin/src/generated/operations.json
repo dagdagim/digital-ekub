@@ -1013,6 +1013,193 @@
     "paginated": false,
     "body": null
   },
+  "GET /api/v1/admin/money-record/payments": {
+    "method": "GET",
+    "path": "/api/v1/admin/money-record/payments",
+    "summary": null,
+    "description": null,
+    "tag": "admin-money-record",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "groupId",
+        "required": false,
+        "description": "One Ekub by id",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "ekub",
+        "required": false,
+        "description": "Ekub name contains",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "member",
+        "required": false,
+        "description": "Member name or phone digits",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "from",
+        "required": false,
+        "description": "From (inclusive)",
+        "schema": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      {
+        "name": "to",
+        "required": false,
+        "description": "Until (inclusive)",
+        "schema": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "CONFIRMED",
+            "REJECTED",
+            "REVERSED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/money-record/payments/{id}/evidence-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/money-record/payments/{id}/evidence-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-money-record",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
+  "GET /api/v1/admin/money-record/payouts": {
+    "method": "GET",
+    "path": "/api/v1/admin/money-record/payouts",
+    "summary": null,
+    "description": null,
+    "tag": "admin-money-record",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [],
+    "query": [
+      {
+        "name": "groupId",
+        "required": false,
+        "description": "One Ekub by id",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "ekub",
+        "required": false,
+        "description": "Ekub name contains",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "member",
+        "required": false,
+        "description": "Member name or phone digits",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "from",
+        "required": false,
+        "description": "From (inclusive)",
+        "schema": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      {
+        "name": "to",
+        "required": false,
+        "description": "Until (inclusive)",
+        "schema": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": null,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "WAITING",
+            "SENT",
+            "CONFIRMED",
+            "REJECTED",
+            "FAILED"
+          ]
+        }
+      }
+    ],
+    "paginated": true,
+    "body": null
+  },
+  "GET /api/v1/admin/money-record/payouts/{id}/evidence-url": {
+    "method": "GET",
+    "path": "/api/v1/admin/money-record/payouts/{id}/evidence-url",
+    "summary": null,
+    "description": null,
+    "tag": "admin-money-record",
+    "permissions": [
+      "transactions:read"
+    ],
+    "stepUp": false,
+    "idempotent": false,
+    "ifMatch": false,
+    "pathParams": [
+      "id"
+    ],
+    "query": [],
+    "paginated": false,
+    "body": null
+  },
   "GET /api/v1/admin/operations/alerts": {
     "method": "GET",
     "path": "/api/v1/admin/operations/alerts",

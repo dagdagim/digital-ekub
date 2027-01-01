@@ -74,7 +74,7 @@ export class AppModule {
         EkubModule.register({ admin }),
         LedgerModule.register({ admin }),
         PaymentsModule.register({ admin }),
-        ContributionsModule.register(),
+        ContributionsModule.register({ admin }),
         PayoutsModule.register({ admin }),
         FinanceModule.register({ admin }),
         OperationsModule.register({ admin }),

@@ -4189,4 +4189,432 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orderBeforeSigning =>
       'Best set before members sign. Signatures stay; only a member whose round you move later is asked to confirm their place again.';
+
+  @override
+  String get checkerMember => 'Another member of the Ekub';
+
+  @override
+  String checkerOrganizerNamed(String name) {
+    return '$name, the organizer';
+  }
+
+  @override
+  String checkerRecipientNamed(String name) {
+    return '$name, who receives this round';
+  }
+
+  @override
+  String get accountOfOrganizer => 'The organizer’s account';
+
+  @override
+  String get accountOfRecipient => 'The account of this round’s receiver';
+
+  @override
+  String get accountOfCompany => 'Digital Ekub’s account';
+
+  @override
+  String roundApprovedBy(String who) {
+    return '$who checks that the money arrived and approves your payment.';
+  }
+
+  @override
+  String get ownShareTitle => 'Your own share';
+
+  @override
+  String get ownShareOrganizer =>
+      'You collect this Ekub’s money, so your share stays with you. There is nothing to send.';
+
+  @override
+  String get ownShareRecipient =>
+      'This round’s pot comes to you, so your share stays with you. There is nothing to send.';
+
+  @override
+  String get ownShareMark => 'Mark my share as paid';
+
+  @override
+  String get ownShareNobody => 'Nobody needs to confirm it. It shows as paid to everyone in the Ekub.';
+
+  @override
+  String get ownShareDone => 'Your share is marked as paid. The other members see it as paid.';
+
+  @override
+  String get confirmTitle => 'Did this money reach you?';
+
+  @override
+  String confirmSaysPaid(String name) {
+    return '$name says they paid you';
+  }
+
+  @override
+  String get confirmReference => 'Transaction ID';
+
+  @override
+  String get confirmNoneGiven => 'None given';
+
+  @override
+  String get confirmAmount => 'Amount';
+
+  @override
+  String get confirmHow => 'How';
+
+  @override
+  String get confirmSentTo => 'Sent to your account';
+
+  @override
+  String get confirmRisk => 'Look at this one carefully: something about it is unusual.';
+
+  @override
+  String get confirmCheckFirst => 'Open your bank or wallet and check that this money arrived before you answer.';
+
+  @override
+  String get confirmNo => 'No';
+
+  @override
+  String get confirmYes => 'Yes, I received it';
+
+  @override
+  String confirmWhyTitle(String name) {
+    return 'What is wrong? $name will see this.';
+  }
+
+  @override
+  String get confirmWhyHint => 'For example: no money arrived, or a different amount';
+
+  @override
+  String get confirmNoSend => 'No, I did not receive it';
+
+  @override
+  String confirmDoneYes(String name) {
+    return 'Thank you. $name’s payment is confirmed.';
+  }
+
+  @override
+  String confirmDoneNo(String name) {
+    return 'Sent. $name sees your reason and can send it again.';
+  }
+
+  @override
+  String get confirmOpenProof => 'Open the proof they sent';
+
+  @override
+  String get confirmShot => 'Screenshot of the transfer';
+
+  @override
+  String get confirmShotTap => 'Tap to see it full size';
+
+  @override
+  String potPaidOf(String n, String total) {
+    return '$n of $total paid';
+  }
+
+  @override
+  String get potPaidWord => 'paid';
+
+  @override
+  String potRound(String n) {
+    return 'Round $n pot';
+  }
+
+  @override
+  String potOfCollected(String total) {
+    return 'of $total collected';
+  }
+
+  @override
+  String get potAllPaid => 'Everyone has paid.';
+
+  @override
+  String potAllPaidGoesTo(String name) {
+    return 'Everyone has paid. The pot goes to $name now.';
+  }
+
+  @override
+  String get potNoReceiver => 'Receiver not set yet';
+
+  @override
+  String potReceives(String name) {
+    return '$name receives this round.';
+  }
+
+  @override
+  String get potWhoPaid => 'Who has paid';
+
+  @override
+  String potHandOverBy(String date) {
+    return 'Pot handed over as soon as everyone has paid, by $date at the latest';
+  }
+
+  @override
+  String get potFullToday => 'Today’s pot is full';
+
+  @override
+  String get potFullWeek => 'This week’s pot is full';
+
+  @override
+  String get potFullMonth => 'This month’s pot is full';
+
+  @override
+  String get potFullRound => 'This round’s pot is full';
+
+  @override
+  String get potHearAgain => 'Hear it again';
+
+  @override
+  String get dayMonday => 'Monday';
+
+  @override
+  String get dayTuesday => 'Tuesday';
+
+  @override
+  String get dayWednesday => 'Wednesday';
+
+  @override
+  String get dayThursday => 'Thursday';
+
+  @override
+  String get dayFriday => 'Friday';
+
+  @override
+  String get daySaturday => 'Saturday';
+
+  @override
+  String get daySunday => 'Sunday';
+
+  @override
+  String get moneyEveryone => 'Everyone\'s payments';
+
+  @override
+  String get moneyPotsTitle => 'Pots handed over';
+
+  @override
+  String get moneyConfirmedStaff => 'Confirmed by Digital Ekub staff';
+
+  @override
+  String get moneyConfirmedProvider => 'Confirmed by the payment provider';
+
+  @override
+  String get moneyConfirmedOwn => 'Own share: nobody else needed to confirm';
+
+  @override
+  String moneyConfirmedRecipient(String name) {
+    return 'Confirmed by $name, who received this round';
+  }
+
+  @override
+  String moneyConfirmedOrganizer(String name) {
+    return 'Confirmed by $name, the organizer';
+  }
+
+  @override
+  String moneyNotReceived(String reason) {
+    return 'Not received: $reason';
+  }
+
+  @override
+  String get moneyStatusConfirmed => 'Confirmed';
+
+  @override
+  String get moneyStatusPending => 'Being checked';
+
+  @override
+  String get moneyStatusRejected => 'Rejected';
+
+  @override
+  String get moneyStatusReversed => 'Reversed';
+
+  @override
+  String moneyRoundConfirmed(String amount) {
+    return '$amount confirmed';
+  }
+
+  @override
+  String get moneyScreenshot => 'Screenshot';
+
+  @override
+  String get moneyMethodInApp => 'In the app';
+
+  @override
+  String get potStatusWaiting => 'Not sent yet';
+
+  @override
+  String get potStatusSent => 'Sent, waiting for the receiver';
+
+  @override
+  String get potStatusReceived => 'Received';
+
+  @override
+  String get potStatusRefused => 'Refused';
+
+  @override
+  String get potStatusFailed => 'Did not go through';
+
+  @override
+  String get potDirect => 'Members paid the receiver directly';
+
+  @override
+  String potSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String potAskedOn(String date) {
+    return 'Asked $date';
+  }
+
+  @override
+  String potReceiverConfirmed(String date) {
+    return 'The receiver confirmed on $date';
+  }
+
+  @override
+  String get sheetTitle => 'Payment table';
+
+  @override
+  String get sheetEntryBody => 'Every member and every round on one sheet. Download it for Excel.';
+
+  @override
+  String get sheetStatePaid => 'Paid';
+
+  @override
+  String get sheetStateChecking => 'Being checked';
+
+  @override
+  String get sheetStateLate => 'Late';
+
+  @override
+  String get sheetStateDue => 'Not paid';
+
+  @override
+  String get sheetStateUpcoming => 'Not due yet';
+
+  @override
+  String get sheetStateExcused => 'Excused';
+
+  @override
+  String get sheetStateRejected => 'Not received';
+
+  @override
+  String get sheetFilterAll => 'Every status';
+
+  @override
+  String get sheetNowToday => 'Today';
+
+  @override
+  String get sheetNowWeek => 'This week';
+
+  @override
+  String get sheetNowTwoWeeks => 'These two weeks';
+
+  @override
+  String get sheetNowMonth => 'This month';
+
+  @override
+  String get sheetNow => 'Now';
+
+  @override
+  String sheetRoundOf(String n, String total) {
+    return 'round $n of $total';
+  }
+
+  @override
+  String sheetPayBy(String date) {
+    return 'Pay by $date';
+  }
+
+  @override
+  String sheetPotTo(String name) {
+    return 'The pot goes to $name';
+  }
+
+  @override
+  String get sheetCountPaid => 'paid';
+
+  @override
+  String get sheetCountChecking => 'being checked';
+
+  @override
+  String get sheetCountLate => 'late';
+
+  @override
+  String get sheetCountDue => 'not paid yet';
+
+  @override
+  String get sheetEveryRound => 'Every round';
+
+  @override
+  String get sheetMemberHint => 'Member name';
+
+  @override
+  String get sheetTicksOnly => 'Ticks only';
+
+  @override
+  String get sheetDownload => 'Download for Excel';
+
+  @override
+  String get sheetNobody => 'Nobody matches these filters.';
+
+  @override
+  String get sheetConfirmedRow => 'Confirmed';
+
+  @override
+  String get sheetMember => 'Member';
+
+  @override
+  String get sheetTurn => 'Turn';
+
+  @override
+  String sheetCsvRound(String n, String date) {
+    return 'Round $n, pay by $date';
+  }
+
+  @override
+  String get sheetCsvId => 'ID';
+
+  @override
+  String sheetCsvBy(String name) {
+    return 'checked by $name';
+  }
+
+  @override
+  String get sheetHint =>
+      'Amounts are in ETB. A box turns green by itself when you answer Yes to “Did this money reach you?”.';
+
+  @override
+  String get sheetToPay => 'To pay';
+
+  @override
+  String get sheetPaidAmount => 'Paid';
+
+  @override
+  String get sheetSentOn => 'Sent on';
+
+  @override
+  String get sheetChecked => 'Checked';
+
+  @override
+  String get sheetReason => 'Reason';
+
+  @override
+  String get sheetOwnShare => 'Own share';
+
+  @override
+  String get sheetStaff => 'Staff';
+
+  @override
+  String get sheetNoRounds => 'No rounds yet';
+
+  @override
+  String get sheetNoRoundsBody => 'The table fills in once the Ekub starts.';
+
+  @override
+  String get sheetShareFailed => 'The file could not be shared. Try again.';
+
+  @override
+  String get sheetLegendPaid => 'Paid and confirmed';
+
+  @override
+  String get sheetLegendChecking => 'Sent, being checked';
+
+  @override
+  String get sheetLegendLate => 'Late or not received';
 }

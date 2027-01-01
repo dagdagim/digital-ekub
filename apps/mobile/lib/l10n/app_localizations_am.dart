@@ -4105,4 +4105,429 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get orderBeforeSigning =>
       'አባላት ከመፈረማቸው በፊት ቢወሰን ይመረጣል። ፊርማዎች ይቆያሉ፤ በኋላ ዙሩን የሚቀይሩት አባል ብቻ ቦታውን እንደገና እንዲያረጋግጥ ይጠየቃል።';
+
+  @override
+  String get checkerMember => 'ሌላ የዕቁቡ አባል';
+
+  @override
+  String checkerOrganizerNamed(String name) {
+    return '$name፣ አደራጁ';
+  }
+
+  @override
+  String checkerRecipientNamed(String name) {
+    return '$name፣ የዚህ ዙር ተቀባይ';
+  }
+
+  @override
+  String get accountOfOrganizer => 'የአደራጁ ሂሳብ';
+
+  @override
+  String get accountOfRecipient => 'የዚህ ዙር ተቀባይ ሂሳብ';
+
+  @override
+  String get accountOfCompany => 'የዲጂታል እቁብ ሂሳብ';
+
+  @override
+  String roundApprovedBy(String who) {
+    return '$who ገንዘቡ መድረሱን አረጋግጦ ክፍያዎን ያጸድቃል።';
+  }
+
+  @override
+  String get ownShareTitle => 'የራስዎ ድርሻ';
+
+  @override
+  String get ownShareOrganizer => 'የዚህን ዕቁብ ገንዘብ የሚሰበስቡት እርስዎ ስለሆኑ ድርሻዎ ከእርስዎ ጋር ይቆያል። የሚላክ ነገር የለም።';
+
+  @override
+  String get ownShareRecipient => 'የዚህ ዙር ገንዘብ ለእርስዎ ስለሚደርስ ድርሻዎ ከእርስዎ ጋር ይቆያል። የሚላክ ነገር የለም።';
+
+  @override
+  String get ownShareMark => 'ድርሻዬን እንደተከፈለ ምልክት አድርግ';
+
+  @override
+  String get ownShareNobody => 'ማንም ማረጋገጥ አያስፈልገውም። በዕቁቡ ላሉ ሁሉ እንደተከፈለ ይታያል።';
+
+  @override
+  String get ownShareDone => 'ድርሻዎ እንደተከፈለ ተመዝግቧል። ሌሎቹ አባላት እንደተከፈለ ያዩታል።';
+
+  @override
+  String get confirmTitle => 'ይህ ገንዘብ ደርሶዎታል?';
+
+  @override
+  String confirmSaysPaid(String name) {
+    return '$name እንደከፈሉዎት ይናገራሉ';
+  }
+
+  @override
+  String get confirmReference => 'የግብይት መለያ';
+
+  @override
+  String get confirmNoneGiven => 'አልተሰጠም';
+
+  @override
+  String get confirmAmount => 'መጠን';
+
+  @override
+  String get confirmHow => 'በምን';
+
+  @override
+  String get confirmSentTo => 'ወደ ሂሳብዎ የተላከ';
+
+  @override
+  String get confirmRisk => 'ይህን በጥንቃቄ ይመልከቱ፦ ያልተለመደ ነገር አለው።';
+
+  @override
+  String get confirmCheckFirst => 'ከመመለስዎ በፊት ባንክዎን ወይም ዋሌትዎን ከፍተው ገንዘቡ መድረሱን ያረጋግጡ።';
+
+  @override
+  String get confirmNo => 'አይ';
+
+  @override
+  String get confirmYes => 'አዎ፣ ተቀብያለሁ';
+
+  @override
+  String confirmWhyTitle(String name) {
+    return 'ምን ችግር አለ? $name ይህን ያያል።';
+  }
+
+  @override
+  String get confirmWhyHint => 'ለምሳሌ፦ ምንም ገንዘብ አልደረሰም፣ ወይም የተለየ መጠን ነው';
+
+  @override
+  String get confirmNoSend => 'አይ፣ አልደረሰኝም';
+
+  @override
+  String confirmDoneYes(String name) {
+    return 'እናመሰግናለን። የ$name ክፍያ ተረጋግጧል።';
+  }
+
+  @override
+  String confirmDoneNo(String name) {
+    return 'ተልኳል። $name ምክንያትዎን አይቶ እንደገና መላክ ይችላል።';
+  }
+
+  @override
+  String get confirmOpenProof => 'የላኩትን ማስረጃ ክፈት';
+
+  @override
+  String get confirmShot => 'የዝውውሩ ስክሪንሾት';
+
+  @override
+  String get confirmShotTap => 'በሙሉ መጠን ለማየት ይንኩ';
+
+  @override
+  String potPaidOf(String n, String total) {
+    return '$n ከ$total ከፍለዋል';
+  }
+
+  @override
+  String get potPaidWord => 'ከፍለዋል';
+
+  @override
+  String potRound(String n) {
+    return 'የዙር $n ገንዘብ';
+  }
+
+  @override
+  String potOfCollected(String total) {
+    return 'ከ$total ተሰብስቧል';
+  }
+
+  @override
+  String get potAllPaid => 'ሁሉም ከፍለዋል።';
+
+  @override
+  String potAllPaidGoesTo(String name) {
+    return 'ሁሉም ከፍለዋል። ገንዘቡ አሁን ለ$name ይሰጣል።';
+  }
+
+  @override
+  String get potNoReceiver => 'ተቀባዩ ገና አልተወሰነም';
+
+  @override
+  String potReceives(String name) {
+    return '$name ይህን ዙር ይቀበላል።';
+  }
+
+  @override
+  String get potWhoPaid => 'ማን ከፍሏል';
+
+  @override
+  String potHandOverBy(String date) {
+    return 'ገንዘቡ ሁሉም እንደከፈሉ ይሰጣል፤ ቢዘገይ እስከ $date';
+  }
+
+  @override
+  String get potFullToday => 'የዛሬው ገንዘብ ሞልቷል';
+
+  @override
+  String get potFullWeek => 'የዚህ ሳምንት ገንዘብ ሞልቷል';
+
+  @override
+  String get potFullMonth => 'የዚህ ወር ገንዘብ ሞልቷል';
+
+  @override
+  String get potFullRound => 'የዚህ ዙር ገንዘብ ሞልቷል';
+
+  @override
+  String get potHearAgain => 'እንደገና ስማ';
+
+  @override
+  String get dayMonday => 'ሰኞ';
+
+  @override
+  String get dayTuesday => 'ማክሰኞ';
+
+  @override
+  String get dayWednesday => 'ረቡዕ';
+
+  @override
+  String get dayThursday => 'ሐሙስ';
+
+  @override
+  String get dayFriday => 'ዓርብ';
+
+  @override
+  String get daySaturday => 'ቅዳሜ';
+
+  @override
+  String get daySunday => 'እሑድ';
+
+  @override
+  String get moneyEveryone => 'የሁሉም ክፍያዎች';
+
+  @override
+  String get moneyPotsTitle => 'የተሰጡ ዕቁቦች';
+
+  @override
+  String get moneyConfirmedStaff => 'በዲጂታል ዕቁብ ሠራተኞች ተረጋግጧል';
+
+  @override
+  String get moneyConfirmedProvider => 'በክፍያ አቅራቢው ተረጋግጧል';
+
+  @override
+  String get moneyConfirmedOwn => 'የራስ ድርሻ፤ ሌላ ሰው ማረጋገጥ አላስፈለገም';
+
+  @override
+  String moneyConfirmedRecipient(String name) {
+    return 'በዚህ ዙር ተቀባዩ $name ተረጋግጧል';
+  }
+
+  @override
+  String moneyConfirmedOrganizer(String name) {
+    return 'በአደራጁ $name ተረጋግጧል';
+  }
+
+  @override
+  String moneyNotReceived(String reason) {
+    return 'አልደረሰም፦ $reason';
+  }
+
+  @override
+  String get moneyStatusConfirmed => 'ተረጋግጧል';
+
+  @override
+  String get moneyStatusPending => 'እየተረጋገጠ ነው';
+
+  @override
+  String get moneyStatusRejected => 'ውድቅ ተደርጓል';
+
+  @override
+  String get moneyStatusReversed => 'ተመልሷል';
+
+  @override
+  String moneyRoundConfirmed(String amount) {
+    return '$amount ተረጋግጧል';
+  }
+
+  @override
+  String get moneyScreenshot => 'ቅጽበታዊ ገጽ';
+
+  @override
+  String get moneyMethodInApp => 'በመተግበሪያው';
+
+  @override
+  String get potStatusWaiting => 'ገና አልተላከም';
+
+  @override
+  String get potStatusSent => 'ተልኳል፣ ተቀባዩን እየጠበቀ ነው';
+
+  @override
+  String get potStatusReceived => 'ደርሷል';
+
+  @override
+  String get potStatusRefused => 'ተቀባይነት አላገኘም';
+
+  @override
+  String get potStatusFailed => 'አልተሳካም';
+
+  @override
+  String get potDirect => 'አባላት ለተቀባዩ በቀጥታ ከፍለዋል';
+
+  @override
+  String potSentOn(String date) {
+    return '$date ተልኳል';
+  }
+
+  @override
+  String potAskedOn(String date) {
+    return '$date ተጠይቋል';
+  }
+
+  @override
+  String potReceiverConfirmed(String date) {
+    return 'ተቀባዩ $date አረጋግጧል';
+  }
+
+  @override
+  String get sheetTitle => 'የክፍያ ሰንጠረዥ';
+
+  @override
+  String get sheetEntryBody => 'ሁሉም አባላት እና ሁሉም ዙሮች በአንድ ገጽ። ለኤክሴል ያውርዱት።';
+
+  @override
+  String get sheetStatePaid => 'ተከፍሏል';
+
+  @override
+  String get sheetStateChecking => 'እየተረጋገጠ ነው';
+
+  @override
+  String get sheetStateLate => 'ዘግይቷል';
+
+  @override
+  String get sheetStateDue => 'አልተከፈለም';
+
+  @override
+  String get sheetStateUpcoming => 'ጊዜው ገና ነው';
+
+  @override
+  String get sheetStateExcused => 'ነፃ ተደርጓል';
+
+  @override
+  String get sheetStateRejected => 'አልደረሰም';
+
+  @override
+  String get sheetFilterAll => 'ሁሉም ሁኔታዎች';
+
+  @override
+  String get sheetNowToday => 'ዛሬ';
+
+  @override
+  String get sheetNowWeek => 'በዚህ ሳምንት';
+
+  @override
+  String get sheetNowTwoWeeks => 'በእነዚህ ሁለት ሳምንታት';
+
+  @override
+  String get sheetNowMonth => 'በዚህ ወር';
+
+  @override
+  String get sheetNow => 'አሁን';
+
+  @override
+  String sheetRoundOf(String n, String total) {
+    return 'ከ$total ዙር $nኛው';
+  }
+
+  @override
+  String sheetPayBy(String date) {
+    return 'እስከ $date ይክፈሉ';
+  }
+
+  @override
+  String sheetPotTo(String name) {
+    return 'ዕቁቡ ለ$name ይሰጣል';
+  }
+
+  @override
+  String get sheetCountPaid => 'ከፍለዋል';
+
+  @override
+  String get sheetCountChecking => 'እየተረጋገጠ ነው';
+
+  @override
+  String get sheetCountLate => 'ዘግይቷል';
+
+  @override
+  String get sheetCountDue => 'ገና አልከፈሉም';
+
+  @override
+  String get sheetEveryRound => 'ሁሉም ዙሮች';
+
+  @override
+  String get sheetMemberHint => 'የአባል ስም';
+
+  @override
+  String get sheetTicksOnly => 'ምልክቶች ብቻ';
+
+  @override
+  String get sheetDownload => 'ለኤክሴል ያውርዱ';
+
+  @override
+  String get sheetNobody => 'በእነዚህ ማጣሪያዎች የሚገኝ ሰው የለም።';
+
+  @override
+  String get sheetConfirmedRow => 'የተረጋገጠ';
+
+  @override
+  String get sheetMember => 'አባል';
+
+  @override
+  String get sheetTurn => 'ተራ';
+
+  @override
+  String sheetCsvRound(String n, String date) {
+    return 'ዙር $n፣ እስከ $date ይከፈላል';
+  }
+
+  @override
+  String get sheetCsvId => 'መለያ';
+
+  @override
+  String sheetCsvBy(String name) {
+    return 'ያረጋገጠው $name';
+  }
+
+  @override
+  String get sheetHint => 'መጠኖቹ በብር ናቸው። “ይህ ገንዘብ ደርሶዎታል?” ለሚለው አዎ ሲሉ ሳጥኑ በራሱ አረንጓዴ ይሆናል።';
+
+  @override
+  String get sheetToPay => 'የሚከፈል';
+
+  @override
+  String get sheetPaidAmount => 'የተከፈለ';
+
+  @override
+  String get sheetSentOn => 'የተላከበት';
+
+  @override
+  String get sheetChecked => 'ያረጋገጠው';
+
+  @override
+  String get sheetReason => 'ምክንያት';
+
+  @override
+  String get sheetOwnShare => 'የራስ ድርሻ';
+
+  @override
+  String get sheetStaff => 'ሠራተኞች';
+
+  @override
+  String get sheetNoRounds => 'ገና ዙሮች የሉም';
+
+  @override
+  String get sheetNoRoundsBody => 'ዕቁቡ ሲጀምር ሰንጠረዡ ይሞላል።';
+
+  @override
+  String get sheetShareFailed => 'ፋይሉ ሊጋራ አልቻለም። እንደገና ይሞክሩ።';
+
+  @override
+  String get sheetLegendPaid => 'ተከፍሎ ተረጋግጧል';
+
+  @override
+  String get sheetLegendChecking => 'ተልኳል፣ እየተረጋገጠ ነው';
+
+  @override
+  String get sheetLegendLate => 'ዘግይቷል ወይም አልደረሰም';
 }

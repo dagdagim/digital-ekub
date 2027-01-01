@@ -104,9 +104,12 @@ class ReadCacheInterceptor extends Interceptor {
     return (savedAt: null, data: v);
   }
 
+  /// Files (a payment screenshot) are never kept on the phone: they are fetched each time.
+  static bool _private(RequestOptions o) => o.responseType == ResponseType.bytes;
+
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
-    if (!isLite()) return handler.next(options);
+    if (!isLite() || _private(options)) return handler.next(options);
     options.headers['Save-Data'] = 'on';
     if (options.method == 'GET') {
       final cached = await store.get(_key(options));
@@ -125,7 +128,7 @@ class ReadCacheInterceptor extends Interceptor {
   Future<void> onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) async {
     onReachability(true);
     final o = response.requestOptions;
-    if (o.method == 'GET' && response.statusCode == 200 && response.data != null) {
+    if (o.method == 'GET' && !_private(o) && response.statusCode == 200 && response.data != null) {
       await store.put(_key(o), jsonEncode({'t': now().millisecondsSinceEpoch, 'd': response.data}));
     }
     handler.next(response);
@@ -140,7 +143,7 @@ class ReadCacheInterceptor extends Interceptor {
     if (err.type == DioExceptionType.cancel) return handler.next(err);
     onReachability(false);
     final o = err.requestOptions;
-    if (o.method == 'GET') {
+    if (o.method == 'GET' && !_private(o)) {
       final cached = await store.get(_key(o));
       if (cached != null) {
         return handler.resolve(

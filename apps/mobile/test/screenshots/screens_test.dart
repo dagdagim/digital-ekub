@@ -93,6 +93,8 @@ Map<String, Object?> _due() => {
   'operatingMode': 'TRACKING',
   'collector': 'RECIPIENT_DIRECT',
   'receivingAccounts': <Object?>[],
+  'checker': {'role': 'RECIPIENT', 'displayName': 'Sara Tesfaye'},
+  'ownShare': false,
   'settlement': null,
   'payment': null,
   'paymentOptions': <Object?>[],

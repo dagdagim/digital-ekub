@@ -138,6 +138,7 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
     if (type.startsWith('membership.')) return this.membership(type, e);
     if (type.startsWith('group.')) return this.group(type, e);
     if (type === 'round.opened') return this.roundOpened(e);
+    if (type === 'round.payout_pending') return this.roundReadyForPayout(e);
     if (type === 'ekub.draw_held') return this.drawHeld(e);
     if (type.startsWith('contribution.')) return this.contribution(type, e);
     if (type === 'obligation.overdue' || type === 'obligation.defaulted') return this.obligation(type, e);
@@ -296,6 +297,42 @@ export class NotificationEventsProcessor extends GracefulWorkerHost implements O
       });
     }
     return n;
+  }
+
+  /**
+   * Everyone paid and every payment is confirmed: the organizer, who holds the pot when the
+   * organizer collects, hands it over now. (Members paying the recipient directly need no handover;
+   * company-held pots are paid out by staff from their queue.)
+   */
+  private async roundReadyForPayout(e: OutboxJob): Promise<number> {
+    const round = await this.prisma.round.findUnique({
+      where: { id: e.aggregateId },
+      include: {
+        group: { select: { name: true, organizerId: true } },
+        ruleVersion: { select: { contributionCollector: true } },
+        recipient: { select: { userId: true, user: { select: { profile: true } } } },
+      },
+    });
+    if (!round || round.ruleVersion.contributionCollector !== 'ORGANIZER' || !round.recipient) return 0;
+    const confirmed = await this.prisma.contribution.aggregate({
+      where: { status: 'CONFIRMED', obligation: { roundId: round.id } },
+      _sum: { amount: true },
+    });
+    const recipientName =
+      round.recipient.userId === round.group.organizerId ? null : displayNameOf(round.recipient.user.profile);
+    // The organizer is this round's recipient: the pot is already theirs, nothing to hand over.
+    if (!recipientName) return 0;
+    return this.notifications.notify({
+      userId: round.group.organizerId,
+      template: 'ROUND_READY_FOR_PAYOUT',
+      vars: () => ({
+        groupName: round.group.name,
+        roundNumber: String(round.roundNumber),
+        amount: formatAmount(confirmed._sum.amount ?? 0n),
+        recipientName,
+      }),
+      dedupeKey: `round-ready:${round.id}`,
+    });
   }
 
   private async swap(type: string, e: OutboxJob): Promise<number> {

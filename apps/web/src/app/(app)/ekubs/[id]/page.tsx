@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { EVIDENCE, formatDue, formatDay, ObligationRow, perText, RulesSummary } from '@/components/ekub';
+import { formatDue, formatDay, ObligationRow, perText, RulesSummary } from '@/components/ekub';
 import {
   Action,
   Async,
@@ -20,6 +19,8 @@ import { humanizeCode } from '@digital-ekub/web-kit/format';
 import { ACTION_ORDER, FORWARD, GroupAction } from '@/components/group-actions';
 import { FeaturedCard } from '@/components/FeaturedCard';
 import { GoalCard } from '@/components/GoalCard';
+import { MemberPayments, PotPayouts } from '@/components/MoneyRecord';
+import { PotProgress } from '@/components/PotProgress';
 import { SignedCopies } from '@/components/SignAgreement';
 import { RoundTrack } from '@/components/track';
 import { DrawCard, SwapsCard, TrustBadge } from '@/components/turns';
@@ -128,11 +129,14 @@ export default function EkubPage() {
                   )}
                   {active === 'Payments' &&
                     (g.myMembership?.role === 'ORGANIZER' || g.myMembership?.role === 'GROUP_ADMIN' ? (
-                      <Payments id={id} />
+                      <MemberPayments id={id} organizer />
                     ) : (
-                      <MyPayments id={id} />
+                      <div className="stack">
+                        <MyPayments id={id} />
+                        <MemberPayments id={id} organizer={false} />
+                      </div>
                     ))}
-                  {active === 'Payouts' && <Payouts id={id} />}
+                  {active === 'Payouts' && <PotPayouts id={id} />}
                   {active === 'Announcements' && <Announcements id={id} />}
                   {active === 'Rules' && (
                     <div className="stack">
@@ -207,11 +211,16 @@ function Pot({ g, members }: { g: Data<'/api/v1/ekubs/{id}'>; members: boolean }
         mine={mine}
         people={people.size > 0 ? people : undefined}
       />
+      {g.allowedActions.includes('VIEW_ROUNDS') && (
+        <PotProgress groupId={g.id} frequency={g.rules.frequency} />
+      )}
     </section>
   );
 }
 
 const OVER = ['COMPLETED', 'CANCELLED'];
+/** Everyone paid and every payment confirmed: the pot goes out now. */
+const HANDING_OVER = ['COLLECTION_COMPLETE', 'PAYOUT_PENDING', 'PAYOUT_IN_PROGRESS'];
 
 function Rounds({ id }: { id: string }) {
   const q = useApi('/api/v1/ekubs/{id}/rounds', { params: { id } });
@@ -243,7 +252,19 @@ function Rounds({ id }: { id: string }) {
                     </span>
                     <span className="list-meta">
                       <span>{t('Pay by {date}', { date: formatDue(r.contributionDeadline) })}</span>
-                      <span>{t('Pot handed over {date}', { date: formatDue(r.scheduledPayoutAt) })}</span>
+                      <span>
+                        {HANDING_OVER.includes(r.status)
+                          ? r.recipient
+                            ? t('Everyone has paid. The pot goes to {name} now.', {
+                                name: r.recipient.displayName,
+                              })
+                            : t('Everyone has paid.')
+                          : over
+                            ? t('Pot handed over')
+                            : t('Pot handed over as soon as everyone has paid, by {date} at the latest', {
+                                date: formatDue(r.scheduledPayoutAt),
+                              })}
+                      </span>
                     </span>
                   </span>
                   <span className="row-end">
@@ -374,68 +395,7 @@ const MEMBER_STATUS: Record<string, string> = {
   INVITED: msg('Invited'),
 };
 
-function Payments({ id }: { id: string }) {
-  const q = useApi('/api/v1/ekubs/{id}/contributions', { params: { id }, query: { limit: 100 } });
-  const t = useT();
-  return (
-    <Async
-      q={q}
-      empty={(d) => d.data.length === 0}
-      emptyState={{ icon: 'coins', title: t('No payments yet'), body: t('They start with the first round.') }}
-    >
-      {(d) => {
-        const rounds = [...new Set(d.data.map((o) => o.roundNumber))].sort((a, b) => b - a);
-        return rounds.map((n) => {
-          const rows = d.data.filter((o) => o.roundNumber === n);
-          return (
-            <Card
-              key={n}
-              title={t('Round {n}', { n })}
-              actions={
-                <span className="muted">
-                  {t('{n} of {total} paid', {
-                    n: rows.filter((o) => o.settledAt).length,
-                    total: rows.length,
-                  })}
-                </span>
-              }
-            >
-              <ul className="list">
-                {rows.map((o) => (
-                  <li key={o.id} className="list-row">
-                    <Avatar name={o.member} />
-                    <span className="list-main">
-                      <span className="list-title">{o.member}</span>
-                      <span className="list-meta">
-                        <span className={o.isLate && !o.settledAt ? 'late' : undefined}>
-                          {o.settledAt
-                            ? t('Paid {date}', { date: formatDue(o.settledAt) })
-                            : t(o.isLate ? 'Was due {date}' : 'Due {date}', { date: formatDue(o.dueAt) })}
-                        </span>
-                        {o.evidenceClass && (
-                          <span>{t(EVIDENCE[o.evidenceClass] ?? humanizeCode(o.evidenceClass))}</span>
-                        )}
-                      </span>
-                    </span>
-                    <span className="row-end">
-                      <Money value={o.totalDue} />
-                      <StatusBadge value={o.status} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          );
-        });
-      }}
-    </Async>
-  );
-}
-
-/**
- * A member's own payments in this Ekub. Everyone's payments, round by round, are the organizer's
- * and helpers' view (the API keeps them to those roles).
- */
+/** A member's own payments in this Ekub: what is due, what is paid. Everyone's record follows it. */
 function MyPayments({ id }: { id: string }) {
   const q = useApi('/api/v1/contributions', { query: { groupId: id, limit: 100 } });
   const t = useT();
@@ -455,47 +415,6 @@ function MyPayments({ id }: { id: string }) {
             {d.data.map((o) => (
               <li key={o.id}>
                 <ObligationRow o={o} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Async>
-      <p className="hint">{t('Only the organizer and helpers see everyone’s payments.')}</p>
-    </Card>
-  );
-}
-
-function Payouts({ id }: { id: string }) {
-  const q = useApi('/api/v1/ekubs/{id}/payouts', { params: { id } });
-  const t = useT();
-  return (
-    <Card>
-      <Async
-        q={q}
-        empty={(d) => d.length === 0}
-        emptyState={{
-          icon: 'wallet',
-          title: t('No payouts yet'),
-          body: t('Each round ends with one member receiving the pot.'),
-        }}
-      >
-        {(rows) => (
-          <ul className="list">
-            {rows.map((p) => (
-              <li key={p.id}>
-                <Link href={`/payouts/${p.id}`} className="list-row numbered">
-                  <span className={`round-no ${p.status === 'COMPLETED' ? 'done' : ''}`}>
-                    {p.roundNumber}
-                  </span>
-                  <span className="list-main">
-                    <span className="list-title">{p.recipient.displayName}</span>
-                    <span className="list-meta">{formatDue(p.createdAt)}</span>
-                  </span>
-                  <span className="row-end">
-                    <Money value={p.amount} />
-                    <StatusBadge value={p.status} />
-                  </span>
-                </Link>
               </li>
             ))}
           </ul>

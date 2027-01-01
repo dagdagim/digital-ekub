@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
 import '../../shared/words.dart';
@@ -14,6 +15,8 @@ import '../disputes/disputes_screen.dart' show OpenDisputeSheet;
 import '../home/home_screen.dart';
 import 'ekub_actions.dart';
 import 'goal_panel.dart';
+import 'money_record.dart';
+import 'pot_live.dart';
 import 'sign_screen.dart' show SignedCopies, signaturesProvider;
 import 'turns.dart';
 
@@ -306,6 +309,10 @@ class _Header extends ConsumerWidget {
               ),
             ),
           ),
+          if (actions.contains('VIEW_ROUNDS')) ...[
+            const SizedBox(height: Space.s3),
+            PotLive(g.id, frequency: g.rules.frequency),
+          ],
           const SizedBox(height: Space.s3),
           if (g.myMembership?.status == 'PENDING_CONFIRMATION' && actions.contains('CONFIRM'))
             Padding(
@@ -394,6 +401,7 @@ class _Rounds extends ConsumerWidget {
                       [
                         '${l.dueAt}: ${formatDate(r.contributionDeadline, locale)}',
                         if (r.status != 'SCHEDULED' && stateLine(l, r.states).isNotEmpty) stateLine(l, r.states),
+                        if (r.roundNumber.toInt() == current) _handOver(l, r, locale),
                       ].join('\n'),
                     ),
                     below: StatusChip(r.status),
@@ -414,6 +422,16 @@ class _Rounds extends ConsumerWidget {
   }
 }
 
+/// When the current round's pot goes out: as soon as everyone has paid and every payment is
+/// confirmed, with the scheduled time only as the latest.
+String _handOver(AppLocalizations l, RoundResponse r, String locale) {
+  final name = r.recipient?.displayName;
+  if (const {'COLLECTION_COMPLETE', 'PAYOUT_PENDING', 'PAYOUT_IN_PROGRESS'}.contains(r.status)) {
+    return name == null ? l.potAllPaid : l.potAllPaidGoesTo(name);
+  }
+  return l.potHandOverBy(formatDateTime(r.scheduledPayoutAt, locale));
+}
+
 class _Payments extends ConsumerWidget {
   const _Payments(this.id);
 
@@ -422,7 +440,8 @@ class _Payments extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final locale = Localizations.localeOf(context).languageCode;
+    final role = ref.watch(ekubProvider(id)).value?.myMembership?.role;
+    final organizer = role == 'ORGANIZER' || role == 'GROUP_ADMIN';
     return _Tab(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -438,35 +457,10 @@ class _Payments extends ConsumerWidget {
             ),
             data: (p) => Panel(children: [for (final o in p.data) ObligationTile(o)]),
           ),
-          AsyncBody(
-            value: ref.watch(groupPayoutsProvider(id)),
-            onRetry: () => ref.invalidate(groupPayoutsProvider(id)),
-            data: (payouts) => payouts.isEmpty
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: Space.s5),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(l.payoutsTitle, style: Theme.of(context).textTheme.titleSmall),
-                        const SizedBox(height: Space.s2),
-                        Panel(
-                          children: [
-                            for (final p in payouts)
-                              ListRow(
-                                leading: const LeadIcon(Icons.account_balance_wallet_outlined),
-                                title: Text('${l.roundNumber('${p.roundNumber}')} · ${p.recipient.displayName}'),
-                                subtitle: Text(formatDate(p.createdAt, locale)),
-                                below: StatusChip(p.status),
-                                trailing: MoneyText(p.amount),
-                                onTap: () => context.push('/payouts/${p.id}'),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
+          const SizedBox(height: Space.s5),
+          EveryonesPayments(id, organizer: organizer),
+          const SizedBox(height: Space.s5),
+          PotsHandedOver(id),
         ],
       ),
     );

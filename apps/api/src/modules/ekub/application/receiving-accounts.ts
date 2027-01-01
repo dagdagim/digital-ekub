@@ -58,26 +58,28 @@ export class ReceivingAccounts {
     return (await db.companyAccount.count({ where: { status: 'ACTIVE' } })) > 0;
   }
 
-  /** The accounts a member of this Ekub may transfer to, full numbers included. */
+  /**
+   * The accounts a member of this Ekub may transfer to, full numbers included. The organizer
+   * collects: the account the rules name, else the organizer's own default account (never a
+   * company account). Members pay the recipient: that round's recipient's default account. The
+   * company collects: the company's accounts. Only accounts past their waiting period are shown.
+   */
   async forCollector(
     collector: ContributionCollector,
     payTo: PayTo | null | undefined,
     db: Db = this.prisma,
+    people: { organizerId?: string | null; recipientUserId?: string | null } = {},
   ): Promise<ReceivingAccount[]> {
-    if (collector === 'ORGANIZER' && payTo) {
-      const acc = await db.payoutAccount.findFirst({
-        where: { id: payTo.payoutAccountId, disabledAt: null },
-      });
-      if (!acc) return [];
-      return [
-        {
-          owner: 'ORGANIZER',
-          id: acc.id,
-          providerCode: acc.providerCode,
-          accountNumber: this.cipher.decrypt(acc.accountIdentifierEnc, payoutAad(acc.userId)),
-          accountName: acc.accountHolderName,
-        },
-      ];
+    if (collector === 'ORGANIZER') {
+      const named = payTo
+        ? await db.payoutAccount.findFirst({ where: { id: payTo.payoutAccountId, disabledAt: null } })
+        : null;
+      const acc = named ?? (people.organizerId ? await this.defaultOf(db, people.organizerId) : null);
+      return acc ? [this.personal('ORGANIZER', acc)] : [];
+    }
+    if (collector === 'RECIPIENT_DIRECT') {
+      const acc = people.recipientUserId ? await this.defaultOf(db, people.recipientUserId) : null;
+      return acc ? [this.personal('RECIPIENT', acc)] : [];
     }
     if (collector === 'COMPANY') {
       const rows = await db.companyAccount.findMany({
@@ -93,5 +95,61 @@ export class ReceivingAccounts {
       }));
     }
     return [];
+  }
+
+  /**
+   * The account a member was shown for a person-collected Ekub, masked: what the person who must
+   * confirm the payment checks in their own bank or wallet. Null for company accounts.
+   */
+  async maskedFor(
+    collector: ContributionCollector,
+    payTo: PayTo | null | undefined,
+    people: { organizerId?: string | null; recipientUserId?: string | null },
+    db: Db = this.prisma,
+  ): Promise<{ providerCode: string; accountMasked: string; accountName: string } | null> {
+    let acc: { providerCode: string; accountIdentifierMasked: string; accountHolderName: string } | null =
+      null;
+    if (collector === 'ORGANIZER') {
+      acc =
+        (payTo
+          ? await db.payoutAccount.findFirst({ where: { id: payTo.payoutAccountId, disabledAt: null } })
+          : null) ?? (people.organizerId ? await this.defaultOf(db, people.organizerId) : null);
+    } else if (collector === 'RECIPIENT_DIRECT' && people.recipientUserId) {
+      acc = await this.defaultOf(db, people.recipientUserId);
+    }
+    return acc
+      ? {
+          providerCode: acc.providerCode,
+          accountMasked: acc.accountIdentifierMasked,
+          accountName: acc.accountHolderName,
+        }
+      : null;
+  }
+
+  /** A person's account for receiving money: their default one past its waiting period. */
+  private defaultOf(db: Db, userId: string) {
+    return db.payoutAccount.findFirst({
+      where: { userId, disabledAt: null, status: 'ACTIVE' },
+      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+    });
+  }
+
+  private personal(
+    owner: 'ORGANIZER' | 'RECIPIENT',
+    acc: {
+      id: string;
+      userId: string;
+      providerCode: string;
+      accountIdentifierEnc: Uint8Array;
+      accountHolderName: string;
+    },
+  ): ReceivingAccount {
+    return {
+      owner,
+      id: acc.id,
+      providerCode: acc.providerCode,
+      accountNumber: this.cipher.decrypt(acc.accountIdentifierEnc, payoutAad(acc.userId)),
+      accountName: acc.accountHolderName,
+    };
   }
 }

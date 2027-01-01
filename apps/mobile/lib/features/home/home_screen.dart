@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:api_client/api_client.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../shared/format.dart';
@@ -599,6 +602,9 @@ class ObligationTile extends StatelessWidget {
   }
 }
 
+/// "Did this money reach you?": a payment a member says they sent to you, with what to check in
+/// your bank or wallet (the transaction ID, the amount, your account, their screenshot), then yes
+/// or no. A no always says why: the payer reads it and can send it again.
 class _ToConfirm extends ConsumerWidget {
   const _ToConfirm();
 
@@ -607,81 +613,172 @@ class _ToConfirm extends ConsumerWidget {
     final l = context.l10n;
     final value = ref.watch(pendingAttestationsProvider);
     if (value.value?.isEmpty ?? false) return const SizedBox.shrink();
-    final locale = Localizations.localeOf(context).languageCode;
     return Section(
-      title: l.toConfirm,
+      title: l.confirmTitle,
       child: AsyncBody(
         value: value,
         onRetry: () => ref.invalidate(pendingAttestationsProvider),
         data: (rows) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.toConfirmHint, style: Theme.of(context).textTheme.bodyMedium),
             for (final r in rows)
               Padding(
-                padding: const EdgeInsets.only(top: Space.s3),
-                child: Panel(
-                  padding: const EdgeInsets.all(Space.s4),
-                  divided: false,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${r.group.name} · ${l.roundNumber('${r.roundNumber}')}',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                        MoneyText(r.amount),
-                      ],
-                    ),
-                    const SizedBox(height: Space.s2),
-                    Facts([
-                      (l.recipient, r.payer),
-                      (l.totalDue, formatMoney(r.amount, locale)),
-                      (l.paidAt, formatDate(r.paidAt, locale)),
-                      if (r.method != null) (l.methodLabel, humanize(r.method!)),
-                      if (r.externalReference != null) (l.referenceLabel, r.externalReference!),
-                    ]),
-                    const SizedBox(height: Space.s3),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => _attest(context, ref, r, 'DENY'),
-                            child: Text(l.denyReceived),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () => _attest(context, ref, r, 'CONFIRM'),
-                            child: Text(l.confirmReceived),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.only(bottom: Space.s3),
+                child: ConfirmCard(r),
               ),
           ],
         ),
       ),
     );
   }
+}
 
-  Future<void> _attest(BuildContext context, WidgetRef ref, PendingAttestationResponse r, String decision) async {
-    // Saying "it did not reach me" always says why: the payer reads it and can fix it.
+/// One payment to confirm. Public for the screenshot tests.
+class ConfirmCard extends ConsumerWidget {
+  const ConfirmCard(this.r, {super.key});
+
+  final PendingAttestationResponse r;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    final sentTo = r.sentTo;
+    final how = r.providerCode != null
+        ? providerName(r.providerCode!)
+        : r.method != null
+        ? humanize(r.method!)
+        : null;
+    return Container(
+      key: Key('confirm.${r.id}'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(Radii.lg),
+        border: Border.all(color: c.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(height: 6, color: c.gold),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, Space.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.confirmSaysPaid(r.payer), style: t.titleMedium),
+                const SizedBox(height: 2),
+                Text(
+                  '${r.group.name} · ${l.roundNumber('${r.roundNumber}')} · ${formatDate(r.paidAt, locale)}',
+                  style: t.bodySmall?.copyWith(color: c.ink3),
+                ),
+                const SizedBox(height: Space.s3),
+                MoneyText(r.amount, size: MoneySize.xl),
+                const SizedBox(height: Space.s3),
+                _Fact(
+                  l.confirmReference,
+                  Text(
+                    r.externalReference?.toUpperCase() ?? l.confirmNoneGiven,
+                    key: const Key('confirm.reference'),
+                    style: r.externalReference == null
+                        ? t.bodyMedium?.copyWith(color: c.ink3)
+                        : t.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                  ),
+                ),
+                _Fact(l.confirmAmount, Text(formatMoney(r.amount, locale), style: t.bodyMedium)),
+                if (how != null) _Fact(l.confirmHow, Text(how, style: t.bodyMedium)),
+                if (sentTo != null)
+                  _Fact(
+                    l.confirmSentTo,
+                    Row(
+                      children: [
+                        ProviderLogo(sentTo.providerCode, size: 28),
+                        const SizedBox(width: Space.s2),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                sentTo.accountMasked,
+                                style: t.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                              Text(
+                                '${providerName(sentTo.providerCode)} · ${sentTo.accountName}',
+                                style: t.bodySmall?.copyWith(color: c.ink3),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (r.hasEvidence) ...[const SizedBox(height: Space.s3), EvidenceView(r.id)],
+                if (r.riskFlags.isNotEmpty) ...[
+                  const SizedBox(height: Space.s3),
+                  NoticeBox(text: l.confirmRisk, tone: NoticeTone.warn),
+                ],
+                const SizedBox(height: Space.s3),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.account_balance_outlined, size: 18, color: c.ink2),
+                    const SizedBox(width: Space.s2),
+                    Expanded(
+                      child: Text(l.confirmCheckFirst, style: t.bodySmall?.copyWith(color: c.ink2)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.s4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: Key('confirm.no.${r.id}'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                        onPressed: () => _attest(context, ref, 'DENY'),
+                        child: Text(l.confirmNo),
+                      ),
+                    ),
+                    const SizedBox(width: Space.s2),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        key: Key('confirm.yes.${r.id}'),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                        onPressed: () => _attest(context, ref, 'CONFIRM'),
+                        child: Text(l.confirmYes),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _attest(BuildContext context, WidgetRef ref, String decision) async {
+    final l = context.l10n;
     String? reason;
     if (decision == 'DENY') {
-      final l = context.l10n;
       reason = await askText(
         context,
-        title: l.denyWhyTitle,
-        body: l.denyWhyHint,
+        title: l.confirmWhyTitle(r.payer),
+        body: l.confirmWhyHint,
         label: l.reason,
         minLength: 3,
-        action: l.denyReceived,
+        action: l.confirmNoSend,
       );
       if (reason == null || !context.mounted) return;
     }
@@ -692,13 +789,148 @@ class _ToConfirm extends ConsumerWidget {
         'id': r.id,
         'body': body.toJson(),
       }, (key) => ref.read(apiProvider).contributionRecords.attest(id: r.id, body: body, idempotencyKey: key)),
+      done: decision == 'CONFIRM' ? l.confirmDoneYes(r.payer) : l.confirmDoneNo(r.payer),
     );
     if (ok) {
       ref
         ..invalidate(pendingAttestationsProvider)
-        ..invalidate(contributionsByStatusProvider);
+        ..invalidate(contributionsByStatusProvider)
+        // The organizer's table ticks the box green straight away.
+        ..invalidate(paymentSheetProvider(r.group.id))
+        ..invalidate(moneyRecordProvider(r.group.id))
+        ..invalidate(roundsProvider(r.group.id));
     }
   }
+}
+
+/// A label over its value, with a line under it.
+class _Fact extends StatelessWidget {
+  const _Fact(this.label, this.value);
+
+  final String label;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Space.s2),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink3)),
+          const SizedBox(height: 2),
+          value,
+        ],
+      ),
+    );
+  }
+}
+
+/// The screenshot the payer sent: small here, full size (zoomable) on a tap. A PDF receipt opens
+/// in the browser instead.
+/// A payment's screenshot: a thumbnail that opens full size, or a link when it is not an image.
+class EvidenceView extends ConsumerWidget {
+  const EvidenceView(this.id, {super.key});
+
+  final String id;
+
+  Future<void> _openFile(BuildContext context, WidgetRef ref) async {
+    try {
+      final link = await ref.read(apiProvider).contributionRecords.evidence(id: id);
+      await launchUrl(Uri.parse(link.url), mode: LaunchMode.externalApplication);
+    } on Object catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.linkFailed)));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.colors;
+    final t = Theme.of(context).textTheme;
+    final file = ref.watch(evidenceProvider(id));
+    final image = file.value != null && file.value!.type.startsWith('image/') ? file.value!.bytes : null;
+    if (file.hasValue && image == null || file.hasError) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const Key('confirm.proof'),
+          onPressed: () => _openFile(context, ref),
+          icon: const Icon(Icons.description_outlined, size: 18),
+          label: Text(l.confirmOpenProof),
+        ),
+      );
+    }
+    return Semantics(
+      button: true,
+      label: '${l.confirmShot}. ${l.confirmShotTap}',
+      child: InkWell(
+        key: const Key('confirm.shot'),
+        borderRadius: BorderRadius.circular(Radii.md),
+        onTap: image == null ? null : () => _full(context, image),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.md),
+              child: Container(
+                width: 72,
+                height: 96,
+                color: c.sunken,
+                alignment: Alignment.center,
+                child: image == null
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Image.memory(image, width: 72, height: 96, fit: BoxFit.cover, gaplessPlayback: true),
+              ),
+            ),
+            const SizedBox(width: Space.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.confirmShot, style: t.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(l.confirmShotTap, style: t.bodySmall?.copyWith(color: c.ink3)),
+                ],
+              ),
+            ),
+            Icon(Icons.open_in_full_rounded, size: 18, color: c.ink3),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _full(BuildContext context, Uint8List image) => showDialog<void>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.9),
+    builder: (context) => Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(maxScale: 5, child: Center(child: Image.memory(image))),
+          ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + Space.s2,
+            right: Space.s2,
+            child: IconButton.filled(
+              key: const Key('confirm.shot.close'),
+              tooltip: context.l10n.close,
+              style: IconButton.styleFrom(backgroundColor: Colors.white24),
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.close, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class EkubTile extends StatelessWidget {

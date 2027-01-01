@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import {
+  MemoryObjectStorage,
+  OBJECT_STORAGE,
+} from '../../src/modules/files/infrastructure/object-storage';
 import { RoundsService } from '../../src/modules/ekub/application/rounds.service';
+import { RoundProgress } from '../../src/modules/payouts/application/round-progress';
 import {
   accept,
   codeInvite,
@@ -500,3 +505,306 @@ describe('company-managed Ekub (members transfer to a company account; staff app
     expect((await t.http.get(api('/admin/deposits')).set(bearer(customer.accessToken))).status).toBe(401);
   });
 });
+
+describe('own share, who approves, the account shown, and handing the pot over once all are in', () => {
+  beforeAll(async () => {
+    await resetRateLimits(t);
+  });
+
+  const view = (u: RegisteredUser, obligationId: string) =>
+    t.http.get(api(`/contributions/${obligationId}`)).set(bearer(u.accessToken)).expect(200);
+
+  it('organizer collects: their own share is paid in one step, nobody is asked, everyone sees it paid', async () => {
+    const organizer = await verifiedUser(t);
+    const acc = await activePayoutAccount(t, organizer);
+    const g = await running(organizer, { contributionCollector: 'ORGANIZER', payTo: { payoutAccountId: acc } });
+    const [a, b] = [g.members[1]!, g.members[2]!];
+
+    const own = await obligationOf(t, g.roundId, organizer);
+    const mineView = await view(organizer, own.id);
+    expect(mineView.body).toMatchObject({ ownShare: true, receivingAccounts: [] });
+    const theirs = await view(a, (await obligationOf(t, g.roundId, a)).id);
+    expect(theirs.body.ownShare).toBe(false);
+    expect(theirs.body.checker).toEqual({ role: 'ORGANIZER', displayName: expect.any(String) });
+
+    const paid = expectStatus(await pay(organizer, own.id, { method: 'OTHER' }), 201);
+    expect(paid.body.status).toBe('CONFIRMED');
+    expect((await t.prisma.contributionObligation.findUniqueOrThrow({ where: { id: own.id } })).status).toBe(
+      'SETTLED',
+    );
+    for (const m of [a, b]) {
+      const pending = await t.http
+        .get(api('/contribution-records/pending-attestation'))
+        .set(bearer(m.accessToken))
+        .expect(200);
+      expect(pending.body.map((p: { id: string }) => p.id)).not.toContain(paid.body.id);
+    }
+    const round = await t.http
+      .get(api(`/rounds/${g.roundId}`))
+      .set(bearer(b.accessToken))
+      .expect(200);
+    expect(
+      round.body.obligations.find((o: { membershipId: string }) => o.membershipId === own.membershipId),
+    ).toMatchObject({ state: 'PAID' });
+  });
+
+  it('the one who confirms sees the account it was sent to and the screenshot; others cannot open it', async () => {
+    const organizer = await verifiedUser(t);
+    const acc = await activePayoutAccount(t, organizer);
+    const g = await running(organizer, { contributionCollector: 'ORGANIZER', payTo: { payoutAccountId: acc } });
+    const [a, b] = [g.members[1]!, g.members[2]!];
+    const storage = t.app.get<MemoryObjectStorage>(OBJECT_STORAGE);
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    const file = await t.prisma.fileObject.create({
+      data: {
+        ownerId: a.userId,
+        purpose: 'ATTESTATION_EVIDENCE',
+        bucket: storage.bucketName('private'),
+        objectKey: `test/${randomUUID()}`,
+        contentType: 'image/png',
+        sizeBytes: png.length,
+        sha256: randomUUID().replace(/-/g, '').padEnd(64, '1'),
+        scanStatus: 'CLEAN',
+      },
+    });
+    await storage.write('private', file.objectKey, png, 'image/png');
+    const sent = expectStatus(
+      await pay(a, (await obligationOf(t, g.roundId, a)).id, {
+        providerCode: 'TELEBIRR',
+        amount: '1000.00',
+        externalReference: txn(),
+        evidenceFileId: file.id,
+      }),
+      201,
+    );
+
+    const pending = await t.http
+      .get(api('/contribution-records/pending-attestation'))
+      .set(bearer(organizer.accessToken))
+      .expect(200);
+    const row = pending.body.find((p: { id: string }) => p.id === sent.body.id);
+    expect(row).toMatchObject({
+      hasEvidence: true,
+      sentTo: { providerCode: 'TELEBIRR', accountName: 'Abebe Kebede' },
+    });
+    expect(row.sentTo.accountMasked).toMatch(/\*{4}/);
+
+    for (const who of [organizer, a]) {
+      const shot = await t.http
+        .get(api(`/contribution-records/${sent.body.id}/evidence`))
+        .set(bearer(who.accessToken))
+        .buffer(true)
+        .parse((res, done) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (c: Buffer) => chunks.push(c));
+          res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+      expect(shot.status).toBe(200);
+      expect(shot.headers['content-type']).toMatch(/^image\/png/);
+      expect(Buffer.compare(shot.body as Buffer, png)).toBe(0);
+    }
+    const peek = await t.http
+      .get(api(`/contribution-records/${sent.body.id}/evidence`))
+      .set(bearer(b.accessToken));
+    expect(peek.status).toBe(404);
+  });
+
+  it('winner-direct: members see the receiver’s own account; the receiver’s own share needs no one', async () => {
+    const organizer = await verifiedUser(t);
+    const g = await running(organizer, { contributionCollector: 'RECIPIENT_DIRECT' });
+    const round = await t.prisma.round.findUniqueOrThrow({
+      where: { id: g.roundId },
+      include: { recipient: true },
+    });
+    const receiver = g.members.find((m) => m.userId === round.recipient!.userId)!;
+    const other = g.members.find((m) => m !== receiver)!;
+    await activePayoutAccount(t, receiver);
+
+    const theirs = await view(other, (await obligationOf(t, g.roundId, other)).id);
+    expect(theirs.body.receivingAccounts).toEqual([
+      expect.objectContaining({ owner: 'RECIPIENT', providerCode: 'TELEBIRR', accountName: 'Abebe Kebede' }),
+    ]);
+    expect(theirs.body.checker).toEqual({ role: 'RECIPIENT', displayName: expect.any(String) });
+
+    const own = await obligationOf(t, g.roundId, receiver);
+    expect((await view(receiver, own.id)).body.ownShare).toBe(true);
+    const paid = expectStatus(await pay(receiver, own.id, { method: 'OTHER' }), 201);
+    expect(paid.body.status).toBe('CONFIRMED');
+  });
+
+  it('once everyone has paid and every payment is confirmed, the round is ready for payout at once', async () => {
+    const organizer = await verifiedUser(t);
+    const acc = await activePayoutAccount(t, organizer);
+    const g = await running(organizer, { contributionCollector: 'ORGANIZER', payTo: { payoutAccountId: acc } });
+    const before = await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } });
+    expect(before.scheduledPayoutAt.getTime()).toBeGreaterThan(Date.now());
+
+    expectStatus(await pay(organizer, (await obligationOf(t, g.roundId, organizer)).id, { method: 'OTHER' }), 201);
+    for (const m of g.members.slice(1)) {
+      const sent = expectStatus(
+        await pay(m, (await obligationOf(t, g.roundId, m)).id, {
+          providerCode: 'TELEBIRR',
+          amount: '1000.00',
+          externalReference: txn(),
+        }),
+        201,
+      );
+      await t.http
+        .post(api(`/contribution-records/${sent.body.id}/attest`))
+        .set(bearer(organizer.accessToken))
+        .set(idem())
+        .send({ decision: 'CONFIRM' })
+        .expect(200);
+    }
+    // The worker may already have moved it; running the step again changes nothing.
+    await t.app.get(RoundProgress).advance();
+    const after = await t.prisma.round.findUniqueOrThrow({ where: { id: g.roundId } });
+    expect(after.status).toBe('PAYOUT_PENDING');
+    expect(after.scheduledPayoutAt.getTime()).toBeGreaterThan(Date.now());
+    const event = await t.prisma.outboxEvent.findFirstOrThrow({
+      where: { aggregateId: g.roundId, eventType: 'round.payout_pending' },
+    });
+    expect(event.payload).toMatchObject({ roundNumber: 1 });
+  });
+});
+
+describe('the money record: every payment and every pot handed over, per Ekub, for members, the organizer and staff', () => {
+  beforeAll(async () => {
+    await resetRateLimits(t);
+  });
+
+  it('members see who paid and whether it was confirmed; the collector also sees the transaction ID and account', async () => {
+    const organizer = await verifiedUser(t);
+    const acc = await activePayoutAccount(t, organizer);
+    const g = await running(organizer, { contributionCollector: 'ORGANIZER', payTo: { payoutAccountId: acc } });
+    const [a, b] = [g.members[1]!, g.members[2]!];
+    const ref = txn();
+    const sent = expectStatus(
+      await pay(a, (await obligationOf(t, g.roundId, a)).id, {
+        providerCode: 'TELEBIRR',
+        amount: '1000.00',
+        externalReference: ref,
+      }),
+      201,
+    );
+    await t.http
+      .post(api(`/contribution-records/${sent.body.id}/attest`))
+      .set(bearer(organizer.accessToken))
+      .set(idem())
+      .send({ decision: 'CONFIRM' })
+      .expect(200);
+
+    const asOrganizer = await t.http
+      .get(api(`/ekubs/${g.id}/money-record`))
+      .set(bearer(organizer.accessToken))
+      .expect(200);
+    expect(asOrganizer.body).toMatchObject({ isOrganizer: true, group: { collector: 'ORGANIZER' } });
+    const line = asOrganizer.body.payments.find((p: { id: string }) => p.id === sent.body.id);
+    expect(line).toMatchObject({
+      roundNumber: 1,
+      amount: { amount: '1000.00' },
+      status: 'CONFIRMED',
+      externalReference: ref,
+      sentTo: { providerCode: 'TELEBIRR', accountName: 'Abebe Kebede' },
+      confirmedBy: { role: 'ORGANIZER', displayName: expect.any(String) },
+    });
+
+    // Another member sees the payment and its status, not the transaction ID or the account.
+    const asMember = await t.http
+      .get(api(`/ekubs/${g.id}/money-record`))
+      .set(bearer(b.accessToken))
+      .expect(200);
+    expect(asMember.body.payments.find((p: { id: string }) => p.id === sent.body.id)).toMatchObject({
+      status: 'CONFIRMED',
+      externalReference: null,
+      sentTo: null,
+      canOpenEvidence: false,
+    });
+    expect(asMember.body.payouts).toEqual([]);
+
+    // Someone outside the Ekub cannot see it at all.
+    const stranger = await verifiedUser(t);
+    await t.http.get(api(`/ekubs/${g.id}/money-record`)).set(bearer(stranger.accessToken)).expect(404);
+  });
+
+  it('the organizer’s sheet has a box per member per round; a confirmed payment turns its box to paid by itself', async () => {
+    const organizer = await verifiedUser(t);
+    const acc = await activePayoutAccount(t, organizer);
+    const g = await running(organizer, { contributionCollector: 'ORGANIZER', payTo: { payoutAccountId: acc } });
+    const a = g.members[1]!;
+    const sheet = async () =>
+      (await t.http.get(api(`/ekubs/${g.id}/payment-sheet`)).set(bearer(organizer.accessToken)).expect(200)).body;
+    const before = await sheet();
+    const rounds = await t.prisma.round.count({ where: { groupId: g.id } });
+    expect(before.rounds).toHaveLength(rounds);
+    expect(before.members).toHaveLength(3);
+    expect(before.currentRound).toBe(1);
+    const ob = await obligationOf(t, g.roundId, a);
+    const box = (s: { cells: Array<{ obligationId: string; state: string }> }) =>
+      s.cells.find((c) => c.obligationId === ob.id)!;
+    expect(box(before).state).toBe('DUE');
+
+    const sent = expectStatus(
+      await pay(a, ob.id, { providerCode: 'TELEBIRR', amount: '1000.00', externalReference: txn() }),
+      201,
+    );
+    expect(box(await sheet()).state).toBe('CHECKING');
+    await t.http
+      .post(api(`/contribution-records/${sent.body.id}/attest`))
+      .set(bearer(organizer.accessToken))
+      .set(idem())
+      .send({ decision: 'CONFIRM' })
+      .expect(200);
+    const after = await sheet();
+    expect(box(after)).toMatchObject({ state: 'PAID', confirmedBy: { role: 'ORGANIZER' } });
+    expect(after.rounds[0].confirmed.amount).toBe('1000.00');
+
+    // Only the organizer keeps the sheet.
+    await t.http.get(api(`/ekubs/${g.id}/payment-sheet`)).set(bearer(a.accessToken)).expect(403);
+  });
+
+  it('staff find a payment by Ekub, member, day and status; every mode is in the same record', async () => {
+    const organizer = await verifiedUser(t);
+    const acc = await activePayoutAccount(t, organizer);
+    const g = await running(organizer, { contributionCollector: 'ORGANIZER', payTo: { payoutAccountId: acc } });
+    const a = g.members[1]!;
+    const sent = expectStatus(
+      await pay(a, (await obligationOf(t, g.roundId, a)).id, {
+        providerCode: 'TELEBIRR',
+        amount: '1000.00',
+        externalReference: txn(),
+      }),
+      201,
+    );
+    const group = await t.prisma.ekubGroup.findUniqueOrThrow({ where: { id: g.id } });
+    const operator = await createStaff(t, 'FINANCE_OPERATOR');
+    const approver = await createStaff(t, 'FINANCE_APPROVER');
+    const today = new Date();
+    const from = new Date(today.getTime() - 86_400_000).toISOString();
+    const to = new Date(today.getTime() + 86_400_000).toISOString();
+    for (const staff of [operator, approver]) {
+      const res = await t.http
+        .get(api('/admin/money-record/payments'))
+        .query({ groupId: g.id, status: 'PENDING', from, to })
+        .set(bearer(staff.accessToken))
+        .expect(200);
+      expect(res.body.data.map((r: { id: string }) => r.id)).toContain(sent.body.id);
+    }
+    const byName = await t.http
+      .get(api('/admin/money-record/payments'))
+      .query({ ekub: group.name.slice(0, 8), status: 'CONFIRMED', groupId: g.id })
+      .set(bearer(operator.accessToken))
+      .expect(200);
+    expect(byName.body.data.map((r: { id: string }) => r.id)).not.toContain(sent.body.id);
+    await t.http
+      .get(api('/admin/money-record/payouts'))
+      .query({ groupId: g.id })
+      .set(bearer(operator.accessToken))
+      .expect(200);
+    // A customer cannot reach the staff record.
+    expect([401, 403, 404]).toContain(
+      (await t.http.get(api('/admin/money-record/payments')).set(bearer(a.accessToken))).status,
+    );
+  });
+});
+

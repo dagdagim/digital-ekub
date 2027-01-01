@@ -98,6 +98,27 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: 'ekub-sheet',
+    path: '/ekubs/*/sheet',
+    steps: [
+      {
+        target: '.sheet-now',
+        title: 'This round',
+        body: 'Who has paid, who is being checked and who has not paid yet, and the money confirmed so far.',
+      },
+      {
+        target: '.sheet-scroll',
+        title: 'Every member, every round',
+        body: 'A box turns green with a tick once you answer Yes to "Did this money reach you?". Tap a box to see the details.',
+      },
+      {
+        target: '.sheet-tools',
+        title: 'Filter and download',
+        body: 'Show one round, one member or one status, and download the table for Excel.',
+      },
+    ],
+  },
+  {
     id: 'ekub-edit',
     path: '/ekubs/*/edit',
     steps: [
